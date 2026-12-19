@@ -311,17 +311,7 @@ pub(super) fn lay_out(setup: &LayoutSetup, lanes: &mut Lanes) -> HashMap<String,
     for row in setup.rows {
         let id = &row.resource.id;
         let own = occurrences.get(id).map_or(&[][..], Vec::as_slice);
-        let mut segments: Vec<GanttSegment> = own
-            .iter()
-            .map(|one| GanttSegment {
-                continues_before: one.start < range.start,
-                continues_after: one.end > range.end,
-                lane: 0,
-                from: place(one.start),
-                to: place(one.end),
-                occurrence: one.clone(),
-            })
-            .collect();
+        let mut segments: Vec<_> = own.iter().map(|one| GanttSegment::new(one.clone(), range)).collect();
         let mode = row.resource.schedule_mode.unwrap_or(setup.mode);
         let count = pack(&mut segments, mode, lanes);
         for segment in &segments {

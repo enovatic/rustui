@@ -706,3 +706,35 @@ Button that opens a calendar to go to a date. Weeks, multi-day views and the age
 Place for the application's own buttons, next to the navigation.
 ## use_event_calendar
 Commands of the calendar that contains the caller.
+## TreeDragLine
+Line showing where the dragged item will be dropped. Place it in [`Tree`], after its rows; it only appears during a drag, between two items.
+## DataGridTableFoot
+Footer of a table. The `footer_content` prop of a table already adds it; this component is for composing your own.
+## CascaderChips
+Choices shown one by one, each with a button to remove it. Replaces [`super::CascaderTrigger`].
+
+The path comes before the label when two selected items share the same one.
+## CascaderChip
+A chip and its remove button.
+## FilterAdvancedRow
+One rule of the advanced builder, as a row: its field, its condition, its value and its menu.
+
+[`FiltersAdvancedPanel`](super::FiltersAdvancedPanel) adds them itself; this component is for composing another layout, in a [`Filters`](super::Filters). It stays empty if the field of the rule does not exist.
+## FilterOperatorPopover
+Condition of a rule, in a menu opened by the element of your choice.
+
+On the first choice, it closes and asks the [`FilterValuePopover`] of the same rule to open. To be placed in [`Filters`](super::Filters).
+## FilterValuePopover
+Value of a rule, in the editor suited to its field and condition.
+
+If the condition takes no value, the element is displayed without opening anything. To be placed in [`Filters`](super::Filters).
+## EventCalendarWeekView
+Week view: an [`EventCalendarTimeGrid`] set to that view.
+## EventCalendarDayView
+Single day view: an [`EventCalendarTimeGrid`] set to that view.
+## EventCalendarDaysView
+View of a few days: an [`EventCalendarTimeGrid`] set to that view.
+## GanttBar
+Bar of an event: selection, clicks, dragging, tooltip and context menu.
+
+[`GanttView`](super::GanttView) adds them itself; this component is for composing another view, in a [`Gantt`](super::Gantt).

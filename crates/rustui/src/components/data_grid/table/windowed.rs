@@ -314,7 +314,7 @@ pub fn DataGridTableVirtual(
                     {grid.custom(|custom| custom.append_row.as_ref().map(ViewFn::run))}
                     <AddRow />
                 </tbody>
-                {footer_content.map(|content| foot(grid, content))}
+                {footer_content.map(|content| view! { <DataGridTableFoot>{content.run()}</DataGridTableFoot> })}
             </Base>
         </Viewport>
     }

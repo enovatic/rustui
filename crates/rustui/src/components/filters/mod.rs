@@ -34,6 +34,8 @@ pub use menu::*;
 pub use operators::*;
 pub use options::*;
 pub use query::*;
+pub use rows::{FilterAdvancedRow, FilterRowPosition};
+pub use surfaces::{FilterOperatorPopover, FilterValuePopover};
 pub use types::*;
 
 use crate::behavior::ElementSlot;

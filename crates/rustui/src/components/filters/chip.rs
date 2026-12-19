@@ -4,7 +4,8 @@ use super::context::{FilterSegment, FiltersHandle, FiltersVariant, sized_button,
 use super::display::RuleView;
 use super::index::{MENU_CLASS, MENU_LABEL_CLASS};
 use super::labels::FilterLabels;
-use super::surfaces::{OperatorPopover, TriggerView, ValuePopover};
+use super::rows::PanelContext;
+use super::surfaces::{OperatorSurface, TriggerView, ValueSurface};
 use super::types::*;
 use crate::components::{
     Button, ButtonGroup, ButtonGroupText, ButtonVariant, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -83,7 +84,8 @@ fn destinations(filters: FiltersHandle, node_id: &str) -> Vec<Destination> {
 pub fn FilterMoveToMenuItems(#[prop(into)] node_id: String) -> impl IntoView {
     let filters = use_filters();
     let locked = Signal::derive(move || filters.is_locked());
-    let places = if filters.reorderable.get_untracked() { destinations(filters, &node_id) } else { Vec::new() };
+    let reorderable = use_context::<PanelContext>().is_some() && filters.reorderable.get_untracked();
+    let places = if reorderable { destinations(filters, &node_id) } else { Vec::new() };
     let node_id = StoredValue::new(node_id);
     places
         .into_iter()
@@ -296,9 +298,9 @@ fn KnownChip(view: RuleView, index: Signal<usize>) -> impl IntoView {
     let value_segment = move || {
         takes_value.get().then(|| {
             view! {
-                <ValuePopover view=view trigger=value.clone()>
+                <ValueSurface view=view trigger=value.clone()>
                     {move || view.value_label()}
-                </ValuePopover>
+                </ValueSurface>
             }
         })
     };
@@ -327,9 +329,9 @@ fn KnownChip(view: RuleView, index: Signal<usize>) -> impl IntoView {
                 {move || view.field_icon()}
                 <span class="flex items-center">{move || view.path_label()}</span>
             </ButtonGroupText>
-            <OperatorPopover view=view trigger=operator>
+            <OperatorSurface view=view trigger=operator>
                 {move || view.operator_label.get()}
-            </OperatorPopover>
+            </OperatorSurface>
             {value_segment}
             <ActionsMenu trigger=kebab icon=lucide::ELLIPSIS_VERTICAL_ICON>
                 <FilterRuleMenuItems rule_id=id.get_value() />

@@ -50,6 +50,77 @@ pub fn EventCalendarTimeGrid(
     #[prop(into, optional)]
     interval: MaybeProp<i64>,
 ) -> impl IntoView {
+    time_grid(view, class, start_hour, end_hour, all_day, interval)
+}
+
+/// Vue de la semaine : un [`EventCalendarTimeGrid`] réglé sur cette vue.
+#[component]
+pub fn EventCalendarWeekView(
+    #[prop(into, optional)] class: MaybeProp<String>,
+    /// Première heure affichée. Par défaut, celle du calendrier.
+    #[prop(into, optional)]
+    start_hour: MaybeProp<i64>,
+    /// Dernière heure affichée. Par défaut, celle du calendrier.
+    #[prop(into, optional)]
+    end_hour: MaybeProp<i64>,
+    /// Affiche la ligne des journées entières.
+    #[prop(default = true)]
+    all_day: bool,
+    /// Pas de la marge et des lignes, en minutes. Par défaut, celui du calendrier.
+    #[prop(into, optional)]
+    interval: MaybeProp<i64>,
+) -> impl IntoView {
+    time_grid(CalendarView::Week, class, start_hour, end_hour, all_day, interval)
+}
+
+/// Vue d'un jour : un [`EventCalendarTimeGrid`] réglé sur cette vue.
+#[component]
+pub fn EventCalendarDayView(
+    #[prop(into, optional)] class: MaybeProp<String>,
+    /// Première heure affichée. Par défaut, celle du calendrier.
+    #[prop(into, optional)]
+    start_hour: MaybeProp<i64>,
+    /// Dernière heure affichée. Par défaut, celle du calendrier.
+    #[prop(into, optional)]
+    end_hour: MaybeProp<i64>,
+    /// Affiche la ligne des journées entières.
+    #[prop(default = true)]
+    all_day: bool,
+    /// Pas de la marge et des lignes, en minutes. Par défaut, celui du calendrier.
+    #[prop(into, optional)]
+    interval: MaybeProp<i64>,
+) -> impl IntoView {
+    time_grid(CalendarView::Day, class, start_hour, end_hour, all_day, interval)
+}
+
+/// Vue de quelques jours : un [`EventCalendarTimeGrid`] réglé sur cette vue.
+#[component]
+pub fn EventCalendarDaysView(
+    #[prop(into, optional)] class: MaybeProp<String>,
+    /// Première heure affichée. Par défaut, celle du calendrier.
+    #[prop(into, optional)]
+    start_hour: MaybeProp<i64>,
+    /// Dernière heure affichée. Par défaut, celle du calendrier.
+    #[prop(into, optional)]
+    end_hour: MaybeProp<i64>,
+    /// Affiche la ligne des journées entières.
+    #[prop(default = true)]
+    all_day: bool,
+    /// Pas de la marge et des lignes, en minutes. Par défaut, celui du calendrier.
+    #[prop(into, optional)]
+    interval: MaybeProp<i64>,
+) -> impl IntoView {
+    time_grid(CalendarView::Days, class, start_hour, end_hour, all_day, interval)
+}
+
+fn time_grid(
+    view: CalendarView,
+    class: MaybeProp<String>,
+    start_hour: MaybeProp<i64>,
+    end_hour: MaybeProp<i64>,
+    all_day: bool,
+    interval: MaybeProp<i64>,
+) -> impl IntoView {
     let board = expect_context::<Board>();
     let days = Memo::new(move |_| {
         let all: Vec<Date> = board.days.get().0.iter().collect();

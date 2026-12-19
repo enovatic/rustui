@@ -1715,4 +1715,59 @@ const evBooking = agenda("rendez-vous", "c-event-calendar-5", async (g, view) =>
   const [x] = await g.at(EVCOL, 0), [, y] = await g.at(slot("scroll-area-viewport"), 0, 0.5, 0.85); await g.click([x, y]); await g.wait(400); await g.record("creneau"); await pull(g, [x, y - 80], [0, 60], "trace"); await g.click(await g.at(ECVIEW)); await g.wait(400); const n = await g.count(EVOPT); await g.note("vues", n); await g.key("Escape"); await g.wait(300); for (let i = 0; i < n; i++) { await view(i); await g.record(`vue ${i}`); }
 });
 
-export const SCENES = [evNav, evMonth, evDays, evWeek, evAllDay, evKeys, evSettings, evArabic, evAdd("c-event-calendar-1", 3), evAdd("c-event-calendar-2", 3), evAdd("c-event-calendar-3", 1), evAdd("c-event-calendar-4", 2), evAdd("c-event-calendar-5", 3), evResource, evDialog, evSpans, evBooking, ganttMove, ganttResize, ganttKeys, ganttTab, ganttNav, ganttDate, ganttZoom, ganttScroll, ganttPan, ganttSplit, ganttRows, ganttRowKeys, ganttCreate, ganttMenus, ganttChips, ganttSettings, ganttAdd("c-gantt-3", 4), ganttAdd("c-gantt-4", 5), ganttAdd("c-gantt-5", 3), ganttLinks, ganttPlan, routeWide, routeNarrow, routeEdge, orderMouse, orderMenu, orderKeys, reviewMouse, reviewKeys, fileSort, barToggle, barRail, barMenus, barSeek, barTree, barLoad, barNarrow, chatWheel, chatKeys, chatStream, chatSend, chatOpen, chatBefore, chatTurns, chatTouch, formMouse, formKeys, formTab, formText, formSkip, formClash, formBranch, formTouch, smileyMouse, smileyKeys, smileySeek, smileyTone, smileyTouch, smileyUse, dialType, dialPick, dialKeys, dialTouch, treeMouse, treeKeys, treeChecks, boardMouse, boardTour, boardLanes, boardKeys, boardTouch, boardSave, sortMouse, sortKeys, sortTouch, sortSave, sortSwitch, uploadPick, uploadDrop, uploadButtons, uploadFail, uploadSort, reelButtons, reelDrag, reelTouch, reelAutoplay, reelChanges, signMouse, signPen, signUse, filterAdd, filterDrag, filterKeys, filterBuild, filterPanel, guessKeys, guessPointer, guessTeams, guessServer, guessForm, hoursPointer, hoursKeys, hoursTyping, hoursOwn, colorPointer, colorKeys, colorFields, colorChips, colorCopy, colorTyping, colorOwn, sheetPointer, sheetKeys, sheetTyping, sheetClipboard, sheetMenu, sheetRows, sheetControls, gridVirtual, gridColumnDrag, gridRowDrag, gridHeads, gridPages, gridSelection, gridCells, gridWidths, gridTools, gridScroll, datePeriods, dateDays, dateTyping, dateLanguage, datePreset, codePointer, codeKeys, codeButtons, calendarDays, calendarKeys, calendarButtons, toastButtons, toastStack, toastSwipe, toastKeys, toastLife, sliderPointer, sliderKeys, scrolling, numbers, scrub, panels, codes, ratings, steps, spy, traces, own];
+// ------------------------------------------------------------------ etiquettes du cascader
+const CASCADER_CHIP = slot("cascader-chip"), CASCADER_CHIPS = slot("cascader-chips");
+/** Le retrait a la souris et au clavier, puis l'ouverture depuis le cadre. Aucun exemple n'emploie ces etiquettes. */
+const cascaderChips = {
+  name: "cascader-etiquettes", on: () => false, fixtures: ["x-cascader-1", "x-cascader-2", "x-cascader-3"],
+  async play(g) {
+    await g.record("depart");
+    const n = await g.count(CASCADER_CHIP);
+    for (let i = 0; i < n; i++) { await g.open(); await g.click(await g.at(slot("cascader-chip-remove"), i)); await g.wait(300); await g.record(`retrait ${i + 1}`); }
+    while (await g.count(CASCADER_CHIP)) { await g.click(await g.at(slot("cascader-chip-remove"), 0)); await g.wait(250); } await g.record("plus rien");
+    await g.open(); await g.focus(CASCADER_CHIP, 0); await g.record("focus");
+    for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft", "Delete", "Backspace"]) { await g.key(key); await g.wait(250); await g.record(`clavier ${key}`); }
+    await g.open(); await g.focus(CASCADER_CHIP, 0); await g.key("ArrowDown"); await g.wait(400); await g.record("fleche bas : ouvert"); await g.key("Escape"); await g.wait(400); await g.record("echap");
+    await g.open(); await g.click(await g.at(CASCADER_CHIPS, 0, 0.97, 0.5)); await g.wait(400); await g.record("clic dans le cadre");
+    for (let i = 0; i < 3; i++) { await g.click(await g.at(slot("cascader-item"), i)); await g.wait(350); await g.record(`ligne ${i + 1}`); }
+    await g.click(FAR); await g.wait(400); await g.record("dehors");
+  },
+};
+
+// ------------------------------------------------------------------ parties qu'aucun exemple n'emploie
+const own2 = (name, fixtures, play) => ({ name, on: () => false, fixtures, play });
+/** Evenement de deplacement natif, envoye a la ligne `row` a cette fraction de sa hauteur et a `x` pixels de son bord. */
+const DRAG = `globalThis.dnd = (type, row, y = 0.5, x = 120) => { const el = document.querySelectorAll('[data-slot="tree-item"]')[row] ?? document.querySelector('[data-slot="tree"]'); const r = el.getBoundingClientRect(); const ev = new DragEvent(type, { bubbles: true, cancelable: true, clientX: r.left + x, clientY: r.top + r.height * y, dataTransfer: globalThis.dt ??= new DataTransfer() }); el.dispatchEvent(ev); return ev.defaultPrevented; }`;
+const treeDrag = own2("arbre-deplacement", ["x-tree-1", "x-tree-2"], async (g) => {
+  const act = (...a) => g.poke(`dnd(${a.map((x) => JSON.stringify(x)).join(", ")})`);
+  const start = async () => { await g.open(); await g.poke(DRAG); };
+  const spots = [[6, 0.1, 120], [6, 0.5, 120], [6, 0.9, 120], [0, 0.9, 120], [0, 0.1, 120], [1, 0.4, 120], [1, 0.6, 120], [4, 0.9, 120], [4, 0.9, 25], [4, 0.9, 5], [4, 0.2, 5], [7, 0.5, 120], [7, 0.95, 120]];
+  for (const from of [5, 3, 0]) {
+    await start(); await act("dragstart", from); await g.record(`pris ${from}`);
+    for (const [i, [row, y, x]] of spots.entries()) { await act("dragenter", row); await act("dragover", row, y, x); await g.wait(60); await g.record(`pris ${from}, survol ${i}`); }
+    await act("dragend", from); await g.wait(60); await g.record(`pris ${from}, lache dehors`);
+    for (const [i, [row, y, x]] of spots.entries()) { await start(); await act("dragstart", from); await act("dragover", row, y, x); await act("drop", row, y, x); await act("dragend", from); await g.wait(400); await g.record(`pris ${from}, pose ${i}`); }
+  }
+  await start(); await act("dragstart", 1); await act("dragover", 5, 0.5); await g.wait(1000); await g.record("dossier ouvert par l'attente"); await act("dragleave", 5); await g.wait(300); await g.record("sorti"); await act("dragend", 1);
+  await start(); await act("dragstart", 1); await act("dragover", 99); await act("drop", 99); await act("dragend", 1); await g.wait(400); await g.record("pose hors des lignes");
+  await start(); await g.click(await g.at(BRANCH, 1)); await g.key("Ctrl+ArrowDown"); await g.click(await g.at(BRANCH, 3)); await g.wait(200); await act("dragstart", 3); await act("dragover", 6, 0.5); await act("drop", 6, 0.5); await act("dragend", 3); await g.wait(400); await g.record("apres une selection");
+});
+const treeDragKeys = own2("arbre-deplacement-clavier", ["x-tree-1", "x-tree-2"], async (g) => {
+  const keys = async (list, name) => { for (const [i, k] of list.entries()) { await g.key(k); await g.wait(120); await g.record(`${name} : ${k} ${i}`); } await g.wait(300); await g.record(`${name} : fin`); };
+  await keys(["Tab", "Ctrl+Shift+D", ...Array(5).fill("ArrowDown"), "Enter", "ArrowDown"], "premier");
+  await g.open(); await keys(["Tab", "ArrowDown", "Ctrl+Shift+D", ...Array(9).fill("ArrowDown"), ...Array(11).fill("ArrowUp"), "Escape", "ArrowDown"], "deuxieme");
+  await g.open(); await keys(["Tab", "End", "Ctrl+Shift+D", "ArrowUp", "ArrowUp", "ArrowUp", "Enter"], "dernier");
+});
+const ganttBars = own2("gantt-barres-seules", ["x-gantt-1"], async (g) => {
+  await g.record("depart"); const n = await g.count(slot("gantt-bar"));
+  for (let i = 0; i < n; i++) { await g.move(FAR); await g.wait(700); await g.move(await g.at(slot("gantt-bar"), i)); await g.wait(800); await g.record(`survol ${i}`); await g.click(await g.at(slot("gantt-bar"), i)); await g.wait(200); await g.record(`clic ${i}`); }
+  await g.key("Tab"); await g.wait(200); await g.record("Tab");
+});
+const filterParts = own2("filtres-parties", ["x-filters-1"], async (g) => {
+  await g.record("depart"); const button = "button"; const n = await g.count(button);
+  for (let i = 0; i < n; i++) { await g.open(); await g.click(await g.at(button, i)); await g.wait(450); await g.record(`bouton ${i}`); await g.key("ArrowDown"); await g.wait(150); await g.key("Enter"); await g.wait(700); await g.record(`bouton ${i}, choisi`); await g.key("Escape"); await g.wait(450); await g.record(`bouton ${i}, echap`); }
+  await g.open(); for (let i = 0; i < 12; i++) { await g.key("Tab"); await g.wait(80); await g.record(`Tab ${i}`); }
+  await g.open(); await g.key("Tab"); for (const k of ["ArrowRight", "ArrowRight", "ArrowDown", "Alt+ArrowDown", "Delete"]) { await g.key(k); await g.wait(150); await g.record(k); }
+});
+
+export const SCENES = [treeDrag, treeDragKeys, ganttBars, filterParts, cascaderChips, evNav, evMonth, evDays, evWeek, evAllDay, evKeys, evSettings, evArabic, evAdd("c-event-calendar-1", 3), evAdd("c-event-calendar-2", 3), evAdd("c-event-calendar-3", 1), evAdd("c-event-calendar-4", 2), evAdd("c-event-calendar-5", 3), evResource, evDialog, evSpans, evBooking, ganttMove, ganttResize, ganttKeys, ganttTab, ganttNav, ganttDate, ganttZoom, ganttScroll, ganttPan, ganttSplit, ganttRows, ganttRowKeys, ganttCreate, ganttMenus, ganttChips, ganttSettings, ganttAdd("c-gantt-3", 4), ganttAdd("c-gantt-4", 5), ganttAdd("c-gantt-5", 3), ganttLinks, ganttPlan, routeWide, routeNarrow, routeEdge, orderMouse, orderMenu, orderKeys, reviewMouse, reviewKeys, fileSort, barToggle, barRail, barMenus, barSeek, barTree, barLoad, barNarrow, chatWheel, chatKeys, chatStream, chatSend, chatOpen, chatBefore, chatTurns, chatTouch, formMouse, formKeys, formTab, formText, formSkip, formClash, formBranch, formTouch, smileyMouse, smileyKeys, smileySeek, smileyTone, smileyTouch, smileyUse, dialType, dialPick, dialKeys, dialTouch, treeMouse, treeKeys, treeChecks, boardMouse, boardTour, boardLanes, boardKeys, boardTouch, boardSave, sortMouse, sortKeys, sortTouch, sortSave, sortSwitch, uploadPick, uploadDrop, uploadButtons, uploadFail, uploadSort, reelButtons, reelDrag, reelTouch, reelAutoplay, reelChanges, signMouse, signPen, signUse, filterAdd, filterDrag, filterKeys, filterBuild, filterPanel, guessKeys, guessPointer, guessTeams, guessServer, guessForm, hoursPointer, hoursKeys, hoursTyping, hoursOwn, colorPointer, colorKeys, colorFields, colorChips, colorCopy, colorTyping, colorOwn, sheetPointer, sheetKeys, sheetTyping, sheetClipboard, sheetMenu, sheetRows, sheetControls, gridVirtual, gridColumnDrag, gridRowDrag, gridHeads, gridPages, gridSelection, gridCells, gridWidths, gridTools, gridScroll, datePeriods, dateDays, dateTyping, dateLanguage, datePreset, codePointer, codeKeys, codeButtons, calendarDays, calendarKeys, calendarButtons, toastButtons, toastStack, toastSwipe, toastKeys, toastLife, sliderPointer, sliderKeys, scrolling, numbers, scrub, panels, codes, ratings, steps, spy, traces, own];

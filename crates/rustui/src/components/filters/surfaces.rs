@@ -1,6 +1,7 @@
 //! Surfaces d'une règle : le menu de ses conditions et l'éditeur de sa valeur. D'après `filters-chip.tsx` de
 //! ReUI (MIT).
 
+use super::builder::FilterTrigger;
 use super::context::{FieldRef, FilterSegment, FiltersHandle, use_filters};
 use super::display::RuleView;
 use super::editors::{FilterEditorHost, FilterEditorProps};
@@ -25,11 +26,56 @@ pub(super) fn auto_opens(filters: FiltersHandle, id: &str, segment: FilterSegmen
     })
 }
 
+/// La condition d'une règle, dans un menu ouvert par l'élément de votre choix. Au premier choix, il se ferme et demande
+/// l'ouverture du [`FilterValuePopover`] de la même règle. À placer dans [`Filters`](super::Filters).
+#[component]
+pub fn FilterOperatorPopover(
+    #[prop(into)] rule: Signal<FilterRule>,
+    /// Élément qui ouvre le menu. Par défaut, un bouton nu.
+    #[prop(into, optional)]
+    render: Option<As>,
+    /// Classes du panneau.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    /// Contenu de l'élément, en général le nom de la condition.
+    children: Children,
+) -> impl IntoView {
+    let view = RuleView::new(use_filters(), Memo::new(move |_| rule.get()));
+    view! {
+        <OperatorSurface view=view trigger=render.unwrap_or_else(As::button) class=class>
+            {children()}
+        </OperatorSurface>
+    }
+}
+
+/// La valeur d'une règle, dans l'éditeur qui convient à son champ et à sa condition. Si la condition n'attend pas de
+/// valeur, l'élément s'affiche sans rien ouvrir. À placer dans [`Filters`](super::Filters).
+#[component]
+pub fn FilterValuePopover(
+    #[prop(into)] rule: Signal<FilterRule>,
+    /// Élément qui ouvre l'éditeur, et son contenu.
+    trigger: FilterTrigger,
+    /// Classes du panneau.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+) -> impl IntoView {
+    let view = RuleView::new(use_filters(), Memo::new(move |_| rule.get()));
+    let FilterTrigger { render, children } = trigger;
+    view! {
+        <ValueSurface view=view trigger=render idle_slot="button" class=class>
+            {children.run()}
+        </ValueSurface>
+    }
+}
+
 /// Éditeur de la valeur, dans une surface posée sous la partie « valeur ».
 #[component]
-pub(super) fn ValuePopover(
+pub(super) fn ValueSurface(
     view: RuleView,
     trigger: TriggerView,
+    /// Nom de la partie quand il n'y a rien à ouvrir.
+    #[prop(default = "button-group-text")]
+    idle_slot: &'static str,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
@@ -59,7 +105,7 @@ pub(super) fn ValuePopover(
         let (label, trigger) = (children.clone(), trigger());
         if !editable.get() {
             let off = Signal::derive(move || filters.disabled.get().then(String::new));
-            let render = trigger.slot("button-group-text").attrs([("disabled", off)]);
+            let render = trigger.slot(idle_slot).attrs([("disabled", off)]);
             return render.attrs(filters.read_only_attrs()).view(Some(Box::new(move || label()))).into_any();
         }
         view! {
@@ -126,7 +172,7 @@ fn ValueEditor(
 
 /// Menu des conditions. Au premier choix, la main passe à la surface de la valeur, une fois ce menu retiré.
 #[component]
-pub(super) fn OperatorPopover(
+pub(super) fn OperatorSurface(
     view: RuleView,
     trigger: As,
     #[prop(into, optional)] class: MaybeProp<String>,

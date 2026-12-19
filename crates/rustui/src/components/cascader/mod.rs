@@ -1,6 +1,7 @@
 //! Sélecteur en cascade : une liste à plusieurs niveaux, parcourue niveau par niveau, en colonnes ou en arbre.
 //! D'après `cascader.tsx` de ReUI (MIT).
 
+mod chips;
 mod columns;
 mod footer;
 mod hooks;
@@ -11,6 +12,7 @@ mod parts;
 mod tree;
 mod windowed;
 
+pub use chips::*;
 pub use columns::*;
 pub use footer::*;
 pub use hooks::*;

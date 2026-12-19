@@ -10,7 +10,8 @@ pub fn Seats() -> impl IntoView {
     let total = move || {
         let months = if yearly.get() { 10.0 } else { 12.0 };
         let price = seats.get().unwrap_or(1.0) * MONTHLY_PRICE * months;
-        format!("Payer {price:.0} € par an")
+        let euros = NumberFormat { maximum_fraction_digits: Some(0), ..NumberFormat::currency("EUR") };
+        format!("Payer {} par an", euros.format(price, "fr"))
     };
     view! {
         <FieldGroup>

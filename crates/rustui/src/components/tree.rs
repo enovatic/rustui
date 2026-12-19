@@ -1,5 +1,9 @@
 //! Arborescence repliable (ReUI `tree`), avec le comportement de `@headless-tree/core` (MIT).
 
+mod drag;
+
+pub use drag::{TreeDrag, TreeDropSlot, TreeDropTarget};
+
 use crate::Icon;
 use crate::cn;
 use crate::icons::lucide;
@@ -38,6 +42,8 @@ pub struct TreeOptions<T: 'static> {
     pub selection: Option<Signal<Vec<String>>>,
     /// Appelé avec l'identifiant de l'élément cliqué, ou validé au clavier.
     pub on_primary_action: Option<Callback<String>>,
+    /// Déplacement des éléments, à la souris et au clavier.
+    pub drag: Option<TreeDrag>,
 }
 
 impl<T> Clone for TreeOptions<T> {
@@ -54,6 +60,7 @@ impl<T> Clone for TreeOptions<T> {
             selected_items: self.selected_items.clone(),
             selection: self.selection,
             on_primary_action: self.on_primary_action,
+            drag: self.drag.clone(),
         }
     }
 }
@@ -79,6 +86,7 @@ impl<T: 'static> TreeOptions<T> {
             selected_items: Vec::new(),
             selection: None,
             on_primary_action: None,
+            drag: None,
         }
     }
 }
@@ -104,6 +112,11 @@ pub struct TreeInstance<T: 'static> {
     elements: StoredValue<HashMap<String, Slot>>,
     /// Point de départ d'une sélection étendue avec Maj.
     anchor: StoredValue<Option<String>>,
+    root: Slot,
+    /// Décalage d'un niveau, donné par [`Tree`].
+    indent: StoredValue<Signal<u32>>,
+    dragging: RwSignal<Option<drag::Dragging>>,
+    hover: StoredValue<drag::Hover>,
 }
 
 impl<T> Clone for TreeInstance<T> {
@@ -161,6 +174,10 @@ pub fn use_tree<T: Send + Sync + 'static>(options: TreeOptions<T>) -> TreeInstan
         places,
         elements: StoredValue::default(),
         anchor: StoredValue::default(),
+        root: Slot::new(),
+        indent: StoredValue::new(Signal::stored(20)),
+        dragging: RwSignal::new(None),
+        hover: StoredValue::default(),
     }
 }
 
@@ -323,7 +340,7 @@ impl<T: Send + Sync + 'static> TreeInstance<T> {
         let held = |names: [&str; 2]| names.iter().any(|name| pressed.contains(*name));
         let keys: Vec<&str> = pressed.iter().map(String::as_str).collect();
         let focused = || untrack(|| self.focused_item());
-        if typing {
+        if typing || self.press_drag(&keys, ev, fresh) {
             return;
         }
         match keys[..] {
@@ -375,7 +392,7 @@ impl<T: Send + Sync + 'static> TreeInstance<T> {
     }
 
     /// Branche les raccourcis clavier sur l'arborescence.
-    fn listen_keys(self, root: Slot) {
+    fn listen_keys(self) {
         const MODIFIERS: [&str; 12] = [
             "MetaLeft",
             "MetaRight",
@@ -396,7 +413,7 @@ impl<T: Send + Sync + 'static> TreeInstance<T> {
         }
         let pressed = StoredValue::new(BTreeSet::<String>::new());
         Effect::new(move |_| {
-            let Some(el) = root.get() else { return };
+            let Some(el) = self.root.get() else { return };
             let down = move |ev: KeyboardEvent| {
                 let code = code(&ev);
                 let fresh = pressed.try_update_value(|pressed| code.is_empty() || pressed.insert(code.clone()));
@@ -644,6 +661,8 @@ pub enum TreeToggleIcon {
 struct TreeContext {
     indent: Signal<u32>,
     toggle_icon: Signal<TreeToggleIcon>,
+    /// Trait d'insertion. Vide si les éléments ne se déplacent pas.
+    line: Option<Signal<Option<drag::Line>>>,
 }
 
 #[derive(Clone, Copy)]
@@ -670,17 +689,21 @@ pub fn Tree<T: Send + Sync + 'static>(
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
-    let root = Slot::new();
-    tree.listen_keys(root);
-    let context = TreeContext { indent, toggle_icon: toggle_icon_type };
+    tree.indent.set_value(indent);
+    tree.listen_keys();
+    tree.listen_drag();
+    let drags = tree.can_be_dragged();
+    let line = drags.then(|| Signal::derive(move || tree.line()));
+    let context = TreeContext { indent, toggle_icon: toggle_icon_type, line };
     view! {
         <div
             data-slot="tree"
             class=move || cn!("flex flex-col", class.get().unwrap_or_default())
             role="tree"
             aria-label=label
+            style:position=drags.then_some("relative")
             style:--tree-indent=move || format!("{}px", indent.get())
-            {..root.capture()}
+            {..tree.root.capture()}
         >
             <Provider value=context>{children()}</Provider>
         </div>
@@ -727,8 +750,7 @@ pub fn TreeItem<T: Send + Sync + 'static>(
     let text = |read: fn((usize, usize, usize)) -> usize| Signal::derive(move || Some(read(place.get()).to_string()));
     let flag = |value: Signal<bool>| Signal::derive(move || Some(value.get().to_string()));
     let base = "z-10 ps-(--tree-padding) outline-hidden select-none not-last:pb-0.5 focus:z-20 data-[disabled]:pointer-events-none data-[disabled]:opacity-50";
-    render
-        .unwrap_or_else(|| As::button().attr("type", "button"))
+    tree.draggable(render.unwrap_or_else(|| As::button().attr("type", "button")), item)
         .slot("tree-item")
         .class(Signal::derive(move || cn!(base, class.get().unwrap_or_default())))
         .attrs([
@@ -792,6 +814,16 @@ pub fn TreeItemLabel(
             }}
         </span>
     }
+}
+
+/// Trait qui montre où l'élément déplacé sera posé. À placer dans [`Tree`], après ses lignes ; il ne s'affiche que
+/// pendant un déplacement, entre deux éléments.
+#[component]
+pub fn TreeDragLine(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
+    const CLASS: &str = "bg-primary before:bg-background before:border-primary absolute z-30 -mt-px h-0.5 w-[unset] before:absolute before:-top-[3px] before:left-0 before:size-2 before:border-2 before:rounded-full";
+    let line = expect_context::<TreeContext>().line?;
+    let style = move || line.get().map_or_else(|| "display: none;".to_string(), drag::Line::style);
+    Some(view! { <div style=style class=move || cn!(CLASS, class.get().unwrap_or_default())></div> })
 }
 
 #[cfg(test)]

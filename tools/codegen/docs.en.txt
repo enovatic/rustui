@@ -799,3 +799,21 @@ Montre toujours la période affichée, ou toujours un seul jour. Par défaut, se
 Texte de l'infobulle. Sans lui, il n'y en a pas.	Text of the tooltip. Without it, there is none.
 À couper quand le calendrier n'a qu'une vue.	Turn off when the calendar has only one view.
 Valide la place visée pendant le geste. Ne fait que signaler le refus : `on_event_update` doit aussi refuser.	Validates the target place during the gesture. Only shows the refusal: `on_event_update` must refuse it too.
+Fait de ce cadre l'ancre du panneau.	Makes this frame the anchor of the panel.
+Texte affiché tant que rien n'est choisi.	Text shown while nothing is selected.
+Façon de résumer une sélection en cascade. Les valeurs choisies restent toutes retenues : seul l'affichage change. Retirer une étiquette qui en résume d'autres les retire toutes.	How a cascading selection is summarized. Every selected value is kept: only the display changes. Removing a chip that stands for several values removes them all.
+Contenu du cadre à la place des étiquettes. Garder l'ordre reçu : une étiquette est retirée d'après son rang.	Content of the frame in place of the chips. Keep the order received: a chip is removed by its position.
+Précède le libellé de celui de ses ancêtres.	Puts the labels of its ancestors before its own.
+Segments du chemin au-delà desquels il est raccourci, l'élément compris.	Number of path segments, the item included, above which the path is shortened.
+Remplace le retrait d'après le rang, au clic comme avec Retour arrière et Suppr.	Replaces removal by position, on click as with Backspace and Delete.
+Élément près duquel s'ouvrir, à la place du bouton. Nécessaire avec [`super::CascaderChips`].	Element to open next to, instead of the button. Required with [`super::CascaderChips`].
+À donner par la page : une ligne qui lirait toute la requête serait recalculée à chaque changement.	Given by the page: a row reading the whole query would be recomputed on every change.
+Élément qui ouvre le menu. Par défaut, un bouton nu.	Element that opens the menu. A bare button by default.
+Classes du panneau.	Classes of the panel.
+Contenu de l'élément, en général le nom de la condition.	Content of the element, usually the name of the condition.
+Élément qui ouvre l'éditeur, et son contenu.	Element that opens the editor, with its content.
+Élément rendu à la place du bouton.	Element rendered in place of the button.
+Le titre s'affiche à côté de la barre : elle reste vide.	The title is shown beside the bar, which stays empty.
+Titre de la ligne, annoncé par les lecteurs d'écran. Par défaut, celui de la ligne de l'évènement.	Title of the row, announced by screen readers. Defaults to the title of the event's row.
+Contenu de la barre, à la place du titre et des horaires.	Content of the bar, in place of the title and times.
+Déplacement des éléments, à la souris et au clavier.	Moving items, with the mouse and the keyboard.

@@ -8,7 +8,7 @@ use crate::behavior::{Controlled, ElementSlot, VISUALLY_HIDDEN, VISUALLY_HIDDEN_
 use crate::forward::forward_attrs;
 use crate::icons::{Icon, lucide};
 use crate::overlay::combobox::{
-    Combobox as State, ComboboxOptions, Field, Frame, chip, chips, clear, content, input, item, trigger,
+    ChipRemoval, Combobox as State, ComboboxOptions, Field, Frame, chip, chips, clear, content, input, item, trigger,
 };
 use crate::overlay::dom::announce;
 use crate::overlay::parts::{Place, fixed, merged};
@@ -562,7 +562,8 @@ pub fn ComboboxChip(
         "cn-combobox-chip has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50",
         class,
     );
-    let (chip, render) = chip(expect_context::<State>(), As::div().slot("combobox-chip").class(class));
+    let (chip, render) =
+        chip(expect_context::<State>(), As::div().slot("combobox-chip").class(class), ChipRemoval::default());
     let inner = move || {
         let remove = show_remove.then(|| {
             let look = button_as(ButtonVariant::Ghost, ButtonSize::IconXs)

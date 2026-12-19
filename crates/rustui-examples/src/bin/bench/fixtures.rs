@@ -1,6 +1,8 @@
 //! Pendants des cas de `tools/parity/fixtures`, pour des usages qu'aucun exemple d'origine ne couvre.
 use leptos::prelude::*;
+use rustui::date::{TimeZone, Wall};
 use rustui::*;
+use std::collections::HashMap;
 
 type Case = (&'static str, fn() -> AnyView);
 
@@ -10,6 +12,13 @@ pub static FIXTURES: &[Case] = &[
     ("x-drawer-1", drawer_1),
     ("x-drawer-2", drawer_2),
     ("x-drawer-3", drawer_3),
+    ("x-cascader-1", cascader_1),
+    ("x-cascader-2", || cascader_cascade(CascaderCheckedStrategy::Parent, false)),
+    ("x-cascader-3", || cascader_cascade(CascaderCheckedStrategy::Child, true)),
+    ("x-tree-1", || movable_tree(true)),
+    ("x-tree-2", || movable_tree(false)),
+    ("x-gantt-1", gantt_1),
+    ("x-filters-1", filters_1),
 ];
 
 fn navigation_menu_1() -> AnyView {
@@ -178,6 +187,290 @@ fn drawer_3() -> AnyView {
                     </DrawerHeader>
                 </DrawerContent>
             </Drawer>
+        </div>
+    }
+    .into_any()
+}
+
+fn cascader_nodes() -> Vec<CascaderNode> {
+    vec![
+        CascaderNode::new("name", "Name"),
+        CascaderNode::new("address", "Address")
+            .children([CascaderNode::new("address.city", "City"), CascaderNode::new("address.country", "Country")]),
+        CascaderNode::new("billing", "Billing")
+            .children([CascaderNode::new("billing.zip", "Postcode"), CascaderNode::new("billing.country", "Country")]),
+    ]
+}
+
+fn cascader_1() -> AnyView {
+    let anchor = use_cascader_anchor();
+    view! {
+        <div class="mx-auto w-full max-w-sm p-4">
+            <Cascader
+                items=cascader_nodes()
+                multiple=true
+                default_values=["address.country", "name", "billing.country", "billing.zip"]
+            >
+                <CascaderChips anchor=anchor placeholder="Select attributes" />
+                <CascaderContent anchor=anchor>
+                    <CascaderPanel>
+                        <CascaderNav>
+                            <CascaderBreadcrumb />
+                            <CascaderInput />
+                        </CascaderNav>
+                        <CascaderEmpty />
+                        <CascaderList>
+                            <CascaderItems />
+                        </CascaderList>
+                        <CascaderStatus />
+                    </CascaderPanel>
+                </CascaderContent>
+            </Cascader>
+        </div>
+    }
+    .into_any()
+}
+
+fn cascader_cascade(strategy: CascaderCheckedStrategy, invalid: bool) -> AnyView {
+    let anchor = use_cascader_anchor();
+    view! {
+        <div class="mx-auto w-full max-w-sm p-4">
+            <Cascader
+                items=cascader_nodes()
+                multiple=true
+                cascade=true
+                invalid=invalid
+                mode=CascaderMode::Tree
+                selectable=CascaderSelectable::Any
+                default_expanded=vec!["address".to_string(), "billing".to_string()]
+                default_values=["address", "address.city", "address.country", "billing.zip"]
+            >
+                <CascaderChips anchor=anchor placeholder="Select attributes" strategy=strategy />
+                <CascaderContent anchor=anchor>
+                    <CascaderPanel>
+                        <CascaderNav>
+                            <CascaderInput show_back=false />
+                        </CascaderNav>
+                        <CascaderEmpty />
+                        <CascaderList>
+                            <CascaderItems />
+                        </CascaderList>
+                        <CascaderStatus />
+                    </CascaderPanel>
+                </CascaderContent>
+            </Cascader>
+        </div>
+    }
+    .into_any()
+}
+
+/// Nom d'un élément, d'après son identifiant.
+fn tree_name(id: &str) -> &'static str {
+    match id {
+        "sales" => "Sales",
+        "leads" => "Leads",
+        "accounts" => "Accounts",
+        "acme" => "Acme",
+        "globex" => "Globex",
+        "support" => "Support",
+        "open" => "Open tickets",
+        "closed" => "Closed tickets",
+        "archive" => "Archive",
+        "notes" => "Notes",
+        _ => "Root",
+    }
+}
+
+/// `full` : on choisit aussi une place entre deux éléments, et on sélectionne.
+fn movable_tree(full: bool) -> AnyView {
+    let own = |ids: &[&str]| ids.iter().map(ToString::to_string).collect::<Vec<_>>();
+    let children = RwSignal::new(HashMap::from([
+        ("root".to_string(), own(&["sales", "support", "archive", "notes"])),
+        ("sales".to_string(), own(&["leads", "accounts"])),
+        ("accounts".to_string(), own(&["acme", "globex"])),
+        ("support".to_string(), own(&["open", "closed"])),
+        ("archive".to_string(), vec![]),
+    ]));
+    let drag = TreeDrag::changing_children(move |id, next| children.update(|children| _ = children.insert(id, next)));
+    let options = TreeOptions::new(
+        "root",
+        |id| id.to_string(),
+        |id| tree_name(id).to_string(),
+        move |id: &String| children.with(|children| children.get(id).cloned().unwrap_or_default()),
+    );
+    let tree = use_tree(TreeOptions {
+        is_item_folder: std::sync::Arc::new(move |id| children.with(|children| children.contains_key(id))),
+        expanded_items: own(&["sales", "accounts"]),
+        selectable: full,
+        drag: Some(if full { drag } else { drag.only_into_items() }),
+        ..options
+    });
+    view! {
+        <div class="mx-auto w-80 p-4">
+            <Tree tree=tree>
+                <For each=move || tree.items() key=|item| item.id() let:item>
+                    <TreeItem item=item>
+                        <TreeItemLabel />
+                    </TreeItem>
+                </For>
+                <TreeDragLine />
+            </Tree>
+        </div>
+    }
+    .into_any()
+}
+
+fn december(day: u32, hour: i64) -> Moment {
+    TimeZone::LOCAL.moment(Wall::new(Date::new(2026, 12, day).expect("jour valide"), hour, 0))
+}
+
+#[component]
+fn GanttBarText() -> impl IntoView {
+    let bar = use_gantt_bar();
+    let title = move || bar.segment.with(|one| one.occurrence.event.title.to_uppercase());
+    view! { <span class="truncate">{title} {move || if bar.is_selected.get() { " *" } else { "" }}</span> }
+}
+
+#[component]
+fn GanttBars() -> impl IntoView {
+    let gantt = use_gantt();
+    let range = MomentRange::new(december(13, 0), december(20, 0));
+    let bars = move || {
+        let mut bars = untrack(|| gantt.occurrences());
+        bars.sort_by(|a, b| a.event.id.cmp(&b.event.id));
+        let segment = |index: usize| Signal::stored(GanttSegment::new(bars[index].clone(), range));
+        let link = As::a().attr("href", "#review");
+        view! {
+            <GanttBar segment=segment(0) class="h-8" />
+            <GanttBar segment=segment(1) class="h-8" />
+            <GanttBar segment=segment(2) class="h-8" />
+            <GanttBar segment=segment(3) class="h-8" />
+            <GanttBar segment=segment(0) label_outside=true row_title="Plan" />
+            <GanttBar segment=segment(3) class="h-8">
+                <GanttBarText />
+            </GanttBar>
+            <GanttBar segment=segment(1) render=link class="h-8" />
+        }
+    };
+    view! { <div class="flex w-80 flex-col gap-2 p-4">{bars}</div> }
+}
+
+fn gantt_1() -> AnyView {
+    let bar = |id: &str, title: &str, from: Moment, to: Moment, row: &str| ScheduleEvent {
+        resource_id: Some(row.to_string()),
+        ..ScheduleEvent::new(id, title, from, to)
+    };
+    let events = vec![
+        ScheduleEvent {
+            all_day: true,
+            progress: Some(40.0),
+            color: Some("var(--color-blue-500)".to_string()),
+            ..bar("a", "Brief", december(14, 0), december(17, 0), "plan")
+        },
+        bar("b", "Review", december(16, 9), december(16, 11), "plan"),
+        bar("c", "Launch", december(18, 0), december(18, 0), "ship"),
+        ScheduleEvent {
+            all_day: true,
+            progress: Some(100.0),
+            color: Some("var(--color-rose-500)".to_string()),
+            ..bar("d", "Build", december(1, 0), december(30, 0), "ship")
+        },
+    ];
+    let rows = vec![GanttResource::new("plan", "Planning"), GanttResource::new("ship", "Shipping")];
+    let interactions = ScheduleInteractions { drag: true, resize: true, select_slot: false };
+    view! {
+        <Gantt
+            events=events
+            resources=rows
+            default_date=december(16, 0)
+            default_scale=GanttScale::Week
+            interactions=interactions
+        >
+            <GanttBars />
+        </Gantt>
+    }
+    .into_any()
+}
+
+#[component]
+fn FilterRows() -> impl IntoView {
+    let filters = use_filters();
+    let ids = Memo::new(move |_| filters.query().flat_rules().iter().map(|rule| rule.id.clone()).collect::<Vec<_>>());
+    let rule = move |id: String| {
+        let kept = Memo::new(move |before: Option<&FilterRule>| {
+            let query = filters.query();
+            query.find_rule(&id).or(before).expect("regle posee").clone()
+        });
+        Signal::derive(move || kept.get())
+    };
+    let place = move |id: String| {
+        Signal::derive(move || {
+            let query = filters.query();
+            let index = ids.read().iter().position(|other| *other == id).unwrap_or_default();
+            FilterRowPosition { index, parent_id: query.id, combinator: query.combinator, depth: 1 }
+        })
+    };
+    let surfaces = move |id: String| {
+        let rule = rule(id);
+        let label = move || match rule.with(|rule| rule.path[0].clone()).as_str() {
+            "title" => "Title",
+            "status" => "Status",
+            _ => "Points",
+        };
+        let operator = move || rule.with(|rule| rule.operator.clone());
+        let value = move || match rule.with(|rule| rule.value.to_string()) {
+            value if value.is_empty() => "Value".to_string(),
+            value => value,
+        };
+        let trigger = FilterTrigger::new(|| button_as(ButtonVariant::Ghost, ButtonSize::Default), value);
+        view! {
+            <div class="flex items-center gap-2">
+                <span>{label}</span>
+                <FilterOperatorPopover
+                    rule=rule
+                    class="min-w-60"
+                    render=button_as(ButtonVariant::Secondary, ButtonSize::Default)
+                >
+                    {operator}
+                </FilterOperatorPopover>
+                <FilterValuePopover rule=rule class="p-2" trigger=trigger />
+            </div>
+        }
+    };
+    view! {
+        <div class="flex w-full flex-col gap-3">
+            <For each=move || ids.get() key=|id| id.clone() let(id)>
+                <FilterAdvancedRow rule=rule(id.clone()) position=place(id) />
+            </For>
+            <For each=move || ids.get() key=|id| id.clone() children=surfaces />
+        </div>
+    }
+}
+
+fn filters_1() -> AnyView {
+    let options = [("todo", "To do"), ("done", "Done"), ("late", "Late")];
+    let fields = vec![
+        FilterField::new("title", "Title").value_type(FilterValueType::Text),
+        FilterField::new("status", "Status")
+            .value_type(FilterValueType::Select)
+            .options(options.map(|(value, label)| FilterOption::new(value, label))),
+        FilterField::new("points", "Points").value_type(FilterValueType::Number),
+    ];
+    let query = RwSignal::new(FilterQuery::new([
+        FilterRule::new("r1", ["title"], "contains").value("Nova"),
+        FilterRule::new("r2", ["status"], "is").value("todo"),
+        FilterRule::new("r3", ["points"], "empty"),
+    ]));
+    view! {
+        <div class="w-full max-w-3xl p-4">
+            <Filters
+                fields=fields
+                query=query
+                on_query_change=move |change: FilterChange| query.set(change.query)
+                reorderable=true
+            >
+                <FilterRows />
+            </Filters>
         </div>
     }
     .into_any()

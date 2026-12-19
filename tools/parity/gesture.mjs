@@ -82,7 +82,7 @@ function bench(tools, clocks) {
 // Base UI 1.5.0 laisse `aria-expanded=false` sur le bouton d'un menu ouvert ; le portage annonce l'etat reel.
 // dnd-kit laisse sur les elements tries la transition de son dernier rendu, sans deplacement a animer : elle est sans effet.
 // Les regles de filtre ajoutees portent un identifiant genere, different des deux cotes.
-const expanded = (lines) => lines.filter((l) => !/\[(?:sortable-item|kanban-item|kanban-column)\](?::\d+)? style=transition: transform (?:200ms|linear)$/.test(l)).map((l) => l.replace(/data-value=\d{13}-0\.\d+$/, "data-value=#").replace(/(?:_r_\w+_|reui)-?(f\d+)\b/g, "$1")).map((l) => {
+const expanded = (lines) => lines.filter((l) => !/\[(?:sortable-item|kanban-item|kanban-column)\](?::\d+)? style=transition: transform (?:200ms|linear)$/.test(l)).map((l) => l.replace(/data-value=\d{13}-0\.\d+$/, "data-value=#").replace(/(?:_r_\w+_|rustui)-?(f\d+)\b/g, "$1")).map((l) => {
   const at = l.match(/^(.*\[(?:(?:dropdown-menu|menubar|color-picker-format)-trigger|event-calendar-view-switcher)\](?::\d+)?) aria-expanded=false$/)?.[1];
   return at && lines.includes(`${at} data-popup-open=`) ? `${at} aria-expanded=true` : l;
 });
@@ -148,7 +148,7 @@ const cache = join(OUT, "gesture-react");
 mkdirSync(cache, { recursive: true });
 rmSync(join(OUT, "gesture"), { recursive: true, force: true }); mkdirSync(join(OUT, "gesture"), { recursive: true });
 const bad = {}, thrown = {}; let same = 0, total = 0, shots = 0, sameShots = 0, count = 0;
-for (const scene of SCENES) for (const id of Object.keys(html).filter((id) => scene.on(id, html[id]) && filter.test(`${scene.name} ${id}`))) {
+for (const scene of SCENES) for (const id of [...Object.keys(html).filter((id) => scene.on(id, html[id])), ...(scene.fixtures ?? [])].filter((id) => filter.test(`${scene.name} ${id}`))) {
   const name = `${scene.name} ${id}`, file = join(cache, `${name.replace(/\W+/g, "-")}.json`), version = String(scene.play) + String(play).replace(EXTRAS, "");
   count++;
   let react = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;

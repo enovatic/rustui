@@ -8,7 +8,7 @@ use super::dnd::RowDrag;
 use super::labels::FilterLabels;
 use super::last_known;
 use super::operators::arity_of;
-use super::surfaces::{OperatorPopover, TriggerView, ValuePopover, auto_opens};
+use super::surfaces::{OperatorSurface, TriggerView, ValueSurface, auto_opens};
 use super::types::*;
 use crate::behavior::ElementSlot;
 use crate::components::{
@@ -91,8 +91,11 @@ pub(super) struct Position {
 impl Position {
     /// Déplacer l'élément peut changer quelque chose : l'unique enfant de la racine n'a nulle part où aller.
     fn movable(self, filters: FiltersHandle) -> Memo<bool> {
+        // Hors du panneau, rien ne suit le déplacement.
+        let in_panel = use_context::<PanelContext>().is_some();
         Memo::new(move |_| {
-            filters.reorderable.get()
+            in_panel
+                && filters.reorderable.get()
                 && filters
                     .query
                     .with(|query| query.rules.len() > 1 || self.parent.with_value(|parent| *parent != query.id))
@@ -139,7 +142,8 @@ impl Cells {
         columns: impl Fn() -> Vec<FilterSegment> + Send + Sync + 'static,
     ) -> Self {
         let (key, node) = (id.to_string(), id.to_string());
-        let issues = expect_context::<PanelContext>().issues;
+        // Hors du panneau, rien n'est signalé.
+        let issues = use_context::<PanelContext>().map(|panel| panel.issues);
         Self {
             filters,
             id: StoredValue::new(id.to_string()),
@@ -152,7 +156,7 @@ impl Cells {
                     _ => None,
                 })
             }),
-            issue: Memo::new(move |_| issues.with(|issues| issues.get(&node).cloned())),
+            issue: Memo::new(move |_| issues.and_then(|issues| issues.with(|issues| issues.get(&node).cloned()))),
         }
     }
 
@@ -275,7 +279,7 @@ fn IssueHint(#[prop(into)] message: Signal<Option<String>>, #[prop(optional)] cl
 #[component]
 fn RowHandle(cells: Cells) -> impl IntoView {
     let filters = use_filters();
-    let drag = expect_context::<PanelContext>().drag;
+    let drag = use_context::<PanelContext>().map(|panel| panel.drag);
     let text = move |pick: fn(&FilterLabels) -> &'static str| {
         Signal::derive(move || Some(pick(&filters.labels.get()).to_string()))
     };
@@ -283,7 +287,11 @@ fn RowHandle(cells: Cells) -> impl IntoView {
         .plain(FilterSegment::Drag)
         .attr("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown")
         .attrs([("aria-label", text(|l| l.reorder)), ("aria-description", text(|l| l.reorder_hint))])
-        .on(ev::pointerdown, move |ev| cells.id.with_value(|id| drag.press(&ev, id)));
+        .on(ev::pointerdown, move |ev| {
+            if let Some(drag) = drag {
+                cells.id.with_value(|id| drag.press(&ev, id));
+            }
+        });
     view! {
         <Button
             variant=ButtonVariant::Ghost
@@ -496,10 +504,10 @@ fn OperatorCell(view: RuleView, cells: Cells) -> impl IntoView {
         .attr("title", view.operator_label)
         .attrs(cells.fault_attrs(FilterIssueColumn::Operator));
     view! {
-        <OperatorPopover view=view trigger=trigger>
+        <OperatorSurface view=view trigger=trigger>
             <span class="truncate">{move || view.operator_label.get()}</span>
             <Icon icon=lucide::CHEVRON_DOWN_ICON />
-        </OperatorPopover>
+        </OperatorSurface>
     }
 }
 
@@ -519,10 +527,10 @@ fn ValueCell(view: RuleView, cells: Cells) -> impl IntoView {
     });
     let fault = Signal::derive(move || cells.fault(FilterIssueColumn::Value));
     view! {
-        <ValuePopover view=view trigger=trigger>
+        <ValueSurface view=view trigger=trigger>
             <span class="min-w-0 flex-1 truncate text-start">{move || view.value_label()}</span>
             <IssueHint message=fault />
-        </ValuePopover>
+        </ValueSurface>
     }
 }
 
@@ -614,6 +622,40 @@ fn RuleRow(view: RuleView, place: Position) -> impl IntoView {
                 </ActionsMenu>
             </div>
         </div>
+    }
+}
+
+/// Place d'une règle dans la requête, pour un [`FilterAdvancedRow`].
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FilterRowPosition {
+    /// Rang de la règle dans son groupe, à partir de 0.
+    pub index: usize,
+    /// Groupe qui la contient. À la racine, l'identifiant de la requête.
+    pub parent_id: String,
+    pub combinator: FilterCombinator,
+    /// 1 à la racine, 2 dans un premier groupe, et ainsi de suite.
+    pub depth: usize,
+}
+
+/// Une règle du constructeur avancé, en ligne : son champ, sa condition, sa valeur et son menu.
+/// [`FiltersAdvancedPanel`](super::FiltersAdvancedPanel) les pose lui-même ; ce composant sert à composer une autre
+/// présentation, dans un [`Filters`](super::Filters). Il reste vide si le champ de la règle n'existe pas.
+#[component]
+pub fn FilterAdvancedRow(
+    #[prop(into)] rule: Signal<FilterRule>,
+    /// À donner par la page : une ligne qui lirait toute la requête serait recalculée à chaque changement.
+    #[prop(into)]
+    position: Signal<FilterRowPosition>,
+) -> impl IntoView {
+    let view = RuleView::new(use_filters(), Memo::new(move |_| rule.get()));
+    let known = Memo::new(move |_| view.field.with(Option::is_some));
+    let index = Memo::new(move |_| position.with(|position| position.index));
+    let combinator = Memo::new(move |_| position.with(|position| position.combinator));
+    let fixed = Memo::new(move |_| position.with(|position| (position.parent_id.clone(), position.depth)));
+    move || {
+        let (parent, depth) = fixed.get();
+        let place = Position { index, parent: StoredValue::new(parent), combinator, depth };
+        known.get().then(|| view! { <RuleRow view=view place=place /> })
     }
 }
 

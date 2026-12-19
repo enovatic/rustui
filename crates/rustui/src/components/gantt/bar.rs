@@ -2,10 +2,11 @@
 
 use super::gesture::Kind;
 use super::labels::GanttBarDescription;
-use super::model::{GanttSegment, GanttVariance, baseline_of};
+use super::model::{GanttResource, GanttSegment, GanttVariance, baseline_of};
 use super::nav::truthy;
 use super::store::{Board, GanttBarState};
 use crate::components::context_menu::context_menu_content;
+use crate::components::event_calendar::EVENT_CALENDAR_COLORS;
 use crate::components::tooltip::{TooltipArea, tooltip_area};
 use crate::components::{ContextMenu, ContextMenuTrigger, Tooltip, TooltipContent, TooltipProvider};
 use crate::icons::{Icon, lucide};
@@ -13,10 +14,14 @@ use crate::overlay::Side;
 use crate::overlay::parts::fixed;
 use crate::schedule::{Occurrence, UpdateSource};
 use crate::{As, cn};
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::web_sys::{MouseEvent, PointerEvent};
 use std::sync::Arc;
+
+/// Couleurs proposées pour les barres, lisibles en clair et en sombre : leur nom et leur valeur.
+pub const GANTT_COLORS: [(&str, &str); 10] = EVENT_CALENDAR_COLORS;
 
 /// Geste en cours, tel que les attributs `data-*` le nomment.
 pub(super) const fn gesture_name(source: UpdateSource) -> &'static str {
@@ -36,13 +41,31 @@ fn progress_of(one: &Occurrence) -> Option<i64> {
     one.event.progress.map(|progress| (progress + 0.5).floor().clamp(0.0, 100.0) as i64)
 }
 
-/// Barre d'un segment. `label_outside` : son titre s'affiche à côté d'elle, pas dedans.
-pub(super) fn bar(
-    board: Board,
-    segment: Signal<GanttSegment>,
+/// Barre à laquelle appartient l'appelant : à lire depuis le contenu d'un [`GanttBar`] ou de `render_event`.
+pub fn use_gantt_bar() -> GanttBarState {
+    expect_context::<GanttBarState>()
+}
+
+/// Barre d'un évènement : sélection, clics, déplacement, infobulle et menu contextuel. [`GanttView`](super::GanttView)
+/// les pose lui-même ; ce composant sert à composer une autre vue, dans un [`Gantt`](super::Gantt).
+#[component]
+pub fn GanttBar(
+    #[prop(into, optional)] class: MaybeProp<String>,
+    /// Élément rendu à la place du bouton.
+    #[prop(into, optional)]
+    render: Option<As>,
+    #[prop(into)] segment: Signal<GanttSegment>,
+    /// Le titre s'affiche à côté de la barre : elle reste vide.
+    #[prop(into, optional)]
     label_outside: Signal<bool>,
-    row_title: Signal<String>,
-) -> AnyView {
+    /// Titre de la ligne, annoncé par les lecteurs d'écran. Par défaut, celui de la ligne de l'évènement.
+    #[prop(into, optional)]
+    row_title: MaybeProp<String>,
+    /// Contenu de la barre, à la place du titre et des horaires.
+    #[prop(optional)]
+    children: Option<ChildrenFn>,
+) -> impl IntoView {
+    let board = expect_context::<Board>();
     let occurrence = Memo::new(move |_| segment.with(|segment| segment.occurrence.clone()));
     let is_selected = Memo::new(move |_| {
         let selection = board.selection.get();
@@ -67,6 +90,10 @@ pub(super) fn bar(
     let continues = Memo::new(move |_| segment.with(|one| (one.continues_before, one.continues_after)));
     let can_resize = Memo::new(move |_| occurrence.with(|one| board.can_resize(one)));
 
+    let row_of_event = move || {
+        let id = occurrence.with(|one| one.event.resource_id.clone())?;
+        board.rules.resources.with(|rows| GanttResource::find(rows, &id).map(|row| row.title.clone()))
+    };
     let name = move || {
         let labels = board.rules.labels.get();
         let (before, after) = continues.get();
@@ -74,7 +101,7 @@ pub(super) fn bar(
             title: title.get(),
             time: time.get(),
             milestone: milestone.get().then_some(labels.milestone),
-            row: Some(row_title.get()),
+            row: row_title.get().or_else(row_of_event),
             progress: progress.get().map(labels.progress),
             planned: planned.get(),
             continues: before || after,
@@ -102,7 +129,7 @@ pub(super) fn bar(
             if before { "rounded-s-none" } else { "" },
             if after { "rounded-e-none" } else { "" },
             board.look.event_class.get().unwrap_or_default(),
-            "h-full"
+            class.get().unwrap_or_default()
         )
     };
     let color = move || {
@@ -110,7 +137,8 @@ pub(super) fn bar(
         Some(format!("--gantt-event-color:{color}"))
     };
 
-    let render = As::button()
+    let render = render
+        .unwrap_or_else(As::button)
         .slot("gantt-bar")
         .class(Signal::derive(class))
         .attrs([
@@ -155,7 +183,7 @@ pub(super) fn bar(
             }
         });
 
-    let is_custom = board.render.event.is_some();
+    let is_custom = children.is_some() || board.render.event.is_some();
     let default_content = move || {
         (!label_outside.get() && !milestone.get()).then(|| {
             view! {
@@ -184,9 +212,10 @@ pub(super) fn bar(
         is_dragging: Signal::derive(move || gesture.get().is_some()),
         is_selected: is_selected.into(),
     };
-    let content = move || match board.render.event {
-        Some(render) => render.run(state),
-        None => default_content.into_any(),
+    let content = move || match (&children, board.render.event) {
+        (Some(children), _) => children(),
+        (None, Some(render)) => render.run(state),
+        (None, None) => default_content.into_any(),
     };
     let diamond = move || {
         (milestone.get() && !is_custom).then(|| {
@@ -249,7 +278,7 @@ pub(super) fn bar(
             </Tooltip>
         }
     };
-    match board.render.event_menu {
+    let bar = move || match board.render.event_menu {
         Some(menu) => {
             let children: ChildrenFn = Arc::new(move || (move || menu.run(occurrence.get())).into_any());
             // Lu dans le contexte du menu, que `ContextMenu` installe.
@@ -266,7 +295,8 @@ pub(super) fn bar(
             <TooltipProvider delay=500.0 close_delay=0.0 timeout=300.0>{tooltip(false)}</TooltipProvider>
         }
         .into_any(),
-    }
+    };
+    view! { <Provider value=state>{bar()}</Provider> }
 }
 
 /// Poignée qui change le début ou la fin.

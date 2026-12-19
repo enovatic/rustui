@@ -1339,7 +1339,7 @@ function examples() {
           continue;
         }
         const r = e.message.split(":")[0]; (reasons[r] ??= []).push(id);
-        missing.push({ ...info(id), reason: e.message.slice(0, 120) });
+        missing.push({ ...info(id), reason: e.message.slice(0, 120).replace(/^composant /, "it uses a component without a Rust version, ") });
       }
     }
     if (!fns.length) continue;

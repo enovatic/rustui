@@ -228,6 +228,23 @@ pub struct GanttSegment {
     pub(super) to: i64,
 }
 
+impl GanttSegment {
+    /// Partie d'une occurrence visible dans `range`, sur la première piste. [`GanttView`](super::GanttView) calcule les
+    /// siennes ; celle-ci sert à une vue faite de [`GanttBar`](super::GanttBar).
+    pub fn new(occurrence: Occurrence, range: MomentRange) -> Self {
+        let (start, end) = (occurrence.start, occurrence.end);
+        let at = |moment: Moment| (moment - range.start).clamp(0, range.length());
+        Self {
+            continues_before: start < range.start,
+            continues_after: end > range.end,
+            lane: 0,
+            from: at(start),
+            to: at(end),
+            occurrence,
+        }
+    }
+}
+
 /// Fin réelle comparée à la fin prévue.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GanttVariance {

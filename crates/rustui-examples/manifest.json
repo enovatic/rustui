@@ -23156,7 +23156,7 @@
    "description": "Social login buttons with Remix Icons",
    "best_for": "A wrapping row of 6 outline icon only brand marks, Google through Instagram, from Remix Icon",
    "wide": false,
-   "reason": "composant RiGoogleFill"
+   "reason": "it uses a component without a Rust version, RiGoogleFill"
   },
   {
    "id": "c-button-59",
@@ -23165,7 +23165,7 @@
    "description": "Social login buttons with Remix icons",
    "best_for": "A stacked column of 4 outline sign in choices, each a brand colored logo, a muted Login with prefix and a provider name",
    "wide": false,
-   "reason": "composant RiGoogleFill"
+   "reason": "it uses a component without a Rust version, RiGoogleFill"
   },
   {
    "id": "c-button-60",
@@ -23174,7 +23174,7 @@
    "description": "Social icon-only buttons with Remix icons",
    "best_for": "A row of 4 equal width icon only provider marks in brand colors, each named by its aria-label",
    "wide": false,
-   "reason": "composant RiGoogleFill"
+   "reason": "it uses a component without a Rust version, RiGoogleFill"
   }
  ]
 }

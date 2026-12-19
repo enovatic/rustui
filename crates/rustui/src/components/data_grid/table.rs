@@ -42,7 +42,7 @@ pub fn DataGridTable(
     render_header: bool,
 ) -> impl IntoView {
     let grid = use_data_grid();
-    let footer = footer_content.map(|content| foot(grid, content));
+    let footer = footer_content.map(|content| view! { <DataGridTableFoot>{content.run()}</DataGridTableFoot> });
     view! {
         <Viewport>
             <Base>
@@ -69,7 +69,7 @@ pub(super) fn drag_table(area: DragArea, viewport: Slot, dragging: Dragging, foo
                 <tbody data-slot="data-grid-table-body" class=move || body_class(grid)>
                     <Body dragging=dragging />
                 </tbody>
-                {footer.map(|content| foot(grid, content))}
+                {footer.map(|content| view! { <DataGridTableFoot>{content.run()}</DataGridTableFoot> })}
             </Base>
         </Viewport>
     }
@@ -84,14 +84,17 @@ fn spacer(grid: DataGridContext) -> impl IntoView {
     }
 }
 
-fn foot(grid: DataGridContext, content: ViewFn) -> impl IntoView {
+/// Pied d'un tableau. La prop `footer_content` d'un tableau le pose déjà ; ce composant sert à composer le sien.
+#[component]
+pub fn DataGridTableFoot(children: Children) -> impl IntoView {
+    let grid = use_data_grid();
     let class = move || {
         let footer = grid.classes.with(|classes| classes.footer.clone());
         classes(&[(grid.layout().row_border, "[&>tr:first-child>td]:border-t"), (true, &footer)])
     };
     view! {
         <tfoot data-slot="data-grid-table-foot" class=class>
-            {content.run()}
+            {children()}
         </tfoot>
     }
 }

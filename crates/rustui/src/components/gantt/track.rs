@@ -1,7 +1,7 @@
 //! Axe du temps : son en-tête, son fond, les liens et les barres de chaque ligne.
 
 use super::axis::{Stop, Unit};
-use super::bar::{bar, color_or_primary, gesture_name};
+use super::bar::{GanttBar, color_or_primary, gesture_name};
 use super::gesture::Kind;
 use super::layout::{GanttRow, RowBars, free_lane, link_paths, links};
 use super::model::{GanttBarLabel, GanttLine, GanttScale, GanttScheduleMode, GanttSegment};
@@ -847,7 +847,12 @@ fn segment(track: Track, ghost: Memo<Option<Ghost>>, key: String) -> impl IntoVi
             class="group/gantt-seg pointer-events-auto absolute px-px data-[drag-kind=move]:opacity-0"
             style=style
         >
-            {bar(board, one, Signal::derive(move || label.get() != Label::Inside), title)}
+            <GanttBar
+                class="h-full"
+                segment=one
+                label_outside=Signal::derive(move || label.get() != Label::Inside)
+                row_title=title
+            />
             {move || {
                 let after = match label.get() {
                     Label::Inside => return None,

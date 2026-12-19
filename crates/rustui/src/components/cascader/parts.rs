@@ -2,7 +2,7 @@
 //! D'après `cascader.tsx` et `cascader-nav.tsx` de ReUI (MIT).
 
 use super::tree::{Node, Segment};
-use super::{CascaderCollapse, CascaderMode, CascaderNode, CascaderSearchScope, use_ctx};
+use super::{CascaderAnchor, CascaderCollapse, CascaderMode, CascaderNode, CascaderSearchScope, use_ctx};
 use crate::behavior::ElementSlot;
 use crate::components::ScrollArea;
 use crate::forward::forward_attrs;
@@ -195,6 +195,9 @@ pub fn CascaderContent(
     side_offset: Signal<f64>,
     #[prop(into, default = Align::Start.into())] align: Signal<Align>,
     #[prop(into, default = 0.0.into())] align_offset: Signal<f64>,
+    /// Élément près duquel s'ouvrir, à la place du bouton. Nécessaire avec [`super::CascaderChips`].
+    #[prop(optional)]
+    anchor: Option<CascaderAnchor>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let ctx = use_ctx();
@@ -213,7 +216,7 @@ pub fn CascaderContent(
             .class(class)
             .attrs([("data-menu-target", fixed("")), ("aria-label", fixed(label))])
     };
-    content(ctx.combobox, surface, place, None, Frame::default(), children)
+    content(ctx.combobox, surface, place, anchor.map(|CascaderAnchor(slot)| slot), Frame::default(), children)
 }
 
 /// Éléments qui arrêtent la touche Tab dans le panneau.

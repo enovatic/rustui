@@ -15,6 +15,7 @@ mod travel;
 mod tree;
 mod view;
 
+pub use bar::{GANTT_COLORS, GanttBar, use_gantt_bar};
 pub use labels::{GanttBarDescription, GanttLabels, GanttTitleContext};
 pub use layout::GanttRow;
 pub use model::{

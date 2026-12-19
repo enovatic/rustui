@@ -16,7 +16,10 @@ mod store;
 
 pub use agenda::EventCalendarAgendaView;
 pub use chip::{EVENT_CALENDAR_COLORS, EVENT_CALENDAR_FADE_TRUNCATE, EventCalendarEvent};
-pub use grid::{EventCalendarResourceView, EventCalendarTimeGrid};
+pub use grid::{
+    EventCalendarDayView, EventCalendarDaysView, EventCalendarResourceView, EventCalendarTimeGrid,
+    EventCalendarWeekView,
+};
 pub use labels::{EventCalendarLabels, EventCalendarTitleContext};
 pub use model::{CalendarView, EventCalendarDay, EventCalendarResource, EventCalendarSegment};
 pub use month::EventCalendarMonthView;

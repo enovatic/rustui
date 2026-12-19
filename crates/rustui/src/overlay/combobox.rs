@@ -1223,16 +1223,26 @@ pub(crate) fn chips(combobox: Combobox, render: As, anchor: Option<Slot>, childr
     render.view(Some(children))
 }
 
+/// Façon de retirer une étiquette. Par défaut, la valeur de même rang quitte la sélection.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct ChipRemoval {
+    /// Remplace tout le geste.
+    pub instead: Option<Callback<()>>,
+    /// Reçoit la valeur de même rang, à retirer soi-même.
+    pub take: Option<Callback<String>>,
+}
+
 #[derive(Clone, Copy)]
 pub(crate) struct Chip {
     combobox: Combobox,
+    removal: ChipRemoval,
     member: crate::behavior::Member,
 }
 
 /// Étiquette d'une valeur choisie.
-pub(crate) fn chip(combobox: Combobox, render: As) -> (Chip, As) {
+pub(crate) fn chip(combobox: Combobox, render: As, removal: ChipRemoval) -> (Chip, As) {
     let slot = ElementSlot::new();
-    let chip = Chip { combobox, member: combobox.chip_list.join(slot, String::new()) };
+    let chip = Chip { combobox, removal, member: combobox.chip_list.join(slot, String::new()) };
     let when = |on: Signal<bool>| Signal::derive(move || on.get().then(|| "true".to_string()));
     let render = render
         .attrs([
@@ -1242,7 +1252,9 @@ pub(crate) fn chip(combobox: Combobox, render: As) -> (Chip, As) {
             ("data-disabled", mark(move || combobox.disabled.get())),
         ])
         .on(ev::keydown, move |ev: KeyboardEvent| {
-            if combobox.enabled() {
+            if let Some(on_remove) = removal.instead.filter(|_| matches!(ev.key().as_str(), "Backspace" | "Delete")) {
+                on_remove.run(());
+            } else if combobox.enabled() {
                 chip.key(&ev);
             }
         })
@@ -1251,6 +1263,14 @@ pub(crate) fn chip(combobox: Combobox, render: As) -> (Chip, As) {
 }
 
 impl Chip {
+    fn discard(self, at: usize) {
+        let value = self.combobox.chosen.get_untracked().get(at).cloned();
+        match self.removal.take.zip(value) {
+            Some((take, value)) => take.run(value),
+            None => self.combobox.remove(at),
+        }
+    }
+
     fn key(self, ev: &KeyboardEvent) {
         let combobox = self.combobox;
         let Some(at) = untrack(|| self.member.index()) else { return };
@@ -1268,7 +1288,7 @@ impl Chip {
                 let count = combobox.chosen.get_untracked().len();
                 stop(ev);
                 combobox.unhighlight();
-                combobox.remove(at);
+                self.discard(at);
                 if at + 1 >= count { count.checked_sub(2) } else { Some(at) }
             }
             "Enter" | " " => {
@@ -1300,7 +1320,7 @@ impl Chip {
 
     /// Bouton qui retire la valeur.
     pub fn remove_button(self, render: As) -> As {
-        let combobox = self.combobox;
+        let Self { combobox, removal, .. } = self;
         let remove = move |ev: &Event| {
             let Some(at) = untrack(|| self.member.index()).filter(|_| combobox.enabled()) else { return false };
             let value = combobox.chosen.get_untracked().get(at).cloned();
@@ -1309,7 +1329,7 @@ impl Chip {
             if rank.is_some() && combobox.list.active.get_untracked() == rank {
                 combobox.list.active.set(None);
             }
-            combobox.remove(at);
+            self.discard(at);
             combobox.focus_input();
             ev.stop_propagation();
             true
@@ -1321,8 +1341,9 @@ impl Chip {
                 ("data-disabled", mark(move || combobox.disabled.get())),
             ])
             .on(ev::mousedown, |ev: MouseEvent| ev.prevent_default())
-            .on(ev::click, move |ev: MouseEvent| {
-                remove(&ev);
+            .on(ev::click, move |ev: MouseEvent| match removal.instead {
+                Some(on_remove) => on_remove.run(()),
+                None => drop(remove(&ev)),
             })
             .on(ev::keydown, move |ev: KeyboardEvent| {
                 if matches!(ev.key().as_str(), "Enter" | " ") && remove(&ev) {
