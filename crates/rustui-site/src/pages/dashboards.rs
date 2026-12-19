@@ -24,8 +24,8 @@ pub fn index() -> AnyView {
             <Heading
                 title=t("Dashboards", "Tableaux de bord")
                 about=t(
-                    "Five screens that work, each in a single Rust file. Copy one, replace its sample data with yours.",
-                    "Cinq écrans qui fonctionnent, chacun dans un seul fichier Rust. Copiez-en un, remplacez ses données d'exemple par les vôtres.",
+                    "Six screens that work, each in a single Rust file. Copy one, replace its sample data with yours.",
+                    "Six écrans qui fonctionnent, chacun dans un seul fichier Rust. Copiez-en un, remplacez ses données d'exemple par les vôtres.",
                 )
             />
             <ul class="flex flex-col gap-20">{SCREENS.iter().map(row).collect_view()}</ul>

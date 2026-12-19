@@ -59,7 +59,7 @@ struct ExampleArgs {
 
 #[derive(Deserialize, schemars::JsonSchema)]
 struct DashboardArgs {
-    /// Name of the dashboard: sales, project, support, operations or treasury. Without it, returns the list.
+    /// Name of the dashboard: sales, clinic, project, support, operations or treasury. Without it, returns the list.
     name: Option<String>,
     /// Language of the texts: en (default) or fr.
     language: Option<String>,
@@ -225,7 +225,7 @@ Compiling with RUSTFLAGS="--cfg erase_components" speeds up development a lot.
     }
 
     #[tool(
-        description = "Complete Rust file of a ready-made dashboard (sales, project planning, support, operations, treasury), in English or French. Without a name, lists them."
+        description = "Complete Rust file of a ready-made dashboard (sales, clinic schedule, project planning, support, operations, treasury), in English or French. Without a name, lists them."
     )]
     fn get_dashboard(&self, Parameters(args): Parameters<DashboardArgs>) -> Result<String, String> {
         let all = &self.registry.dashboards;

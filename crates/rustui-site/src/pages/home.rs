@@ -13,8 +13,8 @@ pub fn home() -> AnyView {
     let count = t("{n} component families", "{n} familles de composants")
         .replace("{n}", &catalog::categories().count().to_string());
     let about = t(
-        "RustUI is a component library for Leptos: five complete screens to copy, {c} and {e} examples with their code. You write Rust, not JavaScript.",
-        "RustUI est une bibliothèque de composants pour Leptos : cinq écrans complets à copier, {c} et {e} exemples avec leur code. Vous écrivez du Rust, pas de JavaScript.",
+        "RustUI is a component library for Leptos: six complete screens to copy, {c} and {e} examples with their code. You write Rust, not JavaScript.",
+        "RustUI est une bibliothèque de composants pour Leptos : six écrans complets à copier, {c} et {e} exemples avec leur code. Vous écrivez du Rust, pas de JavaScript.",
     )
     .replace("{c}", &count)
     .replace("{e}", &number(super::REGISTRY.examples.len()));

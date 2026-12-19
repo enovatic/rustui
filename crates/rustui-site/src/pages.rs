@@ -385,8 +385,8 @@ fn pages_in(lang: Lang) -> Vec<Page> {
             t("RustUI: dashboards and components for Leptos", "RustUI : tableaux de bord et composants pour Leptos")
                 .to_string(),
             t(
-                "Five complete dashboards and every MIT component of ReUI and shadcn/ui, in Rust for Leptos, with their code.",
-                "Cinq tableaux de bord complets et les composants MIT de ReUI et shadcn/ui, en Rust pour Leptos, avec leur code.",
+                "Six complete dashboards and every MIT component of ReUI and shadcn/ui, in Rust for Leptos, with their code.",
+                "Six tableaux de bord complets et les composants MIT de ReUI et shadcn/ui, en Rust pour Leptos, avec leur code.",
             ),
             Wide,
             Box::new(home::home),
@@ -395,8 +395,8 @@ fn pages_in(lang: Lang) -> Vec<Page> {
             Route::Dashboards,
             t("Dashboards", "Tableaux de bord"),
             t(
-                "Five working screens, each in a single Rust file.",
-                "Cinq écrans qui fonctionnent, chacun dans un seul fichier Rust.",
+                "Six working screens, each in a single Rust file.",
+                "Six écrans qui fonctionnent, chacun dans un seul fichier Rust.",
             ),
             Wide,
             dashboards::index,

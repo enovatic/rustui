@@ -464,3 +464,107 @@ Spending against budget => Dépenses et budget
 MMMM yyyy => =
 Maison Lemaire, cash => Maison Lemaire, trésorerie
 EEEE d MMMM => =
+
+# clinic
+Previous => Précédent
+Next => Suivant
+All day => Journée
+No appointment => Aucun rendez-vous
+View => Vue
+Go to date => Aller à une date
+Already taken => Déjà pris
+Month => Mois
+Week => Semaine
+Day => Jour
+List => Liste
+Practitioners => Praticiens
+EEEE d MMMM => =
+MMMM yyyy => =
+EEE d => =
+HH:mm => =
+EEE d, HH:mm => EEE d, HH:mm
+yyyy-MM-dd => =
+To come => À venir
+Waiting => En attente
+In session => En séance
+Done => Terminé
+Did not come => Absent
+Has arrived => Est arrivé
+Start the session => Commencer la séance
+End the session => Terminer la séance
+Lunch => Pause de midi
+School visits => Visites scolaires
+First assessment => Premier bilan
+Back pain => Mal de dos
+Knee rehabilitation => Rééducation du genou
+Shoulder rehabilitation => Rééducation de l'épaule
+Lymphatic drainage => Drainage lymphatique
+After surgery => Après une opération
+Breathing exercises => Kiné respiratoire
+Today's appointments => Rendez-vous du jour
+Call in {} => Faire entrer {}
+Call in => Faire entrer
+Waiting room => Salle d'attente
+Nobody is waiting. => Personne n'attend.
+Full for two weeks => Complet pour deux semaines
+{patient} is booked: {} => {patient}, rendez-vous fixé : {}
+Book {} => Réserver {}
+Would like to come sooner => Aimeraient venir plus tôt
+Everyone has an appointment. => Tout le monde a un rendez-vous.
+Last prescribed session => Dernière séance prescrite
+Ask for a new prescription before booking the next one. => Demander une nouvelle prescription avant de fixer la suivante.
+{name} (busy) => {name} (occupé)
+{}: appointment cancelled => {} : rendez-vous annulé
+Cancel the appointment => Annuler le rendez-vous
+Back to booked => Remettre en « à venir »
+Session {used} of {prescribed} => Séance {used} sur {prescribed}
+Practitioner => Praticien
+New appointment => Nouveau rendez-vous
+Patient => =
+First and last name => Prénom et nom
+Treatment => Soin
+Time => Heure
+Full => Complet
+Book => Réserver
+{} of {} => {} sur {}
+Whole team => Toute l'équipe
+Practitioner shown => Praticien affiché
+Rivage Physiotherapy => Kinésithérapie Rivage
+Élise Charlier => =
+Élise => =
+Mehdi Saïdi => =
+Mehdi => =
+Nora Janssens => =
+Nora => =
+Tom Verhaegen => =
+Tom => =
+Inès Lambert => =
+Karel De Smet => =
+Oscar Petit => =
+Salma Idrissi => =
+Hugo Marchal => =
+Anneke Bos => =
+Paul Nguyen => =
+Mila Kovac => =
+Dries Aerts => =
+Fatou Diallo => =
+Laurent Gilles => =
+Eva Martens => =
+Yanis Amrani => =
+Martine Dupuis => =
+Jonas Willems => =
+Rosa Ferrari => =
+Simon Leclercq => =
+Brigitte Moens => =
+Claire Dubois => =
+Hanna Peeters => =
+Samira Tahiri => =
+Godelieve Maes => =
+Léon Fontaine => =
+Nina Baert => =
+Adam Rousseau => =
+Juliette Simon => =
+Wim Claeys => =
+Lucie Franssen => =
+Omar Kaddouri => =
+Greta Nys => =

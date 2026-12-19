@@ -7,7 +7,7 @@ The components are ported from the MIT components of [ReUI](https://github.com/k
 | Folder | Content |
 | --- | --- |
 | `crates/rustui` | The library and its eight styles |
-| `crates/rustui-dashboards` | Five dashboards, in English (`en/`) and French (`fr/`, generated) |
+| `crates/rustui-dashboards` | Six dashboards, in English (`en/`) and French (`fr/`, generated) |
 | `crates/rustui-examples` | The examples translated from React |
 | `crates/rustui-mcp` | The MCP server (stdio) |
 | `crates/rustui-site` | The site, built with the library |

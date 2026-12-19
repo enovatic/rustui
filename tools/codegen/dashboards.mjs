@@ -20,7 +20,7 @@ for (const line of readFileSync("tools/codegen/dashboards.fr.txt", "utf8").split
 const CODE = /^(?:[a-z0-9_:\-[\]().,%/#&>*=!$@{}|+~'\\ ]*|[a-z-]+:[^ ]*|\s*|var\(.*|aria-.*)$/;
 const READ = new Set();
 const missing = [];
-const literal = /\/\/[^\n]*|'(?:\\.|[^\\'])'|"((?:\\.|[^"\\])*)"/g;
+const literal = /\/\/[^\n]*|'(?:\\.|[^\\'])'|"((?:\\[^]|[^"\\])*)"/g;
 
 mkdirSync(`${base}/fr`, { recursive: true });
 for (const file of readdirSync(`${base}/en`).filter((f) => f.endsWith(".rs"))) {
@@ -34,7 +34,7 @@ for (const file of readdirSync(`${base}/en`).filter((f) => f.endsWith(".rs"))) {
         READ.add(key);
         return `"${dictionary.get(key)}"`;
       }
-      if (!CODE.test(text)) missing.push(`${name}\t${text}`);
+      if (!CODE.test(text.replace(/\\\n\s*/g, ''))) missing.push(`${name}\t${text}`);
       return whole;
     });
     source = source.replaceAll("locale::EN_US", "locale::FR");

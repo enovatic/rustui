@@ -17,6 +17,7 @@ pub struct Dashboard {
 
 pub static DASHBOARDS: &[Dashboard] = &[
     Dashboard { slug: "sales", en: || en::sales::Sales().into_any(), fr: || fr::sales::Sales().into_any() },
+    Dashboard { slug: "clinic", en: || en::clinic::Clinic().into_any(), fr: || fr::clinic::Clinic().into_any() },
     Dashboard {
         slug: "project",
         en: || en::project::ProjectPlanning().into_any(),
@@ -39,6 +40,7 @@ pub static DASHBOARDS: &[Dashboard] = &[
 #[cfg(feature = "ssr")]
 pub static SOURCES: &[(&str, &str, &str)] = &[
     ("sales", include_str!("en/sales.rs"), include_str!("fr/sales.rs")),
+    ("clinic", include_str!("en/clinic.rs"), include_str!("fr/clinic.rs")),
     ("project", include_str!("en/project.rs"), include_str!("fr/project.rs")),
     ("support", include_str!("en/support.rs"), include_str!("fr/support.rs")),
     ("operations", include_str!("en/operations.rs"), include_str!("fr/operations.rs")),

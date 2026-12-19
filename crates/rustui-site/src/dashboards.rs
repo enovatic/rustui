@@ -55,6 +55,40 @@ pub static SCREENS: &[Screen] = &[
         ],
     },
     Screen {
+        slug: "clinic",
+        name: x("Clinic schedule", "Planning d'un cabinet"),
+        about: x(
+            "A day of appointments, one column per practitioner, with the waiting room and the patients who want to come sooner.",
+            "Une journée de rendez-vous, une colonne par praticien, avec la salle d'attente et les patients qui voudraient venir plus tôt.",
+        ),
+        actions: &[
+            x(
+                "Move an appointment: a slot already taken is refused",
+                "Déplacer un rendez-vous : une place déjà prise est refusée",
+            ),
+            x(
+                "Follow a patient from arrival to the end of the session",
+                "Suivre un patient de son arrivée à la fin de la séance",
+            ),
+            x(
+                "Give the first free slot to someone who is waiting for one",
+                "Donner la première place libre à qui en attend une",
+            ),
+        ],
+        uses: &[
+            "button",
+            "input",
+            "select",
+            "field",
+            "dialog",
+            "sheet",
+            "event-calendar",
+            "alert",
+            "sonner",
+            "progress",
+        ],
+    },
+    Screen {
         slug: "project",
         name: x("Project planning", "Planning de projet"),
         about: x(
@@ -194,7 +228,7 @@ pub fn Uses(screen: &'static Screen) -> impl IntoView {
     }
 }
 
-/// Les cinq écrans, vivants, dans un cadre de la page d'accueil.
+/// Les écrans, vivants, dans un cadre de la page d'accueil.
 #[component]
 pub fn Showcase() -> impl IntoView {
     let chosen = RwSignal::new(SCREENS[0].slug.to_string());

@@ -157,7 +157,7 @@ pub fn EventCalendar(
     /// Accepte, refuse ou corrige de nouveaux horaires.
     #[prop(into, optional)]
     on_event_update: Option<Callback<ProposedUpdate, UpdateDecision>>,
-    /// Valide la place visée pendant le geste.
+    /// Valide la place visée pendant le geste. Ne fait que signaler le refus : `on_event_update` doit aussi refuser.
     #[prop(into, optional)]
     can_drop_event: Option<Callback<ProposedUpdate, bool>>,
     /// Tentative de geste sur un évènement qui ne le permet pas.

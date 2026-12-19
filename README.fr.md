@@ -7,7 +7,7 @@ Les composants sont portés depuis les composants MIT de [ReUI](https://github.c
 | Dossier | Contenu |
 | --- | --- |
 | `crates/rustui` | La bibliothèque et ses huit styles |
-| `crates/rustui-dashboards` | Cinq tableaux de bord, en anglais (`en/`) et en français (`fr/`, généré) |
+| `crates/rustui-dashboards` | Six tableaux de bord, en anglais (`en/`) et en français (`fr/`, généré) |
 | `crates/rustui-examples` | Les exemples traduits depuis React |
 | `crates/rustui-mcp` | Le serveur MCP (stdio) |
 | `crates/rustui-site` | Le site, construit avec la bibliothèque |
