@@ -1,16 +1,18 @@
 //! Lignes du sélecteur, groupes et séparateurs. D'après `cascader-item.tsx` de ReUI (MIT).
 
 use super::tree::{self, Node};
-use super::{CascaderMode, CascaderNode, Ctx, use_ctx};
+use super::{CascaderExpandTrigger, CascaderMode, CascaderNode, Ctx, use_ctx};
 use crate::As;
 use crate::behavior::auto_id;
 use crate::components::Spinner;
 use crate::icons::{Icon, lucide};
 use crate::overlay::combobox::item_at;
+use crate::overlay::dom::Timer;
 use crate::overlay::parts::{fixed, merged};
+use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use leptos::web_sys::{HtmlInputElement, KeyboardEvent, KeyboardEventInit, MouseEvent};
+use leptos::web_sys::{HtmlInputElement, KeyboardEvent, KeyboardEventInit, MouseEvent, PointerEvent};
 use std::sync::Arc;
 
 const ROW_INSET_CLASS: &str = "style-vega:[--cascader-row-inset:8px] style-nova:[--cascader-row-inset:6px] style-maia:[--cascader-row-inset:12px] style-lyra:[--cascader-row-inset:8px] style-mira:[--cascader-row-inset:8px] style-luma:[--cascader-row-inset:12px] style-rhea:[--cascader-row-inset:8px] style-sera:[--cascader-row-inset:12px]";
@@ -491,6 +493,17 @@ pub fn CascaderItem(
         .into_any();
     }
     let render_as = render_as.attrs([("data-open", Signal::derive(move || open.get().then(|| "true".to_string())))]);
+    let render_as = if ctx.expand_trigger == CascaderExpandTrigger::Hover && mode == CascaderMode::Columns {
+        let rest = Timer::new();
+        let open = move |_: PointerEvent| {
+            if branch.get_untracked() && !disabled.get_untracked() {
+                rest.start(HOVER_EXPAND_DELAY, move || shared.with_value(|node| ctx.navigate(node)));
+            }
+        };
+        render_as.on(ev::pointerenter, open).on(ev::pointerleave, move |_| rest.clear())
+    } else {
+        render_as
+    };
     let row = item_at(ctx.combobox, render_as, value.clone(), disabled, index);
     row.view(Box::new(body)).into_any()
 }
@@ -522,6 +535,9 @@ fn item_path(ctx: Ctx, node: &Node) -> Option<AnyView> {
         .into_any(),
     )
 }
+
+/// Repos du pointeur sur une branche avant de l'ouvrir.
+const HOVER_EXPAND_DELAY: f64 = 150.0;
 
 /// Ligne « charger la suite » d'un niveau.
 fn more_row(

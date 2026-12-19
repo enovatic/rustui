@@ -817,3 +817,14 @@ Le titre s'affiche à côté de la barre : elle reste vide.	The title is shown b
 Titre de la ligne, annoncé par les lecteurs d'écran. Par défaut, celui de la ligne de l'évènement.	Title of the row, announced by screen readers. Defaults to the title of the event's row.
 Contenu de la barre, à la place du titre et des horaires.	Content of the bar, in place of the title and times.
 Déplacement des éléments, à la souris et au clavier.	Moving items, with the mouse and the keyboard.
+En colonnes, geste qui ouvre une branche de la colonne parcourue.	In columns, the gesture that opens a branch of the active column.
+Charge les enfants d'une branche dès que la surbrillance s'y arrête.	Loads the children of a branch as soon as the highlight rests on it.
+Cherche à distance le texte tapé, à la place des éléments chargés. Sans effet en arbre.	Searches remotely for the typed text instead of the loaded items. No effect in tree mode.
+Attente après la dernière frappe avant d'appeler `on_search`, en millisecondes.	Wait after the last keystroke before calling `on_search`, in milliseconds.
+Retrouve le chemin d'une valeur choisie qui n'est pas encore chargée, même liste fermée.	Finds the path of a selected value that is not loaded yet, even while the list is closed.
+Identifie la source des données : quand elle change, tout ce qui a été chargé est oublié.	Identifies the data source: when it changes, everything loaded so far is discarded.
+Identifiant du formulaire, quand le sélecteur est posé en dehors.	Id of the form, when the picker sits outside it.
+Remplace les libellés de la liste, tirés sinon de ceux du filtre.	Replaces the labels of the list, otherwise taken from those of the filter.
+Actions sous la liste, par exemple « Créer un champ ».	Actions below the list, such as "Create a field".
+Intervalle entre deux mises à jour du présent.	Interval between two updates of the current time.
+Remplace certaines vues ; `None` garde celle de la bibliothèque.	Replaces some views; `None` keeps the library's own.

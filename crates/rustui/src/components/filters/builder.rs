@@ -6,8 +6,8 @@ use super::index::{FIELD_PICKER_CLASS, join_path, split_path};
 use super::operators::default_filter_operator;
 use super::types::FilterField;
 use crate::components::{
-    ButtonVariant, Cascader, CascaderBreadcrumb, CascaderEmpty, CascaderInput, CascaderLabels, CascaderList,
-    CascaderNav, CascaderNode, CascaderPanel, CascaderSearchScope, CascaderStatus, CascaderVirtualItems,
+    ButtonVariant, Cascader, CascaderBreadcrumb, CascaderEmpty, CascaderFooter, CascaderInput, CascaderLabels,
+    CascaderList, CascaderNav, CascaderNode, CascaderPanel, CascaderSearchScope, CascaderStatus, CascaderVirtualItems,
     DEFAULT_CASCADER_LABELS, Popover, PopoverContent, PopoverTrigger,
 };
 use crate::icons::{Icon, lucide};
@@ -51,6 +51,12 @@ pub fn FilterFieldPicker(
     /// Hauteur maximale de la liste.
     #[prop(into, default = Signal::stored("260px".to_string()))]
     max_height: Signal<String>,
+    /// Remplace les libellés de la liste, tirés sinon de ceux du filtre.
+    #[prop(optional)]
+    labels: Option<CascaderLabels>,
+    /// Actions sous la liste, par exemple « Créer un champ ».
+    #[prop(optional)]
+    children: Option<Children>,
 ) -> impl IntoView {
     let filters = use_filters();
     let texts = filters.labels.get_untracked();
@@ -58,7 +64,7 @@ pub fn FilterFieldPicker(
         "" => "/",
         separator => separator,
     };
-    let labels = CascaderLabels {
+    let labels = labels.unwrap_or(CascaderLabels {
         back: texts.back,
         empty: texts.empty,
         path_separator: separator,
@@ -69,7 +75,7 @@ pub fn FilterFieldPicker(
         results_announcement: texts.results_announcement,
         actions_label: texts.actions_label,
         ..DEFAULT_CASCADER_LABELS
-    };
+    });
     let select = move |value: String| {
         let path = split_path(&value);
         let Some(field) = filters.index_untracked().field(&path).cloned() else { return };
@@ -101,6 +107,7 @@ pub fn FilterFieldPicker(
                 <CascaderList>
                     <CascaderVirtualItems />
                 </CascaderList>
+                {children.map(|children| view! { <CascaderFooter>{children()}</CascaderFooter> })}
                 <CascaderStatus />
             </CascaderPanel>
         </Cascader>

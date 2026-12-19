@@ -582,7 +582,8 @@ pub(crate) fn input(combobox: Combobox, field: Field, element: ElementSlot, attr
     if inside.get_untracked() != within {
         inside.set(within);
     }
-    if !combobox.free {
+    // Dans la surface d'un Cascader, le texte de départ ou imposé par l'appelant reste affiché.
+    if !combobox.free && !(within && combobox.chooser.is_some()) {
         text.set(if within || combobox.multiple { String::new() } else { combobox.label() });
     }
     let disabled = Signal::derive(move || combobox.disabled.get() || field.disabled.get());
@@ -937,7 +938,7 @@ pub(crate) fn content(
     frame: Frame,
     children: ChildrenFn,
 ) -> impl IntoView {
-    let Combobox { popup, inside, input, list, .. } = combobox;
+    let Combobox { popup, inside, input, .. } = combobox;
     let forwarded = Forwarded::new();
     forwarded.onto(popup.surface);
     forwarded.wrap(portal(popup, frame.portal, move || {
@@ -961,8 +962,7 @@ pub(crate) fn content(
                 if !popup.touch.get_untracked() && (own || in_list) {
                     combobox.focus_input();
                 }
-            })
-            .on(ev::pointermove, move |_: PointerEvent| list.surface_pointer_move());
+            });
         let inner = children();
         let surface = as_surface(popup, position, surface).view(Some(Box::new(move || inner)));
         let blocking = Signal::derive(move || !inside.get() || combobox.modal);
@@ -1073,6 +1073,7 @@ impl Combobox {
                     list.key_down(&ev);
                 }
             })
+            .on(ev::pointermove, move |_: PointerEvent| list.surface_pointer_move())
     }
 }
 

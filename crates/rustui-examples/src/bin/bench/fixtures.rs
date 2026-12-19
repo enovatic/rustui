@@ -3,6 +3,8 @@ use leptos::prelude::*;
 use rustui::date::{TimeZone, Wall};
 use rustui::*;
 use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::Duration;
 
 type Case = (&'static str, fn() -> AnyView);
 
@@ -15,6 +17,8 @@ pub static FIXTURES: &[Case] = &[
     ("x-cascader-1", cascader_1),
     ("x-cascader-2", || cascader_cascade(CascaderCheckedStrategy::Parent, false)),
     ("x-cascader-3", || cascader_cascade(CascaderCheckedStrategy::Child, true)),
+    ("x-cascader-4", cascader_4),
+    ("x-cascader-5", cascader_5),
     ("x-tree-1", || movable_tree(true)),
     ("x-tree-2", || movable_tree(false)),
     ("x-gantt-1", gantt_1),
@@ -225,6 +229,146 @@ fn cascader_1() -> AnyView {
                         <CascaderStatus />
                     </CascaderPanel>
                 </CascaderContent>
+            </Cascader>
+        </div>
+    }
+    .into_any()
+}
+
+const CITIES: [(&str, [&str; 2]); 3] =
+    [("north", ["Lille", "Roubaix"]), ("south", ["Nice", "Cannes"]), ("west", ["Brest", "Vannes"])];
+
+fn capitalized(text: &str) -> String {
+    format!("{}{}", text[..1].to_uppercase(), &text[1..])
+}
+
+fn region(value: &str) -> CascaderNode {
+    CascaderNode::new(value, capitalized(value)).has_children(true)
+}
+
+fn city(parent: &str, name: &str) -> CascaderNode {
+    CascaderNode::new(format!("{parent}.{}", name.to_lowercase()), name)
+}
+
+async fn pause() {
+    let (done, finished) = futures::channel::oneshot::channel();
+    set_timeout(
+        move || {
+            let _ = done.send(());
+        },
+        Duration::from_millis(120),
+    );
+    let _ = finished.await;
+}
+
+fn cascader_4() -> AnyView {
+    let log = RwSignal::new(Vec::<String>::new());
+    let source = RwSignal::new("a".to_string());
+    let broken = RwSignal::new(true);
+    let say = move |line: String| log.update(|log| log.push(line));
+    let get_children: CascaderGetChildren = Arc::new(move |node, context| {
+        say(format!("{} {}", context.reason.as_str(), node.as_ref().map_or("-", |node| node.value.as_str())));
+        Box::pin(async move {
+            pause().await;
+            let Some(node) = node else {
+                return Ok(CITIES.iter().map(|(name, _)| region(name)).collect::<Vec<_>>().into());
+            };
+            let (parent, names) = CITIES.iter().find(|(name, _)| *name == node.value).expect("region connue");
+            Ok(names.iter().map(|name| city(parent, name)).collect::<Vec<_>>().into())
+        })
+    });
+    let on_search: CascaderOnSearch = Arc::new(move |query, context| {
+        say(format!("search {query} [{}]", context.path.join(",")));
+        Box::pin(async move {
+            pause().await;
+            if query == "br" && broken.get_untracked() {
+                broken.set(false);
+                return Err("offline".to_string());
+            }
+            let found = CITIES.iter().flat_map(|(parent, names)| names.iter().map(move |name| (parent, name)));
+            let found = found.filter(|(_, name)| name.to_lowercase().contains(&query));
+            Ok(found.map(|(parent, name)| city(parent, name)).collect::<Vec<_>>().into())
+        })
+    });
+    let resolve_value: CascaderResolveValue = Arc::new(move |value, _| {
+        say(format!("resolve {value}"));
+        Box::pin(async move {
+            pause().await;
+            let (parent, name) = value.split_once('.').expect("ville connue");
+            Ok(vec![region(parent), city(parent, &capitalized(name))])
+        })
+    });
+    let on_load_error = move |error: CascaderLoadError| {
+        say(format!("{} {} {}", error.message, error.parent.as_deref().unwrap_or("null"), error.reason.as_str()))
+    };
+    view! {
+        <div class="mx-auto flex w-full max-w-sm flex-col gap-3 p-4">
+            <Cascader
+                items=Vec::new()
+                load_key=source
+                prefetch=true
+                search_debounce=200.0
+                default_value="south.nice"
+                name="city"
+                form="profile"
+                get_children=get_children
+                on_search=on_search
+                resolve_value=resolve_value
+                on_load_error=on_load_error
+            >
+                <CascaderTrigger render=button_as(ButtonVariant::Outline, ButtonSize::Default)>
+                    <CascaderValue display=CascaderValueDisplay::Path placeholder="City" />
+                </CascaderTrigger>
+                <CascaderContent>
+                    <CascaderPanel>
+                        <CascaderNav>
+                            <CascaderBreadcrumb />
+                            <CascaderInput />
+                        </CascaderNav>
+                        <CascaderEmpty />
+                        <CascaderList>
+                            <CascaderItems />
+                        </CascaderList>
+                        <CascaderStatus />
+                    </CascaderPanel>
+                </CascaderContent>
+            </Cascader>
+            <Button variant=ButtonVariant::Secondary on:click=move |_| source.update(|source| source.push('a'))>
+                "Change source"
+            </Button>
+            <pre>{move || log.read().join("\n")}</pre>
+        </div>
+    }
+    .into_any()
+}
+
+fn cascader_5() -> AnyView {
+    let items = vec![
+        CascaderNode::new("address", "Address").children([
+            CascaderNode::new("address.city", "City").children([CascaderNode::new("address.city.zip", "Zip")]),
+            CascaderNode::new("address.country", "Country"),
+        ]),
+        CascaderNode::new("billing", "Billing").children([CascaderNode::new("billing.zip", "Postcode")]),
+        CascaderNode::new("closed", "Closed").disabled(true).children([CascaderNode::new("closed.a", "A")]),
+        CascaderNode::new("name", "Name"),
+    ];
+    view! {
+        <div class="w-full max-w-2xl p-4">
+            <Cascader
+                items=items
+                inline=true
+                mode=CascaderMode::Columns
+                expand_trigger=CascaderExpandTrigger::Hover
+                default_input_value="s"
+            >
+                <CascaderPanel>
+                    <CascaderNav>
+                        <CascaderBreadcrumb />
+                        <CascaderInput />
+                    </CascaderNav>
+                    <CascaderColumns />
+                    <CascaderStatus />
+                </CascaderPanel>
             </Cascader>
         </div>
     }

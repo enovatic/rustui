@@ -14,6 +14,7 @@ use leptos::prelude::*;
 use leptos::web_sys::Event;
 use std::fmt;
 use std::sync::Arc;
+use std::time::Duration;
 
 /// Jour du calendrier grégorien.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -67,6 +68,11 @@ pub(crate) fn fixed_now() -> Option<Moment> {
 /// Instant présent, identique sur le serveur et à l'hydratation. Il suit ensuite l'horloge : il est actualisé toutes les
 /// 30 secondes et au retour sur la page.
 pub fn use_now() -> Signal<Moment> {
+    use_now_every(Duration::from_secs(30))
+}
+
+/// Comme [`use_now`], actualisé à cet intervalle.
+pub fn use_now_every(interval: Duration) -> Signal<Moment> {
     let fixed = fixed_now();
     let first = SharedValue::new_str(move || fixed.unwrap_or_else(Moment::now).millis().to_string()).into_inner();
     let now = RwSignal::new(first.parse().map_or_else(|_| Moment::now(), Moment::from_millis));
@@ -78,7 +84,7 @@ pub fn use_now() -> Signal<Moment> {
             now.try_set(Moment::now());
         };
         tick();
-        let beat = set_interval_with_handle(tick, std::time::Duration::from_secs(30)).ok();
+        let beat = set_interval_with_handle(tick, interval).ok();
         hold(listen::<Event>(&document(), "visibilitychange", false, move |_| tick()));
         hold(listen::<Event>(&window(), "focus", false, move |_| tick()));
         on_cleanup(move || {

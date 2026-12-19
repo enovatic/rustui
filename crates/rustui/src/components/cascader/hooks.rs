@@ -94,6 +94,13 @@ impl CascaderState {
     }
 }
 
+impl CascaderState {
+    /// Oublie les enfants chargés d'une branche, ou le premier niveau pour `None`. Un niveau affiché est redemandé.
+    pub fn invalidate_level(self, parent: Option<&str>) {
+        self.ctx.loader.invalidate_level(parent.unwrap_or(tree::ROOT_KEY));
+    }
+}
+
 /// À appeler dans un composant placé à l'intérieur de [`super::Cascader`].
 pub fn use_cascader_state() -> CascaderState {
     CascaderState { ctx: use_ctx() }

@@ -40,7 +40,7 @@ pub use store::{
 use super::{ButtonSize, ButtonVariant};
 use crate::behavior::{Controlled, in_browser};
 use crate::date::locale::EN_US;
-use crate::date::{Date, DateLocale, Moment, TimeZone, use_now};
+use crate::date::{Date, DateLocale, Moment, TimeZone, use_now_every};
 use crate::overlay::Align;
 use crate::schedule::{
     Occurrence, OccurrencesOf, OffDays, ProposedUpdate, ScheduleEvent, ScheduleInteractions, ScheduleSelection,
@@ -51,6 +51,7 @@ use leptos::context::Provider;
 use leptos::prelude::*;
 use leptos::web_sys::MouseEvent;
 use std::cmp::Ordering;
+use std::time::Duration;
 use store::{Board, Handlers, Look, Renders, Rules, State};
 
 /// Calendrier d'évènements. Contient en général [`EventCalendarNav`] puis [`EventCalendarContent`].
@@ -183,6 +184,9 @@ pub fn EventCalendar(
     /// Trait du présent.
     #[prop(into, default = true.into())]
     now_indicator: Signal<bool>,
+    /// Intervalle entre deux mises à jour du présent.
+    #[prop(default = Duration::from_secs(30))]
+    now_interval: Duration,
     /// Pas de la marge et des lignes des vues graduées, en minutes, de 5 à 240.
     #[prop(into, default = 60.into())]
     interval: Signal<i64>,
@@ -268,7 +272,7 @@ pub fn EventCalendar(
     #[prop(into, optional)] render_resource_header: Option<Callback<EventCalendarResource, AnyView>>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
-    let now = use_now();
+    let now = use_now_every(now_interval);
     let first = default_date.get_untracked().unwrap_or_else(|| now.get_untracked());
     let own_date = RwSignal::new(first);
     let own_events = RwSignal::new(default_events.get_untracked());
@@ -400,14 +404,21 @@ pub fn EventCalendar(
 #[component]
 pub fn EventCalendarContent(
     #[prop(into, optional)] class: MaybeProp<String>,
+    /// Remplace certaines vues ; `None` garde celle de la bibliothèque.
+    #[prop(into, optional)]
+    render_view: Option<Callback<CalendarView, Option<AnyView>>>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let board = expect_context::<Board>();
-    let current = move || match board.view.get() {
+    let shown = move |view: CalendarView| match view {
         CalendarView::Month => view! { <EventCalendarMonthView /> }.into_any(),
         CalendarView::Agenda => view! { <EventCalendarAgendaView /> }.into_any(),
         CalendarView::Resource => view! { <EventCalendarResourceView /> }.into_any(),
         view => view! { <EventCalendarTimeGrid view=view /> }.into_any(),
+    };
+    let current = move || {
+        let view = board.view.get();
+        render_view.and_then(|render| render.run(view)).unwrap_or_else(|| shown(view))
     };
     let class = move || {
         cn!(

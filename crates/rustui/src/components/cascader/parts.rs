@@ -480,6 +480,7 @@ pub fn CascaderInput(
     let invalid = ctx.invalid;
     let input = forward_attrs(element, move |mut attrs| {
         attrs.push(custom_attribute("placeholder", move || shown_placeholder.get()).into_any_attr());
+        attrs.push(custom_attribute("form", move || ctx.form.get()).into_any_attr());
         attrs.push(custom_attribute("aria-label", move || aria_label.get()).into_any_attr());
         attrs.push(custom_attribute("aria-describedby", move || hint_id.get()).into_any_attr());
         attrs.push(custom_attribute("aria-invalid", move || invalid.get().then_some("true")).into_any_attr());
@@ -617,7 +618,7 @@ pub fn CascaderEmpty(
     let slot = ElementSlot::new();
     announce(slot);
     let labels = ctx.labels;
-    let state = Memo::new(move |_| ctx.loader.state(&ctx.level_key()));
+    let state = Memo::new(move |_| ctx.shown_state());
     let phase = move || {
         let state = state.get();
         if state.as_ref().is_some_and(|state| state.error) {
@@ -632,7 +633,7 @@ pub fn CascaderEmpty(
         if let Some(button) = ev.current_target().and_then(|target| target.dyn_into::<Element>().ok()) {
             focus_home(&button);
         }
-        ctx.retry_level(&ctx.level_key());
+        ctx.retry_shown();
     };
     let body = move || {
         match phase() {

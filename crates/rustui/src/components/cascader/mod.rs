@@ -20,7 +20,8 @@ pub use item::*;
 pub use labels::*;
 pub use load::{
     CascaderGetChildren, CascaderLoadContext, CascaderLoadError, CascaderLoadFuture, CascaderLoadReason,
-    CascaderLoadResult, CascaderLoadState,
+    CascaderLoadResult, CascaderLoadState, CascaderOnSearch, CascaderResolveFuture, CascaderResolveValue,
+    CascaderSearchContext,
 };
 pub use parts::*;
 pub use tree::{
@@ -74,6 +75,15 @@ impl CascaderMode {
             Self::Tree => "tree",
         }
     }
+}
+
+/// Geste qui ouvre une branche de la colonne parcourue, en colonnes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CascaderExpandTrigger {
+    #[default]
+    Click,
+    /// Le pointeur se pose un instant sur la branche. Il ne choisit jamais rien.
+    Hover,
 }
 
 /// Étendue de la recherche.
@@ -169,6 +179,7 @@ pub(crate) struct Ctx {
     pub combobox: State,
     pub index: Memo<Idx>,
     pub mode: CascaderMode,
+    pub expand_trigger: CascaderExpandTrigger,
     pub multiple: bool,
     pub cascade: bool,
     selectable: StoredValue<CascaderSelectable>,
@@ -183,6 +194,7 @@ pub(crate) struct Ctx {
     max: Option<usize>,
     pub max_height: Option<Signal<String>>,
     pub inline: bool,
+    pub form: MaybeProp<String>,
     pub invalid: Signal<bool>,
     pub base_id: Signal<Option<String>>,
     pub path: Controlled<Vec<String>>,
@@ -482,6 +494,27 @@ impl Ctx {
         self.loader.retry_level(key);
     }
 
+    pub fn run_search(self, text: String) {
+        let path = if self.scope == CascaderSearchScope::Global { Vec::new() } else { self.path.get_untracked() };
+        self.loader.run_search(text, path);
+    }
+
+    /// État de ce que la liste montre : la recherche à distance en cours, sinon le niveau.
+    pub fn shown_state(self) -> Option<CascaderLoadState> {
+        self.loader.search_state(&self.query()).or_else(|| self.loader.state(&self.level_key()))
+    }
+
+    /// Redemande ce que la liste n'a pas pu montrer.
+    pub fn retry_shown(self) {
+        untrack(|| {
+            let query = self.query();
+            match self.loader.search_state(&query) {
+                Some(state) if state.error => self.run_search(query.trim().to_string()),
+                _ => self.retry_level(&self.level_key()),
+            }
+        });
+    }
+
     /// Lignes d'une colonne quittée, avec la ligne « charger la suite » si son niveau en a une.
     pub(crate) fn column_rows(self, parent: Option<&str>) -> Vec<Node> {
         let key = parent.unwrap_or(tree::ROOT_KEY);
@@ -662,8 +695,10 @@ impl Ctx {
             .and_then(|value| index.by_value.get(&value).cloned());
         let pending = self.pending.get();
         let pending_state = pending.as_ref().and_then(|pending| self.loader.state(&pending.value));
+        let searching = !query.trim().is_empty();
         // Sans recherche à distance, un texte tapé n'a pas d'état de chargement.
-        let level_state = if query.trim().is_empty() { self.loader.state(&self.level_key()) } else { None };
+        let level_state =
+            if searching { self.loader.search_state(&query) } else { self.loader.state(&self.level_key()) };
         let has_rows = rendered.iter().any(|node| !node.is_more());
         let (text, defer) = if pending_state.as_ref().is_some_and(|state| state.error) {
             (labels.error.to_string(), false)
@@ -672,8 +707,13 @@ impl Ctx {
         } else if level_state.as_ref().is_some_and(|state| state.error) {
             (labels.error.to_string(), false)
         } else if level_state.as_ref().is_some_and(|state| state.loading) {
-            (if has_rows { labels.loading_more } else { labels.loading }.to_string(), false)
-        } else if !query.trim().is_empty() {
+            let text = match (searching, has_rows) {
+                (true, _) => labels.searching_announcement,
+                (false, true) => labels.loading_more,
+                (false, false) => labels.loading,
+            };
+            (text.to_string(), false)
+        } else if searching {
             let matches = match self.deep.get() {
                 Some(Rows(deep)) => deep.len(),
                 None => {
@@ -786,6 +826,9 @@ pub fn Cascader(
     #[prop(into, optional)]
     max: Option<usize>,
     #[prop(optional)] mode: CascaderMode,
+    /// En colonnes, geste qui ouvre une branche de la colonne parcourue.
+    #[prop(optional)]
+    expand_trigger: CascaderExpandTrigger,
     /// Niveau ouvert : valeurs des branches traversées.
     #[prop(into, optional)]
     path: MaybeProp<Vec<String>>,
@@ -805,6 +848,7 @@ pub fn Cascader(
     /// Texte recherché imposé.
     #[prop(into, optional)]
     input_value: MaybeProp<String>,
+    #[prop(into, optional)] default_input_value: String,
     /// Prévenu de chaque changement du texte recherché.
     #[prop(into, optional)]
     on_input_value_change: Option<Callback<String>>,
@@ -847,6 +891,21 @@ pub fn Cascader(
     /// Charge à la demande les enfants d'un élément, ou le premier niveau pour `None`.
     #[prop(into, optional)]
     get_children: Option<CascaderGetChildren>,
+    /// Charge les enfants d'une branche dès que la surbrillance s'y arrête.
+    #[prop(optional)]
+    prefetch: bool,
+    /// Cherche à distance le texte tapé, à la place des éléments chargés. Sans effet en arbre.
+    #[prop(into, optional)]
+    on_search: Option<CascaderOnSearch>,
+    /// Attente après la dernière frappe avant d'appeler `on_search`, en millisecondes.
+    #[prop(default = 250.0)]
+    search_debounce: f64,
+    /// Retrouve le chemin d'une valeur choisie qui n'est pas encore chargée, même liste fermée.
+    #[prop(into, optional)]
+    resolve_value: Option<CascaderResolveValue>,
+    /// Identifie la source des données : quand elle change, tout ce qui a été chargé est oublié.
+    #[prop(into, optional)]
+    load_key: MaybeProp<String>,
     /// Prévenu de chaque chargement en échec.
     #[prop(into, optional)]
     on_load_error: Option<Callback<CascaderLoadError>>,
@@ -857,6 +916,9 @@ pub fn Cascader(
     /// Nom envoyé avec le formulaire.
     #[prop(into, optional)]
     name: MaybeProp<String>,
+    /// Identifiant du formulaire, quand le sélecteur est posé en dehors.
+    #[prop(into, optional)]
+    form: MaybeProp<String>,
     #[prop(into, optional)] id: MaybeProp<String>,
     /// Panneau posé dans la page, sans liste à ouvrir.
     #[prop(optional)]
@@ -869,7 +931,9 @@ pub fn Cascader(
         let parent = get_parent.as_ref().map(|f| f.as_ref() as &dyn Fn(&CascaderNode) -> Option<String>);
         Idx(Arc::new(tree::build_index(&items.get(), parent)))
     });
-    let loader = load::Loader::new(get_children, on_load_error, base);
+    let on_search = on_search.filter(|_| mode != CascaderMode::Tree);
+    let sources = load::Sources { get_children, on_search, resolve_value, on_error: on_load_error };
+    let loader = load::Loader::new(sources, base);
     // Niveaux qui ont une suite : un élément résolu à part y reste listé en dernier.
     let paging = Memo::new(move |_| {
         let mut keys: Vec<String> = loader.store.with(|store| {
@@ -881,11 +945,11 @@ pub fn Cascader(
     let index = Memo::new(move |_| {
         let base = base.get();
         loader.store.with(|store| {
-            if store.pages.is_empty() {
+            if store.pages.is_empty() && store.detached.is_empty() {
                 return base;
             }
             let paging: HashSet<String> = paging.get().into_iter().collect();
-            Idx(Arc::new(tree::merge_index(&base.0, &store.pages, &[], &[], &paging)))
+            Idx(Arc::new(tree::merge_index(&base.0, &store.pages, &store.detached, &store.links, &paging)))
         })
     });
     let chosen = if multiple {
@@ -899,7 +963,7 @@ pub fn Cascader(
     let path = Controlled::new(move || path.get(), default_path, on_path_change);
     let expanded = Controlled::new(move || expanded.get(), default_expanded, on_expanded_change);
     let filter = StoredValue::new(filter);
-    let text = RwSignal::new(input_value.get_untracked().unwrap_or_default());
+    let text = RwSignal::new(input_value.get_untracked().unwrap_or(default_input_value));
     // Un texte imposé remplace celui du champ dès qu'il change.
     Effect::new(move |_| {
         if let Some(imposed) = input_value.get()
@@ -911,6 +975,9 @@ pub fn Cascader(
     let query = move || text.get();
     let deep = Memo::new(move |_| {
         let query = query();
+        if let Some(found) = loader.search_results(&query) {
+            return Some(Rows(Arc::new(found)));
+        }
         let searching = matches!(search_scope, CascaderSearchScope::Deep | CascaderSearchScope::Global)
             && !query.trim().is_empty()
             && mode != CascaderMode::Tree;
@@ -1039,6 +1106,7 @@ pub fn Cascader(
         combobox,
         index,
         mode,
+        expand_trigger,
         multiple,
         cascade,
         branches_selectable: !matches!(selectable, CascaderSelectable::Leaf),
@@ -1052,6 +1120,7 @@ pub fn Cascader(
         max,
         max_height,
         inline,
+        form,
         invalid: on(invalid),
         base_id,
         path,
@@ -1075,8 +1144,51 @@ pub fn Cascader(
         pending: RwSignal::new(None),
     };
     chooser.set_value(Some(Callback::new(move |(value, ev)| ctx.choose(value, ev))));
-    // Les niveaux affichés se chargent tant que la liste est ouverte.
     let enabled = move || combobox.popup.open.get() || inline;
+    Effect::new(move |before: Option<Option<String>>| {
+        let key = load_key.get();
+        if before.is_some_and(|before| before != key) {
+            loader.reset();
+        }
+        key
+    });
+    // Le bouton montre le choix même liste fermée : son chemin se résout dès l'affichage.
+    Effect::new(move |before: Option<bool>| {
+        let enabled = enabled();
+        loader.epoch.track();
+        base.track();
+        if enabled && before == Some(false) {
+            loader.forgive();
+        }
+        let values = chosen.get();
+        untrack(|| loader.resolve_missing(&values));
+        enabled
+    });
+    if loader.has_search() {
+        let debounce = Timer::new();
+        let asked = Memo::new(move |_| {
+            enabled().then(|| text.with(|text| text.trim().to_string())).filter(|text| !text.is_empty())
+        });
+        Effect::new(move |_| {
+            debounce.clear();
+            match asked.get() {
+                Some(text) => {
+                    loader.abort_search();
+                    debounce.start(search_debounce, move || ctx.run_search(text));
+                }
+                None => loader.clear_search(),
+            }
+        });
+    }
+    if prefetch {
+        Effect::new(move |_| {
+            combobox.list.active.track();
+            if let Some(node) = ctx.highlighted() {
+                loader.prefetch_node(&node);
+            }
+        });
+    }
+    // Les niveaux affichés se chargent tant que la liste est ouverte.
     Effect::new(move |_| {
         if !enabled() || !loader.active() {
             return;
@@ -1172,8 +1284,10 @@ pub fn Cascader(
     let field = move || if multiple { String::new() } else { serialized(&chosen.get(), false) };
     let extra = move || {
         let name = name.get().filter(|_| multiple)?;
-        let fields =
-            chosen.get().into_iter().map(|value| view! { <input type="hidden" name=name.clone() value=value /> });
+        let fields = chosen
+            .get()
+            .into_iter()
+            .map(|value| view! { <input type="hidden" form=move || form.get() name=name.clone() value=value /> });
         Some(fields.collect_view())
     };
     view! {
@@ -1182,6 +1296,7 @@ pub fn Cascader(
         </Provider>
         <input
             id=move || combobox.id.get().filter(|_| multiple || name.get().is_none()).map(|id| format!("{id}-hidden-input"))
+            form=move || form.get()
             name=move || name.get().filter(|_| !multiple)
             prop:value=field
             value=field
