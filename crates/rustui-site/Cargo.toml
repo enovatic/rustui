@@ -1,0 +1,34 @@
+[package]
+name = "rustui-site"
+description = "Site de présentation des composants, construit avec eux"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+ssr = ["leptos/ssr", "rustui/ssr", "rustui-examples/ssr", "dep:rustui-dashboards", "rustui-dashboards/ssr", "dep:serde", "dep:serde_json"]
+hydrate = ["leptos/hydrate", "rustui/hydrate", "rustui-examples/hydrate", "dep:console_error_panic_hook"]
+
+[dependencies]
+leptos.workspace = true
+rustui.workspace = true
+rustui-examples.workspace = true
+rustui-dashboards = { path = "../rustui-dashboards", optional = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+console_error_panic_hook = { version = "0.1", optional = true }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "Clipboard", "CssStyleDeclaration", "Document", "DomTokenList", "HtmlElement", "HtmlInputElement", "HtmlLinkElement",
+    "KeyboardEvent", "Location", "MediaQueryList", "Navigator", "Response", "Storage", "Window",
+] }
+
+[[bin]]
+name = "rustui-site"
+required-features = ["ssr"]

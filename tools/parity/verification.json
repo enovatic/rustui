@@ -1,0 +1,26 @@
+{
+ "pixels": {
+  "identical": 34560,
+  "total": 34656
+ },
+ "behavior": {
+  "identical": 200,
+  "total": 202
+ },
+ "steps": {
+  "identical": 2892,
+  "total": 2904
+ },
+ "surfaces": {
+  "identical": 5885,
+  "total": 6068
+ },
+ "gestures": {
+  "identical": 6028,
+  "total": 6342
+ },
+ "classes": {
+  "identical": 8695,
+  "total": 8695
+ }
+}

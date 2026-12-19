@@ -1,0 +1,752 @@
+=== bash
+#!/usr/bin/env bash
+set -euo pipefail
+# Déploie la version demandée
+readonly VERSION="${1:-latest}"
+declare -a HOSTS=(web-1 web-2 "web 3")
+deploy() {
+  local host=$1 count=0
+  for file in dist/*.{js,css}; do
+    [[ -f "$file" && $file != *.map ]] || continue
+    scp -q "$file" "deploy@${host}:/srv/app/$(basename "$file")" 2>/dev/null || return 1
+    (( count += 1 ))
+  done
+  echo "envoyé : $count fichiers vers ${host^^}" | tee -a deploy.log
+}
+case "$VERSION" in
+  v[0-9]*) echo 'version figée' ;;
+  latest|main) git rev-parse --short HEAD ;;
+  *) printf '%s\n' "inconnue: \"$VERSION\"" >&2; exit 2 ;;
+esac
+cat <<EOF > /tmp/motd
+Version $VERSION on $(hostname), ${#HOSTS[@]} hosts
+EOF
+for h in "${HOSTS[@]}"; do deploy "$h" & done; wait
+if ! curl -fsS --max-time 5 https://example.com/health; then
+  echo "échec" && exit 1
+fi
+export PATH=$PATH:/usr/local/bin; unset IFS
+=== c
+#include <stdio.h>
+#include "ring.h"
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#ifdef DEBUG
+# define LOG(fmt, ...) fprintf(stderr, "%s:%d " fmt "\n", __FILE__, __LINE__, __VA_ARGS__)
+#else
+# define LOG(...)
+#endif
+
+typedef struct ring { /* tampon circulaire */
+    unsigned char *data;
+    size_t head, tail;
+    const size_t cap;
+} ring_t;
+
+static inline int ring_push(ring_t *r, unsigned char byte) {
+    size_t next = (r->head + 1) % r->cap;
+    if (next == r->tail) return -1; // plein
+    r->data[r->head] = byte;
+    r->head = next;
+    return 0;
+}
+
+enum color { RED = 0x1, GREEN = 1 << 1, BLUE = 04 };
+
+int main(int argc, char **argv) {
+    char buf[64] = {0};
+    double ratio = 3.14e-2, half = .5f;
+    for (int i = 0; i < argc; ++i) {
+        if (!argv[i] || argv[i][0] == '\0') { goto done; }
+        printf("%-10s %5.2lf\t%c\n", argv[i], ratio * i, '\x41');
+    }
+    switch (argc) { case 1: puts("usage"); break; default: break; }
+done:
+    return sizeof(buf) == 64 ? 0 : MAX(1, 2);
+}
+=== cpp
+#include <vector>
+#include <string_view>
+namespace shop::cart {
+template <typename T, std::size_t N = 8>
+class SmallVec final : public Base<T> {
+public:
+    explicit SmallVec(std::initializer_list<T> items) noexcept(false) : size_{items.size()} {}
+    ~SmallVec() override = default;
+    [[nodiscard]] constexpr auto size() const -> std::size_t { return size_; }
+    T& operator[](std::size_t i) { return data_[i]; }
+private:
+    std::array<T, N> data_{};
+    std::size_t size_ = 0;
+};
+enum class Status : uint8_t { Open, Closed };
+auto total(const std::vector<Line>& lines) -> double {
+    return std::accumulate(lines.begin(), lines.end(), 0.0, [](double sum, const auto& line) {
+        return sum + line.price * static_cast<double>(line.qty);
+    });
+}
+} // namespace shop::cart
+#pragma once
+int main() {
+    using namespace std::literals;
+    auto name = "café"sv;
+    std::unique_ptr<int[]> p(new int[3]{1, 2, 3});
+    const char* raw = R"(brut "texte" \n)";
+    try { throw std::runtime_error("oups"); } catch (const std::exception& e) { std::cerr << e.what() << '\n'; }
+    if constexpr (sizeof(int) >= 4) { return 1'000'000 ^ 0b1010; }
+    return nullptr == p ? 1 : 0;
+}
+=== csharp
+using System.Linq;
+namespace Shop.Billing;
+
+/// <summary>Une facture.</summary>
+[Serializable]
+public sealed record Invoice(Guid Id, decimal Total, string? Note = null)
+{
+    private readonly List<Line> _lines = new();
+    public int Count => _lines.Count;
+    public required string Customer { get; init; }
+    public event EventHandler<PaidEventArgs>? Paid;
+
+    public async Task<bool> PayAsync(CancellationToken token = default)
+    {
+        await Task.Delay(100, token).ConfigureAwait(false);
+        var late = _lines.Where(l => l.Due < DateTime.UtcNow && l.Amount is > 0 and < 1_000m).ToList();
+        foreach (var (name, amount) in late) Console.WriteLine($"{name,-10} {amount:C2} \"dû\"");
+        #region contrôle
+        if (Total == 0m || token.IsCancellationRequested) throw new InvalidOperationException(@"C:\tmp\vide");
+        #endregion
+        return Note switch { null => false, "ok" => true, _ when Note.Length > 3 => true, _ => default };
+    }
+
+    public static T Max<T>(T a, T b) where T : IComparable<T> => a.CompareTo(b) > 0 ? a : b;
+    /* fin */ ~Invoice() { char c = '\n'; int hex = 0xFF; }
+}
+=== css
+@import url("reset.css") layer(base);
+:root { --brand: oklch(0.62 0.19 28); --gap: calc(1rem + 2px); }
+/* Carte */
+.card > .title:not(:first-child)::before,
+a[href^="https"]:hover {
+  content: "\2014 ";
+  color: var(--brand, #c2410c);
+  background: rgb(0 0 0 / 40%) url(img/fond.png) no-repeat center / cover !important;
+  transition: opacity .2s ease-in-out, transform 150ms cubic-bezier(.4, 0, .2, 1);
+  margin: -1px auto 0 1.5em;
+}
+@media screen and (min-width: 48rem) and (prefers-color-scheme: dark) {
+  #main .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+}
+@supports (display: grid) { .x { inset: 0 } }
+@keyframes pulse { from { opacity: 1 } 50% { opacity: .5; } to { opacity: 1 } }
+@font-face { font-family: "Inter"; src: local("Inter"), url(inter.woff2) format("woff2"); unicode-range: U+0025-00FF; }
+.parent { &:hover { color: red; } & .child { color: CanvasText } }
+=== diff
+diff --git a/src/cart.ts b/src/cart.ts
+index 83db48f..bf269f4 100644
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -12,7 +12,9 @@ export function total(lines: Line[]) {
+   let sum = 0
+-  for (const line of lines) sum += line.price
++  for (const line of lines) {
++    sum += line.price * line.quantity
++  }
+   return sum
+ }
+! modifié
+*** ancien
+--- nouveau
+1,2c3,4
+< avant
+> après
+Index: fichier
+=== docker
+# syntax=docker/dockerfile:1
+ARG NODE_VERSION=22
+FROM node:${NODE_VERSION}-alpine AS build
+WORKDIR /app
+COPY --chown=node:node package.json pnpm-lock.yaml ./
+RUN corepack enable && \
+    pnpm install --frozen-lockfile
+ENV NODE_ENV="production" PORT=3000
+HEALTHCHECK --interval=30s CMD curl -f http://localhost:$PORT/ || exit 1
+FROM gcr.io/distroless/nodejs22
+COPY --from=build /app/dist /srv
+EXPOSE 3000/tcp
+USER node
+ENTRYPOINT ["node", "/srv/index.js"]
+=== go
+package main
+
+import (
+	"context"
+	"fmt"
+	log "log/slog"
+)
+
+// Store garde les commandes.
+type Store[K comparable, V any] struct {
+	mu    sync.RWMutex
+	items map[K]*V `json:"items,omitempty"`
+}
+
+const (
+	KB = 1 << (10 * (iota + 1))
+	MB
+)
+
+var ErrMissing = errors.New("introuvable")
+
+func (s *Store[K, V]) Get(ctx context.Context, key K) (v *V, err error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if item, ok := s.items[key]; ok {
+		return item, nil
+	}
+	return nil, fmt.Errorf("clé %v: %w", key, ErrMissing)
+}
+
+func main() {
+	ch := make(chan int, 3)
+	go func() { for i := range 3 { ch <- i }; close(ch) }()
+	select {
+	case n := <-ch:
+		fmt.Printf("%d %s %q\n", n, `brut \n`, 'é')
+	case <-time.After(2 * time.Second):
+	default:
+		panic("rien")
+	}
+	x := 0x1F + 0b11 + 1_000.5e3; _ = x
+	switch v := any(x).(type) { case float64: log.Info("f", "v", v); goto end }
+end:
+}
+=== graphql
+"""Une commande."""
+type Order implements Node & Timed @key(fields: "id") {
+  id: ID!
+  lines(first: Int = 10, after: String): [Line!]!
+  status: Status @deprecated(reason: "voir state")
+}
+enum Status { OPEN CLOSED }
+input Filter { minTotal: Float = 1.5, tags: [String!] }
+union Result = Order | Error
+scalar Date
+directive @key(fields: String!) on OBJECT | INTERFACE
+extend type Query { orders(filter: Filter): [Order] }
+# requête
+query Orders($first: Int!, $withLines: Boolean = false) {
+  recent: orders(filter: { minTotal: 10, tags: ["a", "b"] }) {
+    ...OrderParts
+    lines(first: $first) @include(if: $withLines) { sku }
+    ... on Order { __typename }
+  }
+}
+fragment OrderParts on Order { id status }
+mutation { pay(id: "42", at: null) { ok } }
+=== html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Panier &amp; commandes</title>
+  <style>
+    body { margin: 0; color: #333 } /* base */
+  </style>
+  <script type="module">
+    const n = document.querySelector("#n");
+    n?.addEventListener("click", () => alert(`total ${1 + 2}`));
+  </script>
+</head>
+<body class="home dark" data-count=3 onclick="go('x')" style="color: red">
+  <!-- liste -->
+  <ul id="n"><li><a href="/a?b=1&c=2" target=_blank>Lien</a></li></ul>
+  <input type="checkbox" checked disabled/>
+  <my-card title='Mon "titre"'><slot name="x"></slot></my-card>
+  <p>a < b &eacute; &#233; &inconnu</p>
+  <svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg>
+</body>
+</html>
+=== java
+package be.shop.cart;
+
+import java.util.*;
+import static java.util.stream.Collectors.toList;
+
+/**
+ * Un panier.
+ * @param <T> type de ligne
+ */
+@Service("cart")
+public abstract class Cart<T extends Line & Comparable<T>> implements Iterable<T> {
+    private static final int MAX = 0x10;
+    protected final List<T> lines = new ArrayList<>();
+
+    public Cart(@NonNull String owner) { super(); this.owner = owner; }
+
+    @Override
+    public Iterator<T> iterator() { return lines.iterator(); }
+
+    public double total() throws IllegalStateException {
+        // remise
+        return lines.stream().filter(l -> l.price() > 0).mapToDouble(Line::price).sum() * 1.21f;
+    }
+
+    sealed interface Shape permits Circle, Square {}
+    record Circle(double r) implements Shape {}
+
+    String describe(Object o) {
+        return switch (o) {
+            case Integer i when i > 10 -> "grand";
+            case String s -> "texte \t\"" + s + '\'';
+            default -> { yield """
+                bloc "texte"
+                """; }
+        };
+    }
+    static { for (int i = 0; i < MAX; i++) { if (i % 2 == 0) continue; else break; } }
+    enum Level { LOW(1), HIGH(2); Level(int n) {} }
+}
+=== javascript
+import { readFile } from "node:fs/promises"
+export default class Cart extends EventTarget {
+  #lines = new Map()
+  static defaultCurrency = 'EUR'
+  get total() { return [...this.#lines.values()].reduce((sum, { price, qty = 1 }) => sum + price * qty, 0) }
+  async *load(path, ...rest) {
+    /* lit le fichier */
+    const text = await readFile(new URL(path, import.meta.url), { encoding: "utf8" })
+    for (const row of text.split(/\r?\n|;+/gu)) yield row?.trim() ?? null
+  }
+}
+const label = `total : ${cart.total.toFixed(2)} ${ok ? "€" : `(${n})`}`
+let { a, b: { c } } = obj, big = 10n ** 3n, hex = 0xff, f = 1_000.5e-3
+label: while (true) { if (typeof a === "undefined" || !(b in c)) break label; else a ||= void 0 }
+function* ids() { yield* [1, 2] }
+try { JSON.parse('{"a":1}') } catch { console.error("raté\n") } finally { delete obj.a }
+const re = /(?<year>\d{4})-[a-z\]]+\/$/i, half = a / b / 2
+export { label as "nom", ids }
+if (x instanceof Foo && new.target) debugger;
+=== json
+{
+  "name": "@shop/cart",
+  "version": "1.2.0-beta.1",
+  "private": true,
+  "nested": { "a": [1, -2.5e+3, null, false, "é\u00e9\n"], "vide": {}, "liste": [] },
+  // commentaire
+  "scripts": {
+    "build": "tsc -p . && echo \"fini\""
+  }
+}
+=== jsx
+import React, { useState } from "react"
+export function Counter({ start = 0, children, ...props }) {
+  const [count, setCount] = useState(start)
+  return (
+    <section className="p-4" {...props} aria-label={`compte ${count}`}>
+      {/* bouton */}
+      <button type="button" disabled onClick={() => setCount((n) => n + 1)}>
+        Ajouter &nbsp; {count > 0 && <b>{count}</b>}
+      </button>
+      <>{items.map((item) => <Item.Row key={item.id} label='x' {...item} />)}</>
+      {children ?? <p style={{ color: "red" }}>Rien</p>}
+    </section>
+  )
+}
+const small = a < b && c > d
+=== kotlin
+package be.shop.cart
+
+import kotlinx.coroutines.*
+
+/** Une ligne. */
+data class Line(val sku: String, var qty: Int = 1, private val price: Double? = null)
+
+sealed interface State { object Empty : State; data class Full(val lines: List<Line>) : State }
+
+@JvmInline value class Id(val raw: Long)
+
+suspend fun <T : Any> retry(times: Int, block: suspend () -> T): T? = coroutineScope {
+    repeat(times) { attempt ->
+        try { return@coroutineScope block() } catch (e: Exception) { println("essai ${attempt + 1} : ${e.message}") }
+    }
+    null
+}
+
+fun main(args: Array<String>) {
+    val total = lines.filter { it.qty > 0 }.sumOf { it.price ?: 0.0 } // somme
+    when (val s = state) {
+        is State.Empty -> println("vide")
+        in listOf(a, b) -> Unit
+        else -> error("""brut $total \n""")
+    }
+    for (i in 0..10 step 2) if (i != 4) continue
+    val c: Char = '\u00e9'; val hex = 0xFF_FF; val long = 10L
+    companion object { const val MAX = 3 }
+}
+=== markdown
+# Panier *en ligne*
+
+Un **paragraphe** avec du `code`, un [lien](https://example.com "titre") et ![image](a.png).
+Suite avec __gras__, _italique_, ~~barré~~ et <span class="x">html</span>.
+
+> Citation
+> sur deux lignes
+
+- liste
+  1. imbriquée
+  2. [x] tâche
+* autre
+
+```ts
+const a: number = 1
+```
+
+```
+sans langage
+```
+
+| Col | Autre |
+| --- | :---: |
+| a   | b     |
+
+Titre souligné
+==============
+
+    code indenté
+
+---
+[ref]: https://example.com 'Titre'
+Fin <https://auto.link> \* échappé \* &copy;
+=== php
+<?php
+declare(strict_types=1);
+namespace App\Cart;
+
+use App\Models\{Line, Order as Cmd};
+
+#[Route('/cart', methods: ['GET'])]
+final class CartController extends Controller implements HasTotal
+{
+    private const MAX = 10;
+    public function __construct(private readonly ?Line $line = null, protected int|string $id = 0) {}
+
+    /** @return array<string, int> */
+    public static function total(array &$lines, callable ...$steps): float
+    {
+        $sum = array_sum(array_map(fn (Line $l): float => $l->price * $l->qty, $lines)) ?: 0.0;
+        foreach ($lines as $key => $line) {
+            if (!isset($line['sku']) || $line === null) { continue; }
+            echo "Ligne {$line['sku']} : $sum €\n", 'brut $sum', PHP_EOL;
+        }
+        # ancien commentaire
+        return match (true) { $sum > 100 => $sum * .9, default => $sum };
+    }
+}
+$html = <<<HTML
+<p class="a">{$obj->name} $x</p>
+HTML;
+$f = function () use ($html) { throw new \RuntimeException(sprintf('%05.2f', 1e3)); };
+?>
+<h1><?= htmlspecialchars($title) ?></h1>
+=== python
+#!/usr/bin/env python3
+"""Module du panier."""
+from __future__ import annotations
+import re, os.path as osp
+from dataclasses import dataclass, field
+
+@dataclass(frozen=True)
+class Line:
+    sku: str
+    qty: int = 1
+    tags: list[str] = field(default_factory=list)
+
+    @property
+    def total(self) -> float:
+        r'''Total \d ligne'''
+        return round(self.qty * 1_000.5e-1, 2) if self.qty else 0
+
+async def load(path: str, *args, sep=",", **kwargs) -> dict[str, Line]:
+    # lecture
+    async with open(path, "rb") as f:
+        rows = [row async for row in f if row.strip() and not row.startswith(b"#")]
+    print(f"{len(rows):>5} lignes, {path!r} {kwargs.get('x', 1):.2f} {{ok}}")
+    return {k: v for k, v in zip(args, map(lambda x: x ** 2, rows))}
+
+PATTERN = re.compile(r"(?P<year>\d{4})-[^\s]+$", re.I | re.M)
+try:
+    assert isinstance(a, (int, float)), "non"
+except (ValueError, KeyError) as err:
+    raise RuntimeError('%s raté\n' % err) from None
+else:
+    global_x = 0xFF + 0b11 + 3j; del a[1:2]
+match cmd:
+    case {"op": op, **rest} if op != "x": pass
+    case _: ...
+=== ruby
+# frozen_string_literal: true
+require 'json'
+
+module Shop
+  class Cart < Base
+    include Enumerable
+    attr_reader :lines, :owner
+    MAX = 10
+
+    def initialize(owner:, lines: [], **opts, &block)
+      @lines = lines
+      @@count ||= 0
+      super()
+    end
+
+    def total
+      lines.sum { |line| line[:price] * line.fetch(:qty, 1) }.round(2)
+    end
+
+    def each = lines.each { yield _1 }
+    private def late?(day) = day < Date.today && !paid?
+  end
+end
+
+puts "Total : #{cart.total} €\n", 'brut #{x}', %w[a b c], :"sym bole"
+text = <<~SQL
+  SELECT * FROM carts WHERE id = #{id}
+SQL
+case value
+when Integer, 1..5 then p(value)
+when /^(\d+)-\w+$/i then $1.to_i
+else raise ArgumentError, "non" unless $stdin.tty?
+end
+hash = { "a" => 1, b: nil, c: ->(x) { x ** 2 } }
+begin; File.read(__FILE__); rescue Errno::ENOENT => e; retry; ensure; end
+=begin
+bloc
+=end
+=== rust
+//! Module du panier.
+use std::{collections::HashMap, fmt::{self, Display}};
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Line<'a, T: Display + ?Sized = str> {
+    pub sku: &'a T,
+    qty: u32, // quantité
+}
+
+impl<'a> Line<'a> {
+    pub const MAX: usize = 1_000;
+    pub async fn total(&self, rate: f64) -> Result<f64, Box<dyn std::error::Error + Send>> {
+        let sum = (self.qty as f64) * rate.max(0.5e-3);
+        if let Some(x) = self.find(|l| l.qty > 0)? { return Ok(x); }
+        Ok(sum)
+    }
+}
+
+macro_rules! total {
+    ($($x:expr),* $(,)?) => { 0 $(+ $x)* };
+}
+
+fn main() {
+    let mut map: HashMap<String, Vec<u8>> = HashMap::new();
+    let s = r#"brut "texte""#;
+    println!("{s:>10} {:?} {}\n", map, 'é');
+    match map.get("a").map(Vec::len) {
+        Some(n @ 1..=5) => { unsafe { *ptr = 0xFF; } }
+        Some(_) | None if cfg!(debug_assertions) => unreachable!(),
+        _ => loop { break 'outer },
+    }
+    /* bloc /* imbriqué */ */
+    'outer: for (i, b) in b"abc\x00".iter().enumerate() { let _ = !i & (*b as usize) << 2; continue 'outer; }
+    let c = |a: i32, b| -> i32 { a + b };
+    static mut COUNT: i64 = -1i64;
+}
+=== scss
+@use "sass:math";
+@use "config" as *;
+$gap: 1rem !default;
+$sizes: (sm: 8px, md: 16px);
+// commentaire
+%base { padding: $gap; }
+@mixin media($name, $dir: "min") {
+  @media (#{$dir}-width: map-get($sizes, $name)) { @content; }
+}
+@function double($n) { @return math.div($n, 1) * 2; }
+.card {
+  @extend %base;
+  &__title { color: darken($brand, 10%); &:hover { text-decoration: underline; } }
+  &.is-open > a { width: calc(100% - #{$gap}); }
+  @include media(md) { margin: { top: 1px; left: -$gap; } }
+  @each $name, $size in $sizes { .p-#{$name} { padding: $size; } }
+  @if $gap == 1rem and not $x { content: "a#{$gap}"; } @else if true { color: red } @else { @debug "x"; }
+  @for $i from 1 through 3 { .w-#{$i} { width: 10px * $i; } }
+}
+=== shell
+ls -la | grep "^d" && cd ..
+$ npm install --save-dev @types/node
+export TOKEN='abc' ; echo $TOKEN $? $$ !$
+find . -name "*.rs" -exec wc -l {} + | sort -rn
+if [ "$a" -gt 3 ]; then echo ok; elif test -d x; then :; else echo no; fi
+while read -r line; do echo "${line%%:*}"; done < file.txt
+=== sql
+-- commandes en retard
+WITH late AS (
+  SELECT o.id, o.customer_id, SUM(l.price * l.qty) AS total
+  FROM orders o
+  LEFT JOIN lines l ON l.order_id = o.id AND l.deleted_at IS NULL
+  WHERE o.due_at < NOW() - INTERVAL '7 days' AND o.status IN ('open', 'sent''x')
+  GROUP BY 1, 2 HAVING COUNT(*) > 3
+)
+SELECT DISTINCT c."name", late.total, CASE WHEN total > 1000.50 THEN 'gros' ELSE NULL END
+FROM late JOIN customers c USING (id) ORDER BY total DESC LIMIT 10 OFFSET $1;
+/* création */
+CREATE TABLE IF NOT EXISTS `lines` (
+  id BIGINT PRIMARY KEY DEFAULT nextval('seq'),
+  sku VARCHAR(32) NOT NULL UNIQUE, price NUMERIC(10, 2) CHECK (price >= 0),
+  created TIMESTAMP WITH TIME ZONE
+);
+INSERT INTO lines (sku, price) VALUES ('A-1', 12.5), (@sku, :price);
+UPDATE lines SET price = price * 1.1 WHERE id <> 4; DELETE FROM x; DROP INDEX i; BEGIN; COMMIT;
+CREATE OR REPLACE FUNCTION f() RETURNS trigger AS $$ BEGIN RETURN NEW; END; $$ LANGUAGE plpgsql;
+=== swift
+import SwiftUI
+
+/// Une ligne.
+@MainActor
+final class Cart<T: Identifiable & Sendable>: ObservableObject where T.ID == UUID {
+    @Published private(set) var lines: [T] = []
+    static let max = 0xFF
+    weak var delegate: CartDelegate?
+    init?(owner: String) { guard !owner.isEmpty else { return nil }; self.owner = owner }
+    func total(_ rate: Double = 1.21, for names: String...) async throws -> Double {
+        let sum = lines.filter { $0.qty > 0 }.map(\.price).reduce(0, +)
+        if let first = lines.first, case .open(let id) = first.state { print("id \(id), \(sum * rate)\n") }
+        return try await withCheckedThrowingContinuation { $0.resume(returning: sum) }
+    }
+    deinit { /* fin */ }
+}
+enum State: String, CaseIterable { case open(UUID), closed = "fermé" }
+extension Cart { var isEmpty: Bool { get { lines.isEmpty } set {} } }
+struct Row: View {
+    @State var on = false
+    var body: some View {
+        Text("""
+            bloc "texte"
+            """).font(.title).onTapGesture { [weak self] in self?.on.toggle() }
+        switch on { case true: Color.red; default: fallthrough }
+        #if os(iOS)
+        ForEach(0..<3) { i in Text("\(i)") }
+        #endif
+    }
+}
+infix operator **: MultiplicationPrecedence
+let r = #"brut \n"#, n = 1_000.5e-3, re = /a(?<b>\d+)/
+=== toml
+# configuration
+[package]
+name = "reui"
+version = "0.1.0"
+edition = 2024
+authors = ["A <a@example.com>", 'brut \n']
+
+[dependencies.leptos]
+version = "0.8"
+features = [
+  "ssr", # serveur
+  "hydrate",
+]
+[[bin]]
+path = "src/main.rs"
+"clé citée" = { a = 1.5e3, b = true, c = 1979-05-27T07:32:00Z }
+site."example.com" = 0xFF
+text = """
+plusieurs \
+lignes"""
+=== tsx
+"use client"
+import type { ComponentProps, ReactNode } from "react"
+type Props<T> = ComponentProps<"button"> & { items: readonly T[]; render?: (item: T) => ReactNode }
+export function List<T extends { id: string }>({ items, render, ...props }: Props<T>) {
+  const ref = useRef<HTMLButtonElement | null>(null)
+  return (
+    <Menu.Root open={open} onOpenChange={(next) => setOpen(next as boolean)}>
+      <button ref={ref} type="button" className={cn("px-2", open && "bg-muted")} {...props}>
+        Ouvrir {items.length!} &rarr;
+      </button>
+      {items.map((item) => (
+        <Row<T> key={item.id} item={item} />
+      ))}
+    </Menu.Root>
+  )
+}
+const identity = <T,>(x: T): T => x
+=== typescript
+import type { Line } from "./types"
+export interface Cart<T = unknown> extends Base, Timed { readonly id: string; lines?: T[]; [key: string]: unknown }
+type Keys<T> = { [K in keyof T as `get${Capitalize<K & string>}`]-?: T[K] extends infer U ? U : never }
+enum Status { Open = "open", Closed = 1 << 2 }
+declare module "x" { export function y(a: number): asserts a is 3 }
+@Injectable({ providedIn: "root" })
+export abstract class Store<T extends object> implements Cart<T> {
+  private static count = 0
+  constructor(public readonly id: string, protected items: Map<string, T> = new Map()) { super() }
+  /** Total. @returns {number} */
+  get total(): number { return [...this.items.values()].reduce<number>((a, b) => a + (b as any).price, 0) }
+  async find<K extends keyof T>(key: K, value: T[K]): Promise<T | undefined> {
+    for await (const item of this.stream()) if (item![key] === value) return item satisfies T
+    throw new TypeError(`rien pour ${String(key)}`)
+  }
+}
+function isLine(x: unknown): x is Line { return typeof x === "object" && x !== null && "sku" in x }
+const tuple = [1, "a"] as const, fn = (a: string, b?: number, ...c: string[]): void => {}
+let v: string | null = null, w = <HTMLElement>v, u: unique symbol
+namespace Shop.Cart { export const a = 1 }
+export type { Cart as default }
+=== vue
+<script setup lang="ts">
+import { ref, computed } from "vue"
+const props = defineProps<{ lines: Line[]; title?: string }>()
+const open = ref(false)
+</script>
+
+<template>
+  <section :class="{ open }" v-if="lines.length > 0" @click.prevent="open = !open">
+    <h2 v-text="title" />
+    <Row v-for="(line, i) in lines" :key="line.id" v-bind="line" #default="{ total }">
+      {{ total.toFixed(2) + " €" }}
+    </Row>
+    <p v-else>Panier vide</p>
+  </section>
+</template>
+
+<style scoped lang="scss">
+.open { color: red; &:hover { color: $x; } }
+</style>
+=== yaml
+# déploiement
+version: "3.9"
+x-base: &base
+  restart: always
+  env_file: [.env, ".env.local"]
+services:
+  web:
+    <<: *base
+    image: 'node:22'
+    ports:
+      - "3000:3000"
+      - 8080
+    command: >-
+      node server.js
+      --port 3000
+    script: |
+      echo "a: b"
+      exit 0
+    enabled: yes
+    ratio: -1.5e3
+    vide: ~
+    date: 2026-01-02
+    tag: !Ref Bucket
+? clé complexe
+: valeur
+---
+{ a: 1, b: [x, "y"] }
+...

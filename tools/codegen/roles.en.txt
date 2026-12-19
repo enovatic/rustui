@@ -1,0 +1,708 @@
+## Autocomplete
+Free text field with suggestions.
+
+The value is the text of the field, which may match no suggestion. The list opens on typing, on the arrows or with [`AutocompleteTrigger`]. To force a choice from the list, use [`Combobox`](super::Combobox) instead.
+## AutocompleteInput
+Field to type in. HTML attributes go to the field.
+## AutocompleteValue
+Text of the field, without an element around it.
+## AutocompleteTrigger
+Button that opens the list, already included in [`AutocompleteInput`] with `show_trigger`.
+## AutocompleteClear
+Button that clears the text, already included in [`AutocompleteInput`] with `show_clear`.
+## AutocompleteList
+Suggestions, in a scrolling area. Those that do not match the text disappear.
+## AutocompleteItem
+Suggestion. Its value must appear in the `items` of [`Autocomplete`].
+## AutocompleteRow
+Suggestions aligned on the same row.
+## AutocompleteGroup
+Group of suggestions. With `items`, it disappears when none of its own match the text.
+## AutocompleteGroupLabel
+Title of a group.
+## AutocompleteEmpty
+Message shown when no suggestion matches.
+## AutocompleteStatus
+Message announced by screen readers: search in progress, number of results, error.
+## AvatarImage
+Image of the avatar. As in Base UI, it only appears once loaded, so never on the server.
+## Calendar
+Calendar of one or more months. Without `selected` or `on_day_click`, it only displays the days.
+## CodeBlock
+Highlighted code block. `code` and `language` are enough; the children add a title, buttons and line actions.
+
+The server renders the text without colour, the page colours it. To colour on the server, pass `lines`: `lines=highlight_code(code, &options)`.
+## CodeBlockContent
+The code itself, to place anywhere in the block, for example in a `ScrollArea`, which then scrolls it. Without this component, the block shows the code after its children.
+## CodeBlockHeader
+Bar above the code, for a title and buttons.
+## CodeBlockLanguage
+Name of the language recognised, or the one requested if it is not available.
+## CodeBlockCopyButton
+Copies the code. In a header, the button fits in the row; elsewhere, it sits over the code and appears on hover.
+## CodeBlockDownloadButton
+Saves the code to a file. Placed like [`CodeBlockCopyButton`].
+## CodeBlockWrapToggle
+Turns line wrapping on or off.
+## CodeBlockExpandButton
+Expands a block collapsed by `max_lines`. Absent when the code is shorter than this limit.
+## CodeBlockLineActions
+Actions of the line hovered or reached by keyboard: `<CodeBlockLineActions let:line>…</CodeBlockLineActions>`.
+
+A block shows only one group of actions, in the active line; the last one placed wins.
+## Combobox
+Searchable list of choices.
+
+The field filters the items whose value appears in `items`. Placed in [`ComboboxContent`], it is displayed with the list, opened by a [`ComboboxTrigger`].
+## ComboboxInput
+Search field, with its open and clear buttons. HTML attributes go to the field.
+## ComboboxTrigger
+Button that opens the list. It displays the choice when the search field is inside the list.
+## ComboboxClear
+Button that clears the choice and the text, already included in [`ComboboxInput`] with `show_clear`.
+## ComboboxValue
+Displayed choice, without an element around it. Place it in a [`ComboboxTrigger`] or in [`ComboboxChips`].
+## ComboboxItem
+Item of the list. Its value must appear in the `items` of [`Combobox`].
+## ComboboxGroup
+Group of items. With `items`, it disappears when none of its items match the search.
+## ComboboxCollection
+Items of a group, without an element around them.
+## ComboboxEmpty
+Message shown when nothing matches the search.
+## ComboboxChips
+Frame of a multiple choice list: one chip per choice, then the field.
+## ComboboxChip
+Chip of a choice, with its remove button.
+## ComboboxChipsInput
+Field placed after the chips.
+## Command
+Command palette: a search field and a list browsed by keyboard.
+## CommandDialog
+Window that contains a [`Command`].
+## CommandInput
+Search field. HTML attributes go to the field.
+## CommandGroup
+Group of items, hidden when none match the search.
+## CommandSeparator
+Separator, hidden during a search.
+## CommandItem
+Command of the list.
+## ContextMenu
+Menu opened by a right click, or a long press.
+## ContextMenuPortal
+Extra portal, to place around the content of a submenu.
+## ContextMenuTrigger
+Area that reacts to the right click.
+## ContextMenuSub
+Submenu: groups its trigger and its content.
+## Table
+Table in a scrolling container. Attributes go to the `<table>` tag.
+## NativeSelect
+Dropdown list of the browser. `class` applies to the container, attributes and events to the `<select>`.
+## Timeline
+Timeline. Steps whose rank is lower than or equal to the value are marked as done.
+## AttachmentTrigger
+Clickable area that covers the whole attachment.
+## DateSelector
+Choice of a day, month, quarter, half-year or year, with a direction: on, before, after, between.
+
+`on_change` is called once on display, then on each choice.
+## DialogClose
+Button that closes the window, to place in [`DialogContent`].
+## AlertDialog
+Window that requires an answer: a click outside does not close it.
+## AlertDialogAction
+Action button. It does not close the window by itself: that is up to the action.
+## AlertDialogCancel
+Button that closes the window without doing anything.
+## Sheet
+Modal panel attached to an edge of the screen.
+## SheetClose
+Button that closes the panel, to place in [`SheetContent`].
+## Drawer
+Panel attached to an edge of the screen. It is closed by dragging it towards that edge.
+## DrawerClose
+Button that closes the drawer, to place in [`DrawerContent`].
+## DropdownMenu
+Dropdown menu, opened by a button.
+## FieldError
+Error message of a field: its children, otherwise the `errors` list without duplicates. Shows nothing when there is no message.
+## IconStack
+Three sheets in perspective, the first of which carries an icon. The children are decorative: they receive no clicks.
+## InputOTP
+Input of a code, box by box. `attr:…` attributes go to the text field.
+## InputOTPGroup
+Joined boxes.
+## InputOTPSlot
+Box of one character, counted from 0.
+## InputOTPSeparator
+Line between two groups of boxes.
+## Kanban
+Board with columns. It announces the new order; the caller keeps it and displays it.
+
+Cards change place during the gesture: `on_value_change` is called at each step, `on_value_commit` only once at the end. Use it with [`KanbanOverlay`], which draws the copy that follows the pointer.
+## KanbanBoard
+Row of columns, to place in [`Kanban`].
+## KanbanColumn
+Column, to place in [`KanbanBoard`]. It is moved by its [`KanbanColumnHandle`].
+## KanbanColumnHandle
+Handle of a [`KanbanColumn`], visible when hovering the column or with keyboard focus.
+## KanbanColumnContent
+List of the cards of a [`KanbanColumn`].
+## KanbanItem
+Card, to place in [`KanbanColumnContent`]. It is grabbed by its [`KanbanItemHandle`].
+## KanbanItemHandle
+Handle of a [`KanbanItem`]. It can surround the whole card.
+## KanbanOverlay
+Copy that follows the pointer, to place in [`Kanban`], after [`KanbanBoard`].
+
+Without `content`, it is an empty frame the size of the held element, to style with `class`.
+## Menubar
+Bar of menus, as at the top of a desktop application.
+## MenubarMenu
+One menu of the bar.
+## NavigationMenuIndicator
+Mark placed under an entry, which shows that it is open.
+## NumberField
+Number field. Without `value`, it manages its own value.
+## NumberFieldGroup
+Frame that groups the field and its buttons.
+## NumberFieldInput
+Input of the number. Arrows, Home and End change the value.
+## NumberFieldDecrement
+Button that lowers the value. Holding it repeats the action.
+## NumberFieldIncrement
+Button that raises the value. Holding it repeats the action.
+## NumberFieldScrubArea
+Label of the field. Dragging it changes the value.
+## PhoneInput
+Phone field, preceded by a button that chooses the country.
+
+The number is formatted while typing, and the flag follows the calling code. The value is always in E.164 format, empty until a number is started; [`is_valid_phone_number`](crate::is_valid_phone_number) tells whether it is complete. HTML attributes go to the field.
+## Rating
+Rating displayed as stars, partial when it is not a whole number.
+## ResizablePanelGroup
+Group of panels, side by side or one above the other.
+## ResizablePanel
+One panel. Classes go to the inner block, which scrolls when the content overflows.
+## ResizableHandle
+Divider to drag between two panels. A double click gives the neighbouring panel its initial size back.
+## Scrollspy
+Surrounds links or buttons that carry `data-scrollspy-anchor="section-id"`. The one of the visible section receives `data-active="true"`. `data-scrollspy-offset` replaces `offset` for one anchor.
+## ScrollArea
+Scrolling area. Add `<ScrollBar orientation=Orientation::Horizontal />` to its content to scroll sideways as well.
+## ScrollBar
+Scrollbar. `ScrollArea` already contains the vertical one.
+## Select
+List of choices.
+## SelectValue
+Choice displayed in the trigger.
+## SelectScrollUpButton
+Scroll-up arrow, already included in [`SelectContent`].
+## SelectScrollDownButton
+Scroll-down arrow, already included in [`SelectContent`].
+## SidebarProvider
+Contains the bar and the page. Without a given height, it takes the whole window.
+## Sidebar
+Panel of the bar. Attributes go to the panel, not to the space it reserves.
+## SidebarTrigger
+Button that opens and collapses the bar.
+## SidebarRail
+Edge of the bar, to click with the mouse to open or collapse it.
+## SidebarMenuButton
+Menu entry. For an entry that opens a dropdown menu, see [`sidebar_menu_button_as`].
+## SidebarMenuSkeleton
+Row waiting for its content, with a width that varies from one row to the next.
+## Slider
+Slider with one or more thumbs.
+## Toaster
+Receives the notifications. Place it once, near the root of the application.
+## Sortable
+Sortable list. It announces the new order; the caller keeps it and displays it.
+
+Each element is a [`SortableItem`], grabbed by its [`SortableItemHandle`].
+## SortableItem
+Element of a [`Sortable`].
+
+Its content is drawn a second time in the copy that follows the pointer.
+## SortableItemHandle
+Handle by which a [`SortableItem`] is grabbed.
+## SortableOverlay
+Second floating copy, drawn by the caller: it adds to that of [`Sortable`].
+
+Place it in the list. Its content receives the id of the held element.
+## Stepper
+Sequence of steps, numbered from 1.
+## StepperItem
+One step: its button, and the line that leads to the next.
+## StepperTrigger
+Button that leads to the step. The arrows, Home and End move between steps.
+## StepperIndicator
+Dot of the step.
+## StepperSeparator
+Line between two steps.
+## StepperNav
+Row, or column, of the steps.
+## StepperPanel
+Area where the content of the current step is displayed.
+## StepperContent
+Content of a step, displayed when it is the current one.
+## ToastPortal
+Renders its content at the end of the document.
+## ToastViewport
+Area of the screen where notifications stack up. F6 leads to it.
+## ToastRoot
+One notification of the stack. It is thrown down or to the right, and closes with Escape.
+## ToastTitle
+Title of the notification: that of the message, when nothing else is given. Absent when the message has none.
+## ToastDescription
+Text of the notification: that of the message, when nothing else is given. Absent when the message has none.
+## ToastAction
+Button of the message. Absent when the message offers none.
+## ToastTypeIcon
+Icon of the type of the notification. Absent when the message has none.
+## ToastStack
+Stack of notifications at the bottom right of the screen.
+## TooltipProvider
+Sets the delays of the tooltips it contains.
+## TraceCollapsible
+Trace line whose detail collapses.
+## TraceCollapsibleTrigger
+Button that expands the line; the arrow that follows it turns with it.
+## TraceCollapsibleContent
+Detail of the line, rendered while it is expanded.
+## Tree
+Tree. Its rows are [`TreeItem`]s, one per item of [`TreeInstance::items`].
+## TreeItem
+Row of a [`Tree`]. Without `render`, it is a button.
+## TreeItemLabel
+Label of a [`TreeItem`], preceded by the expand sign. Without children, it is the name of the item.
+## FileType
+Icon of a file type, recognisable by its colour, drawing or extension.
+## DataGrid
+Groups a table and its components: `DataGridTable`, `DataGridPagination`, menus and filters.
+## DataGridTableLoader
+Loading message placed at the centre of the table.
+## DataGridTableRowPin
+Button that pins a row to the top of the table, or releases it.
+## DataGridTableRowSelect
+Checkbox of a row.
+## DataGridTableRowSelectAll
+Checkbox of the header: selects every row of the page.
+## DataGridTableRowExpand
+Button that expands a row, indented according to its depth.
+## DataGridTableDndRowHandle
+Handle of a row, to place in a cell of a `DataGridTableDndRows`.
+## DataGridTableDnd
+Table whose columns can be moved, by mouse, finger or keyboard.
+
+The order belongs to the table: `on_drag_end` changes it with [`array_move`](crate::array_move).
+## DataGridTableDndRows
+Table whose rows are moved by their `DataGridTableDndRowHandle`.
+
+The order belongs to the caller: `on_drag_end` changes its data, for example with [`array_move`](crate::array_move).
+## DataGridColumnFilter
+Button that filters a column among known values, with the number of rows for each. The column receives a list of texts: it compares it with its rows through `filter_with`.
+## DataGridColumnHeader
+Title of a column, with sorting and, depending on the layout of the table, a menu to pin, move or hide it.
+## DataGridPagination
+Choice of the number of rows, rows displayed and page buttons.
+## DataGridScrollArea
+Scrolling area of a table. Under a fixed header, the vertical bar starts at the rows; with pinned columns, the horizontal bar stops at their edge.
+## DataGridCellSelection
+Keyboard, clipboard, input and fill of a table with cell selection. Placed in `DataGridContainer`, next to the table, it requires `cell_selection: true` in the settings.
+## DataGridSelectionBar
+Bar of grouped actions, shown at the bottom of the table while rows are selected.
+## DataGridTable
+Header, rows and footer of the table.
+## DataGridTableHeader
+Header alone, to keep it out of the scrolling area. The table then receives `render_header=false`.
+## DataGridColumnVisibility
+Menu that shows or hides each column. The content of the component is that of the button.
+## DataGridTableVirtual
+Table where only the visible rows are in the page. Place it in a `DataGridScrollArea`, or use it alone with `height`.
+
+All the rows of the table must be provided at once: create it with `manual_pagination()`.
+## Carousel
+Slides moved by button, mouse, finger and the left and right arrows.
+## CarouselContent
+Visible area and strip of slides. `class` goes to the strip.
+## CarouselItem
+One slide. Its width is set with `class="basis-1/2"`.
+## CarouselPrevious
+Button to the previous slide, disabled at the start.
+## CarouselNext
+Button to the next slide, disabled at the end.
+## Cascader
+Cascading picker.
+## CascaderColumns
+Columns of the open path. The last one is browsed by keyboard; the others keep their open branch in view.
+## CascaderFooter
+Band of actions under the list. Always next to [`super::CascaderList`], never inside: the Enter key of the list would click the action along with the row.
+## CascaderAction
+Command of the footer: a button with its icon.
+## CascaderSubmenu
+Row of the footer that opens a menu on the side, for example a list of sources.
+## CascaderSubmenuContent
+Menu opened on the side of its row. Arrows, Home, End and the first letter move through its entries.
+## CascaderItem
+Row of the list. [`CascaderItems`] renders one per item; use it alone for a custom row.
+## CascaderItems
+One row per item of the open level, or per visible row of the tree.
+## CascaderGroup
+Group of rows, named by its [`CascaderLabel`].
+## CascaderLabel
+Title of a group; outside a group, a plain heading.
+## CascaderTrigger
+Button that opens the list and displays the choice. It needs a name: `attr:aria-label`.
+## CascaderValue
+Choice displayed in the button: its path, the item alone, or a number.
+## CascaderPanel
+Content of the surface; guides the Tab key between its parts.
+## CascaderBack
+Button that goes up one level, present outside the first level.
+## CascaderBreadcrumb
+Path of the open level; each segment leads back to its level.
+## CascaderInput
+Search field, preceded by the back button.
+## CascaderList
+List of the open level, in a scrolling area.
+## CascaderEmpty
+Message shown when the level shows nothing: empty, loading, or failed with a retry.
+## CascaderStatus
+Area read by screen readers: open level, results, limits reached.
+## CascaderVirtualItems
+Instead of [`CascaderItems`] in a [`super::CascaderList`]: identical below the threshold of `virtualize_threshold` rows, windowed beyond, without changing the keyboard, the search or the rows.
+## ColorPicker
+Colour picker.
+
+Without children, it shows a button and the panel that opens under it. The value is a CSS text, or `None` when empty. The root has no element of its own: `label`, `labelled_by`, `described_by` and `id` go to the button or the field.
+## ColorPickerEyeDropper
+Picks a colour anywhere on screen, keeping the current opacity.
+
+Shows nothing when the browser has no eye dropper (Firefox, Safari).
+## ColorPickerCopy
+Copies the value and confirms it for a moment.
+## ColorPickerClear
+Clears the value, for an optional colour.
+
+The button stays active when the value is empty: disabling itself on click would return focus to the page.
+## ColorPickerArea
+Square of saturation and brightness, at the current hue.
+
+It is a single slider for assistive tools: its text gives both channels and the name of the colour. The arrows move it, by ten with Shift; Page changes the brightness.
+## ColorPickerSlider
+One channel, on a gradient track. A vertical track goes from bottom to top.
+## ColorPickerWheel
+Ring of hues, 0 at the top, clockwise.
+
+The children fill the square inscribed in its hole: a [`ColorPickerArea`] there gives the classic picker. The variable `--color-picker-wheel-thickness` sets the thickness of the ring.
+## ColorPickerChannelInput
+One channel in a borderless field, to place in an `InputGroup`.
+
+The text is read when leaving the field and on Enter; the up and down arrows move it by one step, by ten with Shift.
+## ColorPickerFields
+Menu of formats and channels of the value, in joined fields: one hexadecimal field, or three channels, plus opacity when the picker handles it.
+## ColorPickerSwatch
+Colour swatch: the value in a button, or any colour in a table or a legend.
+## ColorPickerValue
+The value as text, or the placeholder. To compose your own button.
+## ColorPickerTrigger
+Button that opens the picker. The children replace the swatch, the value and the chevron.
+## ColorPickerInput
+Field where the colour is typed, with a swatch that opens the picker.
+
+It reads, when leaving the field and on Enter, any colour the browser knows, names included; Escape restores the value and Alt+Down opens the panel. `attr:` and `on:` attributes go to the field.
+## ColorPickerContent
+Floating panel: the default one, or its children. Tab cycles inside.
+## ColorPickerPanel
+The square, sliders, fields and swatches, displayed in place.
+
+Placed directly in a [`ColorPicker`](super::ColorPicker), it gives a picker that is always open.
+## ColorPickerSwatches
+Swatches as a list: a single Tab stop, the arrows move through them in order, Enter or Space chooses.
+
+The variable `--color-picker-swatch-size` sets their size.
+## ColorPickerSwatchItem
+One colour offered. It is checked as long as it is the value of the picker.
+## EmojiPicker
+Emoji picker.
+
+Without children, it shows a button and the panel that opens under it. The data comes from emojibase, requested when hovering the button; `data` or `data_url` avoid the public delivery network. The root has no element of its own: `label`, `labelled_by`, `described_by` and `id` go to the button.
+## EmojiPickerList
+The grid of emojis. Titles stay in view while their rows scroll. It also shows waiting, failure and the absence of results.
+
+`attr:` and `on:` attributes go to the list.
+## EmojiPickerValue
+A value drawn as in the grid, custom images included. For a button or a display.
+## EmojiPickerTrigger
+Button that opens the picker: the value, or a smiling face.
+
+Hovering it or reaching it by keyboard already requests the data, so that the grid is ready on opening.
+## EmojiPickerContent
+Floating panel: the default one, or its children, surrounded by an [`EmojiPickerPanel`]. Tab cycles inside.
+## EmojiPickerPanel
+The surface of the picker. Placed directly in an [`EmojiPicker`](super::EmojiPicker), without a button, it stays open.
+
+Without children, it shows the search, the tabs, the grid, then the preview and the skin tone.
+## EmojiPickerHeader
+The row above the grid, for the search and what goes with it.
+## EmojiPickerFooter
+The row under the grid: the preview and the skin tone by default.
+## EmojiPickerSearch
+Search field. Focus stays there while the arrows move through the grid; Enter chooses the highlighted emoji.
+
+`attr:` and `on:` attributes go to the field.
+## EmojiPickerSkinTone
+Button that shows a hand in the current tone and opens the six tones.
+
+The choice applies to all emojis that have tones. Next to the search, `Outline` and `Icon` give it the same height.
+## EmojiPickerCategories
+Category tabs: they bring the grid to their section and follow its scrolling.
+
+The arrows move from one to the next; Enter or Space goes there. During a search, a tab clears it.
+## EmojiPickerPreview
+The highlighted emoji, large, with its name and first shortcode; the value while nothing is highlighted.
+
+For the eyes only: the grid already announces it.
+## Filters
+Filters a list: the user adds conditions, your code reads them in the query.
+## FiltersRow
+The row of chips: a single tab stop, browsed with the arrows. It also shows, flattened, the rules placed in groups.
+## FiltersAdvancedPanel
+The builder, without a button or frame: the page decides its surface. Place it in [`super::Filters`], which gives it the query.
+## FiltersAdvanced
+The builder and its button, or the panel alone in the page.
+## FilterFieldPicker
+Choice of a field in the schema, with its search. Entirely controlled by the caller.
+## FiltersBuilder
+The "Add filter" button and its panel. Choosing a field creates the rule; the rest happens on its chip.
+## FilterMoveToMenuItems
+Moves to another group, by keyboard. Absent when the filter cannot be reordered.
+## FilterRuleMenuItems
+Actions of a rule, without their trigger. `allow_grouping` adds grouping and moves.
+## FilterChip
+One rule, as a chip: its field, its condition, its value and its menu.
+## FilterMenu
+List to choose from, alone or with its search. It handles the keyboard, the pinning of choices and the pages to load.
+## Gantt
+Gantt chart. Usually contains [`GanttNav`] then [`GanttView`].
+## GanttNavToday
+Returns to today. Its tooltip gives today's date.
+## GanttNavPrevious
+Previous period.
+## GanttNavNext
+Next period.
+## GanttTitle
+Title of the period in view. It follows the scrolling.
+## GanttScaleSwitcher
+Menu of scales, from day to year.
+## GanttDatePicker
+Button that opens a calendar to go to a date.
+## GanttToolbar
+Place for the buttons of the application, next to the navigation.
+## GanttNav
+Navigation bar. Without children, it contains today, the scale, the arrows and the title.
+## GanttView
+Body of the Gantt: the tree of rows and the time axis.
+## MessageScrollerProvider
+Sets the scrolling of a conversation and shares it with what it contains, outside buttons included.
+## MessageScroller
+Scrolling frame, which fills a parent of limited height.
+## MessageScrollerViewport
+Scrolling area, which can also be browsed by keyboard.
+## MessageScrollerContent
+Column of messages. Its direct children are the [`MessageScrollerItem`]s.
+## MessageScrollerItem
+One message, or any other row of the conversation.
+## MessageScrollerButton
+Button that leads to the end of the conversation, or to the start. It goes away once there.
+## Questionnaire
+Form that asks its questions one by one.
+
+The answers are read in the form on submission, under the name of each question.
+## QuestionnaireProgress
+Progress, announced to screen readers: "Question 1 of 3".
+## QuestionnaireItem
+One question and its answers. Only the current question is visible.
+## QuestionnaireTitle
+Wording of the question, in a `<legend>` unless `render` is given.
+## QuestionnaireDescription
+Detail under the wording, read with the question.
+## QuestionnaireChoices
+Group of answers.
+## QuestionnaireChoice
+Answer to choose: radio button, or checkbox when the question accepts several answers.
+## QuestionnaireChoiceDescription
+Detail under the wording of an answer.
+## QuestionnaireInput
+Free answer. It has the same field name as the choices: writing removes the choice, and the other way round.
+## QuestionnaireError
+Error message, shown when the user moves on without answering or when the question is `invalid`.
+## QuestionnaireActions
+Row of buttons of the questionnaire.
+## QuestionnairePrevious
+Returns to the previous question. Hidden on the first.
+## QuestionnaireSkip
+Skips the question without answering. Hidden when it is required.
+## QuestionnaireNext
+Moves to the next question when this one has an answer. Hidden on the last.
+## QuestionnaireSubmit
+Sends the answers. Visible only on the last question.
+## SignaturePad
+Signature by mouse, finger or pen.
+## SignaturePadArea
+Drawing surface. The children sit on top: guide, prompt, buttons.
+
+A stroke only starts on the area itself: a child that is not a button must carry `pointer-events-none`.
+## SignaturePadGuide
+Dotted line where to sign, preceded by a cross that `children` replaces.
+## SignaturePadPlaceholder
+Prompt shown while the pad is empty and nobody is drawing. By default, "Sign here".
+## SignaturePadControls
+Buttons pinned in a corner of the pad, above the ink. Top end by default: a signature runs along the bottom, where they would cover the line and the last letters.
+## SignaturePadClear
+Erases the signature. An icon by default; `children` replaces it with a text.
+
+As the button disables itself when used, it gives focus to the pad.
+## SignaturePadUndo
+Undoes the last action. An icon by default; `children` replaces it with a text.
+## SignaturePadRedo
+Redoes the last undone action. An icon by default; `children` replaces it with a text.
+## SignaturePadSave
+Gives the signature to `on_save`, in the wanted format and as strokes. Disabled while the pad is empty.
+## SignaturePadPreview
+Saved signature, cropped to the ink, for a list, a receipt or a document.
+
+Does without `SignaturePad` and is displayed from the server. Its size is set in CSS; the ink follows the text colour.
+## TimePicker
+Time picker.
+
+Without children, it shows a button and the panel that opens under it. The value is an `HH:mm` text, or `HH:mm:ss` with seconds, always on 24 hours; `None` when empty. The root has no element of its own: `label`, `labelled_by`, `described_by` and `id` go to the button or the field.
+## TimePickerColumns
+Row of columns: by default, one per useful unit. Always from left to right, because a time is read in this order even in a text written from right to left.
+## TimePickerColumn
+One unit as a list: the choice follows the keyboard, like a native wheel.
+
+Shows nothing for a unit ruled out by the precision or the 24-hour display.
+## TimePickerTrigger
+Button that opens the picker. The children replace the value and the clock.
+## TimePickerInput
+Field where the time is typed, with a clock button that opens the picker.
+
+The text is read when leaving the field and on Enter, then brought to the nearest possible time. The up and down arrows move to the next possible time, Alt+Down opens the panel. `attr:` and `on:` attributes go to the field.
+## TimePickerContent
+Floating panel: the columns and the footer, or its children. Tab cycles inside.
+## TimePickerPanel
+The columns and the footer, displayed in place.
+
+Placed directly in a [`TimePicker`](super::TimePicker), it gives a picker that is always open.
+## TimePickerFooter
+Row of actions. Without children: now and clear, plus OK in a floating panel or when a confirmation is required.
+## TimePickerNow
+Chooses the current time, brought to the step and within the limits.
+## TimePickerClear
+Clears the value, then gives focus to the first column.
+## TimePickerConfirm
+Keeps the pending choice and closes the panel.
+## Icon
+Displays an icon, for example `<Icon icon=lucide::INFO_ICON class="text-info" />`.
+## ChartContainer
+Frame of a chart: it gives the series their colours and the drawing its size.
+## ChartStyle
+Style sheet that gives each `--color-<key>` its value. [`ChartContainer`] already adds it.
+## BarChart
+Bar chart.
+## ComposedChart
+Chart that mixes bars, lines and areas.
+## AreaChart
+Area chart.
+## LineChart
+Line chart.
+## PieChart
+Pie or ring. The data is given to each [`Pie`](super::Pie).
+## RadarChart
+Radar chart.
+## RadialBarChart
+Bars wrapped around a centre.
+## XAxis
+Horizontal axis.
+## YAxis
+Vertical axis.
+## CartesianGrid
+Guide lines behind the series.
+## Bar
+Series of bars of a [`BarChart`](super::BarChart) or a [`ComposedChart`](super::ComposedChart).
+## Area
+Area series of an [`AreaChart`](super::AreaChart) or a [`ComposedChart`](super::ComposedChart).
+## Line
+Line series of a [`LineChart`](super::LineChart) or a [`ComposedChart`](super::ComposedChart).
+## Pie
+Slices of a [`PieChart`](super::PieChart).
+
+Each row gives a slice; its `fill` cell sets the colour.
+## RadialBar
+Bars of a [`RadialBarChart`](super::RadialBarChart), one per row. The `fill` cell colours its own.
+## Radar
+Series of a [`RadarChart`](super::RadarChart).
+## PolarAngleAxis
+Axis of the angles, around the chart: the categories of a radar, the values of radial bars.
+## PolarRadiusAxis
+Axis of the radii, from the centre to the edge: the values of a radar, the categories of radial bars.
+## PolarGrid
+Web behind a radar.
+## ChartLabel
+Text or drawing placed at the centre of a circular chart.
+## ChartTooltip
+Tooltip that follows the mouse, the finger or the arrow keys.
+## ChartTooltipContent
+Default content of a tooltip: the label of the axis, then one line per series.
+## ChartLegend
+Legend, under or above the chart. It reserves its place in the drawing.
+## ChartLegendContent
+Default content of a legend: a colour swatch and a label per series.
+## use_file_upload
+State of a file selection, with the callbacks to add, remove and clear files. Its settings are the fields of `FileUploadOptions`.
+## use_emoji_picker_data
+Loads the emojis and searches them without the picker. Its settings are the fields of `EmojiPickerDataOptions`.
+## use_tree
+Holds the state of a [`Tree`]. Its settings are the fields of `TreeOptions`.
+## use_message_scroller
+Commands of the conversation, for any component placed in a [`MessageScrollerProvider`].
+## use_message_scrollable
+Tells whether messages remain out of view, at the start and at the end.
+## use_message_visibility
+Messages on screen and exchange being read. Nothing is observed until someone calls it.
+## EventCalendar
+Event calendar. Usually holds an [`EventCalendarNav`] followed by an [`EventCalendarContent`].
+## EventCalendarContent
+The current view. Its children, if any, replace it: read the requested view with [`use_event_calendar`].
+## EventCalendarAgendaView
+Agenda view. The number of days comes from the calendar's `agenda_days` prop.
+## EventCalendarEvent
+An event of the calendar, to show inside custom content, for example the list opened by “+N”.
+## EventCalendarTimeGrid
+Week, day or few-day view, graduated in hours.
+## EventCalendarResourceView
+One day, with a column per resource.
+## EventCalendarMonthView
+Month view.
+## EventCalendarNav
+Navigation bar. Without children, it holds today, the views, the arrows and the title.
+## EventCalendarNavToday
+Goes back to today. Its tooltip gives the date.
+## EventCalendarNavPrevious
+Previous period.
+## EventCalendarNavNext
+Next period.
+## EventCalendarTitle
+Title of the period on display.
+## EventCalendarViewSwitcher
+Menu of views.
+## EventCalendarDatePicker
+Button that opens a calendar to go to a date. Weeks, multi-day views and the agenda show up as a range.
+## EventCalendarToolbar
+Place for the application's own buttons, next to the navigation.
+## use_event_calendar
+Commands of the calendar that contains the caller.

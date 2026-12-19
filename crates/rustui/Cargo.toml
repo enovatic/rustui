@@ -1,0 +1,69 @@
+[package]
+name = "rustui"
+description = "Portage Rust (Leptos) des composants MIT de ReUI et shadcn/ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+# Langages que `CodeBlock` sait colorer. Ne garder que les siens allège le WebAssembly :
+# `default-features = false, features = ["lang-rust"]`.
+default = ["languages"]
+languages = ["rustui-highlight/default"]
+lang-bash = ["rustui-highlight/bash"]
+lang-c = ["rustui-highlight/c"]
+lang-cpp = ["rustui-highlight/cpp"]
+lang-csharp = ["rustui-highlight/csharp"]
+lang-css = ["rustui-highlight/css"]
+lang-diff = ["rustui-highlight/diff"]
+lang-docker = ["rustui-highlight/docker"]
+lang-go = ["rustui-highlight/go"]
+lang-graphql = ["rustui-highlight/graphql"]
+lang-html = ["rustui-highlight/html"]
+lang-java = ["rustui-highlight/java"]
+lang-javascript = ["rustui-highlight/javascript"]
+lang-json = ["rustui-highlight/json"]
+lang-jsx = ["rustui-highlight/jsx"]
+lang-kotlin = ["rustui-highlight/kotlin"]
+lang-markdown = ["rustui-highlight/markdown"]
+lang-php = ["rustui-highlight/php"]
+lang-python = ["rustui-highlight/python"]
+lang-ruby = ["rustui-highlight/ruby"]
+lang-rust = ["rustui-highlight/rust"]
+lang-scss = ["rustui-highlight/scss"]
+lang-shell = ["rustui-highlight/shell"]
+lang-sql = ["rustui-highlight/sql"]
+lang-swift = ["rustui-highlight/swift"]
+lang-toml = ["rustui-highlight/toml"]
+lang-tsx = ["rustui-highlight/tsx"]
+lang-typescript = ["rustui-highlight/typescript"]
+lang-vue = ["rustui-highlight/vue"]
+lang-yaml = ["rustui-highlight/yaml"]
+ssr = ["leptos/ssr"]
+hydrate = ["leptos/hydrate"]
+csr = ["leptos/csr"]
+
+[dependencies]
+leptos.workspace = true
+rustui-highlight = { path = "../rustui-highlight", default-features = false }
+regex-lite = "0.1"
+send_wrapper = "0.6"
+js-sys = "0.3"
+futures = { version = "0.3", default-features = false, features = ["alloc"] }
+serde_json.workspace = true
+unicode-normalization = "0.1"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "AddEventListenerOptions", "Attr", "Blob", "CanvasRenderingContext2d", "HtmlCanvasElement", "Path2d", "BlobPropertyBag", "HtmlAnchorElement", "Url", "Clipboard", "CssStyleDeclaration", "Document", "DomRect", "DomRectList", "Performance", "Element", "Event", "EventTarget",
+    "FocusEvent", "FocusOptions", "History", "HtmlCollection", "HtmlFormElement", "HtmlInputElement", "IntersectionObserver",
+    "ClipboardEvent", "CompositionEvent", "DataTransfer", "DragEvent", "File", "FileList", "MouseEventInit", "WheelEvent", "InputEvent", "IntersectionObserverEntry", "IntersectionObserverInit", "KeyboardEvent", "KeyboardEventInit", "MediaQueryList", "MouseEvent", "MutationObserver", "MutationRecord",
+    "MutationObserverInit", "NamedNodeMap", "Navigator", "Node", "NodeList", "PointerEvent", "PointerEventInit",
+    "ResizeObserver", "ResizeObserverEntry", "ScrollIntoViewOptions", "ScrollBehavior", "ScrollLogicalPosition", "ScrollToOptions", "Selection", "SvgGeometryElement", "Touch", "TouchEvent",
+    "TouchList", "Window", "css", "ContextAttributes2d", "ImageData", "Response", "Storage", "StorageEvent", "TextMetrics",
+] }
+
+# Fuseaux horaires du rendu serveur. Dans le navigateur, c'est lui qui les connaît.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+jiff = "0.2"

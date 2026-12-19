@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.88"
+
+[workspace.dependencies]
+leptos = "0.8.23"
+rustui = { path = "crates/rustui", default-features = false }
+rustui-examples = { path = "crates/rustui-examples" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Sans ces deux reglages, chaque variante de compilation laisse plus de 1 Go dans target/.
+[profile.dev]
+debug = false
+incremental = false
+
+# WebAssembly du site : la taille téléchargée compte plus que le temps de compilation.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

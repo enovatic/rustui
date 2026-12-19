@@ -1,0 +1,466 @@
+# *
+en-US => fr-FR
+EUR => =
+Ascending => Croissant
+Descending => Décroissant
+Today => Aujourd'hui
+Yesterday => Hier
+Status => Statut
+Close => Fermer
+Undo => Annuler
+All => Tout
+Customer => Client
+d MMM => =
+d MMMM yyyy => =
+In progress => En cours
+Assigned to => Confiée à
+Ghent => Gand
+
+# sales
+No order matches this search => Aucune commande ne correspond à cette recherche
+Rows per page => Lignes par page
+{from}–{to} of {count} => {from}–{to} sur {count}
+Previous page => Page précédente
+Next page => Page suivante
+Sales => Ventes
+Orders => Commandes
+Products => Produits
+Customers => Clients
+Discounts => Remises
+Settings => Réglages
+Revenue => Chiffre d'affaires
+Average order => Panier moyen
+Return rate => Taux de retour
+To ship => À expédier
+Shipped => Expédiée
+Delivered => Livrée
+Refunded => Remboursée
+Refunds => Remboursements
+Stoneware mug, 35 cl => Mug en grès, 35 cl
+Serving bowl, 28 cm => Saladier, 28 cm
+Dinner plate, sand => Assiette plate, sable
+Linen napkins, set of 4 => Serviettes en lin, lot de 4
+Oak chopping board => Planche en chêne
+Carafe, smoked glass => Carafe en verre fumé
+Espresso cups, set of 2 => Tasses à expresso, lot de 2
+Butter dish => Beurrier
+Ines Carvalho => =
+Lisbon => Lisbonne
+Tom Verbeke => =
+Solveig Dahl => =
+Bergen => =
+Marco Bellini => =
+Turin => =
+Hannah Krüger => =
+Leipzig => =
+Olivia Marsh => =
+Bristol => =
+Yusuf Demir => =
+Rotterdam => =
+Claire Aubert => =
+Nantes => =
+Piotr Nowak => =
+Kraków => Cracovie
+Elena Rossi => =
+Bologna => Bologne
+Lars Holm => =
+Aarhus => =
+Amara Okafor => =
+Dublin => =
+Jonas Weber => =
+Marta Vidal => =
+Valencia => Valence
+Online shop => Boutique en ligne
+Instagram => =
+Marketplaces => Places de marché
+Newsletter => Lettre d'information
+Wholesale => Revendeurs
+This period => Cette période
+Same dates last year => Mêmes dates l'an dernier
+Halden Ceramics => Céramiques Halden
+FL => =
+Freya Lindqvist => =
+Shop manager => Responsable de la boutique
+{} vs last year => {} sur un an
+Figure shown in the chart => Chiffre montré dans le graphique
+{days} days ago => Il y a {days} jours
+Order => Commande
+Placed => Passée
+Total => =
+Sent => Envoyées
+Search orders => Chercher une commande
+Number, customer, city => Numéro, client, ville
+{quantity} × {} => =
+Order #{number} marked as shipped => Commande n° {number} marquée comme expédiée
+Order #{} => Commande n° {}
+Placed on {placed_on} by {} => Passée le {placed_on} par {}
+Total, shipping included => Total, livraison comprise
+Mark as shipped => Marquer comme expédiée
+Where sales come from => D'où viennent les ventes
+Share of revenue, last 30 days => Part du chiffre d'affaires sur 30 jours
+{quantity} units ordered => {quantity} pièces commandées
+{} left, about {} days => Reste {}, environ {} jours
+Ordered => Commandé
+Reorder {quantity} => Commander {quantity}
+Stock running out => Stock bientôt épuisé
+Gone before a new delivery, which takes 14 days => Épuisé avant une livraison, qui prend 14 jours
+Period => Période
+7 days => 7 jours
+30 days => 30 jours
+90 days => 90 jours
+Cologne => =
+
+# project
+W{number}, => S{number},
+MMM d => d
+d => d MMM
+Previous period => Période précédente
+Next period => Période suivante
+Tasks => Tâches
+Time scale => Échelle de temps
+Zoom in => Agrandir
+Zoom out => Réduire
+Resize the task list => Changer la largeur de la liste
+Scroll to {title} => Aller à {title}
+{percent}% done => {percent} % terminé
+Day => Jour
+Week => Semaine
+Month => Mois
+Quarter => Trimestre
+Year => Année
+{} – {} => =
+To do => À faire
+To check => À vérifier
+Done => Terminé
+Maud Renard => =
+MR => =
+Lead architect => Architecte principale
+Idris Bello => =
+IB => =
+Structure => =
+Sana Haddad => =
+SH => =
+Interior design => Architecture intérieure
+Wout Maes => =
+WM => =
+Site manager => Conducteur de travaux
+Lena Fischer => =
+LF => =
+Lighting => Éclairage
+Permits => Permis
+Interior => Intérieur
+Handover => Livraison
+Heritage survey => Relevé du patrimoine
+Building permit => Permis de construire
+Fire safety file => Dossier incendie
+Roof beams check => Contrôle des poutres
+New staircase => Nouvel escalier
+Lift shaft => Cage d'ascenseur
+Floor insulation => Isolation du sol
+Reading room plan => Plan salle de lecture
+Shelving drawings => Plans des rayonnages
+Lighting study => Étude d'éclairage
+Acoustic panels => Panneaux acoustiques
+Furniture quotes => Devis du mobilier
+Lamp samples => Échantillons de lampes
+Signs and wayfinding => Signalétique
+Safety inspection => Visite de sécurité
+Key handover => Remise des clés
+Harbour Library renovation => Rénovation de la bibliothèque du port
+Handover on {}, in {days} days => Livraison le {}, dans {days} jours
+Work done => Avancement
+{:.0}% => {:.0} %
+Nothing late => Aucun retard
+1 task late => 1 tâche en retard
+{count} tasks late => {count} tâches en retard
+{} of {CAPACITY} d => {} sur {CAPACITY} j
+Workload => Charge de travail
+Task days over the next two weeks. Choose someone to see only their tasks. => Jours de tâche sur les deux prochaines semaines. Choisissez une personne pour ne voir que ses tâches.
+1 day late => 1 jour de retard
+{days} days late => {days} jours de retard
+Due {} => Prévu le {}
+Late or waiting for a check => En retard ou à vérifier
+Oldest due date first => Par date prévue
+Every task is on time and checked. => Toutes les tâches sont à l'heure et vérifiées.
+{}, {} to {} => {}, du {} au {}
+Name => Nom
+Progress => Avancement
+New task => Nouvelle tâche
+Show everyone's tasks => Voir les tâches de tout le monde
+Atelier Quai 9 => =
+Main => Principale
+Projects => Projets
+Clients => =
+Invoices => Factures
+Timeline => Planning
+Board => Tableau
+Add a task => Ajouter une tâche
+
+# support
+Email => E-mail
+Chat => =
+Phone call => Appel
+Naoual Ziani => =
+NZ => =
+Brussels => Bruxelles
+Cargo, monthly => Cargo, mensuel
+Tern GSD, no. 2217 => Tern GSD, n° 2217
+March 2024 => Mars 2024
+Child seat fitting => Pose du siège enfant
+2 Oct => 2 oct.
+Flat tyre => Pneu crevé
+18 Jun => 18 juin
+Ruben Claes => =
+RC => =
+Antwerp => Anvers
+City, yearly => Ville, annuel
+Gazelle Ultimate, no. 0941 => Gazelle Ultimate, n° 0941
+May 2023 => Mai 2023
+Change of address => Changement d'adresse
+7 Sep => 7 sept.
+Emma Whitfield => =
+EW => =
+City, monthly => Ville, mensuel
+Gazelle Ultimate, no. 1388 => Gazelle Ultimate, n° 1388
+November 2026 => Novembre 2026
+Viktor Lindgren => =
+VL => =
+Leuven => Louvain
+Speed, yearly => Speed, annuel
+Stromer ST3, no. 0312 => Stromer ST3, n° 0312
+January 2025 => Janvier 2025
+Brake noise => Bruit de frein
+21 Nov => 21 nov.
+Invoice copy => Copie de facture
+3 Mar => 3 mars
+Aïcha Benali => =
+AB => =
+Gazelle Ultimate, no. 1102 => Gazelle Ultimate, n° 1102
+August 2025 => Août 2025
+Lost key => Clé perdue
+12 Nov => 12 nov.
+Piet Wouters => =
+PW => =
+Mechelen => Malines
+Cargo, yearly => Cargo, annuel
+Urban Arrow Family, no. 0087 => Urban Arrow Family, n° 0087
+February 2022 => Février 2022
+Battery swap => Échange de batterie
+30 Aug => 30 août
+Yearly service => Entretien annuel
+14 Feb => 14 févr.
+Clara Moretti => =
+CM => =
+Speed, monthly => Speed, mensuel
+Stromer ST3, no. 0355 => Stromer ST3, n° 0355
+June 2025 => Juin 2025
+Battery dies after 10 km => Batterie vide après 10 km
+Hi, since Monday my battery drops from 100% to 15% in about 10 km. I take the kids to school with it, so I need a fix quickly. => Bonjour, depuis lundi ma batterie passe de 100 à 15 % en 10 km environ. J'emmène les enfants à l'école avec ce vélo, il me faut vite une solution.
+Hello Naoual, sorry about that. Was the bike parked outside when it froze last weekend? => Bonjour Naoual, désolée pour ce souci. Le vélo était-il dehors quand il a gelé le week-end dernier ?
+Yes, it stays in the yard. Nothing else changed. Can someone come today? => Oui, il reste dans la cour. Rien d'autre n'a changé. Quelqu'un peut-il passer aujourd'hui ?
+Charged twice in December => Deux paiements en décembre
+Good morning, my bank shows two payments of €79 on 1 December. I only have one bike. Could you check and refund one of them? => Bonjour, ma banque affiche deux paiements de 79 € le 1er décembre. Je n'ai qu'un vélo. Pouvez-vous vérifier et en rembourser un ?
+Stromer won't unlock from the app => Le Stromer ne se déverrouille pas
+Called from Leuven station. The app says \"bike offline\". Restarting the phone did not help. => Appel depuis la gare de Louvain. L'application affiche « vélo hors ligne ». Redémarrer le téléphone n'a rien changé.
+Still locked. I left it at the station and took the bus. => Toujours bloqué. Je l'ai laissé à la gare et j'ai pris le bus.
+Pause the subscription in January => Suspendre l'abonnement en janvier
+Hello, I'll be abroad from 4 to 29 January. Can I pause my subscription, and where should I leave the bike? => Bonjour, je serai à l'étranger du 4 au 29 janvier. Puis-je suspendre mon abonnement, et où déposer le vélo ?
+New rain cover for the box => Nouvelle bâche pour la caisse
+The zip of the rain cover is broken. Is it covered? => La fermeture de la bâche est cassée. Est-ce couvert ?
+Hello Piet, yes it is. Could you send a photo of the label inside, so that we ship the right size? => Bonjour Piet, oui. Pouvez-vous nous envoyer une photo de l'étiquette intérieure, pour que nous expédiions la bonne taille ?
+Second key => Deuxième clé
+Can I get a second key for my partner? => Puis-je avoir une deuxième clé pour mon conjoint ?
+Of course. It costs €15 and arrives in 3 days. Shall I order it? => Bien sûr. Elle coûte 15 € et arrive en 3 jours. Je la commande ?
+Where can I get a service? => Où faire l'entretien ?
+Thursday => Jeudi
+My bike asks for a service. Where do I go? => Mon vélo demande un entretien. Où dois-je aller ?
+The Ghent workshop has a slot on Tuesday at 9:00. I booked it for you. => L'atelier de Gand a une place mardi à 9 h. Je vous l'ai réservée.
+Perfect, thank you! => Parfait, merci !
+Mechanic visit today => Passage d'un mécanicien
+A mechanic can come today between 14:00 and 16:00 with a replacement. Is someone at home to open the yard? => Un mécanicien peut passer aujourd'hui entre 14 h et 16 h avec une batterie neuve. Y a-t-il quelqu'un pour ouvrir la cour ?
+Refund started => Remboursement lancé
+You are right, we charged you twice. I have refunded €79: it reaches your account in 3 to 5 days. => Vous avez raison, nous vous avons débité deux fois. J'ai remboursé 79 € : ils arrivent sur votre compte sous 3 à 5 jours.
+Pause the subscription => Suspension de l'abonnement
+I have paused your subscription. Leave the bike at any of our workshops: we keep it for you. => Votre abonnement est suspendu. Déposez le vélo dans l'un de nos ateliers : nous vous le gardons.
+Received => Reçues
+Solved => Résolue
+requests received => demandes reçues
+requests solved => demandes résolues
+to a first reply, at the median => avant une première réponse (médiane)
+Pedalo support => Service client Pedalo
+Waiting for customer => Attente du client
+Urgent => =
+Unread => Non lue
+Requests => Demandes
+Search requests => Chercher une demande
+Name, subject or number => Nom, sujet ou numéro
+Mine => Les miennes
+Unassigned => Libres
+All => Toutes
+No request here. => Aucune demande ici.
+JD => =
+Joke Desmet => =
+{name}, internal note => {name}, note interne
+Just now => À l'instant
+Enter => =
+Note for the team => Note pour l'équipe
+Reply to the customer => Répondre au client
+Saved replies => Réponses types
+Internal note => Note interne
+Add note => Noter
+Send => Envoyer
+Ctrl ↵ => =
+Request {id} solved => Demande {id} résolue
+Conversation => =
+Back to the requests => Revenir aux demandes
+{}, request {} => {}, demande {}
+Customer details => Fiche du client
+Reopen => Rouvrir
+Solve => Résoudre
+Messages => =
+Subscription => Abonnement
+Bike => Vélo
+City => Ville
+Since => Depuis
+This is their first request. => C'est sa première demande.
+Nobody => Personne
+Joke Desmet (you) => Joke Desmet (vous)
+Urgent, goes to the top of the queue => Urgente, passe en tête de file
+Earlier requests => Demandes précédentes
+hour => =
+
+# operations
+Checkout => Paiement
+Payment and order creation => Règlement et création des commandes
+Public API => API publique
+Partners and mobile apps => Partenaires et applications mobiles
+Search => Recherche
+Catalogue index => Index du catalogue
+Webhooks => =
+Events sent to partners => Évènements envoyés aux partenaires
+Images => =
+Resizing and cache => Redimensionnement et cache
+Database => Base de données
+Primary and two replicas => Une primaire et deux répliques
+Frankfurt => Francfort
+Paris => =
+Virginia => Virginie
+Singapore => Singapour
+HH:mm:ss => =
+HH:mm => =
+GET /v2/orders 200 in 131 ms => =
+POST /payments 504 after 10 000 ms, provider=mollie => =
+checkpoint complete, 214 MB written => =
+POST /v2/carts 201 in 97 ms => =
+Production => =
+{} of {} services within their target => {} services sur {} tiennent leur objectif
+Paused at {at} => En pause depuis {at}
+Updated at {at} => Mis à jour à {at}
+Resume => Reprendre
+Pause => =
+{} over {DAYS} days => {} sur {DAYS} jours
+{date}: no interruption => {date} : aucune interruption
+{date}: {minutes} min down => {date} : {minutes} min d'arrêt
+Slow => Lent
+Normal => =
+{} available over {DAYS} days => Disponible à {} sur {DAYS} jours
+Services => =
+Interruptions per day, and response time for 95 requests out of 100 => Interruptions par jour, et temps de réponse de 95 requêtes sur 100
+99 of 100 => 99 sur 100
+95 of 100 => 95 sur 100
+Half of requests => La moitié
+Target, 95 of 100 => Objectif, 95 sur 100
+{}: response time => {} : temps de réponse
+Last two minutes, in milliseconds => Deux dernières minutes, en millisecondes
+Region => Région
+Requests/s => Requêtes/s
+Response => Réponse
+Errors => Erreurs
+Alert => Alerte
+Payments with Mollie exceed 10 seconds in every region. => Les paiements par Mollie dépassent 10 secondes dans toutes les régions.
+Anouk Peeters => =
+Their status page confirms an incident. No data is lost: orders stay in the queue. => Leur page d'état confirme un incident. Aucune donnée perdue : les commandes restent en file.
+Dries Maes => =
+20% of payments now go through Adyen. Errors went from 6% to 2%. => 20 % des paiements passent par Adyen. Les erreurs sont tombées de 6 à 2 %.
+You => Vous
+All payments now go through Adyen. => Tous les paiements passent par Adyen.
+Payments moved to Adyen => Paiements basculés vers Adyen
+Mollie stays configured as a fallback. => Mollie reste configuré en secours.
+Incident closed. => Incident clos.
+Slow payments => Paiements lents
+Since {}, 2 people on it => Depuis {}, 2 personnes dessus
+Closed => Clos
+Move all payments to Adyen => Tout basculer vers Adyen
+Close the incident => Clore l'incident
+Log => Journal
+{} only => {} seulement
+Warnings and errors => Alertes et erreurs
+Log, newest first => Journal, du plus récent au plus ancien
+
+# treasury
+Select the invoice => Choisir la facture
+Select every invoice => Choisir toutes les factures
+No invoice to pay => Aucune facture à payer
+Current account => Compte courant
+KBC, ending 4471 => KBC, finit par 4471
+Savings => Épargne
+KBC, ending 9028 => KBC, finit par 9028
+Tills => Caisses
+Counted last night, 4 shops => Comptées hier soir, 4 magasins
+F-2291 => =
+Boucquéau Froid => =
+Cold room repair, Ixelles shop => Réparation chambre froide, Ixelles
+Moulins de Statte => =
+Flour, December => Farine, décembre
+INV-8834 => =
+Beurrerie Olivier => =
+Butter and cream => Beurre et crème
+Garage Simonis => =
+Delivery van, service => Camionnette, entretien
+A-50912 => =
+Debic Emballage => =
+Boxes and bags => Boîtes et sachets
+Flour, January => Farine, janvier
+R-077 => =
+Studio Papier => =
+New shop sign, Uccle => Nouvelle enseigne, Uccle
+INV-8901 => =
+Wages => Salaires
+Ingredients => Ingrédients
+Rent => Loyers
+Energy => Énergie
+Vans and equipment => Camionnettes et matériel
+Balances => Soldes
+Available today => Disponible aujourd'hui
+Balance => Solde
+Forecast => Prévision
+Minimum to keep => Minimum à garder
+%0A => =
+Next eight weeks => Huit prochaines semaines
+Lowest point: {} on {} => Point le plus bas : {} le {}
+, under the {} to keep. Pay later some invoices due before then. => , sous les {} à garder. Reportez des factures à payer d'ici là.
+, above the {} to keep. => , au-dessus des {} à garder.
+CSV => =
+forecast.csv => prevision.csv
+Supplier => Fournisseur
+Due => Échéance
+Overdue => En retard
+Postponed => Reportée
+Amount => Montant
+To approve => À valider
+Approved => Validée
+1 invoice approved => 1 facture validée
+{count} invoices approved => {count} factures validées
+{} will leave the current account on the due dates. => {} quitteront le compte courant aux échéances.
+Invoices to pay => Factures à payer
+{} in total => {} au total
+{count} selected, {} => {count} choisies, {}
+Pay {DELAY} days later => Payer {DELAY} jours plus tard
+Approve => Valider
+{} over budget => {} de trop
+{} left => Reste {}
+Budget used => Budget atteint
+Spending against budget => Dépenses et budget
+MMMM yyyy => =
+Maison Lemaire, cash => Maison Lemaire, trésorerie
+EEEE d MMMM => =

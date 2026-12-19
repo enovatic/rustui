@@ -1,0 +1,185 @@
+[
+ {
+  "title": "La recherche filtre vraiment",
+  "reason": "Dans ces exemples React, taper dans le champ ne retire aucune ligne de la liste. Ici, seules les lignes qui correspondent restent affichées.",
+  "examples": [
+   "c-combobox-24",
+   "c-combobox-26",
+   "c-combobox-27",
+   "c-combobox-28"
+  ]
+ },
+ {
+  "title": "La recherche porte sur ce qui est écrit",
+  "reason": "L'original cherche aussi dans des données invisibles, comme l'adresse d'une image. Ici, la recherche porte sur le libellé.",
+  "examples": [
+   "c-combobox-16",
+   "c-combobox-19",
+   "c-combobox-20"
+  ]
+ },
+ {
+  "title": "Le choix actuel garde sa coche",
+  "reason": "L'original recrée ses données à chaque affichage et ne reconnaît plus la ligne choisie : elle perd sa coche, ou son libellé. Ici, les choix sont reconnus à leur valeur.",
+  "examples": [
+   "c-button-group-26",
+   "c-select-30"
+  ]
+ },
+ {
+  "title": "Le champ caché contient la valeur choisie",
+  "reason": "L'original y écrit un libellé ou un texte de recherche. Ce champ n'a pas de nom, il n'est donc jamais envoyé avec un formulaire. Ici, il contient la valeur du choix.",
+  "examples": [
+   "c-combobox-22",
+   "c-combobox-25",
+   "c-combobox-27",
+   "c-combobox-28"
+  ]
+ },
+ {
+  "title": "Pas de bouton dans un bouton",
+  "reason": "L'original place un bouton dans un autre bouton. Ce HTML est invalide : le navigateur le coupe en deux et la page rendue par le serveur ne répond plus. Ici, il n'y a qu'un seul vrai bouton.",
+  "examples": [
+   "c-avatar-29",
+   "c-collapsible-7",
+   "c-calendar-24",
+   "c-calendar-25",
+   "c-calendar-26",
+   "c-calendar-27",
+   "c-calendar-28",
+   "c-calendar-29",
+   "c-calendar-30"
+  ]
+ },
+ {
+  "title": "Le focus revient au bouton",
+  "reason": "Quand rien d'autre n'est accessible dans la page, quitter la surface avec Tab fait perdre le focus dans l'original. Ici, il revient au bouton qui l'a ouverte.",
+  "examples": [
+   "c-popover-1",
+   "c-popover-9"
+  ]
+ },
+ {
+  "title": "Les lecteurs d'écran reçoivent l'état réel",
+  "reason": "L'original annonce comme fermé le bouton d'un menu ouvert, et désigne parfois dans la palette de commandes une ligne qui n'est plus choisie. Les deux annonces sont justes ici, dans tous les menus et toutes les palettes.",
+  "examples": [
+   "c-dropdown-menu-1",
+   "c-input-group-39",
+   "c-menubar-1",
+   "c-command-7"
+  ]
+ },
+ {
+  "title": "Le curseur garde une seule poignée",
+  "reason": "L'original donne un nombre là où son exemple attend une liste. Au premier geste, une seconde poignée apparaît, ou la barre d'avancement passe en durée inconnue. Ici, la valeur suit le geste.",
+  "examples": [
+   "c-field-5",
+   "c-progress-6"
+  ]
+ },
+ {
+  "title": "Entrée choisit le jour encadré",
+  "reason": "Dans l'original, les flèches déplacent le cadre d'un jour à l'autre, mais pas le focus du navigateur : Entrée valide encore le jour de départ. Ici, les deux se déplacent ensemble, dans tous les calendriers.",
+  "examples": [
+   "c-calendar-1",
+   "c-calendar-2",
+   "c-calendar-3"
+  ]
+ },
+ {
+  "title": "Le focus reste sur le bouton du mois",
+  "reason": "Quand l'exemple pilote le mois affiché, l'original reconstruit tout le calendrier à chaque changement. Au clavier, il faut revenir au bouton après chaque mois. Ici, le focus ne bouge pas.",
+  "examples": [
+   "c-calendar-11",
+   "c-calendar-12",
+   "c-calendar-13",
+   "c-calendar-15",
+   "c-calendar-16",
+   "c-calendar-18",
+   "c-calendar-26",
+   "c-calendar-28",
+   "c-calendar-29"
+  ]
+ },
+ {
+  "title": "Le jour cliqué devient le début",
+  "reason": "Quand un intervalle est complet et que l'on clique avant son début, l'original repart de l'ancienne fin. Ici, le nouvel intervalle commence au jour cliqué.",
+  "examples": [
+   "c-date-selector-1",
+   "c-date-selector-2",
+   "c-date-selector-3",
+   "c-date-selector-4"
+  ]
+ },
+ {
+  "title": "La date affichée est celle choisie",
+  "reason": "L'original devait écrire le jour sous la forme mois, jour, année. Il montre une date et une heure en temps universel, souvent celles de la veille. Ici, c'est le jour choisi.",
+  "examples": [
+   "c-date-selector-1"
+  ]
+ },
+ {
+  "title": "Le code est coloré en entier",
+  "reason": "En Bash, en C++ et en Markdown, la version de shiki livrée avec l'original écarte par erreur certaines règles et laisse quelques mots sans couleur. Ici, toutes les règles de la grammaire s'appliquent. Aucun exemple affiché n'est concerné.",
+  "examples": []
+ },
+ {
+  "title": "Un attribut sans effet est retiré",
+  "reason": "L'original laisse sur le bouton un attribut mode, qui n'existe pas en HTML et ne change rien. Il n'est pas écrit ici.",
+  "examples": [
+   "c-data-grid-8"
+  ]
+ },
+ {
+  "title": "Les montants ne changent pas à chaque chargement",
+  "reason": "L'original tire les montants de ces tableaux au hasard à chaque affichage. Ici, ils suivent une suite fixe, la même sur le serveur et dans le navigateur.",
+  "examples": [
+   "c-data-grid-27",
+   "c-data-grid-28"
+  ]
+ },
+ {
+  "title": "Une copie sans nom ne s'appelle pas « null copy »",
+  "reason": "Dans la feuille de calcul, dupliquer une ligne dont le nom a été effacé la nomme null copy dans l'original. Ici, elle s'appelle copy.",
+  "examples": [
+   "c-data-grid-31"
+  ]
+ },
+ {
+  "title": "Les listes du mois et de l'année restent en place",
+  "reason": "L'original les reconstruit dès qu'un jour est choisi. Ici elles restent, et laissent dans la page un conteneur vide, sans rien d'affiché.",
+  "examples": [
+   "c-calendar-8",
+   "c-calendar-9"
+  ]
+ },
+ {
+  "title": "Un arrondi au millième de pixel",
+  "reason": "Dans une fenêtre étroite, deux points de la base des aires tombent pile entre deux millièmes : l'original arrondit vers le bas, nous vers le haut.",
+  "examples": [
+   "c-chart-18"
+  ]
+ },
+ {
+  "title": "Une liste fermée oublie son point d'ouverture",
+  "reason": "Après fermeture, l'original laisse sur la liste cachée une variable CSS de placement. Ici elle est retirée, puis recalculée à l'ouverture suivante.",
+  "examples": [
+   "c-trace-19"
+  ]
+ },
+ {
+  "title": "Le focus reste sur la colonne qu'on vient d'épingler",
+  "reason": "Dans l'original, épingler une colonne au clavier depuis son menu peut faire perdre le focus : il repart au début de la page. Ici il revient toujours sur le bouton de la colonne.",
+  "examples": [
+   "c-data-grid-31",
+   "c-data-grid-32"
+  ]
+ },
+ {
+  "title": "Trier les commandes par articles ou par statut",
+  "reason": "L'original compare ici des objets entiers : par statut, il ne fait qu'inverser la liste, et deux commandes du même nombre d'articles changent d'ordre. Ici le tri suit le nom du statut et le nombre d'articles.",
+  "examples": [
+   "c-data-grid-9"
+  ]
+ }
+]

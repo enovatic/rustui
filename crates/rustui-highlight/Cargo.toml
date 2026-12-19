@@ -1,0 +1,70 @@
+[package]
+name = "rustui-highlight"
+description = "Coloration syntaxique en Rust pur : grammaires TextMate de shiki, sans JavaScript"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = [
+    "bash",
+    "c",
+    "cpp",
+    "csharp",
+    "css",
+    "diff",
+    "docker",
+    "go",
+    "graphql",
+    "html",
+    "java",
+    "javascript",
+    "json",
+    "jsx",
+    "kotlin",
+    "markdown",
+    "php",
+    "python",
+    "ruby",
+    "rust",
+    "scss",
+    "shell",
+    "sql",
+    "swift",
+    "toml",
+    "tsx",
+    "typescript",
+    "vue",
+    "yaml",
+]
+bash = []
+c = []
+cpp = []
+csharp = []
+css = []
+diff = []
+docker = []
+go = []
+graphql = []
+html = []
+java = []
+javascript = []
+json = []
+jsx = []
+kotlin = []
+markdown = []
+php = []
+python = []
+ruby = []
+rust = []
+scss = []
+shell = []
+sql = []
+swift = []
+toml = []
+tsx = []
+typescript = []
+vue = []
+yaml = []
+

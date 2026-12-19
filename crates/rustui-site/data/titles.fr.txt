@@ -1,0 +1,1348 @@
+#accordion
+1 Un seul volet ouvert à la fois
+2 Indicateurs plus et moins
+3 Bordures et angles arrondis
+4 Dans une carte
+5 Volets désactivés et volet ouvert mis en avant
+6 Icônes et badges dans les en-têtes
+7 Volets intégrés à un Frame
+8 Volets imbriqués
+9 Membres avec avatar et rôle
+10 Flèche pivotante
+11 Étapes de configuration avec code QR
+#alert
+1 Message simple
+2 Avec icône
+3 Icône et boutons d'action
+4 Alerte destructive avec actions
+5 Information avec actions
+6 Succès
+7 Avertissement
+8 Erreur
+9 Couleurs inversées
+10 Icône et boutons d'action, variante
+11 Description et boutons d'action
+12 Dans un Frame, sans bordure propre
+13 Empilées dans un Frame
+14 Actions dans un Frame
+15 Variante inversée
+16 Échéance de facturation
+17 État des services
+18 Annonce d'une fonction
+19 Nouveau message
+20 Nouveau message, variante
+#alert-dialog
+1 Titre, explication et deux boutons
+2 Petite taille, pour une confirmation rapide
+3 Avec icône
+4 Petite taille avec icône
+5 Suppression irréversible
+6 Ouverte depuis une autre fenêtre
+7 Tâche terminée
+8 Désactivation d'un compte
+9 Modifications non enregistrées
+10 Billet électronique confirmé
+11 Mise à jour qui exige un redémarrage
+12 Abonnement expiré
+13 Déconnexion
+14 Audit de sécurité
+#aspect-ratio
+1 16:9, écran large
+2 4:3, standard
+3 1:1, carré
+4 21:9, panoramique
+5 9:16, portrait
+6 3:2, photographie
+7 4:5, portrait court
+8 16:10, moniteur
+#attachment
+1 Fichier joint à une réponse
+2 Plateau de pièces jointes à retirer
+3 Vignettes d'images, avec défilement cranté
+4 Trois tailles
+5 File d'envoi, dans ses cinq états
+6 Choix de fichiers et aperçu avant envoi
+#avatar
+1 Image simple
+2 Initiales de repli
+3 Tailles
+4 Arrondis
+5 Tailles libres
+6 Point de présence
+7 Pastille avec icône
+8 Positions de la pastille
+9 Positions de la pastille, variante
+10 Groupe
+11 Groupe avec compteur
+12 Groupe terminé par une icône
+13 Anneau de contour
+14 Initiales sur fond clair
+15 Initiales sur fond plein
+16 Nom, détail et badge
+17 Image en niveaux de gris
+18 Groupe avec une personne en ligne
+19 Dans un petit bouton
+20 Groupe accompagné d'un texte
+21 Groupe compact d'initiales
+22 Groupe soulevé au survol, avec infobulles
+23 Groupe animé au survol
+24 Groupe qui s'écarte au survol, avec infobulles
+25 Groupe avec compteur, variante
+26 Dans un bouton en pilule à contour
+27 Dans un bouton en pilule
+28 Dans un état vide
+29 Groupe avec icône, compteur et bouton
+30 Portrait en cours de chargement
+31 Pastille personnalisée
+32 Anneau animé
+33 Anneau animé en dégradé
+34 Plusieurs pastilles
+35 Avatar qui ouvre un menu
+#badge
+1 Par défaut
+2 Secondaire
+3 Destructif
+4 Succès
+5 Information
+6 Avertissement
+7 Contour
+8 Contour principal
+9 Contour destructif
+10 Contour information
+11 Contour succès
+12 Contour avertissement
+13 Principal clair
+14 Destructif clair
+15 Succès clair
+16 Information clair
+17 Avertissement clair
+18 Tailles
+19 Entièrement arrondi
+20 Avec icône
+21 Bouton de retrait
+22 Point d'état
+23 Lien
+24 Avec avatar
+25 Avec drapeau
+#breadcrumb
+1 Simple
+2 Niveaux masqués dans un menu
+3 Liens du routeur
+4 Séparateur barre oblique
+5 Une icône par niveau
+6 Niveaux repliés
+7 Avec avatars
+8 Doubles chevrons
+9 Dans une carte
+10 Pilules dans un Frame
+11 Niveau avec compteur
+12 Icône d'accueil
+13 Séparateur personnalisé
+14 Niveaux en boutons
+15 Projet, membre et document
+#bubble
+1 Fil d'assistance à deux voix
+2 Variantes dans un fil de livraison
+3 Messages consécutifs regroupés
+4 Réactions fixes ou cliquables
+5 Longue réponse à déplier
+6 Réponses rapides et rangée d'actions
+7 Réponse mise en forme
+#button
+1 Par défaut
+2 Secondaire
+3 Contour
+4 Discret
+5 Destructif
+6 Lien
+7 Très petit
+8 Petit
+9 Grand
+10 Désactivé
+11 Icône seule
+12 Icône à droite
+13 Chargement
+14 Icône à gauche
+15 État invalide
+16 Secondaire, icône à gauche
+17 Secondaire, icône à droite
+18 Contour, icône à gauche
+19 Contour, icône à droite
+20 Discret, icône à gauche
+21 Discret, icône à droite
+22 Destructif, icône à gauche
+23 Destructif, icône à droite
+24 Icône seule, très petit
+25 Icône seule, petit
+26 Icône seule, grand
+27 Lien du routeur
+28 Lien, icône à gauche
+29 Lien, icône à droite
+30 Grand, icône à gauche
+31 Grand, icône à droite
+32 Contour invalide
+33 Discret invalide
+34 Icône à gauche, variante
+35 Voir plus, voir moins
+37 Mention « j'aime » avec compteur
+38 Étoile avec compteur
+39 Compteur de non-lus
+40 Icône, texte et raccourci
+41 Copier, avec confirmation
+42 Copier, en icône seule
+43 Icône de menu qui se change en croix
+44 Enregistrer : attente, puis réussite
+45 Contour avec compteur intégré
+46 Point d'état
+47 Discret avec badge d'état
+48 Icône avec compteur
+49 Retour
+50 Retour animé
+51 Icône qui révèle son texte
+52 Titre et description sur deux lignes
+53 Icône glissée au survol
+54 Raccourci affiché dans l'infobulle
+55 Avec avatar
+56 Contour avec avatar
+57 Petit, avec avatar
+58 Petit contour, avec avatar
+61 Bascule entre thème clair et thème sombre
+#button-group
+1 Deux boutons
+2 Bouton suivi d'un champ
+3 Boutons et badge
+4 Avec menu déroulant
+5 Équipe : membres et préférences
+6 Icônes d'action
+7 Menu et témoin d'état
+8 Mention « j'aime » avec compteur
+9 Groupes imbriqués
+10 Pagination
+11 Pages et flèches séparées
+12 Alignement de texte
+13 Groupe vertical
+14 Palette d'outils verticale
+15 Étoile, compteur et menu
+16 Recherche avec filtre et effacement
+17 Menu d'actions complet
+18 Barre Git : branche et bouton de commit
+19 Champ de recherche et menu
+20 Champ et bouton d'action
+21 Menu déroulant et champ groupé
+22 Bouton désactivé
+23 Séparateurs entre boutons
+24 Choix de vue
+25 Note de un à dix
+26 Choix d'une personne
+27 Choix d'un état
+28 Volume, par pas de cinq
+29 Nombre d'abonnés
+30 Bouton actif avec compteur
+31 Libellés principal et secondaire
+32 Menu et changement de vue
+33 Listes de choix accolées
+34 Segments avec menu
+35 Pagination complète
+36 Choix de vue, variante
+37 Commandes de zoom
+38 Lecteur multimédia
+39 Bouton scindé avec menu
+40 Groupe vertical, variante
+41 Choix d'un modèle, avec son offre
+42 Type de commande
+43 Acheter, vendre ou conserver
+44 Passage à une autre étape
+45 Choix d'un environnement, avec pastille d'état
+46 Intervalle de temps compact
+47 Relecture avec bouton scindé
+48 Filtre, export et changement de vue
+49 Liens verticaux avec icônes
+50 Filtre, tri et autres actions
+51 Création avec menu
+52 Actualiser, partager et exporter
+53 Publication avec bouton scindé
+54 Service, environnement et version d'une API
+55 Déblocage d'un paiement
+56 Pièce jointe à télécharger
+57 Mode de l'agent et plafond de crédits
+#card
+1 Simple
+2 En-tête bordé
+3 Sections séparées
+4 En-tête et pied
+5 Avec lien
+6 Avec menu d'actions
+7 Avec image
+8 Image agrandie au survol
+9 Image pleine carte
+10 Image fondue vers le bas
+11 Cartes empilées en profondeur
+12 Formulaire de connexion
+13 Consommation facturée, à déplier
+14 État d'un déploiement
+15 Indicateur avec tendance et menu
+16 Badge et actions en en-tête
+17 Icône, titre et lien
+18 Libellé et lien d'en-tête
+#carousel
+1 Une image à la fois
+2 Défilement vertical
+3 Trois images visibles, calées au début
+4 De une à quatre images selon l'écran
+5 Défilement automatique
+6 En boucle, image centrée
+7 Écart réduit entre les images
+8 Titre et texte sur l'image
+9 Miniatures sous l'image
+10 Miniatures sur l'image
+11 Points de navigation
+#checkbox
+1 Avec libellé
+2 Désactivée
+3 Invalide
+4 Indéterminée
+5 Libellé et description
+6 Couleurs
+7 Ronde
+8 Groupe
+9 Cartes à cocher
+10 Groupe dans un Frame
+11 Cartes avec icônes
+12 Cartes avec icônes, variante
+13 Case déplacée
+14 Case déplacée, variante
+15 Cartes avec avatar
+16 Droits imbriqués
+17 Moyen de paiement
+18 Libellé expliqué par une infobulle
+19 Groupe avec étiquettes
+20 Libellé expliqué par une infobulle, variante
+21 Groupe en ligne
+22 Avec badge
+#collapsible
+1 Détails d'une commande
+2 Réglages repliés
+3 Carte animée
+4 Carte ouverte par le bas
+5 Champs de formulaire repliables
+6 Dans un Frame
+7 Liste imbriquée, avec actions
+8 Profil d'un membre
+9 Menu à plusieurs niveaux
+10 Arborescence de fichiers, avec actions
+#cascader
+1 Choix d'un attribut, niveau par niveau
+2 Permissions à cocher, cinq au plus, avec effacement
+3 Recherche sur tous les niveaux, avec le chemin de chaque résultat
+4 Source d'import avec actions de pied de liste et sous-menu
+5 Lignes sur mesure : avatar, présence et rang
+6 Cinq façons d'afficher le chemin choisi
+7 Panneau de documentation posé dans la page, sans liste à ouvrir
+8 Données à plat, chaque ligne nommant son parent
+9 Chemin, valeur, saisie et ouverture pilotés de l'extérieur
+10 Sélecteur de pays entièrement en allemand
+11 Lignes sur deux niveaux de texte, avec tuile d'icône
+12 Champ de formulaire envoyé comme un champ natif
+13 Médiathèque en colonnes côte à côte
+14 Espaces récents en tête, dans des groupes nommés
+15 Niveaux chargés à la demande, par pages, avec échec et nouvel essai
+16 2 948 marchés dans une liste fenêtrée
+17 Colonnes d'un rapport, en étiquettes à retirer
+18 Arbre à cases à cocher qui se propagent aux enfants
+19 Champs de suivi marqués d'une pastille de couleur
+20 Comptes de dépenses colorés par branche
+21 Recherche dans tout le catalogue depuis un niveau ouvert
+#color-picker
+1 Panneau posé dans la carte, avec opacité et pastilles
+2 Couleur d'accent : un bouton qui ouvre le sélecteur
+3 Champ qui lit un code, une fonction CSS ou un nom
+4 Voile translucide sur une bannière, écrit en rgb()
+5 Étiquette de ticket : pastilles rondes ou couleur libre
+6 Variable --primary réglée en OKLCH, hors sRGB signalé
+7 Une couleur copiée dans cinq écritures
+8 Roue de teintes autour du carré
+9 Pinceau qui retient les huit dernières couleurs
+10 Couleur du texte et surlignage dans une barre d'éditeur
+11 Mélangeur rouge, vert, bleu et opacité
+12 Inspecteur : fond, contour et ombre, pistes verticales
+13 Contraste WCAG entre un texte et son fond
+14 Onze nuances de marque tirées d'une couleur
+15 Couleur obligatoire dans un formulaire
+#time-picker
+1 Panneau toujours ouvert dans une carte
+2 Heure d'une réunion : un bouton et son panneau
+3 Champ où taper 930, 14:30 ou 2:30 pm, par pas de 5 minutes
+4 Heure sur 12 heures, à la seconde près
+5 Résumé quotidien : l'heure seule, dans une ligne de réglage
+6 Retrait entre 08:30 et 17:30, par quarts d'heure
+7 Rendez-vous : pause de midi et créneaux pris exclus
+8 Début et fin liés, avec la durée
+9 Ouverture des portes à l'heure du lieu, pied sur mesure
+10 Prise de poste retenue seulement avec OK
+11 Anglais, allemand, chinois et arabe pour une même valeur
+12 Heure de livraison obligatoire dans un formulaire
+13 Jour et heure de publication côte à côte
+#autocomplete
+1 Suggestions à la frappe
+2 Désactivé
+3 Premier résultat mis en avant
+4 Avec libellé
+5 Avec bouton d'effacement
+6 Avec bouton d'ouverture
+7 Ouverture et effacement
+8 Personnes par équipe, cherchées par nom ou poste
+9 Recherche sur un serveur
+10 Petite taille
+11 Grande taille
+12 Dans un formulaire validé
+#combobox
+1 Liste simple
+2 Désactivée
+3 En erreur
+4 Avec bouton d'effacement
+5 Premier résultat mis en avant
+6 Choix groupés
+7 Choix groupés et séparés
+8 Longue liste
+9 Icône devant le champ
+10 Recherche dans la liste ouverte
+11 Dans un formulaire
+12 Choix multiple
+13 Choix multiple désactivé
+14 Choix multiple en erreur
+15 Choix multiple non retirables
+16 Lignes personnalisées
+17 Dans une fenêtre
+18 Icône d'ouverture personnalisée
+19 Personnes choisies avec leur avatar
+20 Sans cadre, avec les membres choisis
+21 Changement d'état
+22 Changement de priorité
+23 Choix d'un responsable
+24 Choix de plusieurs membres
+25 Date prête à l'emploi ou libre
+26 Étiquettes, ou aucune
+27 Choix d'une équipe
+28 Attribution, avec invitation
+#command
+1 Palette simple
+2 Avec raccourcis clavier
+3 Groupes, dans une fenêtre
+4 Nombreux groupes
+5 Recherche de fichiers
+6 Recherche de personnes
+7 Actions et raccourcis clavier
+8 Favoris et pages récentes
+#context-menu
+1 Menu simple
+2 Avec icônes
+3 Avec raccourcis clavier
+4 Sous-menus
+5 Titres et séparateurs
+6 Cases à cocher
+7 Choix unique
+8 Action destructive
+9 Ouverture sur chaque côté
+10 Dans une fenêtre
+#dialog
+1 Formulaire de profil
+2 Contenu défilant
+3 Contenu défilant et pied fixe
+4 Sans bouton de fermeture
+5 Bouton de fermeture personnalisé
+6 Plein écran, en-tête et pied fixes
+7 Confirmation destructive
+8 Consentement aux cookies
+9 Liste des raccourcis clavier
+10 Session expirée, bouton sur toute la largeur
+#drawer
+1 Par le bas, contenu défilant
+2 Par la droite
+3 Par la gauche
+4 Par le haut
+5 Les quatre côtés
+#dropdown-menu
+1 Menu simple
+2 Ouverture sur chaque côté
+3 Avec icônes
+4 Avec raccourcis clavier
+5 Sous-menus
+6 Cases à cocher
+7 Choix unique
+8 Sous-menus, choix et cases réunis
+9 Profil de l'utilisateur
+10 Changement d'espace de travail
+11 Notifications
+12 Actions
+13 Partage et export
+14 Profil, thème et disponibilité
+15 Compte et création
+16 Actions rapides
+17 Liste de notifications
+18 Choix d'un modèle d'IA
+#empty
+1 Simple
+2 Recherche sans résultat
+3 Avec champ de recherche
+4 Avec bouton d'ajout
+5 Aucun document
+6 Zone de dépôt
+7 Boîte de réception vide
+8 Aucun membre
+9 Aucune notification
+10 Aucune donnée
+11 Aucun favori
+12 Aucune tâche
+13 Aucune automatisation
+14 Aucun commentaire
+15 Aucun produit
+16 Recherche sans résultat
+17 Aucun message
+18 Aucun paiement
+19 Aucune intégration
+20 Aucun événement
+#field
+1 Champs avec préfixes et suffixes
+2 Ligne et zone de texte
+3 Avec liste de choix
+4 Choix uniques et multiples
+5 Curseur et interrupteur
+6 Code à usage unique
+7 Réglages avec validation
+8 Permissions
+9 Disposition qui s'adapte à la largeur
+10 Préférences de notification
+11 Formulaire avec erreurs
+#file-type
+1 Formats courants
+2 Contour, plein, clair et monochrome
+3 Tailles
+4 Dessin par famille
+5 Tous les formats
+6 Gestionnaire de fichiers, colonnes triables
+7 Liste de pièces jointes
+8 File d'envoi
+9 Reconnu d'après le nom du fichier
+10 Libellés au choix
+11 Couleurs au choix et types inconnus
+12 Choix d'un format d'export
+13 Verrouillé, lié ou favori
+14 Libellés restylés
+15 Fichiers cachés et noms de build
+#frame
+1 Simple
+2 Panneaux séparés
+3 Panneaux accolés
+4 Panneaux accolés, dense
+5 Panneaux repliables
+6 Sans bordure extérieure
+7 Dense
+8 Panneaux accolés, variante
+9 Espacement très réduit
+10 Espacement réduit
+11 Espacement par défaut
+12 Grand espacement
+13 Petit arrondi
+14 Arrondi moyen
+15 Grand arrondi
+16 Arrondi par défaut
+17 Très grand arrondi
+18 Panneaux sans en-tête
+19 Panneaux accolés sans en-tête
+#hover-card
+1 Aperçu simple
+2 Ouverture sur chaque côté
+3 Profil d'une personne
+4 Avec icône
+5 Image et texte
+6 Dans une fenêtre
+7 Heure relative et fuseaux horaires
+8 Notes de version, page par page
+#icon-stack
+1 Pile d'icônes en perspective
+2 Tailles
+3 Couleurs
+4 Pile d'icônes avec pastille
+5 Illustration d'un état vide
+6 En tête d'une ligne de liste
+#icon-tile
+1 Par défaut
+2 En relief
+3 Encadrée
+4 Toutes les variantes
+5 Tailles
+6 Rondes
+7 Taille libre
+8 Couleurs
+9 Texte à la place de l'icône
+10 Dans une ligne de liste
+11 Dans une carte
+12 Dans un état vide
+13 Cliquable
+14 Avec indicateur d'état
+15 Teintes claires
+16 Teintes pleines
+17 Couleurs de marque
+#input
+1 Simple
+2 Avec libellé
+3 Avec description
+4 Désactivé
+5 Avec message d'erreur
+6 Avec compteur de caractères
+7 Mot de passe
+8 Téléphone
+9 Adresse web
+10 Nombre
+11 Date
+12 Fichier
+13 Obligatoire
+14 Heure
+15 Formulaire à plusieurs champs
+16 Libellé expliqué par une infobulle
+17 Libellé avec badge
+18 Mention facultative
+19 Mot de passe affichable, avec lien
+20 Libellé sur la même ligne
+21 Plusieurs erreurs
+22 Force du mot de passe, avec conseil
+23 Force du mot de passe, avec jauge et exigences
+24 Fond animé
+25 Contour de focus personnalisé
+26 Fond teinté
+27 Bordure inférieure seule
+28 Couleur
+29 Plage native, avec sa valeur
+30 En pilule
+31 Sans bordure ni fond
+#input-group
+1 Simple
+2 Désactivé
+3 Invalide
+4 Icône en préfixe
+5 Icône en suffixe
+6 Icônes des deux côtés
+7 Texte en préfixe
+8 Texte en suffixe
+9 Texte des deux côtés
+10 Bouton d'action
+11 Action en icône
+12 Choix dans un menu
+13 Raccourci clavier
+14 Action expliquée par une infobulle
+15 Chargement
+16 Élément au-dessus du champ
+17 Texte long avec limite de caractères
+18 Message à une IA, avec outils
+19 Message à une IA, avec fichiers et contexte
+20 Libellé intégré
+21 Plusieurs icônes et boutons en fin de champ
+22 Aide dans une surface flottante
+23 Icône et raccourci composé
+24 Indicateur de validité
+25 Nombre de résultats
+26 Zone de texte avec actions
+27 Dans un groupe de boutons
+28 Menu au bout du champ
+29 Champ arrondi avec choix de catégorie
+30 Éléments intégrés sans séparation
+31 Éléments au début et en dessous
+32 Invitation avec choix du rôle
+33 Enregistrement d'un projet
+34 Demande à une IA, voix et audio
+35 Mot de passe affichable
+36 Requête d'API : méthode et envoi
+37 Recherche de commandes, filtrée par statut
+38 Recherche d'entreprise, avec région
+39 Recherche de contacts, avec filtre et menu
+40 Lien de partage : visibilité et copie
+#input-otp
+1 Simple
+2 Chiffres seulement
+3 Plusieurs séparateurs
+4 Lettres et chiffres
+5 Code PIN
+6 Vérification d'un code reçu
+#item
+1 Titre et description
+2 Icône et boutons d'action
+3 Personne à suivre
+4 Lignes de navigation
+5 Groupe avec badges d'état
+6 Fichiers
+7 Raccourcis clavier
+8 Petites lignes avec badges
+9 Membres, rôles et actions
+10 En-tête et pied
+11 Intégrations à connecter
+12 Journal d'activité
+#kbd
+1 Touches simples
+2 Touches groupées
+3 Touches et icônes
+4 Dans un champ
+5 Dans une infobulle
+6 Liste de raccourcis
+#label
+1 Simple
+2 Avec une case à cocher
+3 Avec une zone de texte
+4 Désactivé
+5 Champ obligatoire
+6 Champ facultatif
+7 Expliqué par une infobulle
+8 Avec badge
+9 Avec compteur de caractères
+10 Avec texte d'aide
+11 En erreur
+12 Modifiable sur place
+13 Avec point d'état
+#marker
+1 Simple, séparateur et bordure
+2 Journal d'appels d'outils
+3 États d'exécution
+4 Journal d'un agent, par phase
+5 Fichiers modifiés
+6 Liens, et bouton d'action
+#menubar
+1 Barre simple
+2 Sous-menus
+3 Cases et choix unique
+4 Avec icônes
+5 Mise en forme et médias
+#message
+1 Conversation à deux
+2 Avatars des deux côtés
+3 Expéditeur et état d'envoi
+4 Actions sous la réponse
+5 Fichiers partagés
+6 Messages consécutifs
+7 Réponse écrite au fur et à mesure
+#native-select
+1 Simple
+2 Options groupées
+3 Petit
+4 Dans un champ de formulaire
+5 Désactivé
+6 Invalide
+#navigation-menu
+1 Barre simple
+2 Panneau en grille
+3 Avec icônes
+4 Panneau en grille avec bouton
+#number-field
+1 Simple
+2 Petite taille
+3 Grande taille
+4 Boutons à droite
+5 Boutons empilés
+6 Dans un formulaire, avec contrôle de la valeur
+#pagination
+1 Simple
+2 Sans libellés
+3 Effet de survol
+4 Boutons ronds
+5 Aller à une page
+6 Numérotée, dans une carte
+7 Flèches
+8 Position au centre
+9 Position à gauche
+10 Pages abrégées
+11 Boutons à contour
+12 Lignes par page et intervalle
+13 Choix de la page et extrémités
+14 Numérotée avec saut de page
+15 Position, pages et lignes par page
+#popover
+1 Surface simple
+2 Ouverture sur chaque côté
+3 Formulaire
+4 Alignements
+5 Dans une fenêtre
+6 Profil d'une personne
+7 Présentation d'une fonction
+8 Aperçu d'un média
+9 Heure relative et fuseaux horaires
+10 Réglages rapides
+11 Visite guidée
+#progress
+1 Simple
+2 Fine
+3 Épaisse
+4 Messages selon l'avancement
+5 Envoi de fichiers
+6 Barre pilotée par un curseur
+7 Plusieurs étapes
+8 Couleurs au choix
+#radio-group
+1 Simple
+2 Désactivé
+3 Avec description
+4 Invalide
+5 Couleurs
+6 Légende et description
+7 Cartes avec description
+8 Carte avec séparateurs
+9 Carte avec icônes
+10 Dans un Frame
+11 En grille
+12 Cartes avec avatar
+13 Moyen de paiement
+14 Choix expliqués par une infobulle
+15 Avec badges
+16 En ligne
+17 Formules tarifaires
+#rating
+1 Simple
+2 Note décimale
+3 Note en chiffres
+4 Modifiable
+5 Tailles
+6 Synthèse des avis
+7 Demi-étoiles, à modifier d'un clic
+8 Réaction par émoji
+9 Note et commentaire
+#resizable
+1 Deux panneaux côte à côte
+2 Deux panneaux l'un sur l'autre
+3 Deux sens imbriqués
+4 Panneaux imbriqués
+5 Poignée en pastille
+6 Poignée qui grossit pendant le geste
+7 Poignée qui s'allonge pendant le geste
+8 Panneaux imbriqués, poignées en pastille
+9 Trois panneaux, poignées en pastille
+10 Tailles affichées pendant le geste
+#scroll-area
+1 Défilement vertical
+2 Barre horizontale
+3 Deux barres
+4 Fondu aux extrémités
+5 Espace réservé à la barre
+#scrollspy
+1 Sommaire d'une zone qui défile
+2 Sommaire dans une zone à barre de défilement
+#select
+1 Liste simple
+2 Avec icônes
+3 Choix groupés
+4 Longue liste
+5 Petit bouton
+6 Choix d'un abonnement
+7 Liste sous le bouton
+8 Dans un champ, avec aide
+9 En erreur
+10 Désactivée
+11 Dans une fenêtre
+12 Choix multiple
+13 À côté d'un champ
+14 À côté d'un bouton
+15 Liste alignée sur le choix actuel
+16 Niveaux d'accès décrits
+17 Pastilles de couleur
+18 Personnes avec avatar
+19 Badges d'état
+20 Coche à gauche
+21 Avec bouton d'effacement
+22 Double chevron
+23 Choix multiple, pastilles superposées
+24 Groupes séparés
+25 Choix d'un pays
+26 Filtre par état
+27 Choix décrits
+28 Fuseaux horaires
+29 Attribution à un membre
+30 Priorités en couleur
+31 Choix d'une police, avec aperçu
+32 Catégories avec icônes
+33 Choix d'une taille
+#separator
+1 Horizontal, entre deux sections
+2 Vertical, entre éléments
+3 Vertical, dans un menu
+4 Entre les lignes d'une liste
+5 Avec texte centré
+6 Récapitulatif de commande
+#sheet
+1 Formulaire de profil
+2 Sans croix de fermeture
+3 Les quatre côtés
+4 Contenu qui défile
+#skeleton
+1 Avatar et identité
+2 Carte
+3 Paragraphes
+4 Formulaire
+5 Tableau
+6 Ligne de statistiques
+7 Liste avec actions
+8 Grille de cartes
+9 Page de profil
+10 Messages
+#slider
+1 Simple
+2 Désactivé
+3 Plusieurs valeurs
+4 Intervalle vertical
+5 Valeur affichée
+6 Intervalle
+7 Lié à un champ numérique
+8 Température de couleur
+9 Libellés de repère
+10 Graduations
+11 Valeur dans une infobulle qui suit
+12 Note en visages
+#sonner
+1 Simple
+2 Avec description
+3 Positions
+4 Variantes à icône colorée
+5 Durées d'affichage
+6 Avec une action
+7 Suivi d'une opération
+8 Boutons fermer et annuler
+9 Contenu composé
+10 Avancement d'un envoi
+11 Présentée comme une alerte
+12 Bord coloré
+13 Réussite, en couleurs inversées
+14 Erreur détaillée, en couleurs inversées
+15 Information avec portrait, en couleurs inversées
+16 Avertissement avec compte à rebours
+17 Plusieurs actions et groupe de portraits
+18 Bouton de fermeture en haut à droite
+19 Icône au choix
+20 Connexion d'un service
+21 Mise à jour sur place
+#spinner
+1 Simple
+2 Dans des boutons
+3 Dans des badges
+4 Dans un champ
+5 Dans un état vide
+6 Boutons en cours d'envoi
+7 Par-dessus un contenu
+8 Page entière
+9 Dans une phrase
+10 Points animés
+11 Par-dessus une carte
+12 Couleurs
+#stepper
+1 Simple
+2 Étapes terminées cochées
+3 Étape en chargement
+4 Piloté par des boutons
+5 Titre et pastille
+6 Barre d'avancement
+7 Icônes et étiquettes
+8 Descriptions
+9 Titres en ligne
+10 Contenu pour chaque étape
+11 Barre d'avancement et titres
+12 Barre en segments
+13 Vertical, avec descriptions
+14 Vertical
+15 Vertical, avec titres
+16 Arrêts d'une livraison et heures prévues
+17 Avancement en points
+18 Suivi d'une livraison, rangée qui défile
+19 Tuiles d'icônes dans un cadre
+20 Contrôle de factures, commande par commande
+21 Revue de sécurité en arborescence
+22 Barres de couleur en bas
+23 Barres de couleur en haut et illustrations
+24 Rangées de tuiles d'icônes
+25 Piste à phases
+26 Points de passage horodatés
+27 Flèche de transit
+28 Étapes en fil d'Ariane
+29 En ligne, compact
+30 Trajet d'un camion et pauses
+31 Tuiles d'icônes et chevrons
+32 Chevrons numérotés
+33 Chevrons pleins, selon l'état
+34 Chevrons à contour
+35 Chevrons plats
+36 Itinéraire d'expédition et détail des arrêts
+37 Cartes horizontales
+38 Avancement d'une expédition
+39 Cartes verticales
+40 Rail latéral et icônes
+41 Liste d'états
+42 Barres d'état verticales
+43 Sous-étapes dans une carte repliable
+44 Sous-étapes alignées à droite
+#switch
+1 Simple
+2 Avec description
+3 Désactivé
+4 Tailles
+5 Groupe
+6 Carte avec séparateurs
+7 Carte avec icônes
+8 Dans un Frame
+9 Expliqué par une infobulle
+10 Avec badges
+11 Couleurs
+12 Réglage destructif
+13 Tableau de réglages
+14 Grille de cartes
+#table
+1 Simple
+2 Avec total
+3 Badges d'état dans une carte
+4 Colonne d'actions
+5 Éléments interactifs
+6 Membres d'une équipe
+7 Commandes et paiements
+8 Projets et équipes
+9 Journal d'activité
+10 Abonnements
+11 Stock et prix des produits
+12 Clés d'API
+13 Gestionnaire de fichiers
+14 Suivi de tickets
+15 Classement et niveaux
+16 Fiche d'un employé
+17 Configuration d'un serveur
+#tabs
+1 Simples
+2 Soulignés
+3 Verticaux
+4 Verticaux soulignés
+5 Avec icônes
+6 Avec icônes, variante
+7 Avec compteurs
+8 Soulignés avec icônes
+9 Contrôle segmenté
+#textarea
+1 Simple
+2 Invalide
+3 Avec libellé
+4 Avec description
+5 Désactivée
+6 Hauteur ajustée au texte, avec compteur
+#timeline
+1 Simple
+2 Feuille de route
+3 Suivi de commande
+4 Activité Git
+5 Jalons
+6 Étapes d'un pipeline
+7 Feuille de route détaillée
+8 Verticale
+9 Horizontale, libellés au-dessus
+10 Journal de déploiement
+11 Activité des membres
+12 Jalons horizontaux compacts
+#toggle
+1 Simple
+2 Contour
+3 Tailles
+4 Texte et icône
+5 Désactivé
+6 Icône
+7 Pastille de notifications
+8 Comparaison des tailles
+9 Icône qui change
+10 Libellé qui change
+11 Réactions
+12 Avec infobulle
+13 États désactivés
+14 Couper ou rétablir le son
+#toggle-group
+1 Simple
+2 Contour
+3 Tailles
+4 Espacement libre
+5 Filtres
+6 Vertical
+7 Alignement de texte
+8 Mode d'affichage
+9 Réglages en colonne
+10 Thème de couleur
+11 Taille de police
+12 Période
+13 Canaux de notification
+14 Nombre de colonnes
+15 Ordre de tri
+16 Formule tarifaire
+#tooltip
+1 Infobulle simple
+2 Ouverture sur chaque côté
+3 Sur une icône
+4 Avec raccourci clavier
+5 Cloche et nombre de notifications
+6 Avec badge d'état
+7 Icône et description
+8 Barre d'outils
+9 Avec badge d'avertissement
+10 Fonction payante, avec lien
+11 Avatar et rôle
+12 Sur un bouton désactivé
+13 Présence en ligne
+14 Détails d'un fichier
+15 Étiquettes
+16 Cloche et notifications non lues
+#trace
+1 Étapes d'un agent
+2 Agent en direct
+3 Réponse et ses sources
+4 Agents en parallèle
+8 Installation en ligne de commande
+9 Exécution d'une intégration continue
+11 Erreur et ce qui l'a précédée
+12 Plan d'une requête SQL
+14 Envois d'un webhook
+17 Remarques d'une relecture
+5 Plan Terraform à approuver
+6 Réponse avec ses sources
+7 Brouillon de réponse du support
+10 Durées d'une requête distribuée
+13 Exécution d'un pipeline de données
+15 Import d'un fichier CSV
+16 Audit des dépendances
+18 Résultats d'évaluation d'un modèle
+19 Décision d'accès
+20 Vérification d'identité
+21 DNS d'un domaine
+22 Conversion d'une vidéo
+#calendar
+1 Choix d'un jour
+2 Choix d'une période
+3 Jours indisponibles
+4 Choix de plusieurs jours
+5 Jour choisi en rond
+6 Période aux bouts arrondis
+7 Boutons de mois à droite
+8 Listes de mois et d'années
+9 Liste d'années et boutons de mois
+10 Numéros de semaine
+11 Retour au mois en cours
+12 Bouton « Aujourd'hui »
+13 Choix du mois dans une année
+14 Jour et heure
+15 Raccourcis sous le calendrier
+16 Périodes prêtes à l'emploi
+17 Prix par jour
+18 Jours prêts à l'emploi
+19 Prise de rendez-vous
+20 Deux mois
+21 Période sur deux mois
+22 Événements du jour
+23 Choix de la langue
+24 Champ de date
+25 Champ de période
+26 Champ de date et vue par année
+27 Champ de rendez-vous
+28 Champ de date avec raccourcis
+29 Champ de période avec raccourcis
+30 Champ de date et d'heures
+#date-selector
+1 Saisie libre et valeur obtenue
+2 Dans une surface
+3 Dans une fenêtre
+4 En quatre langues
+#code-block
+1 Bloc simple
+2 Bouton de copie posé sur le code
+3 Réponse qui arrive en direct
+4 Conversation avec du code
+5 Diff
+6 Diff marqué par une fonction
+7 Lignes et mots mis en évidence
+8 Visite guidée
+9 Sortie d'un terminal
+10 Long fichier à déplier
+11 Erreurs et correction proposée
+12 Choix de lignes
+13 Recherche dans le fichier
+14 Plusieurs fichiers en onglets
+15 Lignes préparées à l'avance
+16 Avant et après
+17 Retour à la ligne
+18 Relecture d'un patch
+19 Couleurs tirées du thème
+20 Toujours sombre
+21 Terminal sombre
+22 Modification à accepter ou refuser
+23 Parties repliables
+24 Correction sur la ligne en erreur
+25 Lignes citées dans un message
+26 Plusieurs fichiers dans une zone qui défile
+27 Couleurs ANSI d'un terminal
+#data-grid
+1 Tableau simple
+2 Traits entre les colonnes
+3 Lignes serrées
+4 Sans traits, lignes arrondies
+5 Une ligne sur deux teintée
+6 Largeurs selon le contenu
+7 Lignes à sélectionner
+8 Détail sous une ligne
+9 Articles de chaque commande
+10 Icônes dans les en-têtes
+11 Tri depuis les en-têtes
+12 Colonnes à déplacer par le menu
+13 Colonnes à déplacer à la souris
+14 Lignes à déplacer à la souris
+15 Largeur des colonnes réglable
+16 Colonnes épinglées
+17 En-tête toujours visible
+18 Toutes les fonctions des colonnes
+19 Dans une carte
+20 Choix des colonnes affichées
+21 Pendant le chargement
+22 Recherche et filtre par état
+23 Recherche et filtre, dans un cadre
+24 Total en pied de tableau
+25 Résumé sur deux lignes
+26 Moyennes et extrêmes par colonne
+27 Défilement sans fin
+28 Milliers de lignes
+29 Lignes épinglées
+30 Arborescence d'une entreprise
+31 Feuille de calcul
+32 Lignes et colonnes par milliers
+33 En trois langues
+34 Données tenues par un serveur
+#chart
+1 Barres simples
+2 Deux séries côte à côte
+3 Barres hachurées
+4 Barres à points
+5 Barres hachurées et pleines
+6 Barres en volume, à dégradés
+7 Barres en dégradé
+8 Barres en volume, d'une couleur
+9 Barres à points et pleines
+10 Barres à deux tons
+11 Barres qui s'élargissent au survol
+12 Barres horizontales
+13 Aire en dégradé
+14 Trois aires empilées
+15 Aire en escalier
+16 Aire à points lumineux
+17 Courbe de prévision
+18 Aires empilées quadrillées
+19 Anneau avec total au centre
+20 Anneau avec taux d'achèvement
+21 Camembert hachuré
+22 Anneau dont la part s'agrandit au survol
+23 Radar en dégradé
+24 Radar sur une échelle de 0 à 100
+25 Barres en arc de cercle
+#filters
+1 Filtres d'une liste de tâches
+2 Deux mille attributs en arborescence
+3 Choix affichés en badges
+4 Annuaire cherché sur un serveur
+5 Dates et périodes
+6 Intervalles au curseur
+7 Filtres au-dessus d'un tableau
+8 Éditeurs sur mesure : cases, radios, interrupteur
+9 Montants, listes collées et codes
+10 Constructeur de requête au-dessus d'un tableau
+11 Groupes « et » / « ou » imbriqués
+12 En trois langues, avec journal des changements
+#signature-pad
+1 Effacer et enregistrer dans la zone
+2 Annuler et rétablir
+3 Champ de formulaire obligatoire
+4 Encre, épaisseur, relecture et téléchargement
+5 Export en PNG, JPEG, SVG ou JSON
+6 Dessiner ou taper son nom
+7 Contrat à accepter puis signer
+8 Signature de profil dans un dialogue
+9 Stylet seul, sans trace de la main
+10 Paraphes clause par clause
+11 Bon de livraison
+12 Fichier PNG à envoyer
+#file-upload
+1 Une image, avec aperçu et bouton
+2 Avatar rond à choisir ou à déposer
+3 Trois fichiers au plus, avec aperçus
+4 Galerie d'images avec agrandissement
+5 Envois suivis, échecs et nouvel essai
+6 Fichiers dans un tableau
+7 Photos d'un produit en cartes
+8 Photos d'un produit à ranger par glisser-déposer
+9 Vignettes avec progression en anneau
+10 Image de couverture
+#sortable
+1 Fichiers média à ranger
+2 Cartes à ranger en grille
+3 Groupes d'options, avec une liste dans chaque carte
+4 Liste de lecture musicale
+5 Canaux de notification, avec interrupteurs
+6 Menu de navigation à réorganiser
+7 Photos dans un cadre
+8 Tâches enregistrées, avec retour en arrière si l'envoi échoue
+#kanban
+1 Tâches en trois colonnes, emplacement vide pendant le geste
+2 Tâches, avec copie de la carte sous le pointeur
+3 Tâches étiquetées par domaine
+4 Suivi d'avancement par personne
+5 Feuille de route avec votes
+6 Enregistrement de chaque déplacement, avec retour en arrière
+#tree
+1 Arborescence simple
+2 Traits de niveau
+3 Dossiers et fichiers
+4 Boutons plus et moins
+5 Icône selon le type de fichier
+6 Organigramme avec portraits
+7 Permissions à cocher par groupe
+#phone-input
+1 Pays déduit du numéro
+2 Petit format, numéro néerlandais
+3 Grand format, numéro américain
+4 Désactivé
+5 Numéro déjà rempli
+6 Numéro refusé
+7 Pays par défaut : France
+8 Lecture seule
+#emoji-picker
+1 Sur place, dans une carte
+2 Dans un message de discussion
+3 Réactions à un message
+4 Icône d'une page
+5 Emojis propres à l'équipe
+6 Commentaire avec codes courts suggérés
+7 Mot de félicitations, choix restreint
+8 En quatre langues
+#questionnaire
+1 Configuration d'un espace de travail, raccourcis à une lettre
+2 Plusieurs réponses possibles, avec le compte
+3 Réponse libre à côté des choix
+4 Barre d'étapes sur mesure
+5 Question facultative, que l'on peut passer
+6 Erreur qui dépend de deux questions
+7 Question qui apparaît selon une réponse
+#message-scroller
+1 Fil ouvert sur le dernier message
+2 Réponse en direct, suivie tant que le lecteur est à la fin
+3 Envoi d'un message, calé en haut avec un rappel du précédent
+4 Ouverture au début, à la fin ou au dernier échange
+5 Messages antérieurs ajoutés sans perdre sa place
+6 Navigation d'une question à l'autre
+#sidebar
+1 Application complète, avec choix de l'espace de travail
+2 Réduite aux icônes, avec infobulles
+3 Sommaire d'une documentation, à filtrer et à déplier
+4 Panneau de détails à droite
+5 Filtre, chargement et liste vide
+#gantt
+1 Tous les réglages : affichage, gestes, style, langue et fuseau
+2 Lignes à réordonner par leur poignée
+3 Feuille de route au trimestre, à compléter depuis la réserve
+4 Semaine d'une équipe, week-ends ombrés
+5 Colonnes responsable et état, en lecture seule
+6 Prévu et réel, avec l'écart de chaque tâche
+7 Dépendances fléchées et jalon
+#event-calendar
+1 Tous les réglages : vues, horaires, gestes, langue et fuseau
+2 Chambres d'un hôtel, une colonne par chambre
+3 Créer, modifier et supprimer dans une fenêtre
+4 Projets sur plusieurs jours, avec infobulles
+5 Rendez-vous d'une journée, sans double réservation

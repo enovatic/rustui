@@ -1,0 +1,1348 @@
+#accordion
+1 A basic single-expand accordion
+2 Accordion with plus/minus indicators
+3 Accordion with borders and rounded corners
+4 Accordion embedded within a Card
+5 Accordion with disabled items and highlighted state
+6 Advanced accordion with custom icons and badges
+7 Accordion items integrated within Frame and FramePanel
+8 Nested accordion example with bordered items
+9 User list accordion with avatars and role indicators
+10 Accordion with rotating arrow indicator
+11 Accordion component for onboarding or setup steps with icons, badges, and QR codes
+#alert
+1 Basic alert
+2 Alert with icon
+3 Alert with icon and action buttons
+4 Destructive alert with icon and action buttons
+5 Info alert with icon and action buttons
+6 Success alert
+7 Warning alert
+8 Error alert
+9 Invert alert
+10 Alert with icon and action buttons
+11 Alert with description and action buttons
+12 Alert integrated within a Frame with reset borders
+13 Stacked alerts within a Frame
+14 Alert with actions integrated within a Frame
+15 Inverted alert variant
+16 Urgent billing notice
+17 Service status summary stacked within a frame
+18 Feature discovery alert
+19 User message notification alert
+20 User message notification alert
+#alert-dialog
+1 Basic alert dialog with title, description, and action buttons
+2 Small size alert dialog for quick confirmations
+3 Alert dialog with icon
+4 Small size alert dialog with media (icon)
+5 Destructive alert dialog for irreversible actions like deletion
+6 Alert dialog nested within a standard Dialog component
+7 Task success confirmation
+8 Account deactivation confirmation
+9 Warning for unsaved changes when navigating away
+10 Confirmation for successful e-ticket registration
+11 System update notification requiring application restart
+12 Billing warning for expired subscriptions or failed payments
+13 Logout confirmation dialog
+14 Advanced security audit confirmation
+#aspect-ratio
+1 16:9 widescreen aspect ratio
+2 4:3 standard aspect ratio
+3 1:1 square aspect ratio
+4 21:9 ultrawide aspect ratio
+5 9:16 portrait aspect ratio
+6 3:2 classic photography aspect ratio
+7 4:5 social media portrait aspect ratio
+8 16:10 computer monitor aspect ratio
+#attachment
+1 Single file attachment in an assistant reply
+2 Composer tray with removable attachments
+3 Image thumbnails in a snapping strip
+4 Three sizes carrying three levels of an answer
+5 Upload queue across all five states
+6 File picker that fills an attachment tray
+#avatar
+1 Basic avatar
+2 Avatar with fallback
+3 Avatars with different sizes
+4 Avatars with different border radiuses
+5 Avatars with custom sizes
+6 Avatar with an online status badge
+7 Avatar with badge icon
+8 Avatar with different badge positions
+9 Avatar with different badge positions
+10 Basic avatar group
+11 Avatar group with numerical count
+12 Avatar group with an icon count
+13 Avatar with a distinct border ring
+14 Avatar with light background color fallback
+15 Avatar with a solid background color fallback
+16 Avatar with user details and badge
+17 Avatar with grayscale image filter
+18 Avatar group with online status on one
+19 Avatar inside small outline button
+20 Avatar social proof with text label
+21 Compact social proof with initials
+22 Avatar group with hover tooltips and lift effect
+23 Avatar group with hover effect
+24 Avatar group with hover effect and tooltips
+25 Avatar group with numerical count
+26 Pilled small outline button with avatar
+27 Pilled small button with avatar
+28 Avatar inside an empty state example
+29 Avatar group with icon count and button
+30 Avatar with loading state demonstration
+31 Avatar with custom badge
+32 Avatar with ring animation
+33 Avatar with gradient animated ring
+34 Avatar with multiple badges
+35 Compact avatar dropdown menu
+#badge
+1 Default badge
+2 Secondary badge
+3 Destructive badge
+4 Success badge
+5 Info badge
+6 Warning badge
+7 Outline badge
+8 Primary outline badge
+9 Destructive outline badge
+10 Info outline badge
+11 Success outline badge
+12 Warning outline badge
+13 Primary light badge
+14 Destructive light badge
+15 Success light badge
+16 Info light badge
+17 Warning light badge
+18 Badge size variations
+19 Badge with full radius (radius="full")
+20 Badge with an icon
+21 Badge with a dismiss button
+22 Badge with a status dot
+23 Badge rendered as a link
+24 Badge with avatar
+25 Badge with flag image
+#breadcrumb
+1 Basic breadcrumb
+2 Breadcrumb with dropdown menu
+3 Breadcrumb with Next.js link
+4 Breadcrumb with a custom slash separator
+5 Breadcrumb with icons for each item
+6 Breadcrumb with ellipsis for long paths
+7 Breadcrumb items with avatars
+8 Breadcrumb with double chevron separators
+9 Breadcrumb inside card
+10 Pill-style breadcrumb inside frame
+11 Breadcrumb items containing badge with count
+12 Breadcrumb starting with home icon item
+13 Breadcrumb with a custom separator
+14 Button-style breadcrumb
+15 Breadcrumb with project, user and document info
+#bubble
+1 Support thread with sender alignment
+2 Bubble variants in a release thread
+3 Grouped consecutive messages
+4 Message reactions and a reaction button
+5 Long reply with show more
+6 Quick reply bubbles and an action row
+7 Assistant answer with formatted content
+#button
+1 Default button
+2 Secondary button
+3 Outline button
+4 Ghost button
+5 Destructive button
+6 Link button variant
+7 Extra small button
+8 Small button
+9 Large button
+10 Disabled button
+11 Icon button
+12 Button with an icon on the right
+13 Button in a loading state
+14 Button with an icon on the left
+15 Button with an invalid state highlight
+16 Secondary button with an icon on the left
+17 Secondary button with an icon on the right
+18 Outline button with an icon on the left
+19 Outline button with an icon on the right
+20 Ghost button with an icon on the left
+21 Ghost button with an icon on the right
+22 Destructive button with an icon on the left
+23 Destructive button with an icon on the right
+24 Extra small icon button
+25 Small icon button
+26 Large (lg) icon-only button
+27 Button rendered as a Next.js Link
+28 Link button with an icon on the left
+29 Link button with an icon on the right
+30 Large button with an icon on the left
+31 Large button with an icon on the right
+32 Outline button with an invalid state
+33 Ghost button with an invalid state
+34 Button with an icon on the left
+35 Ghost button with more/less toggle
+37 Outline like button with count
+38 Star button with count
+39 Button with an unread badge
+40 Button with icon, label, and shortcut keys
+41 Copy button with feedback
+42 Icon-only copy button with feedback
+43 Animated hamburger / close toggle button
+44 Async action button with loading and success states
+45 Outline button with inline count badge
+46 Button with status dot badge
+47 Ghost button with a status badge
+48 Icon button with notification badge
+49 Go back link button
+50 Go back link button with animation
+51 Expanding button from icon to label
+52 Multi-line button with icon, title & description
+53 Sliding Icon Button (Hover reveal)
+54 Shortcut Tooltip Button (Kbd hints)
+55 Button with avatar
+56 Outline button with avatar
+57 Small button with avatar
+58 Small outline button with avatar
+61 Theme toggle button with animated moon and sun icons
+#button-group
+1 Basic button group with two buttons
+2 Button group with button followed by input
+3 Button group with buttons and badge
+4 Button group with dropdown menu
+5 Team activity and collaboration group
+6 Button group using icons for visual actions
+7 Dropdown menu with status indicator
+8 Button group styled as a like button with a counter
+9 Nested button groups for complex action sets
+10 Button group used for standard pagination
+11 Pagination split into page numbers and navigation arrows
+12 Button group for editor text alignment controls
+13 Vertical button group orientation
+14 Nested vertical button group for complex tool palettes
+15 Star button group with count and dropdown
+16 Search input with filter menu and clear button
+17 Button group with comprehensive action menu
+18 Advanced git toolbar with branch selection and split commit button
+19 Button group with dropdown menu and input group
+20 Button group with input group and button
+21 Button group with dropdown menu and input group
+22 Basic button group with disabled button
+23 Button group buttons with separators
+24 View switcher for dashboard layouts
+25 Rating scale using numerical buttons
+26 Button group with user selection select
+27 Button group with select status addon
+28 Volume controller with plus/minus actions
+29 Button group with follower count
+30 Active state button group with count
+31 Horizontal button group with primary and secondary labels
+32 Button group with dropdown menu and view toggle
+33 Button group with select controls
+34 Segmented control with dropdown inside button group
+35 Pagination button group
+36 View switcher button group
+37 Zoom controls button group
+38 Media player controls button group
+39 Split button with dropdown trigger
+40 Vertical button group
+41 Model selector with tier badges
+42 Segmented order type selector
+43 Buy sell hold toggle group
+44 Pipeline stage mover with dropdown
+45 Environment switcher with indicator
+46 Compact time interval selector
+47 Review actions split button
+48 Toolbar filter with export and view toggle
+49 Vertical nav links with icons
+50 Toolbar filter sort and more
+51 New button with create dropdown
+52 Refresh share and export dropdown
+53 Publish controls with split button and overflow
+54 API service environment and version selectors
+55 Payout release controls with amount context
+56 Attachment button group with download action
+57 Agent mode selector with credit cap dropdown
+#card
+1 Basic card
+2 Card header with border
+3 Card with border separation
+4 Card with header and footer
+5 Card with link
+6 Card with dropdown menu
+7 Card with image
+8 Card with image scale hover effect
+9 Card with full image
+10 Full card with image and shadow fade effect
+11 Card with stacked depth effect
+12 Advanced clean login form card
+13 Expandable billing usage card
+14 Deployment status summary card
+15 Stat card with trend and overflow menu
+16 Card with header badge and actions
+17 Card with icon, title and link
+18 Card with header label and link
+#carousel
+1 Basic carousel with single item
+2 Vertical carousel orientation
+3 Carousel with multiple items visible
+4 Carousel with responsive basis
+5 Carousel with autoplay plugin
+6 Carousel with centered slide alignment
+7 Carousel with custom spacing
+8 Carousel with images and overlays
+9 Carousel with thumbnail navigation
+10 Carousel with overlay thumbnail navigation
+11 Carousel with dots navigation and content overlays
+#checkbox
+1 Basic checkbox with label
+2 Disabled checkbox
+3 Invalid checkbox
+4 Indeterminate checkbox
+5 Checkbox with label and description
+6 Colored checkbox
+7 Circle checkbox
+8 Checkbox group
+9 Card checkbox with group
+10 Checkbox group in a frame
+11 Card checkbox group with icons
+12 Card checkbox group with icons
+13 Custom positioned checkbox
+14 Custom positioned checkbox
+15 Avatar based card checkbox
+16 Nested checkbox group
+17 Payment method card checkbox
+18 Checkbox with label and tooltip info
+19 Checkbox group with badge
+20 Checkbox with label and tooltip info
+21 Inline horizontal checkbox group
+22 Checkbox with feature badge
+#collapsible
+1 Basic collapsible
+2 Collapsible with checkbox settings
+3 Collapsible animated card
+4 Collapsible card with bottom trigger
+5 Collapsible form fields
+6 Collapsible frame
+7 Nested collapsible list with actions
+8 Collapsible User profile
+9 Multi-level collapsible menu
+10 Tree view with file actions
+#cascader
+1 Nested attribute picker with drill-down navigation
+2 Multi-select permissions with checkboxes and a selection cap
+3 Deep search across every level with path-annotated results
+4 Pinned footer with a side-anchored import flyout
+5 Custom rows with avatars and role badges
+6 Trigger path formatting and collapsing
+7 Embedded panel without a popover
+8 Flat adjacency data with a parent pointer
+9 Controlled path, value, query and open state
+10 Translated labels across a country picker
+11 Two-line rows with descriptions and a disabled option
+12 Form field that submits like a native input
+13 Columns mode with independently scrolling panels
+14 Tree mode with inline expand and multi-select scopes
+15 Async drill-down that loads before it navigates
+16 Virtualized level with thousands of rows
+17 Consumer-rendered removable chips with path-aware labels
+18 Cascading tree multi-select inside a popover
+19 Status and priority colour dots via renderLabel
+20 Expense accounts with a colour inherited down each branch
+21 Global search across the whole tree from a nested level
+#color-picker
+1 Inline color panel
+2 Popover picker
+3 Color input
+4 Opacity
+5 Preset swatches
+6 OKLCH theme token
+7 Format converter
+8 Hue wheel
+9 Recent colors
+10 Text and highlight colors
+11 Channel sliders
+12 Design inspector
+13 Contrast checker
+14 Brand scale
+15 Form field with validation
+#time-picker
+1 Inline time panel
+2 Popover picker
+3 Typable time input
+4 12-hour clock with seconds
+5 Hour only
+6 Steps and opening hours
+7 Unavailable slots
+8 Start and end time
+9 Time zone label
+10 Confirm before applying
+11 Localized labels
+12 Form field with validation
+13 Date and time
+#autocomplete
+1 Basic autocomplete control
+2 Disabled state
+3 Auto highlight option as you type
+4 Control with label
+5 With clear button
+6 With trigger button
+7 With clear and trigger buttons
+8 With groups and labels
+9 With search results
+10 Small autocomplete
+11 Large autocomplete
+12 Form integration
+#combobox
+1 A basic combobox with a list of options
+2 A disabled combobox
+3 A combobox in an invalid state
+4 A combobox with a clear button
+5 A combobox with auto-highlight enabled
+6 A combobox with grouped options
+7 A combobox with grouped options and separators
+8 A combobox with a large list of options
+9 A combobox with an icon addon
+10 A combobox rendered inside a popup
+11 A combobox used within a form
+12 A multi-select combobox
+13 A disabled multi-select combobox
+14 A multi-select combobox in an invalid state
+15 A multi-select with chips that cannot be removed
+16 A combobox with custom item rendering
+17 A combobox used within a dialog
+18 A combobox with a custom trigger icon
+19 A multi-select combobox with user tags
+20 Invisible combobox with member tags
+21 A status change combobox
+22 A priority change combobox
+23 A lead selection combobox
+24 A multi-member selection combobox
+25 A date selection combobox with an optional custom picker dialog
+26 A multi-label selection combobox with a no-label mode
+27 A team selection combobox
+28 An assignee selection combobox
+#command
+1 Basic command
+2 Command with shortcuts
+3 Command with groups
+4 Command with many groups
+5 File search command palette
+6 User search command with avatars
+7 Action palette with keyboard shortcuts
+8 Command with recent and favorites sections
+#context-menu
+1 Basic context menu
+2 Context menu with icons for common actions
+3 Context menu with keyboard shortcuts
+4 Context menu with nested submenus
+5 Context menu labels and separators
+6 Context menu with checkbox items
+7 Context menu with radio items
+8 Context menu with destructive actions
+9 Context menu with different alignment sides
+10 Context menu used inside a dialog component
+#dialog
+1 Basic dialog
+2 Dialog with scrollable content
+3 Dialog with scrollable content and sticky footer
+4 Dialog without a close button
+5 Dialog with custom close button
+6 Full-screen fluid dialog with sticky header and footer
+7 Confirmation dialog with destructive action
+8 Cookie consent dialog
+9 Dialog with keyboard shortcuts list
+10 Dialog with full width button
+#drawer
+1 A basic drawer with scrollable content
+2 A drawer that opens from the right side
+3 A drawer that opens from the left side
+4 A drawer that opens from the top side
+5 Drawers opening from different sides
+#dropdown-menu
+1 Basic dropdown menu
+2 Dropdown menus opening positions
+3 Dropdown menu with icons
+4 Dropdown menu with keyboard shortcuts
+5 Dropdown menu with nested submenus
+6 Dropdown menu with checkboxes
+7 Dropdown menu with radio groups
+8 Advance dropdown menu
+9 User profile dropdown menu
+10 Workspace switcher dropdown menu
+11 Notifications dropdown menu
+12 Actions dropdown menu
+13 Share and export dropdown menu
+14 User profile dropdown menu with theme toggle and status selector
+15 User and create menu
+16 Quick action menu
+17 Notifications dropdown with items
+18 AI model selector with provider icons
+#empty
+1 Basic empty state
+2 Search empty state
+3 Empty state with search input
+4 Empty state with add button
+5 Document empty state
+6 Dashed upload empty state
+7 Inbox empty state
+8 Team members empty state
+9 No notifications empty state
+10 No data analytics empty state
+11 Bookmarks empty state
+12 Tasks empty state
+13 No automations empty state with toggle illustration
+14 Comments empty state with isometric board illustration
+15 No products empty state with stacked cards and blur effect
+16 Search empty state with stacked file cards illustration
+17 No messages empty state with chat bubbles illustration
+18 No payments empty state with credit card illustration
+19 No integrations empty state with connected nodes illustration
+20 No events empty state with calendar illustration
+#field
+1 Fields with input groups
+2 Field with input and textarea
+3 Field with select control
+4 Field with radio groups and checkboxes
+5 Filed with slider and switch
+6 Field with OTP input
+7 Settings form with validation
+8 Permission settings with checkboxes
+9 Responsive field layout
+10 Notification preferences form
+11 Form with validation errors
+#file-type
+1 Common formats
+2 Outline, solid, light and mono
+3 Sizes
+4 Family glyphs
+5 All formats
+6 Data grid file browser
+7 Attachment list
+8 Upload queue
+9 Resolve from a file name
+10 Custom labels
+11 Custom colors and unknown types
+12 Export format picker
+13 Locked, linked and starred
+14 Restyled labels
+15 Dotfiles and build names
+#frame
+1 Basic frame
+2 Frame with separated panels
+3 Frame with stacked panels
+4 Frame with stacked panels and dense style
+5 Frame with collapsible panels
+6 Frame with ghost variant
+7 Frame with dense layout
+8 Frame with stacked panels
+9 Frame with extra small spacing
+10 Frame with small spacing
+11 Frame with default spacing
+12 Frame with large spacing
+13 Frame with small border radius
+14 Frame with medium border radius
+15 Frame with large border radius
+16 Frame with default border radius
+17 Frame with extra large border radius
+18 Frame with content-only panels
+19 Frame with stacked content-only panels
+#hover-card
+1 Basic hover card
+2 Hover card with positions
+3 Hover card with profile information
+4 Hover card with icon
+5 Hover card with an image and text content
+6 Hover card inside a dialog
+7 Timestamp hover card with active relative time
+8 Hover card with paginated release notes
+#icon-stack
+1 Isometric icon stack
+2 Icon stack sizes
+3 Icon stack colors
+4 Icon badge stack
+5 Empty state illustration
+6 Item media stack
+#icon-tile
+1 Default icon tile
+2 Elevated icon tile
+3 Framed icon tile
+4 All variants
+5 Sizes
+6 Circular tiles
+7 Custom sizing
+8 Color tones
+9 Text content
+10 List row
+11 Feature card
+12 Empty state
+13 Interactive tile
+14 Status overlay
+15 Soft tones
+16 Solid tones
+17 Brand colors
+#input
+1 Basic input
+2 Input with label
+3 Input with description
+4 Disabled input
+5 Input with error message
+6 Input with character counter
+7 Input with password type
+8 Input with phone type
+9 Input with URL type
+10 Input with number type
+11 Input with date type
+12 Input with file type
+13 Input with required indicator
+14 Input with time type
+15 Complex input form with multiple fields
+16 Input label with tooltip
+17 Input label with badge
+18 Input label with optional badge
+19 Input label with link and visibility toggle
+20 Input with horizontal orientation
+21 Input with multiple error messages
+22 Basic password strength with dynamic hint and icons
+23 Advanced password strength indicator with progress
+24 Input with pulsed background animation
+25 Input with custom focus ring
+26 Input with subtle background
+27 Input with bottom border only
+28 Color input
+29 Range input with value indicator
+30 Pill-shaped input
+31 Minimal input without borders or background
+#input-group
+1 Basic input group
+2 Input group in disabled state
+3 Input group in invalid state
+4 Input group with prefix icon
+5 Input group with suffix icon
+6 Input group with both prefix and suffix icons
+7 Input group with prefix text addon
+8 Input group with suffix text addon
+9 Input group with both prefix and suffix text addons
+10 Input group with action button addon
+11 Input group with icon button action
+12 Input group with dropdown menu selection
+13 Input group with keyboard shortcut (Kbd)
+14 Input group with tooltip action
+15 Input group with loading spinner
+16 Input group with block-start addon
+17 Textarea input group with dynamic character limit
+18 AI Chat textarea with rich toolbar actions
+19 AI Chat interface with file and context attachments
+20 Input group demonstrating label usage
+21 Input group with multiple icons/buttons at the end
+22 Input group with popover trigger addon
+23 Input group with Sparkles icon and complex Kbd shortcut
+24 Input group with success indicator circle
+25 Input group with search results count
+26 Textarea input group with action buttons
+27 Input group wrapped in a button group with text prefixes/suffixes
+28 Input group with a menu button (three dots) at the end
+29 Pill-shaped input group with a category dropdown at the end
+30 Input group with inline addons (no separating borders)
+31 Input group with inline start and block-end addon
+32 Member row with avatar, email and role selection
+33 Project save interface with status and action buttons
+34 Pill-shaped AI prompt bar with voice and audio icons
+35 Password input with visibility toggle
+36 API request input with method selector and send action
+37 Order search input with status filter
+38 Company search input with region selector
+39 Contact search input with filter and actions menu
+40 Share link input with visibility selector and copy action
+#input-otp
+1 Basic OTP input
+2 OTP input with numeric digits
+3 OTP input with multiple separators
+4 OTP input with letters and numbers
+5 OTP input for PIN codes
+6 OTP input verification code
+#item
+1 Basic item with title and description
+2 Items with icon media and action buttons
+3 User item with avatar, info, and follow button
+4 Clickable navigation items with icons and chevron
+5 Item group with status badges
+6 File items with icon media, size, and actions
+7 Items with keyboard shortcuts
+8 Small-size items with badges
+9 Team members with roles and multiple actions
+10 Item with header and footer sections
+11 Integration items with connect actions
+12 Activity feed items with avatars and actions
+#kbd
+1 Basic keyboard keys
+2 Keyboard keys grouped together
+3 Keyboard keys combined with icons
+4 Keyboard key within an input
+5 Keyboard shortcut in a tooltip
+6 Keyboard shortcuts reference list
+#label
+1 Basic label
+2 Label paired with a checkbox
+3 Label for a textarea field
+4 Label in a disabled state
+5 Label with required indicator
+6 Label with optional indicator
+7 Label with tooltip info icon
+8 Label with badge indicator
+9 Label with character counter
+10 Label with helper description text
+11 Label with error state
+12 Label with inline edit toggle
+13 Label with status indicator dot
+#marker
+1 Default, separator, and border markers
+2 Tool call log with icon markers
+3 Run status markers with a live step
+4 Agent run log grouped by phase separators
+5 Changed files summary with border markers
+6 Markers as links and as an action button
+#menubar
+1 Basic menubar
+2 Menubar with dropdown submenus
+3 Menubar with checkbox & radio items
+4 Menubar with icons
+5 Menubar for formatting and media
+#message
+1 Two-sided conversation
+2 Avatars on both sides
+3 Sender name and delivery status
+4 Reply actions in the footer
+5 Files shared in a thread
+6 Consecutive messages from one sender
+7 Streaming reply with a pending state
+#native-select
+1 Basic native select
+2 Native select with options grouped
+3 Small native select
+4 Native select embedded within a field
+5 Disabled native select
+6 Invalid native select
+#navigation-menu
+1 Basic navigation menu
+2 Navigation menu with grid layout
+3 Navigation menu with icons
+4 Navigation menu with grid layout and learn more button
+#number-field
+1 Basic number field
+2 Basic number field
+3 Basic number field
+4 Number field with buttons on right
+5 Number field with spinner buttons
+6 Number field in form
+#pagination
+1 Basic pagination
+2 Pagination without labels
+3 Pagination with hover effect
+4 Pagination with circle buttons
+5 Pagination with go-to-page input
+6 Numbered pagination in card
+7 Pagination with arrows buttons
+8 Pagination with page info on center
+9 Pagination with page info on left
+10 Pagination with ellipsis indicator
+11 Pagination with outline style buttons
+12 Rows per page select with range info and first/prev/next/last icons
+13 Pagination with page select dropdown and first/last navigation
+14 Numbered pagination with go-to-page input
+15 Pagination with page info, numbered pages, ellipsis, and per-page select
+#popover
+1 Basic popover
+2 Popovers opening from different sides
+3 Popover with form
+4 Popover alignment positions
+5 Popover within a dialog
+6 Popover with user profile details
+7 Popover with custom content
+8 Popover with media preview
+9 Relative time popover with timezone details
+10 Popover with controls
+11 Popover with navigation
+#progress
+1 Basic progress
+2 Small progress
+3 Large progress
+4 Progress bar with status messages
+5 File upload list with progress & status
+6 Progress bar with slider
+7 Multi-step progress indicator
+8 Progress bar with custom colors
+#radio-group
+1 Basic radio group
+2 Disabled radio group
+3 Radio with description
+4 Invalid radio group
+5 Colored radio group
+6 Radio group with legend and description
+7 Card radio group with descriptions
+8 Radio group in card with separators
+9 Radio group in card with icons
+10 Radio group in frame
+11 Radio group with grid layout
+12 Avatar based card radio group
+13 Payment method radio cards
+14 Radio group with tooltip info
+15 Radio group with badges
+16 Inline horizontal radio group
+17 Pricing plan radio cards
+#rating
+1 Basic rating
+2 Rating with decimal value
+3 Rating with show value
+4 Rating with editable
+5 Rating with size
+6 Rating with review summary
+7 Interactive half-star rating
+8 Emoji reaction rating
+9 Rating with review text input
+#resizable
+1 Horizontal resizable layout
+2 Vertical resizable layout
+3 Nested mixed-direction resizable layout
+4 Nested resizable
+5 Handle with animated pill indicator
+6 Handle pill with spring scale on drag
+7 Handle with large capsule expansion on drag
+8 Nested layout with animated pill handles
+9 Three-panel layout with animated pill handles
+10 State-tracked resizable layout
+#scroll-area
+1 Basic scroll area
+2 Scroll area with horizontal scrollbar
+3 Scroll area with both scrollbars
+4 Scroll area with fade effect
+5 Scroll area with scrollbar gutter
+#scrollspy
+1 Basic scrollspy
+2 Basic scroll area
+#select
+1 A basic select component with a list of options
+2 Select with icons and placeholder state
+3 Select component with grouped options and labels
+4 Select component with a large list of options
+5 Select component with small trigger size
+6 Select component with a subscription plan style
+7 Select component with item alignment disabled
+8 Select component within a Field with label and description
+9 Select component in an invalid state
+10 Select component in a disabled state
+11 Select component inside a Dialog
+12 Select component with multiple selection
+13 Select component inline with Input
+14 Select component with Button side by side
+15 Select component with item alignment enabled
+16 Select with custom access level descriptions
+17 Select with colored bullets for status
+18 Select with user avatars
+19 Select with status badges
+20 Select with indicator on the left side
+21 Select with clear button
+22 Select with custom chevrons up down icon
+23 Multi-select with overlapping dots
+24 Select with grouped options and separators
+25 Country picker select with flag emojis
+26 Status filter select with colored dots
+27 Select with description text per option
+28 Timezone select with UTC offsets
+29 Select with avatar items for team member assignment
+30 Priority select with colored badges
+31 Font family select with preview
+32 Select with icon-labeled categories
+33 Size variant select with small trigger
+#separator
+1 Horizontal separator for content sections
+2 Vertical separator for inline elements
+3 Vertical separator groups related menu items
+4 Horizontal separator between items in a list
+5 Separator with centered text label
+6 Order summary with separators
+#sheet
+1 Sheet containing a form for editing profile information
+2 Sheet without a corner close button
+3 Sheets that open from any side
+4 Sheet with scrollable content
+#skeleton
+1 Skeleton loader for avatars and user info
+2 Skeleton loader for a card component
+3 Skeleton loader for text and paragraphs
+4 Skeleton loader for a form
+5 Skeleton loader for a data table
+6 Skeleton loader for a dashboard stats row
+7 Skeleton loader for a list with actions
+8 Skeleton loader for a card grid
+9 Skeleton loader for a full profile page
+10 Skeleton loader for chat messages
+#slider
+1 Basic slider
+2 Disabled slider
+3 Slider with multiple discrete values
+4 Vertical slider with range selection
+5 Slider with controlled value tracking
+6 Slider with range selection
+7 Slider synced with number input
+8 Color temperature slider
+9 Slider with reference labels
+10 Slider with tick marks
+11 Slider with dynamic tooltip indicator
+12 Rating slider with emoji feedback
+#sonner
+1 Basic toast notification
+2 Toast notification with description
+3 Toast positions
+4 Toast variants with colored icons
+5 Toast duration options
+6 Toast with action button
+7 Promise toast with loading state
+8 Toast with custom close and cancel buttons
+9 Toast with custom rich content
+10 Toast with upload progress simulation
+11 Toast with status alert markup
+12 Custom accent border toast
+13 Custom invert success toast
+14 Custom invert error toast with details
+15 Custom invert info toast with avatar
+16 Custom invert warning toast with countdown
+17 Multi-action invert toast with avatar group
+18 Toast with close button on top-right
+19 Toast with custom icon
+20 Custom integration toast
+21 Updatable toast with ID
+#spinner
+1 Basic spinner
+2 Spinners in buttons
+3 Spinners in badges
+4 Spinner in input group
+5 Spinner in empty state
+6 Button loading states
+7 Overlay loading spinner
+8 Full page loading state
+9 Inline loading text with spinner
+10 Animated loading dots
+11 Spinner overlay on card
+12 Spinner color variants
+#stepper
+1 Basic stepper
+2 Stepper with completed state
+3 Stepper with loading state
+4 Controlled stepper
+5 Stepper with title and indicator
+6 Stepper with progress bar indicator
+7 Stepper with icons and badges
+8 Stepper with descriptions
+9 Stepper with inline titles
+10 Stepper with content for each step
+11 Stepper with progress bar and titles
+12 Stepper with segmented progress bar
+13 Stepper with vertical orientation and descriptions
+14 Stepper with vertical orientation
+15 Stepper with vertical orientation and titles
+16 Stepper with delivery stops and ETAs
+17 Stepper with dotted progress
+18 Stepper with key-value stage details
+19 Stepper with icon tiles in a frame
+20 Stepper with purchase order checks
+21 Stepper with grouped security checks
+22 Stepper with color-coded bottom bars
+23 Stepper with top color bars and card art
+24 Stepper with icon tile rows
+25 Stepper with phase track
+26 Stepper with timestamped checkpoints
+27 Stepper with transit arrow
+28 Stepper with breadcrumb steps
+29 Stepper with compact inline progress
+30 Stepper with truck route and rest stops
+31 Stepper with icon tiles and chevrons
+32 Stepper with numbered chevron stages
+33 Stepper with filled status chevrons
+34 Stepper with outlined chevron plan
+35 Stepper with flat chevron plan
+36 Stepper with shipping route and stop details
+37 Stepper with horizontal step cards
+38 Stepper with shipment progress bar
+39 Stepper with vertical step cards
+40 Stepper with side rail and step icons
+41 Stepper with status list
+42 Stepper with vertical status bars
+43 Stepper with sub-steps in a collapsible card
+44 Stepper with right-aligned sub-steps
+#switch
+1 Basic switch
+2 Switch with description
+3 Disabled switch
+4 Switch in different sizes
+5 Switch group
+6 Switch list in card with separators
+7 Switch list in card with icons
+8 Switch in frame
+9 Switch with tooltip info
+10 Switch with badges
+11 Colored switches
+12 Destructive switch with confirmation text
+13 Compact settings table with switches
+14 Switch with descriptions in card grid
+#table
+1 Basic table
+2 Table with footer
+3 Table in card with status badges
+4 Table card with actions column
+5 Table with interactive elements
+6 Team members table with avatars, roles, and status
+7 Orders table with customer info and payment status
+8 Projects table with team avatars and status
+9 Activity log table with user avatars and timestamps
+10 Subscriptions table with plan badges and billing info
+11 Product inventory table with stock badges and prices
+12 API keys table with permission badges and actions
+13 File manager table with owners and sharing badges
+14 Issues table with priority, assignee, and labels
+15 Leaderboard table with rank, score, and level badges
+16 Vertical table with employee profile details
+17 Vertical table with server configuration details
+#tabs
+1 Basic tabs
+2 Tabs with line variant
+3 Tabs with vertical orientation
+4 Tabs with vertical orientation and line variant
+5 Tabs with icons
+6 Tabs with icons
+7 Tabs with badge counts
+8 Tabs with icons and line variant
+9 Segmented control tabs
+#textarea
+1 Basic textarea
+2 Invalid textarea
+3 Textarea with label
+4 Textarea with description
+5 Disabled textarea
+6 Auto-resize textarea with character count
+#timeline
+1 Basic timeline
+2 Timeline with roadmap
+3 Timeline with order status
+4 Timeline with git activity
+5 Timeline with milestones
+6 Timeline with pipeline steps
+7 Timeline with roadmap items
+8 Vertical timeline
+9 Horizontal timeline with leading labels
+10 Deployment log timeline
+11 Activity feed timeline with user avatars
+12 Compact horizontal milestone timeline
+#toggle
+1 Basic toggle
+2 Toggle buttons with outline variant
+3 Toggle buttons in different sizes
+4 Toggle with button and icon
+5 Disabled toggle
+6 Toggle with icon
+7 Toggle with notification count badge
+8 Toggle size variants showcase
+9 Toggle with icon swap on press
+10 Toggle with text label that changes
+11 Social media reaction toggles
+12 Toggle with tooltip
+13 Disabled toggle states
+14 Toggle as mute/unmute button
+#toggle-group
+1 Basic toggle group
+2 Toggle group with outline variant
+3 Toggle groups in different sizes
+4 Toggle group with custom spacing
+5 Toggle group with filter control
+6 Toggle group with vertical orientation
+7 Toggle group for text alignment
+8 Toggle group for view mode switching
+9 Vertical toggle group for settings
+10 Toggle group for color theme
+11 Toggle group for font size
+12 Toggle group for time range filter
+13 Toggle group for notification channels
+14 Toggle group for layout columns
+15 Toggle group for sort direction
+16 Toggle group for pricing tier
+#tooltip
+1 Basic tooltip
+2 Tooltips opening from different sides
+3 Tooltip with icon trigger
+4 Tooltip with keyboard shortcut
+5 Tooltip on notification bell with badge count
+6 Tooltip with status badge
+7 Tooltip with icon and description
+8 Toolbar with tooltip actions
+9 Tooltip with warning badge
+10 Tooltip with feature badge and upgrade link
+11 Tooltip with avatar and role badge
+12 Tooltip on disabled button with wrapper
+13 Tooltip with online status indicator
+14 Tooltip with file info and badges
+15 Tooltip with label badges
+16 Tooltip with action button inside
+#trace
+1 Agent steps
+2 Streaming agent run
+3 Chat turn with sources
+4 Parallel subagents
+8 CLI install summary
+9 CI pipeline run
+11 Error breadcrumbs
+12 SQL query plan
+14 Webhook delivery attempts
+17 AI review findings
+5 Terraform change approval
+6 Answer with citations
+7 Support copilot draft
+10 Distributed trace spans
+13 Data pipeline run
+15 CSV import
+16 Dependency audit
+18 Model eval results
+19 Access decision
+20 Identity verification
+21 Domain DNS setup
+22 Media transcode
+#calendar
+1 Basic calendar
+2 Range calendar
+3 Disabled dates
+4 Multiple day selection
+5 Custom select day style
+6 Custom select range style
+7 Right navigation
+8 Month and year selection
+9 Year select with navigation
+10 Display week numbers
+11 Current month button
+12 Today button
+13 Custom navigation with year view
+14 Preset time selection
+15 Calendar with presets
+16 Range calendar with presets
+17 Calendar with pricing
+18 Calendar with presets
+19 Appointment calendar
+20 Display 2 months
+21 Display 2 months with range picker
+22 Calendar with event list
+23 Localize calendar
+24 Calendar with date picker
+25 Calendar with date range picker
+26 Calendar with date picker and year view
+27 Calendar with date and appointment picker
+28 Calendar with date picker and presets
+29 Range calendar with date picker and presets
+30 Calendar with date and time range picker
+#date-selector
+1 Basic date selector
+2 Date selector with popover
+3 Date selector with dialog
+4 Date selector with dropdown menu
+#code-block
+1 Basic code block
+2 Pinned copy button
+3 Streaming agent response
+4 AI chat with code fences
+5 Diff with change summary
+6 Diff via shiki transformers
+7 Highlighted lines and words
+8 Focus walkthrough
+9 Terminal output
+10 Long file with expand
+11 Line actions and diagnostics
+12 Line selection
+13 Search in file
+14 File tabs in a dense frame
+15 Pre-highlighted lines
+16 Before and after
+17 Soft wrap
+18 Unified patch review
+19 Design-token theme
+20 Always-dark block
+21 Dark terminal
+22 Patch review actions
+23 Nested code folding
+24 Fix with AI on the failing line
+25 Reference lines in chat
+26 Framed by an external ScrollArea
+27 ANSI terminal output
+#data-grid
+1 Data grid with pagination
+2 Data grid with cell border
+3 Data grid with dense layout
+4 Data grid without table borders
+5 Data grid with striped rows
+6 Data grid with auto width table layout
+7 Data grid with row selection
+8 Data grid with expandable rows
+9 Data grid with sub table
+10 Data grid with column icons
+11 Data grid with sortable columns
+12 Data grid with movable columns
+13 Data grid with draggable columns
+14 Data grid with draggable rows
+15 Data grid with column resizing
+16 Data grid with pinnable columns
+17 Data grid with sticky header
+18 Data grid with column controls
+19 Data grid with card container
+20 Data grid with column visibility controls
+21 Data grid with loading skeleton
+22 Data grid with CRUD features
+23 Data grid with CRUD in frame container
+24 Data grid with column totals footer
+25 Data grid with summary stats footer
+26 Data grid with per-column aggregate footer
+27 Data grid with local infinite scroll
+28 Data grid with remote infinite scroll
+29 Data grid with row pinning support
+30 Data grid with tree rows
+31 Data grid with spreadsheet editing
+32 Data grid with column virtualization
+33 Data grid with localized labels
+34 Data grid with server side pagination
+#chart
+1 Basic bar chart
+2 Multi-dataset bar chart
+3 Diagonal stripe bar chart
+4 Dotted pattern bar chart
+5 Striped and solid bar chart
+6 3D gradient bar chart
+7 Gradient bar chart
+8 3D isometric bar chart
+9 Dotted and solid bar chart
+10 Duotone gradient bar chart
+11 Animated monochrome bar chart
+12 Vertical bar chart
+13 Gradient area chart with stripe overlay
+14 Stacked area chart with dashed strokes
+15 Step area chart with dotted pattern fill
+16 Area chart with glowing dot markers
+17 Forecast line chart with stripe pattern zone
+18 Stacked area chart with crosshatch pattern fill
+19 Donut chart with center total
+20 Donut chart with center stats
+21 Bug priority pie with stripe patterns
+22 Active segment donut with center label
+23 Radar chart with gradient fill
+24 Filled radar with glowing stroke
+25 Lighthouse scores radial with labels
+#filters
+1 Everything in one filter bar
+2 Nested attributes at workspace scale
+3 Status and priority colour badges
+4 Avatars, paging and a restored view
+5 A date and a date range editor
+6 Sliders as the value editor
+7 Filtering a table
+8 Choice controls as editors
+9 Typed values in shadcn inputs
+10 Nested groups in a popover
+11 Nested groups inline, walked back out
+12 Controlled, sized and translated
+#signature-pad
+1 Pinned clear and save
+2 Undo and redo toolbar
+3 Form field with validation
+4 Signing workspace
+5 Export PNG, JPEG, SVG or JSON
+6 Draw or type
+7 Agreement signing card
+8 Signature in a dialog
+9 Stylus mode with palm rejection
+10 Initials per clause
+11 Proof of delivery
+12 Upload with apiRef
+#file-upload
+1 Basic file upload
+2 Avatar upload
+3 Basic drag and drop file upload
+4 Gallery file upload
+5 Progress file upload
+6 Table file upload
+7 Image upload
+8 Image upload with sorting
+9 Card file upload
+10 Cover image upload
+#sortable
+1 Sortable list of items with drag-and-drop
+2 Sortable list of items with grid layout
+3 Sortable list of items with nested layout
+4 Sortable playlist with frame
+5 Sortable settings priority with frame
+6 Sortable sidebar navigation with frame
+7 Sortable image gallery grid with frame
+8 Sortable list persisted to a backend
+#kanban
+1 Kanban board with placeholder overlay
+2 Kanban board with dynamic overlay
+3 Kanban board with frame columns
+4 Minimal kanban with stacked frame
+5 Feature roadmap kanban with progress
+6 Kanban board persisted to a backend
+#tree
+1 Basic tree
+2 Tree with indented lines
+3 Tree with custom indent
+4 Tree with custom indent
+5 File explorer tree with type icons
+6 Organization chart tree with avatars
+7 Permissions tree with checkboxes
+#phone-input
+1 Basic phone input
+2 Small phone input
+3 Large phone input
+4 Disabled phone input
+5 Phone input with preset value
+6 Phone input with error state
+7 Phone input with specific default country
+8 Read-only phone input
+#emoji-picker
+1 Inline emoji picker
+2 Chat composer
+3 Message reactions
+4 Page icon
+5 Custom team emoji
+6 Shortcode suggestions
+7 Workplace-safe set
+8 Localized data and labels
+#questionnaire
+1 Guided workspace setup
+2 Multi-select answers
+3 A written answer beside the choices
+4 Segmented progress with step labels
+5 An optional question with skip
+6 A rule that sends you back
+7 A branch that appears when it applies
+#message-scroller
+1 Chat transcript with jump to latest
+2 Streaming reply that follows the edge
+3 Anchored turn with a previous peek
+4 Opening position for a saved thread
+5 Load earlier without losing your place
+6 Thread navigator for stepping turns
+#sidebar
+1 Application shell with a workspace switcher
+2 Icon rail that collapses
+3 Documentation nav with sub-menus
+4 Right-hand inspector panel
+5 Filtering, loading and empty states
+#gantt
+1 Gantt chart with settings menu and schedulable rows
+2 Gantt chart with drag-to-reorder tree rows
+3 Gantt chart with quarter roadmap and rollups
+4 Gantt chart with weekly capacity board
+5 Gantt chart with task table and progress
+6 Gantt chart with as-built baseline tracking
+7 Gantt chart with dependency arrows and milestones
+#event-calendar
+1 Event calendar with all views and live settings
+2 Event calendar with resource view for room bookings
+3 Event calendar with create and edit dialog
+4 Event calendar with custom event chips
+5 Event calendar with drag-to-book appointments

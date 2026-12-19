@@ -1,0 +1,30 @@
+[package]
+name = "rustui-examples"
+description = "Exemples ReUI portés en Leptos"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+ssr = ["leptos/ssr", "rustui/ssr"]
+hydrate = ["leptos/hydrate", "rustui/hydrate"]
+csr = ["leptos/csr", "rustui/csr"]
+
+[dependencies]
+leptos.workspace = true
+futures = "0.3"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["DataTransfer", "DragEvent", "File", "FileList", "FilePropertyBag"] }
+rustui = { workspace = true, features = [
+    "lang-bash", "lang-css", "lang-json", "lang-python", "lang-sql", "lang-tsx", "lang-typescript",
+] }
+serde_json = { workspace = true, optional = true }
+
+[[bin]]
+name = "render-examples"
+required-features = ["ssr", "serde_json"]
+
+[[bin]]
+name = "bench"
+required-features = ["csr"]

@@ -1,0 +1,4488 @@
+{
+ "Button": {
+  "module": "@button",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "ButtonVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ButtonSize"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "type": {
+    "rust": "r#type",
+    "kind": "string"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": true
+ },
+ "ButtonGroupSeparator": {
+  "module": "@button",
+  "props": {
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "InputGroupAddon": {
+  "module": "@button",
+  "props": {
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "InputGroupAddonAlign"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "InputGroupButton": {
+  "module": "@button",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "ButtonVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "InputGroupButtonSize"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "type": {
+    "rust": "r#type",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "Separator": {
+  "module": "@misc",
+  "props": {
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": true
+ },
+ "ItemSeparator": {
+  "module": "@misc",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Spinner": {
+  "module": "@misc",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "AspectRatio": {
+  "module": "@misc",
+  "props": {
+   "ratio": {
+    "rust": "ratio",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Input": {
+  "module": "@field",
+  "props": {
+   "type": {
+    "rust": "r#type",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": true
+ },
+ "InputGroupInput": {
+  "module": "@field",
+  "props": {
+   "type": {
+    "rust": "r#type",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "InputGroupTextarea": {
+  "module": "@field",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "FieldSeparator": {
+  "module": "@field",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "FieldError": {
+  "module": "@field",
+  "props": {
+   "errors": {
+    "kind": "errors",
+    "rust": "errors"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "BreadcrumbSeparator": {
+  "module": "@navigation",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "PaginationLink": {
+  "module": "@navigation",
+  "props": {
+   "isActive": {
+    "rust": "is_active",
+    "kind": "bool"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ButtonSize"
+   },
+   "href": {
+    "rust": "href",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "PaginationPrevious": {
+  "module": "@navigation",
+  "props": {
+   "href": {
+    "rust": "href",
+    "kind": "string"
+   },
+   "text": {
+    "rust": "text",
+    "kind": "string"
+   },
+   "aria-label": {
+    "rust": "aria_label",
+    "kind": "string"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ButtonSize"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "PaginationNext": {
+  "module": "@navigation",
+  "props": {
+   "href": {
+    "rust": "href",
+    "kind": "string"
+   },
+   "text": {
+    "rust": "text",
+    "kind": "string"
+   },
+   "aria-label": {
+    "rust": "aria_label",
+    "kind": "string"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ButtonSize"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Avatar": {
+  "module": "@avatar",
+  "props": {
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "AvatarSize"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AvatarImage": {
+  "module": "@avatar",
+  "props": {
+   "src": {
+    "rust": "src",
+    "kind": "string"
+   },
+   "alt": {
+    "rust": "alt",
+    "kind": "string"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "AvatarFallback": {
+  "module": "@avatar",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Badge": {
+  "module": "@badge",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "BadgeVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "BadgeSize"
+   },
+   "radius": {
+    "rust": "radius",
+    "kind": "enum",
+    "enum": "BadgeRadius"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "IconTile": {
+  "module": "@badge",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "IconTileVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "IconTileSize"
+   },
+   "radius": {
+    "rust": "radius",
+    "kind": "enum",
+    "enum": "IconTileRadius"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "Checkbox": {
+  "module": "@choice",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "checked": {
+    "rust": "checked",
+    "kind": "bool"
+   },
+   "defaultChecked": {
+    "rust": "default_checked",
+    "kind": "bool"
+   },
+   "indeterminate": {
+    "rust": "indeterminate",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "name": {
+    "rust": "name",
+    "kind": "string"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "onCheckedChange": {
+    "rust": "on_checked_change",
+    "kind": "callback",
+    "arg": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Switch": {
+  "module": "@choice",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "SwitchSize"
+   },
+   "checked": {
+    "rust": "checked",
+    "kind": "bool"
+   },
+   "defaultChecked": {
+    "rust": "default_checked",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "name": {
+    "rust": "name",
+    "kind": "string"
+   },
+   "onCheckedChange": {
+    "rust": "on_checked_change",
+    "kind": "callback",
+    "arg": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "RadioGroup": {
+  "module": "@choice",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "name": {
+    "rust": "name",
+    "kind": "string"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "str"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "RadioGroupItem": {
+  "module": "@choice",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Toggle": {
+  "module": "@choice",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "ToggleVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ToggleSize"
+   },
+   "pressed": {
+    "rust": "pressed",
+    "kind": "bool"
+   },
+   "defaultPressed": {
+    "rust": "default_pressed",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "onPressedChange": {
+    "rust": "on_pressed_change",
+    "kind": "callback",
+    "arg": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToggleGroup": {
+  "module": "@choice",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "ToggleVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ToggleSize"
+   },
+   "spacing": {
+    "rust": "spacing",
+    "kind": "number"
+   },
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   },
+   "multiple": {
+    "rust": "multiple",
+    "kind": "bool"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "list"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "list"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToggleGroupItem": {
+  "module": "@choice",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "ToggleVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ToggleSize"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Tabs": {
+  "module": "@disclosure",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "string"
+   },
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "str"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "TabsList": {
+  "module": "@disclosure",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "TabsListVariant"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "TabsTrigger": {
+  "module": "@disclosure",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "TabsContent": {
+  "module": "@disclosure",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Accordion": {
+  "module": "@disclosure",
+  "props": {
+   "multiple": {
+    "rust": "multiple",
+    "kind": "bool"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "list"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AccordionItem": {
+  "module": "@disclosure",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AccordionTrigger": {
+  "module": "@disclosure",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AccordionContent": {
+  "module": "@disclosure",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Collapsible": {
+  "module": "@disclosure",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": true
+ },
+ "CollapsibleTrigger": {
+  "module": "@disclosure",
+  "props": {},
+  "children": true,
+  "render": true,
+  "slot": true
+ },
+ "CollapsibleContent": {
+  "module": "@disclosure",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "keepMounted": {
+    "rust": "keep_mounted",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": true
+ },
+ "Table": {
+  "module": "@data",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NativeSelect": {
+  "module": "@data",
+  "props": {
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "NativeSelectSize"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "string"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NativeSelectOption": {
+  "module": "@data",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NativeSelectOptGroup": {
+  "module": "@data",
+  "props": {
+   "label": {
+    "rust": "label",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Progress": {
+  "module": "@data",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ProgressTrack": {
+  "module": "@data",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ProgressIndicator": {
+  "module": "@data",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ProgressLabel": {
+  "module": "@data",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ProgressValue": {
+  "module": "@data",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Timeline": {
+  "module": "@data",
+  "props": {
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "number"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "number"
+   },
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "TimelineItem": {
+  "module": "@data",
+  "props": {
+   "step": {
+    "rust": "step",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "TimelineContent": {
+  "module": "@data",
+  "props": {},
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "TimelineDate": {
+  "module": "@data",
+  "props": {},
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "TimelineHeader": {
+  "module": "@data",
+  "props": {},
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "TimelineIndicator": {
+  "module": "@data",
+  "props": {},
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "TimelineSeparator": {
+  "module": "@data",
+  "props": {},
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "TimelineTitle": {
+  "module": "@data",
+  "props": {},
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "AttachmentAction": {
+  "module": "@data",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "ButtonVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ButtonSize"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "type": {
+    "rust": "r#type",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "AttachmentTrigger": {
+  "module": "@data",
+  "props": {
+   "type": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "Dialog": {
+  "module": "@dialog",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DialogTrigger": {
+  "module": "@dialog",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "DialogClose": {
+  "module": "@dialog",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "DialogTitle": {
+  "module": "@dialog",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DialogDescription": {
+  "module": "@dialog",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AlertDialog": {
+  "module": "@dialog",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AlertDialogTrigger": {
+  "module": "@dialog",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "AlertDialogTitle": {
+  "module": "@dialog",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AlertDialogDescription": {
+  "module": "@dialog",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Sheet": {
+  "module": "@dialog",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SheetTrigger": {
+  "module": "@dialog",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "SheetClose": {
+  "module": "@dialog",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "SheetTitle": {
+  "module": "@dialog",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SheetDescription": {
+  "module": "@dialog",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DialogContent": {
+  "module": "@dialog",
+  "props": {
+   "showCloseButton": {
+    "rust": "show_close_button",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DialogFooter": {
+  "module": "@dialog",
+  "props": {
+   "showCloseButton": {
+    "rust": "show_close_button",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AlertDialogContent": {
+  "module": "@dialog",
+  "props": {
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "AlertDialogContentSize"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AlertDialogAction": {
+  "module": "@dialog",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "ButtonVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ButtonSize"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "AlertDialogCancel": {
+  "module": "@dialog",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "ButtonVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "ButtonSize"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SheetContent": {
+  "module": "@dialog",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "showCloseButton": {
+    "rust": "show_close_button",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Popover": {
+  "module": "@popover",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "PopoverTrigger": {
+  "module": "@popover",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   },
+   "openOnHover": {
+    "rust": "open_on_hover",
+    "kind": "bool"
+   },
+   "delay": {
+    "rust": "delay",
+    "kind": "number"
+   },
+   "closeDelay": {
+    "rust": "close_delay",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "PopoverContent": {
+  "module": "@popover",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "PopoverHeader": {
+  "module": "@popover",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "PopoverTitle": {
+  "module": "@popover",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "PopoverDescription": {
+  "module": "@popover",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "TooltipProvider": {
+  "module": "@tooltip",
+  "props": {
+   "delay": {
+    "rust": "delay",
+    "kind": "number"
+   },
+   "closeDelay": {
+    "rust": "close_delay",
+    "kind": "number"
+   },
+   "timeout": {
+    "rust": "timeout",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Tooltip": {
+  "module": "@tooltip",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "TooltipTrigger": {
+  "module": "@tooltip",
+  "props": {
+   "delay": {
+    "rust": "delay",
+    "kind": "number"
+   },
+   "closeDelay": {
+    "rust": "close_delay",
+    "kind": "number"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "TooltipContent": {
+  "module": "@tooltip",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "HoverCard": {
+  "module": "@tooltip",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "HoverCardTrigger": {
+  "module": "@tooltip",
+  "props": {
+   "delay": {
+    "rust": "delay",
+    "kind": "number"
+   },
+   "closeDelay": {
+    "rust": "close_delay",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "HoverCardContent": {
+  "module": "@tooltip",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenu": {
+  "module": "@dropdown_menu",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuTrigger": {
+  "module": "@dropdown_menu",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   },
+   "openOnHover": {
+    "rust": "open_on_hover",
+    "kind": "bool"
+   },
+   "delay": {
+    "rust": "delay",
+    "kind": "number"
+   },
+   "closeDelay": {
+    "rust": "close_delay",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "DropdownMenuPortal": {
+  "module": "@dropdown_menu",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuContent": {
+  "module": "@dropdown_menu",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuSubContent": {
+  "module": "@dropdown_menu",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuGroup": {
+  "module": "@dropdown_menu",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuLabel": {
+  "module": "@dropdown_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuItem": {
+  "module": "@dropdown_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "MenuItemVariant"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   },
+   "onSelect": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "DropdownMenuSub": {
+  "module": "@dropdown_menu",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuSubTrigger": {
+  "module": "@dropdown_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuCheckboxItem": {
+  "module": "@dropdown_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "checked": {
+    "rust": "checked",
+    "kind": "bool"
+   },
+   "defaultChecked": {
+    "rust": "default_checked",
+    "kind": "bool"
+   },
+   "onCheckedChange": {
+    "rust": "on_checked_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuRadioGroup": {
+  "module": "@dropdown_menu",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "string"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "str"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuRadioItem": {
+  "module": "@dropdown_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuSeparator": {
+  "module": "@dropdown_menu",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DropdownMenuShortcut": {
+  "module": "@dropdown_menu",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenu": {
+  "module": "@context_menu",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuTrigger": {
+  "module": "@context_menu",
+  "props": {},
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "ContextMenuPortal": {
+  "module": "@context_menu",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuContent": {
+  "module": "@context_menu",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuSubContent": {
+  "module": "@context_menu",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuGroup": {
+  "module": "@context_menu",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuLabel": {
+  "module": "@context_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuItem": {
+  "module": "@context_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "MenuItemVariant"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   },
+   "onSelect": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "ContextMenuSub": {
+  "module": "@context_menu",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuSubTrigger": {
+  "module": "@context_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuCheckboxItem": {
+  "module": "@context_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "checked": {
+    "rust": "checked",
+    "kind": "bool"
+   },
+   "defaultChecked": {
+    "rust": "default_checked",
+    "kind": "bool"
+   },
+   "onCheckedChange": {
+    "rust": "on_checked_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuRadioGroup": {
+  "module": "@context_menu",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "string"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "str"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuRadioItem": {
+  "module": "@context_menu",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuSeparator": {
+  "module": "@context_menu",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ContextMenuShortcut": {
+  "module": "@context_menu",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarMenu": {
+  "module": "@menubar",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarTrigger": {
+  "module": "@menubar",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   },
+   "openOnHover": {
+    "rust": "open_on_hover",
+    "kind": "bool"
+   },
+   "delay": {
+    "rust": "delay",
+    "kind": "number"
+   },
+   "closeDelay": {
+    "rust": "close_delay",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "MenubarPortal": {
+  "module": "@menubar",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarContent": {
+  "module": "@menubar",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarSubContent": {
+  "module": "@menubar",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarGroup": {
+  "module": "@menubar",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarLabel": {
+  "module": "@menubar",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarItem": {
+  "module": "@menubar",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "MenuItemVariant"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   },
+   "onSelect": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "MenubarSub": {
+  "module": "@menubar",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarSubTrigger": {
+  "module": "@menubar",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarCheckboxItem": {
+  "module": "@menubar",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "checked": {
+    "rust": "checked",
+    "kind": "bool"
+   },
+   "defaultChecked": {
+    "rust": "default_checked",
+    "kind": "bool"
+   },
+   "onCheckedChange": {
+    "rust": "on_checked_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarRadioGroup": {
+  "module": "@menubar",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "string"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "str"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarRadioItem": {
+  "module": "@menubar",
+  "props": {
+   "inset": {
+    "rust": "inset",
+    "kind": "bool"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "MenubarSeparator": {
+  "module": "@menubar",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "MenubarShortcut": {
+  "module": "@menubar",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Menubar": {
+  "module": "@menubar",
+  "props": {
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Select": {
+  "module": "@select",
+  "props": {
+   "items": {
+    "rust": "items",
+    "kind": "choices"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "choice"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "choice"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "choice"
+   },
+   "multiple": {
+    "rust": "multiple",
+    "kind": "bool"
+   },
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "readOnly": {
+    "rust": "read_only",
+    "kind": "bool"
+   },
+   "required": {
+    "rust": "required",
+    "kind": "bool"
+   },
+   "name": {
+    "rust": "name",
+    "kind": "string"
+   },
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "itemToStringValue": {
+    "kind": "ignore"
+   },
+   "itemToStringLabel": {
+    "kind": "ignore"
+   },
+   "isItemEqualToValue": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SelectTrigger": {
+  "module": "@select",
+  "props": {
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "SelectSize"
+   },
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SelectValue": {
+  "module": "@select",
+  "props": {
+   "placeholder": {
+    "rust": "placeholder",
+    "kind": "string"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "SelectContent": {
+  "module": "@select",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   },
+   "alignItemWithTrigger": {
+    "rust": "align_item_with_trigger",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SelectGroup": {
+  "module": "@select",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SelectLabel": {
+  "module": "@select",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SelectItem": {
+  "module": "@select",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "choice"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SelectSeparator": {
+  "module": "@select",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "SelectScrollUpButton": {
+  "module": "@select",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "SelectScrollDownButton": {
+  "module": "@select",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Combobox": {
+  "module": "@combobox",
+  "props": {
+   "items": {
+    "rust": "items",
+    "kind": "searchables"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "choice"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "choice"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "choice"
+   },
+   "multiple": {
+    "rust": "multiple",
+    "kind": "bool"
+   },
+   "autoHighlight": {
+    "rust": "auto_highlight",
+    "kind": "bool"
+   },
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "readOnly": {
+    "rust": "read_only",
+    "kind": "bool"
+   },
+   "required": {
+    "rust": "required",
+    "kind": "bool"
+   },
+   "name": {
+    "rust": "name",
+    "kind": "string"
+   },
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "itemToStringValue": {
+    "kind": "ignore"
+   },
+   "isItemEqualToValue": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxInput": {
+  "module": "@combobox",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "showTrigger": {
+    "rust": "show_trigger",
+    "kind": "bool"
+   },
+   "showClear": {
+    "rust": "show_clear",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxTrigger": {
+  "module": "@combobox",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "ComboboxClear": {
+  "module": "@combobox",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxValue": {
+  "module": "@combobox",
+  "props": {
+   "placeholder": {
+    "rust": "placeholder",
+    "kind": "string"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxContent": {
+  "module": "@combobox",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "sideOffset": {
+    "rust": "side_offset",
+    "kind": "number"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   },
+   "alignOffset": {
+    "rust": "align_offset",
+    "kind": "number"
+   },
+   "anchor": {
+    "rust": "anchor",
+    "kind": "anchor"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxList": {
+  "module": "@combobox",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxItem": {
+  "module": "@combobox",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "choice"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxGroup": {
+  "module": "@combobox",
+  "props": {
+   "items": {
+    "rust": "items",
+    "kind": "keys"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxLabel": {
+  "module": "@combobox",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxCollection": {
+  "module": "@combobox",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxEmpty": {
+  "module": "@combobox",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxSeparator": {
+  "module": "@combobox",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxChips": {
+  "module": "@combobox",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxChip": {
+  "module": "@combobox",
+  "props": {
+   "showRemove": {
+    "rust": "show_remove",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ComboboxChipsInput": {
+  "module": "@combobox",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Command": {
+  "module": "@command",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "string"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "str"
+   },
+   "label": {
+    "rust": "label",
+    "kind": "string"
+   },
+   "shouldFilter": {
+    "rust": "should_filter",
+    "kind": "bool"
+   },
+   "loop": {
+    "rust": "looping",
+    "kind": "bool"
+   },
+   "disablePointerSelection": {
+    "rust": "disable_pointer_selection",
+    "kind": "bool"
+   },
+   "vimBindings": {
+    "rust": "vim_bindings",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CommandDialog": {
+  "module": "@command",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "title": {
+    "rust": "title",
+    "kind": "string"
+   },
+   "description": {
+    "rust": "description",
+    "kind": "string"
+   },
+   "showCloseButton": {
+    "rust": "show_close_button",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CommandInput": {
+  "module": "@command",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "str"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "CommandList": {
+  "module": "@command",
+  "props": {
+   "label": {
+    "rust": "label",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CommandEmpty": {
+  "module": "@command",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CommandGroup": {
+  "module": "@command",
+  "props": {
+   "heading": {
+    "rust": "heading",
+    "kind": "string"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "forceMount": {
+    "rust": "force_mount",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CommandSeparator": {
+  "module": "@command",
+  "props": {
+   "alwaysRender": {
+    "rust": "always_render",
+    "kind": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "CommandItem": {
+  "module": "@command",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "keywords": {
+    "rust": "keywords",
+    "kind": "list"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "forceMount": {
+    "rust": "force_mount",
+    "kind": "bool"
+   },
+   "onSelect": {
+    "rust": "on_select",
+    "kind": "callback",
+    "arg": "str"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NavigationMenu": {
+  "module": "@navigation_menu",
+  "props": {
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "string"
+   },
+   "delay": {
+    "rust": "delay",
+    "kind": "number"
+   },
+   "closeDelay": {
+    "rust": "close_delay",
+    "kind": "number"
+   },
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   },
+   "align": {
+    "rust": "align",
+    "kind": "enum",
+    "enum": "Align"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NavigationMenuList": {
+  "module": "@navigation_menu",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NavigationMenuItem": {
+  "module": "@navigation_menu",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NavigationMenuTrigger": {
+  "module": "@navigation_menu",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "NavigationMenuContent": {
+  "module": "@navigation_menu",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NavigationMenuLink": {
+  "module": "@navigation_menu",
+  "props": {
+   "active": {
+    "rust": "active",
+    "kind": "bool"
+   },
+   "closeOnClick": {
+    "rust": "close_on_click",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "NavigationMenuIndicator": {
+  "module": "@navigation_menu",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Drawer": {
+  "module": "@drawer",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   },
+   "modal": {
+    "rust": "modal",
+    "kind": "bool"
+   },
+   "showSwipeHandle": {
+    "rust": "show_swipe_handle",
+    "kind": "bool"
+   },
+   "snapToSequentialPoints": {
+    "rust": "snap_to_sequential_points",
+    "kind": "bool"
+   },
+   "disablePointerDismissal": {
+    "rust": "disable_pointer_dismissal",
+    "kind": "bool"
+   },
+   "swipeDirection": {
+    "rust": "swipe_direction",
+    "kind": "enum",
+    "enum": "SwipeDirection"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DrawerTrigger": {
+  "module": "@drawer",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "DrawerClose": {
+  "module": "@drawer",
+  "props": {
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "nativeButton": {
+    "kind": "ignore"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "DrawerContent": {
+  "module": "@drawer",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DrawerTitle": {
+  "module": "@drawer",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DrawerDescription": {
+  "module": "@drawer",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Stepper": {
+  "module": "@stepper",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "int"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "int"
+   },
+   "onValueChange": {
+    "rust": "on_value_change",
+    "kind": "callback",
+    "arg": "num"
+   },
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   },
+   "indicators": {
+    "rust": "indicators",
+    "kind": "indicators"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "StepperItem": {
+  "module": "@stepper",
+  "props": {
+   "step": {
+    "rust": "step",
+    "kind": "int"
+   },
+   "completed": {
+    "rust": "completed",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "loading": {
+    "rust": "loading",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "StepperTrigger": {
+  "module": "@stepper",
+  "props": {
+   "tabIndex": {
+    "rust": "tabindex",
+    "kind": "int"
+   },
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "aria-controls": {
+    "rust": "controls",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "StepperIndicator": {
+  "module": "@stepper",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "StepperSeparator": {
+  "module": "@stepper",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "StepperTitle": {
+  "module": "@stepper",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "StepperDescription": {
+  "module": "@stepper",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "StepperNav": {
+  "module": "@stepper",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "StepperPanel": {
+  "module": "@stepper",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "StepperContent": {
+  "module": "@stepper",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "int"
+   },
+   "forceMount": {
+    "rust": "force_mount",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "TraceCollapsible": {
+  "module": "@trace",
+  "props": {
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "TraceCollapsibleTrigger": {
+  "module": "@trace",
+  "props": {},
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "TraceCollapsibleContent": {
+  "module": "@trace",
+  "props": {
+   "keepMounted": {
+    "rust": "keep_mounted",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "IconStack": {
+  "module": "@illustration",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "FileType": {
+  "module": "@file_type",
+  "props": {
+   "type": {
+    "rust": "r#type",
+    "kind": "string"
+   },
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "FileTypeVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "FileTypeSize"
+   },
+   "label": {
+    "rust": "label",
+    "kind": "string"
+   },
+   "glyph": {
+    "rust": "glyph",
+    "kind": "bool"
+   },
+   "icon": {
+    "rust": "icon",
+    "kind": "view"
+   },
+   "labelClassName": {
+    "rust": "label_class",
+    "kind": "string"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Rating": {
+  "module": "@rating",
+  "props": {
+   "rating": {
+    "rust": "rating",
+    "kind": "number"
+   },
+   "maxRating": {
+    "rust": "max_rating",
+    "kind": "int"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "RatingSize"
+   },
+   "showValue": {
+    "rust": "show_value",
+    "kind": "bool"
+   },
+   "starClassName": {
+    "rust": "value_class",
+    "kind": "string"
+   },
+   "editable": {
+    "rust": "editable",
+    "kind": "bool"
+   },
+   "onRatingChange": {
+    "rust": "on_rating_change",
+    "kind": "callback",
+    "arg": "num"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Slider": {
+  "module": "@slider",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "numbers"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "numbers"
+   },
+   "min": {
+    "rust": "min",
+    "kind": "number"
+   },
+   "max": {
+    "rust": "max",
+    "kind": "number"
+   },
+   "step": {
+    "rust": "step",
+    "kind": "number"
+   },
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "name": {
+    "rust": "name",
+    "kind": "string"
+   },
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "aria-labelledby": {
+    "rust": "labelled_by",
+    "kind": "string"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ScrollArea": {
+  "module": "@scroll-area",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ScrollBar": {
+  "module": "@scroll-area",
+  "props": {
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "NumberField": {
+  "module": "@number-field",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "NumberFieldSize"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "number"
+   },
+   "min": {
+    "rust": "min",
+    "kind": "number"
+   },
+   "max": {
+    "rust": "max",
+    "kind": "number"
+   },
+   "step": {
+    "rust": "step",
+    "kind": "number"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "readOnly": {
+    "rust": "read_only",
+    "kind": "bool"
+   },
+   "required": {
+    "rust": "required",
+    "kind": "bool"
+   },
+   "name": {
+    "rust": "name",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NumberFieldGroup": {
+  "module": "@number-field",
+  "props": {
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "NumberFieldSize"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NumberFieldInput": {
+  "module": "@number-field",
+  "props": {
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "NumberFieldSize"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "NumberFieldDecrement": {
+  "module": "@number-field",
+  "props": {
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "NumberFieldSize"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NumberFieldIncrement": {
+  "module": "@number-field",
+  "props": {
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "NumberFieldSize"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "NumberFieldScrubArea": {
+  "module": "@number-field",
+  "props": {
+   "label": {
+    "rust": "label",
+    "kind": "string"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "InputOTP": {
+  "module": "@input-otp",
+  "props": {
+   "maxLength": {
+    "rust": "max_length",
+    "kind": "int"
+   },
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   },
+   "defaultValue": {
+    "rust": "default_value",
+    "kind": "string"
+   },
+   "onChange": {
+    "rust": "on_change",
+    "kind": "callback",
+    "arg": "str"
+   },
+   "onComplete": {
+    "rust": "on_complete",
+    "kind": "callback",
+    "arg": "str"
+   },
+   "pattern": {
+    "rust": "pattern",
+    "kind": "regexp"
+   },
+   "inputMode": {
+    "rust": "input_mode",
+    "kind": "string"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   },
+   "containerClassName": {
+    "rust": "container_class",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "InputOTPGroup": {
+  "module": "@input-otp",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "InputOTPSlot": {
+  "module": "@input-otp",
+  "props": {
+   "index": {
+    "rust": "index",
+    "kind": "int"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "InputOTPSeparator": {
+  "module": "@input-otp",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ResizablePanelGroup": {
+  "module": "@resizable",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "orientation": {
+    "rust": "orientation",
+    "kind": "enum",
+    "enum": "Orientation"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ResizablePanel": {
+  "module": "@resizable",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "defaultSize": {
+    "rust": "default_size",
+    "kind": "size"
+   },
+   "minSize": {
+    "rust": "min_size",
+    "kind": "size"
+   },
+   "maxSize": {
+    "rust": "max_size",
+    "kind": "size"
+   },
+   "collapsible": {
+    "rust": "collapsible",
+    "kind": "bool"
+   },
+   "collapsedSize": {
+    "rust": "collapsed_size",
+    "kind": "size"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ResizableHandle": {
+  "module": "@resizable",
+  "props": {
+   "id": {
+    "rust": "id",
+    "kind": "string"
+   },
+   "withHandle": {
+    "rust": "with_handle",
+    "kind": "bool"
+   },
+   "disabled": {
+    "rust": "disabled",
+    "kind": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Scrollspy": {
+  "module": "@scrollspy",
+  "props": {
+   "offset": {
+    "rust": "offset",
+    "kind": "int"
+   },
+   "smooth": {
+    "rust": "smooth",
+    "kind": "bool"
+   },
+   "history": {
+    "rust": "history",
+    "kind": "bool"
+   },
+   "dataAttribute": {
+    "rust": "data_attribute",
+    "kind": "string"
+   },
+   "targetRef": {
+    "rust": "target",
+    "kind": "anchor"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Toaster": {
+  "module": "@sonner",
+  "props": {
+   "position": {
+    "rust": "position",
+    "kind": "enum",
+    "enum": "ToastPosition"
+   },
+   "theme": {
+    "rust": "theme",
+    "kind": "enum",
+    "enum": "ToasterTheme"
+   },
+   "visibleToasts": {
+    "rust": "visible_toasts",
+    "kind": "int"
+   },
+   "expand": {
+    "rust": "expand",
+    "kind": "bool"
+   },
+   "gap": {
+    "rust": "gap",
+    "kind": "number"
+   },
+   "closeButton": {
+    "rust": "close_button",
+    "kind": "bool"
+   },
+   "richColors": {
+    "rust": "rich_colors",
+    "kind": "bool"
+   },
+   "invert": {
+    "rust": "invert",
+    "kind": "bool"
+   },
+   "className": {
+    "rust": "class",
+    "kind": "string"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DateSelector": {
+  "module": "@date_selector",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Calendar": {
+  "module": "@calendar",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlock": {
+  "module": "@code_block",
+  "props": {
+   "code": {
+    "rust": "code",
+    "kind": "string"
+   },
+   "language": {
+    "rust": "language",
+    "kind": "string"
+   },
+   "label": {
+    "rust": "label",
+    "kind": "string"
+   },
+   "highlight": {
+    "rust": "highlight",
+    "kind": "bool"
+   },
+   "wrap": {
+    "rust": "wrap",
+    "kind": "bool"
+   },
+   "showLineNumbers": {
+    "rust": "show_line_numbers",
+    "kind": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlockContent": {
+  "module": "@code_block",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlockHeader": {
+  "module": "@code_block_controls",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlockTitle": {
+  "module": "@code_block_controls",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlockLanguage": {
+  "module": "@code_block_controls",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlockCopyButton": {
+  "module": "@code_block_controls",
+  "props": {
+   "value": {
+    "rust": "value",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlockDownloadButton": {
+  "module": "@code_block_controls",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlockWrapToggle": {
+  "module": "@code_block_controls",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlockExpandButton": {
+  "module": "@code_block_controls",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "CodeBlockLineActions": {
+  "module": "@code_block_controls",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableLoader": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableRowPin": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableRowSelect": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableRowSelectAll": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableRowExpand": {
+  "module": "@data_grid",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DataGridColumnFilter": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridColumnHeader": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGrid": {
+  "module": "@data_grid",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DataGridContainer": {
+  "module": "@data_grid",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DataGridPagination": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridScrollArea": {
+  "module": "@data_grid",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTable": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableHeader": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableFootRow": {
+  "module": "@data_grid",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableFootRowCell": {
+  "module": "@data_grid",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DataGridColumnVisibility": {
+  "module": "@data_grid",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableVirtual": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableDnd": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableDndRows": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridTableDndRowHandle": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridCellSelection": {
+  "module": "@data_grid",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "DataGridSelectionBar": {
+  "module": "@data_grid",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToastProvider": {
+  "module": "@toast",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToastPortal": {
+  "module": "@toast",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToastViewport": {
+  "module": "@toast",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToastRoot": {
+  "module": "@toast",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToastContent": {
+  "module": "@toast",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToastTitle": {
+  "module": "@toast",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToastDescription": {
+  "module": "@toast",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToastClose": {
+  "module": "@toast",
+  "props": {},
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "ToastAction": {
+  "module": "@toast",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ToastTypeIcon": {
+  "module": "@toast",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ToastStack": {
+  "module": "@toast",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ChartContainer": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ChartStyle": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "BarChart": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ComposedChart": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "AreaChart": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "LineChart": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "PieChart": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "RadarChart": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "RadialBarChart": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "XAxis": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "YAxis": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "CartesianGrid": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Bar": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Area": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Line": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "PolarAngleAxis": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "PolarRadiusAxis": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "PolarGrid": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ChartLabel": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Pie": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "RadialBar": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "Radar": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ChartTooltip": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ChartTooltipContent": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ChartLegend": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "ChartLegendContent": {
+  "module": "@chart",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "SidebarProvider": {
+  "module": "@sidebar",
+  "props": {
+   "defaultOpen": {
+    "rust": "default_open",
+    "kind": "bool"
+   },
+   "open": {
+    "rust": "open",
+    "kind": "bool"
+   },
+   "onOpenChange": {
+    "rust": "on_open_change",
+    "kind": "callback",
+    "arg": "bool"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "Sidebar": {
+  "module": "@sidebar",
+  "props": {
+   "side": {
+    "rust": "side",
+    "kind": "enum",
+    "enum": "Side"
+   },
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "SidebarVariant"
+   },
+   "collapsible": {
+    "rust": "collapsible",
+    "kind": "enum",
+    "enum": "SidebarCollapsible"
+   }
+  },
+  "children": true,
+  "render": false,
+  "slot": false
+ },
+ "SidebarTrigger": {
+  "module": "@sidebar",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "SidebarRail": {
+  "module": "@sidebar",
+  "props": {},
+  "children": false,
+  "render": false,
+  "slot": false
+ },
+ "SidebarMenuButton": {
+  "module": "@sidebar",
+  "props": {
+   "variant": {
+    "rust": "variant",
+    "kind": "enum",
+    "enum": "SidebarMenuButtonVariant"
+   },
+   "size": {
+    "rust": "size",
+    "kind": "enum",
+    "enum": "SidebarMenuButtonSize"
+   },
+   "isActive": {
+    "rust": "is_active",
+    "kind": "bool"
+   },
+   "tooltip": {
+    "rust": "tooltip",
+    "kind": "string"
+   }
+  },
+  "children": true,
+  "render": true,
+  "slot": false
+ },
+ "SidebarMenuSkeleton": {
+  "module": "@sidebar",
+  "props": {
+   "showIcon": {
+    "rust": "show_icon",
+    "kind": "bool"
+   }
+  },
+  "children": false,
+  "render": false,
+  "slot": false
+ }
+}

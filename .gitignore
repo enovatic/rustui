@@ -1,0 +1,6 @@
+/target
+/.tools
+/.playwright-mcp
+/.claude
+/.mcp.json
+node_modules

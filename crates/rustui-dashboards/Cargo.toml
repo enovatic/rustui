@@ -1,0 +1,21 @@
+[package]
+name = "rustui-dashboards"
+description = "Tableaux de bord prêts à l'emploi, construits avec RustUI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+ssr = ["leptos/ssr", "rustui/ssr"]
+csr = ["leptos/csr", "rustui/csr", "dep:console_error_panic_hook"]
+
+[dependencies]
+leptos.workspace = true
+rustui.workspace = true
+console_error_panic_hook = { version = "0.1", optional = true }
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["DomTokenList", "HtmlLinkElement", "KeyboardEvent", "Storage", "StorageEvent"] }

@@ -1,0 +1,800 @@
+Suggestions : une valeur, et le texte à chercher et à écrire dans le champ s'il est différent.	Suggestions: a value, and the text to search and to write in the field when it differs.
+Texte imposé. Sans cette prop, le champ gère le sien.	Controlled text. Without this prop, the field manages its own.
+À `false`, toutes les `items` sont proposées : l'appelant les a déjà filtrées.	When `false`, all `items` are offered: the caller has already filtered them.
+Met la première suggestion en surbrillance pendant la frappe.	Highlights the first suggestion while typing.
+Bloque la page tant que la liste est ouverte.	Locks the page while the list is open.
+Nom envoyé avec le formulaire.	Name sent with the form.
+Identifiant du champ.	Id of the field.
+Identifiant du champ, à reprendre dans le `html_for` du libellé.	Id of the field, to reuse in the `html_for` of the label.
+Affiche un bouton qui efface le texte.	Shows a button that clears the text.
+Affiche un bouton qui ouvre la liste, remplacé par celui d'effacement quand il y a du texte.	Shows a button that opens the list, replaced by the clear button when there is text.
+Écart avec le champ, en pixels.	Gap with the field, in pixels.
+Pose un voile sous la liste.	Lays a backdrop under the list.
+Valeurs des suggestions du groupe.	Values of the suggestions in the group.
+Attribut `type` du bouton natif.	`type` attribute of the native button.
+Remplace le `<button>`, par exemple `As::a().attr("href", "/")`.	Replaces the `<button>`, for example `As::a().attr("href", "/")`.
+Faux : l'élément de `render` est annoncé comme un bouton. Vrai : il garde son propre rôle, celui d'un lien par exemple. Par défaut, vrai seulement pour un `<button>`.	False: the element given to `render` is announced as a button. True: it keeps its own role, such as link. By default, true only for a `<button>`.
+Signal où ranger le choix ; son type décide s'il s'agit d'un jour, de plusieurs ou d'une période.	Signal that holds the choice; its type decides between one day, several days or a range.
+Empêche de revenir à « aucun choix ».	Prevents going back to "no choice".
+Nombre minimal de jours choisis, ou écart minimal entre les bornes d'une période.	Minimum number of days chosen, or minimum span of a range.
+Nombre maximal de jours choisis, ou écart maximal entre les bornes d'une période.	Maximum number of days chosen, or maximum span of a range.
+Recommence la période quand elle contiendrait un jour désactivé.	Starts the range over when it would contain a disabled day.
+Recommence la période à chaque clic qui suit une période complète.	Starts the range over on each click that follows a complete range.
+Mois affiché, si l'appelant le pilote. Avec plusieurs mois, le premier.	Displayed month, when the caller controls it. With several months, the first one.
+Mois affiché au départ. Par défaut, celui du jour.	Month displayed at first. By default, the current one.
+Premier mois accessible.	First month that can be reached.
+Dernier mois accessible.	Last month that can be reached.
+Avance d'autant de mois qu'il y en a d'affichés.	Moves by as many months as are displayed.
+Affiche les mois du dernier au premier.	Shows the months from last to first.
+Montre la fin du mois d'avant et le début du mois d'après.	Shows the end of the previous month and the start of the next.
+Affiche toujours six semaines, pour une hauteur constante.	Always shows six weeks, for a constant height.
+Premier jour de la semaine, 0 pour dimanche. Par défaut, celui de la langue.	First day of the week, 0 for Sunday. By default, that of the language.
+Semaines de la norme ISO 8601, du lundi au dimanche.	ISO 8601 weeks, from Monday to Sunday.
+Range les années de la plus récente à la plus ancienne dans la liste.	Lists years from the most recent to the oldest.
+Empêche de changer de mois.	Prevents changing month.
+Jours affichés mais impossibles à choisir.	Days displayed but impossible to choose.
+Jours laissés vides.	Days left empty.
+Classes ajoutées à certains jours.	Classes added to some days.
+Date mise en évidence. Par défaut, celle du jour.	Highlighted date. By default, today.
+Langue des textes : [`crate::date::locale`] en fournit plusieurs.	Language of the texts: [`crate::date::locale`] provides several.
+Place le focus sur le calendrier à son apparition.	Focuses the calendar when it appears.
+Remplace le titre d'un mois, par exemple « Décembre 2026 ».	Replaces the title of a month, for example "December 2026".
+Remplace le nom abrégé d'un jour de la semaine.	Replaces the short name of a weekday.
+Remplace le contenu du bouton d'un jour.	Replaces the content of a day button.
+Remplace la cellule d'un numéro de semaine.	Replaces the cell of a week number.
+Remplace les listes de mois et d'années.	Replaces the month and year lists.
+Remplace le titre d'un mois. Reçoit son texte.	Replaces the title of a month. Receives its text.
+Remplace l'élément `<table>` d'un mois.	Replaces the `<table>` element of a month.
+Apparence des boutons de changement de mois.	Look of the buttons that change month.
+État imposé. Sans cette prop, la case gère son état elle-même.	Controlled state. Without this prop, the checkbox manages its own state.
+Nom donné à la case dans un composant composé.	Name given to the checkbox in a composite component.
+État imposé. Sans cette prop, l'interrupteur gère son état lui-même.	Controlled state. Without this prop, the switch manages its own state.
+Valeur imposée. Sans cette prop, le groupe gère son état lui-même.	Controlled value. Without this prop, the group manages its own state.
+Valeur choisie quand ce bouton est coché.	Value chosen when this button is checked.
+État imposé. Sans cette prop, la bascule gère son état elle-même.	Controlled state. Without this prop, the toggle manages its own state.
+Espace entre les boutons, en unités de l'échelle Tailwind. À 0, ils sont accolés.	Space between buttons, in units of the Tailwind scale. At 0, they are joined.
+Autorise plusieurs boutons actifs à la fois.	Allows several active buttons at once.
+Valeurs imposées. Sans cette prop, le groupe gère son état lui-même.	Controlled values. Without this prop, the group manages its own state.
+Nom ou synonyme : `"rust"`, `"ts"`. Un langage inconnu laisse le texte sans couleur.	Name or alias: `"rust"`, `"ts"`. An unknown language leaves the text without colour.
+Lignes déjà prêtes, à la place de `code`.	Ready-made lines, instead of `code`.
+Faux : le texte reste sans couleur.	False: the text stays without colour.
+Numéro affiché par la première ligne. Les autres props désignent toujours les lignes de la source.	Number shown on the first line. The other props always refer to the lines of the source.
+Retour à la ligne imposé. Sans cette prop, le bloc gère son état lui-même.	Controlled line wrapping. Without this prop, the block manages its own state.
+Au-delà de ce nombre de lignes, le bloc se réduit et `CodeBlockExpandButton` s'affiche.	Beyond this number of lines, the block is collapsed and `CodeBlockExpandButton` appears.
+Nom annoncé par les lecteurs d'écran. Par défaut : `"rust code"`.	Name announced by screen readers. Default: `"rust code"`.
+Par exemple `CodeBlockLineSpec::from("2-4,7")`.	For example `CodeBlockLineSpec::from("2-4,7")`.
+Lignes qui restent nettes quand les autres s'estompent.	Lines that stay sharp while the others fade.
+Retouches appliquées à chaque ligne colorée.	Adjustments applied to each highlighted line.
+Vrai tant que le code arrive : la vue suit la fin et un curseur clignote.	True while the code is arriving: the view follows the end and a caret blinks.
+Lignes choisies, imposées. Sans cette prop, le bloc gère la sélection lui-même.	Controlled selected lines. Without this prop, the block manages the selection.
+Annonce faite aux lecteurs d'écran quand le code est complet.	Announcement made to screen readers when the code is complete.
+Affiche une flèche devant chaque partie repliable.	Shows an arrow in front of each foldable part.
+Parties repliables, à la place de celles déduites du retrait des lignes.	Foldable parts, instead of those worked out from the indentation.
+Première ligne de chaque partie repliée, imposée.	First line of each folded part, controlled.
+Remplace le nom du langage.	Replaces the name of the language.
+Texte à copier, à la place du code du bloc.	Text to copy, instead of the code of the block.
+Durée pendant laquelle la réussite reste affichée. Nulle : elle le reste toujours.	How long success stays displayed. Zero: it stays forever.
+Reçoit le texte copié.	Receives the copied text.
+Reçoit la raison donnée par le navigateur.	Receives the reason given by the browser.
+Vrai : le bouton posé sur le code n'attend pas le survol.	True: the button laid over the code does not wait for hover.
+Remplace l'icône.	Replaces the icon.
+Texte à enregistrer, à la place du code du bloc.	Text to save, instead of the code of the block.
+Par défaut `code`, avec l'extension du langage.	By default `code`, with the extension of the language.
+Reçoit le nom du fichier.	Receives the file name.
+Remplace le libellé.	Replaces the label.
+Une flèche de pliage occupe déjà la marge : sur sa ligne, l'action passe au bout.	A folding arrow already takes the gutter: on its line, the action moves to the end.
+Tous les choix possibles, avec le libellé dans lequel chercher.	Every possible choice, with the label to search in.
+Valeur imposée, vide pour aucun choix. Sans cette prop, la liste gère son état elle-même.	Controlled value, empty for no choice. Without this prop, the list manages its own state.
+Permet plusieurs choix, à lire dans `values`.	Allows several choices, to be read in `values`.
+Valeurs imposées d'une liste à choix multiple.	Controlled values of a multiple choice list.
+Prévenu de chaque changement du texte recherché.	Called on each change of the search text.
+Met le premier résultat en surbrillance pendant la frappe.	Highlights the first result while typing.
+Ouvre la liste sur l'élément choisi ; une lettre tapée sur le bouton fermé en choisit un autre.	Opens the list on the chosen item; a letter typed on the closed button chooses another.
+Identifiant du champ, ou du bouton si le champ est dans la liste.	Id of the field, or of the button when the field is inside the list.
+Affiche le chevron qui ouvre la liste.	Shows the chevron that opens the list.
+Affiche un bouton d'effacement quand un choix est fait.	Shows a clear button once a choice is made.
+Texte imposé, à tenir à jour avec `on:input`. Sans cette prop, la liste gère le texte elle-même.	Controlled text, to keep up to date with `on:input`. Without this prop, the list manages the text itself.
+Ornements supplémentaires du champ.	Extra ornaments of the field.
+Remplace le chevron affiché après le contenu.	Replaces the chevron displayed after the content.
+Texte affiché sans choix.	Text shown without a choice.
+Remplace l'affichage des libellés : `view=|chosen: Values| format!("{} choisis", chosen.len())`.	Replaces the display of the labels: `view=|chosen: Values| format!("{} chosen", chosen.len())`.
+Affiche chaque choix séparément : `each=|value| view! { <ComboboxChip>{value}</ComboboxChip> }`. Un élément reste en place tant que sa valeur est choisie.	Displays each choice separately: `each=|value| view! { <ComboboxChip>{value}</ComboboxChip> }`. An element stays in place as long as its value is chosen.
+Élément près duquel ouvrir la liste, à la place du champ.	Element next to which the list opens, instead of the field.
+Masque les éléments qui ne correspondent pas à la recherche.	Hides the items that do not match the search.
+Valeurs des éléments du groupe.	Values of the items in the group.
+Fait de ce cadre l'ancre de la liste.	Makes this frame the anchor of the list.
+Valeur de l'élément sélectionné, si l'appelant la pilote.	Value of the selected item, when the caller controls it.
+Nom de la palette pour les lecteurs d'écran.	Name of the palette for screen readers.
+Filtre et trie les éléments. À désactiver quand la recherche se fait ailleurs.	Filters and sorts the items. Turn it off when the search happens elsewhere.
+Après le dernier élément, les flèches reviennent au premier.	After the last item, the arrows return to the first.
+Le survol ne sélectionne plus l'élément.	Hovering no longer selects the item.
+Ctrl+N, J, P et K parcourent aussi la liste.	Ctrl+N, J, P and K also move through the list.
+Titre lu par les lecteurs d'écran.	Title read by screen readers.
+Description lue par les lecteurs d'écran.	Description read by screen readers.
+Affiche la croix de fermeture.	Shows the close button.
+Texte recherché, si l'appelant le pilote.	Search text, when the caller controls it.
+Nom de la liste pour les lecteurs d'écran, « Suggestions » par défaut.	Name of the list for screen readers, "Suggestions" by default.
+Titre du groupe.	Title of the group.
+Valeur du groupe, son titre par défaut.	Value of the group, its title by default.
+Garde le groupe et ses éléments affichés pendant une recherche.	Keeps the group and its items displayed during a search.
+Garde le séparateur affiché pendant une recherche.	Keeps the separator displayed during a search.
+Valeur dans laquelle chercher, le texte de l'élément par défaut. Elle doit être unique dans la palette.	Value to search in, the text of the item by default. It must be unique in the palette.
+Autres mots qui trouvent l'élément.	Other words that find the item.
+Garde l'élément affiché pendant une recherche.	Keeps the item displayed during a search.
+Exécuté au clic ou avec Entrée ; reçoit la valeur de l'élément.	Called on click or with Enter; receives the value of the item.
+État imposé. Sans cette prop, le menu gère son état lui-même.	Controlled state. Without this prop, the menu manages its own state.
+Bloque la page tant que le menu est ouvert.	Locks the page while the menu is open.
+Écart avec le déclencheur, en pixels.	Gap with the trigger, in pixels.
+Aligne le texte sur celui des éléments précédés d'une icône.	Aligns the text with that of items preceded by an icon.
+Ferme le menu une fois l'élément choisi.	Closes the menu once the item is chosen.
+Élément à rendre, par exemple `As::a()` pour un lien.	Element to render, for example `As::a()` for a link.
+État imposé. Sans cette prop, l'élément gère son état lui-même.	Controlled state. Without this prop, the item manages its own state.
+Valeur imposée, à mettre à jour dans `on:change`.	Controlled value, to update in `on:change`.
+Valeur choisie au départ.	Value chosen at first.
+Avancement de 0 à 100. Sans valeur, la durée est inconnue.	Progress from 0 to 100. Without a value, the duration is unknown.
+Rang de l'étape, à partir de 1.	Rank of the step, starting at 1.
+Choix imposé. Sans cette prop, le composant gère son état lui-même.	Controlled choice. Without this prop, the component manages its own state.
+Propose de choisir un intervalle.	Offers to choose a range.
+Grandeurs proposées. Toutes par défaut.	Units offered. All by default.
+Impose le sens du choix et désactive ses onglets.	Forces the kind of choice and disables its tabs.
+Affiche le champ qui résume le choix.	Shows the field that sums up the choice.
+Affiche deux mois côte à côte. Un seul sur mobile.	Shows two months side by side. Only one on mobile.
+Première année des listes. Par défaut 2015.	First year of the lists. 2015 by default.
+Dernière année des listes. Par défaut 2026.	Last year of the lists. 2026 by default.
+Nombre d'années des listes, réparties autour de `base_year`. Ignoré si `min_year` ou `max_year` est donné.	Number of years in the lists, spread around `base_year`. Ignored when `min_year` or `max_year` is given.
+Année au centre des listes. Par défaut, celle du jour.	Year at the centre of the lists. By default, the current one.
+Rend le champ modifiable. Ce texte y apparaît quand il est vide et qu'il a le focus.	Makes the field editable. This text appears in it when it is empty and focused.
+Format d'affichage d'un jour.	Display format of a day.
+Formats acceptés à la saisie, en plus de `day_date_format`. Par défaut, les plus courants.	Formats accepted when typing, on top of `day_date_format`. By default, the most common.
+Premier jour de la semaine, 0 pour dimanche.	First day of the week, 0 for Sunday.
+État imposé. Sans cette prop, la fenêtre gère son état elle-même.	Controlled state. Without this prop, the window manages its own state.
+Bloque la page derrière la fenêtre.	Locks the page behind the window.
+Élément à rendre, par exemple [`button_as`] pour l'apparence d'un bouton.	Element to render, for example [`button_as`] for the look of a button.
+Ajoute un bouton « Close » à la fin.	Adds a "Close" button at the end.
+État imposé. Sans cette prop, le panneau gère son état lui-même.	Controlled state. Without this prop, the panel manages its own state.
+Bloque la page derrière le panneau.	Locks the page behind the panel.
+Bord de l'écran d'où vient le panneau.	Edge of the screen the panel comes from.
+Onglet imposé. Sans cette prop, le composant gère son état lui-même.	Controlled tab. Without this prop, the component manages its own state.
+Onglet ouvert au départ. Sans valeur, le premier onglet utilisable s'ouvre.	Tab open at first. Without a value, the first usable tab opens.
+Valeur du panneau à ouvrir.	Value of the panel to open.
+Identifiant de ce que l'onglet commande, quand ce n'est pas un [`TabsContent`].	Id of what the tab controls, when it is not a [`TabsContent`].
+Valeur de l'onglet qui ouvre ce panneau.	Value of the tab that opens this panel.
+Autorise plusieurs sections ouvertes à la fois.	Allows several sections open at once.
+Sections ouvertes imposées. Sans cette prop, l'accordéon gère son état lui-même.	Controlled open sections. Without this prop, the accordion manages its own state.
+Classes du contenu, à l'intérieur du panneau animé.	Classes of the content, inside the animated panel.
+État imposé. Sans cette prop, la section gère son état elle-même.	Controlled state. Without this prop, the section manages its own state.
+Élément à rendre, par exemple [`button_as`](crate::button_as) pour l'apparence d'un bouton.	Element to render, for example [`button_as`](crate::button_as) for the look of a button.
+Garde le contenu dans la page, masqué, quand la section est repliée.	Keeps the content in the page, hidden, when the section is collapsed.
+État imposé. Sans cette prop, le tiroir gère son état lui-même.	Controlled state. Without this prop, the drawer manages its own state.
+Bloque la page derrière le tiroir.	Locks the page behind the drawer.
+Affiche une poignée au bord du tiroir.	Shows a handle at the edge of the drawer.
+Sens du geste qui referme le tiroir. C'est aussi le bord auquel il est attaché.	Direction of the gesture that closes the drawer. It is also the edge it is attached to.
+Hauteurs auxquelles le tiroir peut s'arrêter, de la plus basse à la plus haute.	Heights at which the drawer can stop, from lowest to highest.
+Palier imposé. `None` : aucun.	Controlled snap point. `None`: none.
+Palier de départ. Par défaut, le premier.	Initial snap point. By default, the first.
+Un geste rapide n'avance que d'un palier à la fois.	A quick gesture only moves one snap point at a time.
+Un appui en dehors du tiroir le laisse ouvert.	Pressing outside the drawer leaves it open.
+Ouvre aussi au survol.	Also opens on hover.
+Attente avant l'ouverture au survol, en millisecondes.	Delay before opening on hover, in milliseconds.
+Attente avant la fermeture au survol, en millisecondes.	Delay before closing on hover, in milliseconds.
+Choisit l'élément qui prend le focus à la fermeture. Par défaut, le déclencheur.	Chooses the element that takes focus on close. By default, the trigger.
+Position de l'icône dans la largeur de l'illustration.	Position of the icon across the width of the illustration.
+Position de l'icône dans la hauteur de l'illustration.	Position of the icon down the height of the illustration.
+Classes du champ de texte, invisible.	Classes of the text field, which is invisible.
+Classes de la rangée de cases.	Classes of the row of boxes.
+Nombre de caractères du code.	Number of characters in the code.
+Appelé quand la dernière case se remplit.	Called when the last box is filled.
+Expression régulière que tout le texte doit respecter, par exemple [`REGEXP_ONLY_DIGITS`].	Regular expression the whole text must match, for example [`REGEXP_ONLY_DIGITS`].
+Clavier proposé sur téléphone.	Keyboard offered on phones.
+Transforme un texte collé, par exemple pour en retirer les tirets.	Transforms pasted text, for example to remove dashes.
+Fait de la place à l'icône d'un gestionnaire de mots de passe.	Makes room for the icon of a password manager.
+Identifiant d'une carte, unique dans tout le tableau, colonnes comprises.	Id of a card, unique across the whole board, columns included.
+Remplace le déplacement des cartes : elles ne bougent qu'une fois posées, et c'est l'appelant qui les range.	Replaces the moving of cards: they only move once dropped, and the caller puts them away.
+Appelé une fois le geste fini, avec l'ordre précédent, par exemple pour l'enregistrer.	Called once the gesture is over, with the previous order, for example to save it.
+Remet les cartes à leur place quand le geste est abandonné.	Puts the cards back when the gesture is cancelled.
+Limites du déplacement.	Limits of the movement.
+Annonces destinées aux lecteurs d'écran.	Announcements for screen readers.
+Identifiant de la colonne dans la valeur de [`Kanban`].	Id of the column in the value of [`Kanban`].
+Empêche de prendre la colonne. Les autres peuvent encore passer devant elle.	Prevents grabbing the column. The others can still pass it.
+Montre une main au survol.	Shows a hand on hover.
+Identifiant rendu par `get_item_value` pour cette carte.	Id returned by `get_item_value` for this card.
+Empêche de prendre la carte. Les autres peuvent encore passer devant elle.	Prevents grabbing the card. The others can still pass it.
+Dessine l'élément tenu. Les colonnes et les cartes placées dedans deviennent de simples copies.	Draws the held element. Columns and cards placed inside become plain copies.
+Bloque la page tant qu'un menu est ouvert.	Locks the page while a menu is open.
+Remplace le chevron par défaut.	Replaces the default chevron.
+Entrée ouverte, imposée. Sans cette prop, la barre gère son état elle-même.	Open entry, controlled. Without this prop, the bar manages its own state.
+Alignement de la surface sur le déclencheur ouvert.	Alignment of the surface with the open trigger.
+Désigne l'entrée dans `value`. Sans cette prop, une valeur unique est attribuée.	Refers to the entry in `value`. Without this prop, a unique value is assigned.
+Élément à rendre à la place du bouton.	Element to render instead of the button.
+Élément à rendre, par exemple `As::a().attr("href", "/docs")`.	Element to render, for example `As::a().attr("href", "/docs")`.
+Le lien mène à la page affichée.	The link leads to the displayed page.
+Ferme la surface au clic.	Closes the surface on click.
+Identifiant du champ de saisie, à donner au libellé.	Id of the input, to give to the label.
+Valeur imposée. `None` vide le champ.	Controlled value. `None` empties the field.
+Appelé à chaque changement, y compris pendant la frappe.	Called on each change, including while typing.
+Appelé quand le champ perd le focus, ou à la fin d'un geste.	Called when the field loses focus, or at the end of a gesture.
+Pas avec la touche Alt.	Step with the Alt key.
+Pas avec la touche Majuscule.	Step with the Shift key.
+Ramène la valeur à un multiple du pas.	Rounds the value to a multiple of the step.
+Laisse saisir une valeur hors des bornes.	Allows typing a value outside the limits.
+Change la valeur avec la molette quand le champ a le focus.	Changes the value with the wheel when the field has focus.
+Langue, par exemple `"fr-FR"`. Par défaut, celle du navigateur.	Language, for example `"fr-FR"`. By default, that of the browser.
+Sens du geste.	Direction of the gesture.
+Distance à parcourir, en pixels, pour changer d'un pas.	Distance to cover, in pixels, to change by one step.
+Largeur de la zone où le curseur tourne en boucle. Par défaut, tout l'écran.	Width of the area where the pointer loops. By default, the whole screen.
+Numéro au format E.164, comme `+33612345678`. Sans `on_value_change`, c'est seulement le numéro de départ.	Number in E.164 format, such as `+33612345678`. Without `on_value_change`, it is only the initial number.
+Reçoit le numéro au format E.164, vide si le champ l'est.	Receives the number in E.164 format, empty when the field is.
+Pays dont les numéros peuvent être tapés sans indicatif : `FR`, `BE`…	Country whose numbers can be typed without a calling code: `FR`, `BE`…
+Prévenu quand le pays change, choisi dans la liste ou déduit du numéro. Vide pour un pays inconnu.	Called when the country changes, chosen in the list or deduced from the number. Empty for an unknown country.
+Pays proposés, tous par défaut.	Countries offered, all by default.
+Nom d'un pays à partir de son code, pour traduire la liste. Les noms sont en anglais par défaut.	Name of a country from its code, to translate the list. Names are in English by default.
+Impose l'écriture internationale (`true`) ou nationale (`false`). Sans cette prop, les deux sont acceptées.	Forces international (`true`) or national (`false`) writing. Without this prop, both are accepted.
+Ignore les chiffres en trop.	Ignores extra digits.
+Empêche d'écrire dans le champ. Le pays reste modifiable, comme dans l'original.	Prevents writing in the field. The country can still be changed, as in the original.
+Signale un numéro refusé.	Marks a rejected number.
+Classes de la liste des pays.	Classes of the country list.
+État imposé. Sans cette prop, la surface gère son état elle-même.	Controlled state. Without this prop, the surface manages its own state.
+Bloque la page tant que la surface est ouverte.	Locks the page while the surface is open.
+Rend le focus au déclencheur à la fermeture. Lu au moment où elle a lieu.	Returns focus to the trigger on close. Read at the moment it happens.
+Choisit, dans la surface reçue, l'élément qui prend le focus à l'ouverture. Par défaut, le premier accessible.	Chooses, in the surface received, the element that takes focus on opening. By default, the first reachable one.
+Nombre d'étoiles.	Number of stars.
+Affiche la note en chiffres à côté des étoiles.	Shows the rating in figures next to the stars.
+Classes de la note en chiffres.	Classes of the rating in figures.
+Laisse choisir une note d'un clic. Le survol montre la note qui serait donnée.	Lets the user rate with a click. Hovering shows the rating that would be given.
+Parts de départ, en pourcentage, d'après l'`id` des panneaux.	Initial shares, in percent, by the `id` of the panels.
+Appelé à chaque changement, y compris pendant le déplacement.	Called on each change, including during the drag.
+Appelé une fois la séparation relâchée : le bon moment pour enregistrer.	Called once the divider is released: the right time to save.
+Garde le curseur de la page pendant un déplacement.	Keeps the cursor of the page during a drag.
+Taille de départ. Un nombre compte des pixels, `"50%"` une part du groupe.	Initial size. A number counts pixels, `"50%"` a share of the group.
+Sous sa taille minimale, le panneau se replie.	Below its minimum size, the panel collapses.
+Distance à parcourir pour replier ou déplier. Par défaut, la moitié du chemin.	Distance to cover to collapse or expand. By default, half the way.
+Garde ses pixels quand le groupe change de taille, au lieu de sa part.	Keeps its pixels when the group changes size, instead of its share.
+Montre une poignée au milieu de la séparation.	Shows a handle in the middle of the divider.
+Ignore le double clic.	Ignores the double click.
+Par défaut, la page.	By default, the page.
+Distance en pixels sous le haut du défilement où une section devient active.	Distance in pixels below the top of the scroll area where a section becomes active.
+Nom de l'attribut, pour imbriquer plusieurs navigations : `data-{nom}-anchor`.	Name of the attribute, to nest several navigations: `data-{name}-anchor`.
+Écrit la section active dans l'adresse de la page.	Writes the active section in the address of the page.
+Libellés affichés dans le déclencheur. Sans eux, la valeur elle-même est affichée.	Labels displayed in the trigger. Without them, the value itself is displayed.
+Identifiant du déclencheur.	Id of the trigger.
+Identifiant du bouton, à reprendre dans le `html_for` du libellé.	Id of the button, to reuse in the `html_for` of the label.
+Texte affiché sans choix, si la liste n'a pas de libellé pour une valeur vide.	Text shown without a choice, when the list has no label for an empty value.
+Pose la liste sur le déclencheur, l'élément choisi par-dessus la valeur affichée. Sans la place nécessaire, ou au doigt, la liste s'ouvre à côté.	Lays the list over the trigger, the chosen item on top of the displayed value. Without enough room, or by touch, the list opens beside it.
+Valeur choisie avec cet élément ; vide pour revenir à aucun choix.	Value chosen with this item; empty to go back to no choice.
+État imposé. Sans cette prop, la barre gère son état elle-même.	Controlled state. Without this prop, the bar manages its own state.
+Largeur de la barre ouverte, `16rem` sinon.	Width of the open bar, `16rem` otherwise.
+Largeur de la barre réduite aux icônes, `3rem` sinon.	Width of the bar reduced to icons, `3rem` otherwise.
+Classes du panneau : `absolute h-full` le garde dans un cadre plus petit que la fenêtre.	Classes of the panel: `absolute h-full` keeps it in a frame smaller than the window.
+Bord de l'écran, gauche ou droit.	Edge of the screen, left or right.
+Page affichée.	Displayed page.
+Nom affiché au survol quand la barre est réduite aux icônes.	Name shown on hover when the bar is reduced to icons.
+Remplace l'élément HTML rendu, par exemple `As::a().attr("href", "/")`.	Replaces the rendered HTML element, for example `As::a().attr("href", "/")`.
+Ajoute la place d'une icône.	Adds room for an icon.
+Valeurs imposées, une par poignée. Sans cette prop, le curseur gère ses valeurs lui-même.	Controlled values, one per thumb. Without this prop, the slider manages its own values.
+Valeurs de départ, une par poignée.	Initial values, one per thumb.
+Appelé à chaque changement, y compris pendant le geste.	Called on each change, including during the gesture.
+Appelé une fois le geste ou la frappe terminés.	Called once the gesture or key press is over.
+Pas des touches Page précédente et Page suivante, et des flèches avec Majuscule.	Step of the Page Up and Page Down keys, and of the arrows with Shift.
+Nombre minimal de pas entre deux poignées.	Minimum number of steps between two thumbs.
+Identifiant de l'élément qui nomme le curseur.	Id of the element that names the slider.
+N'affiche que les notifications envoyées avec `.toaster(nom)`.	Only shows the notifications sent with `.toaster(name)`.
+Nombre de notifications visibles à la fois.	Number of notifications visible at once.
+Étale les notifications en permanence, au lieu de les empiler.	Always spreads the notifications out instead of stacking them.
+Espace en pixels entre deux notifications étalées.	Space in pixels between two notifications spread out.
+Distance aux bords sur un écran étroit.	Distance to the edges on a narrow screen.
+Temps d'affichage par défaut.	Default display time.
+Touches qui mènent aux notifications, d'après `KeyboardEvent` : un code, ou `altKey`, `ctrlKey`…	Keys that lead to the notifications, after `KeyboardEvent`: a code, or `altKey`, `ctrlKey`…
+Côtés vers lesquels une notification se jette : ceux de sa place par défaut.	Sides towards which a notification can be thrown: those of its position by default.
+Classes de chaque partie, pour toutes les notifications.	Classes of each part, for all notifications.
+Ajouté aux couleurs du thème.	Added to the colours of the theme.
+Identifiant d'un élément, unique dans la liste.	Id of an item, unique in the list.
+Remplace le changement d'ordre : `on_value_change` et `on_value_commit` ne sont alors pas appelés.	Replaces the reordering: `on_value_change` and `on_value_commit` are then not called.
+Appelé après `on_value_change`, avec l'ordre précédent, par exemple pour l'enregistrer.	Called after `on_value_change`, with the previous order, for example to save it.
+Identifiant rendu par `get_item_value` pour cet élément.	Id returned by `get_item_value` for this item.
+Empêche de prendre l'élément. Les autres peuvent encore passer devant lui.	Prevents grabbing the item. The others can still pass it.
+Élément HTML à rendre, par exemple `render=As::li`.	HTML element to render, for example `render=As::li`.
+Étape en cours. Sans cette prop, le composant la gère lui-même.	Current step. Without this prop, the component manages it itself.
+Contenu des pastilles selon l'état de l'étape.	Content of the indicators according to the state of the step.
+Numéro de l'étape.	Number of the step.
+Marque l'étape comme terminée, même si elle suit l'étape en cours.	Marks the step as done, even if it comes after the current one.
+Signale un traitement. Sans effet tant que l'étape n'est pas celle en cours.	Shows that work is in progress. No effect until the step is the current one.
+Identifiant de l'onglet. Par défaut, `stepper-tab-<numéro>`.	Id of the tab. By default, `stepper-tab-<number>`.
+Identifiant de l'élément que l'onglet commande. Par défaut, `stepper-panel-<numéro>`.	Id of the element the tab controls. By default, `stepper-panel-<number>`.
+Par défaut, la touche Tab n'atteint que l'étape en cours.	By default, the Tab key only reaches the current step.
+Garde le contenu dans la page, masqué, quand l'étape n'est pas en cours.	Keeps the content in the page, hidden, when the step is not the current one.
+Côtés vers lesquels elle se jette.	Sides towards which it can be thrown.
+Attente avant l'ouverture, en millisecondes.	Delay before opening, in milliseconds.
+Attente avant la fermeture, en millisecondes.	Delay before closing, in milliseconds.
+Temps pendant lequel une autre infobulle s'ouvre sans attente après la fermeture de la précédente.	Time during which another tooltip opens without delay after the previous one closes.
+État imposé. Sans cette prop, l'infobulle gère son état elle-même.	Controlled state. Without this prop, the tooltip manages its own state.
+Attente avant l'ouverture, en millisecondes. L'emporte sur celle de [`TooltipProvider`].	Delay before opening, in milliseconds. Wins over that of [`TooltipProvider`].
+Un clic sur le déclencheur ferme l'infobulle.	A click on the trigger closes the tooltip.
+Ouvre aussi l'infobulle quand le clavier atteint le déclencheur.	Also opens the tooltip when the keyboard reaches the trigger.
+État imposé. Sans cette prop, la carte gère son état elle-même.	Controlled state. Without this prop, the card manages its own state.
+Remplace le lien rendu par défaut.	Replaces the link rendered by default.
+Garde le détail dans la page, masqué, quand la ligne est repliée.	Keeps the detail in the page, hidden, when the line is collapsed.
+Arborescence rendue par [`use_tree`].	Tree returned by [`use_tree`].
+Décalage d'un niveau, en pixels.	Indentation of one level, in pixels.
+Signe des éléments qui se déplient.	Sign of the items that expand.
+Nom de l'arborescence, pour les lecteurs d'écran.	Name of the tree, for screen readers.
+Élément de [`TreeInstance::items`].	Item of [`TreeInstance::items`].
+Extension (`"pdf"`, `".docx"`), famille (`"image"`, `"folder"`) ou `"empty"`. Une extension inconnue donne un fichier neutre avec son nom. Pour un nom de fichier ou un type MIME, voir [`get_file_type`].	Extension (`"pdf"`, `".docx"`), family (`"image"`, `"folder"`) or `"empty"`. An unknown extension gives a neutral file with its name. For a file name or a MIME type, see [`get_file_type`].
+Taille de la boîte. Une classe `size-*` dans `class` la remplace.	Size of the box. A `size-*` class in `class` replaces it.
+Texte à la place de l'extension. Vide, il n'affiche que la page.	Text instead of the extension. Empty, only the page is shown.
+Montre le dessin de la famille au lieu du texte.	Shows the drawing of the family instead of the text.
+Icône posée sur la page, à la place du dessin et du texte.	Icon laid on the page, instead of the drawing and text.
+Classes de la bande qui porte le texte.	Classes of the band that carries the text.
+Identifiant du champ décrit par ce libellé.	Id of the field described by this label.
+Nombre total de lignes, affiché sous le tableau.	Total number of rows, shown under the table.
+Textes du tableau, en anglais par défaut.	Texts of the table, in English by default.
+Texte affiché sous les lignes pendant le chargement des suivantes, dans un `DataGridTableVirtual`.	Text shown under the rows while the next ones load, in a `DataGridTableVirtual`.
+Texte affiché sous la dernière ligne une fois tout chargé, dans un `DataGridTableVirtual`.	Text shown under the last row once everything is loaded, in a `DataGridTableVirtual`.
+Affiche sous les lignes un bouton qui en ajoute une. L'appelant crée la ligne.	Shows a button under the rows that adds one. The caller creates the row.
+Lignes ajoutées à la fin du tableau, par exemple celle d'une saisie en cours.	Rows added at the end of the table, for example the one being filled in.
+Signale les lignes nouvelles, modifiées ou supprimées.	Marks new, changed or deleted rows.
+Signale les cellules modifiées ou refusées, d'après l'identifiant de leur colonne.	Marks changed or rejected cells, by the id of their column.
+Collage, coupe, effacement, recopie ou saisie. Le tableau n'écrit rien : l'appelant met ses données à jour.	Paste, cut, clear, fill or input. The table writes nothing: the caller updates its data.
+Demande d'ouvrir la saisie d'une cellule dont la colonne n'a pas de champ.	Request to open the editor of a cell whose column has no field.
+Retrait par niveau, en pixels.	Indentation per level, in pixels.
+Icône à la place du chevron.	Icon instead of the chevron.
+Garde la poignée visible mais sans effet, par exemple quand un tri décide de l'ordre.	Keeps the handle visible but without effect, for example when a sort decides the order.
+Texte lu et affiché au survol quand la poignée est sans effet.	Text read and shown on hover when the handle has no effect.
+Colonne tenue et colonne visée, au relâchement.	Held column and target column, on release.
+Lignes du pied, faites de `DataGridTableFootRow`.	Rows of the footer, made of `DataGridTableFootRow`.
+Ligne tenue et ligne visée, au relâchement.	Held row and target row, on release.
+Identifiants des lignes, dans l'ordre affiché.	Ids of the rows, in the displayed order.
+Choix de la ligne visée.	Choice of the target row.
+Remplace la règle qui ne laisse la ligne bouger que verticalement. Elle reste de toute façon dans le tableau.	Replaces the rule that only lets the row move vertically. It stays inside the table in any case.
+Façon dont les autres lignes s'écartent. Par défaut, elles ne bougent pas.	How the other rows move aside. By default, they do not move.
+Contenu posé sur chaque ligne, par exemple pour dessiner ses propres repères.	Content laid on each row, for example to draw your own marks.
+Montre de quel côté de la ligne visée celle qu'on tient sera posée.	Shows on which side of the target row the held one will be dropped.
+Sans titre, celui de la colonne est repris.	Without a title, that of the column is used.
+Placée avant le titre.	Placed before the title.
+Filtre placé en tête du menu.	Filter placed at the top of the menu.
+Ajoute au menu la liste des colonnes, si la disposition du tableau le permet.	Adds the list of columns to the menu, if the layout of the table allows it.
+Nombres de lignes proposés.	Numbers of rows offered.
+Remplace le choix du nombre de lignes pendant le chargement.	Replaces the choice of the number of rows while loading.
+Nombre de boutons entre la première et la dernière page, 3 au minimum.	Number of buttons between the first and last page, 3 at least.
+Texte des lignes affichées. `{from}`, `{to}` et `{count}` y sont remplacés.	Text of the displayed rows. `{from}`, `{to}` and `{count}` are replaced in it.
+Remplace les lignes affichées et les boutons pendant le chargement.	Replaces the displayed rows and the buttons while loading.
+Texte du bouton qui saute des pages.	Text of the button that skips pages.
+Copier, couper et coller.	Copy, cut and paste.
+Flèches, Début, Fin, Page, Entrée, F2, Tab, Ctrl+A, Suppr, Échap, et saisie en tapant sur une cellule.	Arrows, Home, End, Page, Enter, F2, Tab, Ctrl+A, Delete, Escape, and input by typing on a cell.
+Texte selon le nombre de lignes, « 3 selected » par défaut.	Text according to the number of rows, "3 selected" by default.
+Texte du bouton qui vide la sélection, « Clear » par défaut.	Text of the button that clears the selection, "Clear" by default.
+Appelé après l'effacement de la sélection.	Called after the selection is cleared.
+Faux si l'en-tête est placé à part avec `DataGridTableHeader`.	False when the header is placed apart with `DataGridTableHeader`.
+Nombre de colonnes couvertes.	Number of columns covered.
+Bouton qui ouvre le menu, par exemple [`button_as`](crate::button_as).	Button that opens the menu, for example [`button_as`](crate::button_as).
+Hauteur du tableau quand il défile lui-même, par exemple `480px`.	Height of the table when it scrolls itself, for example `480px`.
+Hauteur supposée d'une ligne, en pixels.	Assumed height of a row, in pixels.
+Hauteur supposée de chaque ligne, quand elles diffèrent.	Assumed height of each row, when they differ.
+Mesure les lignes affichées au lieu de se fier à leur hauteur supposée.	Measures the displayed rows instead of trusting their assumed height.
+Nombre de lignes gardées de chaque côté des lignes visibles.	Number of rows kept on each side of the visible rows.
+Faux pour afficher toutes les lignes.	False to display every row.
+N'affiche aussi que les colonnes visibles. Demande des largeurs fixes ; les colonnes épinglées restent.	Also displays only the visible columns. Requires fixed widths; pinned columns stay.
+Nombre de colonnes gardées de chaque côté des colonnes visibles.	Number of columns kept on each side of the visible columns.
+Anime le défilement vers la ligne ou la colonne demandée.	Animates the scroll to the requested row or column.
+Ligne à montrer, d'après son rang parmi les lignes non épinglées.	Row to show, by its rank among unpinned rows.
+Colonne à montrer, d'après son rang parmi les colonnes non épinglées. Sans effet si `virtual_columns` est faux.	Column to show, by its rank among unpinned columns. No effect when `virtual_columns` is false.
+Appelé une fois par page quand la dernière ligne approche.	Called once per page when the last row gets close.
+Vrai pendant le chargement de la page suivante.	True while the next page loads.
+Faux quand tout est chargé.	False when everything is loaded.
+Nombre de lignes avant la dernière à partir duquel la suite est demandée.	Number of rows before the last one from which more are requested.
+Vertical, la zone visible doit avoir une hauteur : la donner à [`CarouselContent`].	When vertical, the visible area needs a height: give it to [`CarouselContent`].
+Réglages du défilement. En changer refait les mesures sans perdre la position.	Scroll settings. Changing them measures again without losing the position.
+Comportements ajoutés, par exemple [`CarouselAutoplay`].	Added behaviours, for example [`CarouselAutoplay`].
+Sans rôles ARIA ni flèches du clavier, pour faire défiler un composant qui a déjà les siens.	Without ARIA roles or keyboard arrows, to scroll a component that already has its own.
+Commande le carrousel depuis l'extérieur.	Controls the carousel from outside.
+Texte lu par les lecteurs d'écran.	Text read by screen readers.
+L'arbre, imbriqué par `children`.	The tree, nested through `children`.
+Valeur imposée d'un choix unique, vide pour aucun choix.	Controlled value of a single choice, empty for no choice.
+Prévenu de chaque changement, avec les éléments résolus.	Called on each change, with the resolved items.
+Éléments qui peuvent être choisis ; les feuilles par défaut.	Items that can be chosen; the leaves by default.
+Affiche la coche d'un élément choisi.	Shows the check mark of a chosen item.
+Avec `multiple`, choisir une branche choisit tout ce qu'elle contient.	With `multiple`, choosing a branch chooses everything in it.
+Nombre maximal de choix, avec `multiple`.	Maximum number of choices, with `multiple`.
+Niveau ouvert : valeurs des branches traversées.	Open level: values of the branches crossed.
+Branches ouvertes du mode arbre.	Open branches of the tree mode.
+Ferme la liste après un choix unique.	Closes the list after a single choice.
+Texte recherché imposé.	Controlled search text.
+Remplace la recherche dans les libellés et les mots-clés ; reçoit la recherche en minuscules.	Replaces the search in labels and keywords; receives the search in lower case.
+À l'ouverture, ouvre le niveau du premier choix.	On opening, opens the level of the first choice.
+Hauteur maximale de la liste : `"20rem"`, `"240px"`…	Maximum height of the list: `"20rem"`, `"240px"`…
+Nom du premier niveau quand il n'est connu qu'à l'exécution ; remplace `labels.root_level`.	Name of the first level when it is only known at run time; replaces `labels.root_level`.
+Lit le parent de chaque élément quand l'arbre arrive à plat ; `None` en fait une racine.	Reads the parent of each item when the tree comes flat; `None` makes it a root.
+Remplace tout le contenu de chaque ligne.	Replaces the whole content of each row.
+Remplace le libellé et la description de chaque ligne ; compte, chevron et coche restent.	Replaces the label and description of each row; count, chevron and check mark remain.
+Fenêtre les niveaux longs ; `None` le décide d'après `virtualize_threshold`. Il faut un [`CascaderVirtualItems`] dans la liste.	Windows long levels; `None` decides from `virtualize_threshold`. A [`CascaderVirtualItems`] is needed in the list.
+Nombre de lignes à partir duquel un niveau est fenêtré.	Number of rows from which a level is windowed.
+Hauteur estimée d'une ligne pas encore mesurée, en pixels.	Estimated height of a row not measured yet, in pixels.
+Lignes rendues en plus de part et d'autre de la fenêtre.	Extra rows rendered on each side of the window.
+Charge à la demande les enfants d'un élément, ou le premier niveau pour `None`.	Loads the children of an item on demand, or the first level for `None`.
+Prévenu de chaque chargement en échec.	Called for each load that fails.
+Panneau posé dans la page, sans liste à ouvrir.	Panel placed in the page, without a list to open.
+Largeur d'une colonne, par exemple `"240px"`.	Width of a column, for example `"240px"`.
+Hauteur maximale commune, à la place de celle du sélecteur.	Shared maximum height, instead of that of the picker.
+Désactivée, l'action reste atteignable au clavier et annoncée.	When disabled, the action can still be reached by keyboard and is announced.
+Désactivée, la ligne reste atteignable au clavier et annoncée.	When disabled, the row can still be reached by keyboard and is announced.
+Écart avec la ligne, en pixels.	Gap with the row, in pixels.
+Élément affiché.	Displayed item.
+Profondeur, déduite de l'arbre sinon.	Depth, worked out from the tree otherwise.
+Montre le chemin de l'élément sous son libellé.	Shows the path of the item under its label.
+Branche ouverte, en mode arbre.	Open branch, in tree mode.
+Retrait par niveau du mode arbre, en pixels.	Indentation per level of the tree mode, in pixels.
+Rendu en bouton, hors de la liste parcourue au clavier : les colonnes déjà quittées.	Rendered as a button, outside the list browsed by keyboard: the columns already left.
+Branche dont la colonne suivante montre les enfants.	Branch whose children the next column shows.
+Rang dans le niveau, pour une ligne d'une liste fenêtrée.	Rank in the level, for a row of a windowed list.
+Position d'une ligne fenêtrée.	Position of a windowed row.
+Affiche le chevron après le contenu.	Shows the chevron after the content.
+Segments du chemin au-delà desquels il est raccourci.	Path segments beyond which it is shortened.
+Remplace le chevron entre deux segments.	Replaces the chevron between two segments.
+Affiche l'icône de l'élément choisi.	Shows the icon of the chosen item.
+Écart avec le bouton, en pixels.	Gap with the button, in pixels.
+Les segments ramènent à leur niveau.	The segments lead back to their level.
+Affiche le bouton de retour.	Shows the back button.
+Nom du champ pour un lecteur d'écran.	Name of the field for a screen reader.
+Hauteur maximale, à la place de celle du sélecteur.	Maximum height, instead of that of the picker.
+Hauteur estimée d'une ligne pas encore mesurée, à la place de celle du sélecteur.	Estimated height of a row not measured yet, instead of that of the picker.
+Lignes rendues en plus de part et d'autre, à la place de celles du sélecteur.	Extra rows rendered on each side, instead of those of the picker.
+Valeur imposée : toute couleur que [`parse_color`] sait lire. Sans cette prop, le sélecteur gère la sienne.	Controlled value: any colour [`parse_color`] can read. Without this prop, the picker manages its own.
+Prévenu à chaque changement, même pendant un glissement.	Called on each change, even during a drag.
+Prévenu à la fin d'un geste : glissement relâché, touche, champ ou pastille.	Called at the end of a gesture: drag released, key, field or swatch.
+Écriture de la valeur.	How the value is written.
+Ajoute l'opacité : son curseur, son champ, et sa place dans la valeur.	Adds opacity: its slider, its field, and its place in the value.
+Pastilles proposées sous le panneau par défaut.	Swatches offered under the default panel.
+Ouverture imposée. Sans cette prop, le sélecteur gère la sienne.	Controlled opening. Without this prop, the picker manages its own.
+Identifiant du formulaire, s'il n'entoure pas le sélecteur.	Id of the form, when it does not surround the picker.
+Identifiant du bouton ou du champ, à reprendre dans le `html_for` du libellé.	Id of the button or field, to reuse in the `html_for` of the label.
+Texte du bouton par défaut tant que la valeur est vide.	Text of the default button while the value is empty.
+Classes du bouton par défaut.	Classes of the default button.
+Nom du bouton.	Name of the button.
+Format copié. Par défaut, celui qui est à l'écran : celui des champs, sinon celui du sélecteur.	Copied format. By default, the one on screen: that of the fields, or else of the picker.
+Espace de la composante. Par défaut HSB pour la teinte, la saturation et la luminosité, HSL pour la clarté, OKLCH pour le chroma, RGB pour le rouge, le vert et le bleu.	Space of the channel. By default HSB for hue, saturation and brightness, HSL for lightness, OKLCH for chroma, RGB for red, green and blue.
+Une composante, ou [`ColorPickerField::Hex`].	A channel, or [`ColorPickerField::Hex`].
+Format affiché, imposé. Il ne change pas l'écriture de la valeur.	Displayed format, controlled. It does not change how the value is written.
+Format affiché au départ. Par défaut, celui du sélecteur.	Format displayed at first. By default, that of the picker.
+Formats du menu. Un seul format masque le menu.	Formats of the menu. A single format hides the menu.
+Couleur à montrer ; un texte vide montre l'absence de couleur. Par défaut, la valeur du sélecteur, ce qui permet de s'en servir hors de lui.	Colour to show; an empty text shows the absence of colour. By default, the value of the picker, so it can be used outside of one.
+Nom lu par les outils d'assistance. Sans lui, la pastille leur est cachée.	Name read by assistive tools. Without it, the swatch is hidden from them.
+Nom du bouton. Par défaut, celui du sélecteur.	Name of the button. By default, that of the picker.
+Identifiant du libellé. Par défaut, celui du sélecteur.	Id of the label. By default, that of the picker.
+Identifiant de la description. Par défaut, celui du sélecteur.	Id of the description. By default, that of the picker.
+Nom de la liste.	Name of the list.
+Remplace les pastilles de `colors`, par des [`ColorPickerSwatchItem`].	Replaces the swatches of `colors` with [`ColorPickerSwatchItem`]s.
+Toute couleur que [`parse_color`] sait lire.	Any colour [`parse_color`] can read.
+Nom lu à la place de celui déduit de la couleur.	Name read instead of the one worked out from the colour.
+Valeur imposée : un emoji, ou `:code:` pour un emoji personnalisé. `None` est vide. Sans cette prop, le sélecteur gère la sienne.	Controlled value: an emoji, or `:code:` for a custom emoji. `None` is empty. Without this prop, the picker manages its own.
+Valeur de départ. Un texte vide indique que le sélecteur porte une valeur, vide au départ.	Initial value. An empty text means that the picker holds a value, empty at first.
+Chaque choix entre dans une liste ou en sort, et le sélecteur reste ouvert. Utiliser alors `values`, `default_values` et `on_values_change`.	Each choice joins or leaves a list, and the picker stays open. Then use `values`, `default_values` and `on_values_change`.
+Nombre de valeurs au-delà duquel les autres cases refusent un choix.	Number of values beyond which the other cells refuse a choice.
+Prévenu à chaque choix, même quand la valeur ne change pas. C'est ici qu'on insère un emoji dans un texte.	Called on each choice, even when the value does not change. This is where to insert an emoji into a text.
+Ferme le panneau après un choix. Vrai par défaut, faux avec `multiple`. Maj+clic le laisse toujours ouvert.	Closes the panel after a choice. True by default, false with `multiple`. Shift+click always leaves it open.
+Données déjà là, embarquées dans l'application par exemple. Rien n'est alors demandé.	Data already there, bundled in the application for example. Nothing is then requested.
+Langue d'emojibase : elle donne les noms, les mots de recherche et les catégories.	Emojibase language: it gives the names, the search words and the categories.
+Adresse d'une copie d'emojibase-data, pour l'héberger soi-même.	Address of a copy of emojibase-data, to host it yourself.
+Jeux de codes courts cherchés et affichés. Une liste vide évite la demande.	Sets of shortcodes searched and displayed. An empty list avoids the request.
+Cache les emojis plus récents que cette version d'Emoji. Par défaut, ceux que l'appareil ne sait pas dessiner.	Hides the emojis newer than this version of Emoji. By default, those the device cannot draw.
+Sections affichées, dans l'ordre : `recent`, des catégories personnalisées et celles de [`EMOJI_PICKER_CATEGORIES`]. La recherche porte toujours sur tous les emojis ; `filter` en retire pour de bon.	Displayed sections, in order: `recent`, custom categories and those of [`EMOJI_PICKER_CATEGORIES`]. The search still covers every emoji; `filter` removes some for good.
+Faux pour un emoji à retirer.	False for an emoji to remove.
+Nombre d'emojis récents affichés. Deux lignes par défaut ; 0 cache la section.	Number of recent emojis displayed. Two rows by default; 0 hides the section.
+Liste des récents imposée, pour la garder dans un compte.	Controlled list of recent emojis, to keep it in an account.
+Clé du `localStorage` pour les récents. Vide, ils restent en mémoire.	`localStorage` key for the recent emojis. Empty, they stay in memory.
+Teinte imposée, de 0, sans teinte, à 5, la plus foncée.	Controlled skin tone, from 0, none, to 5, the darkest.
+Clé du `localStorage` pour la teinte. Vide, elle reste en mémoire.	`localStorage` key for the skin tone. Empty, it stays in memory.
+Texte de recherche imposé.	Controlled search text.
+Cases par ligne.	Cells per row.
+Remplit la largeur du panneau, au lieu de suivre `columns`.	Fills the width of the panel, instead of following `columns`.
+Dessine un emoji autrement : jeu d'images, police de marque.	Draws an emoji differently: image set, brand font.
+Nom envoyé avec le formulaire ; plusieurs valeurs sont séparées par des virgules.	Name sent with the form; several values are separated by commas.
+Valeur à montrer. Par défaut, celle du sélecteur. Un texte vide montre `placeholder`.	Value to show. By default, that of the picker. An empty text shows `placeholder`.
+Ce qui remplace une valeur vide.	What stands in for an empty value.
+Nom du bouton. Par défaut, celui du sélecteur suivi de l'emoji choisi.	Name of the button. By default, that of the picker followed by the chosen emoji.
+Identifiant du titre. Par défaut, le libellé du sélecteur.	Id of the title. By default, the label of the picker.
+Où va le focus à la fermeture : le champ où l'emoji s'insère, par exemple. Par défaut, le bouton.	Where focus goes on close: the field where the emoji is inserted, for example. By default, the button.
+Style de la surface, par exemple pour changer `--emoji-picker-padding`.	Style of the surface, for example to change `--emoji-picker-padding`.
+Champs proposés ; un champ qui en contient d'autres devient une branche.	Fields offered; a field that contains others becomes a branch.
+Requête imposée. Sans cette prop, le filtre la garde lui-même.	Controlled query. Without this prop, the filter keeps it itself.
+Reçoit la nouvelle requête, la nature du changement et la règle concernée.	Receives the new query, the kind of change and the rule concerned.
+Refuse un changement en rendant `false`.	Refuses a change by returning `false`.
+Textes des opérateurs, par-dessus ceux d'origine : `&[("is", "est")]`.	Operator texts, over the original ones: `&[("is", "equals")]`.
+Éditeurs ajoutés ou remplacés, par nom.	Editors added or replaced, by name.
+Refuse toute modification, mais la barre se parcourt encore au clavier.	Refuses any change, but the bar can still be browsed by keyboard.
+Classes des menus d'une règle.	Classes of the menus of a rule.
+Classes du panneau de choix d'un champ.	Classes of the panel where a field is chosen.
+Ajoute « Convertir en filtre avancé » au menu de chaque puce.	Adds "Convert to advanced filter" to the menu of each chip.
+Façon de raccourcir le chemin d'un champ imbriqué.	How to shorten the path of a nested field.
+Noms gardés dans un chemin raccourci.	Names kept in a shortened path.
+Dessine la valeur de toute règle ; passe avant `render_value` d'un champ.	Draws the value of any rule; comes before the `render_value` of a field.
+Remplace les puces.	Replaces the chips.
+Remplace l'état vide du constructeur.	Replaces the empty state of the builder.
+Bouton qui remplace « Ajouter un filtre ».	Button that replaces "Add filter".
+Affiche un bouton qui retire tout.	Shows a button that removes everything.
+Une rangée de puces, ou un constructeur avec des groupes.	A row of chips, or a builder with groups.
+Place du constructeur : derrière un bouton, ou dans la page.	Where the builder goes: behind a button, or in the page.
+Alignement du panneau du constructeur sur son bouton.	Alignment of the builder panel with its button.
+Permet de déplacer les lignes du constructeur, à la souris, au doigt ou avec Alt et les flèches.	Allows moving the rows of the builder, by mouse, finger or with Alt and the arrows.
+Remplace la barre : composer les pièces soi-même, avec [`use_filters`].	Replaces the bar: assemble the parts yourself, with [`use_filters`].
+Dans un panneau, il garde une marge ; dans la page, il n'en ajoute pas.	In a panel, it keeps a margin; in the page, it adds none.
+Remplace l'état vide, avant `render_empty` de `Filters`.	Replaces the empty state, before the `render_empty` of `Filters`.
+Remplace le bouton ; sans effet dans la page.	Replaces the button; no effect in the page.
+Niveau ouvert, et non le champ choisi.	Open level, not the chosen field.
+Reçoit le chemin du champ choisi et son opérateur de départ.	Receives the path of the chosen field and its initial operator.
+Hauteur maximale de la liste.	Maximum height of the list.
+Rang dans la barre : la première puce reçoit le focus tant qu'aucune ne l'a eu.	Rank in the bar: the first chip takes the focus as long as none has had it.
+Valeurs choisies.	Chosen values.
+Reçoit toute la sélection suivante.	Receives the whole next selection.
+Nom de la liste et de sa recherche.	Name of the list and of its search.
+Montre le champ de recherche. Caché, il garde le clavier.	Shows the search field. Hidden, it keeps the keyboard.
+Hauteur maximale de la liste : `"320px"`… Vide, elle suit `--cascader-max-height`.	Maximum height of the list: `"320px"`… Empty, it follows `--cascader-max-height`.
+Monte les choix en tête, sous un filet.	Moves the choices to the top, under a line.
+Options d'un champ : leur recherche et leurs pages remplacent celles de la liste.	Options of a field: their search and pages replace those of the list.
+Commandes, créées par l'appelant avec [`GanttApi::new`].	Commands, created by the caller with [`GanttApi::new`].
+Lignes de l'arbre.	Rows of the tree.
+Évènements imposés. Sans cette prop, le Gantt garde les siens.	Controlled events. Without this prop, the Gantt keeps its own.
+Évènements de départ. S'ils changent ensuite, ils remplacent ceux qui sont affichés.	Initial events. If they change later, they replace the displayed ones.
+Date affichée, si l'appelant la pilote.	Displayed date, when the caller controls it.
+Date de départ. Par défaut, le présent.	Initial date. By default, now.
+Recouvre le Gantt d'un message d'attente.	Covers the Gantt with a waiting message.
+Fuseau horaire d'affichage. Par défaut, celui du visiteur.	Display time zone. By default, that of the visitor.
+Langue des dates : [`crate::date::locale`] en fournit plusieurs.	Language of the dates: [`crate::date::locale`] provides several.
+Durée minimale d'un créneau tracé, en minutes.	Minimum length of a drawn slot, in minutes.
+Pas de la grille à l'échelle du jour, en minutes. Aux autres échelles, c'est la journée.	Grid step at the day scale, in minutes. At the other scales, it is the day.
+Date avant laquelle on ne peut pas aller.	Date before which one cannot go.
+Date après laquelle on ne peut pas aller.	Date after which one cannot go.
+Périodes que le défilement peut ajouter de chaque côté avant de faire glisser la date.	Periods that scrolling can add on each side before the date starts to slide.
+Nombre d'évènements simultanés par ligne. Une ligne peut avoir son propre réglage.	Number of simultaneous events per row. A row can have its own setting.
+Que faire d'un geste qui ferait se chevaucher deux évènements d'une ligne.	What to do with a gesture that would make two events of a row overlap.
+Annule le geste relâché sur une place que `can_drop_event` refuse.	Cancels a gesture released on a place that `can_drop_event` refuses.
+Ordre des évènements. Par défaut : la priorité, puis le début.	Order of the events. By default: priority, then start.
+Calcule soi-même les répétitions d'un évènement.	Works out the repetitions of an event yourself.
+Accepte, refuse ou corrige de nouveaux horaires.	Accepts, refuses or corrects new times.
+Valide la place visée pendant le geste.	Validates the target place during the gesture.
+Clic sur un créneau libre. Sans cette prop, il passe par `on_select_slot`.	Click on a free slot. Without this prop, it goes through `on_select_slot`.
+Créneau libre choisi ou tracé.	Free slot chosen or drawn.
+Demande d'une nouvelle ligne à la racine, à ce rang.	Request for a new row at the root, at this rank.
+Permet de déplacer les lignes. L'appelant adopte alors `resources`, l'arbre réordonné.	Allows moving the rows. The caller then adopts `resources`, the reordered tree.
+Ligne relâchée à une place que `can_reorder_resource` refuse.	Row released on a place that `can_reorder_resource` refuses.
+Trait du présent.	Line marking the present.
+Durée d'une colonne à l'échelle du jour, en minutes.	Length of a column at the day scale, in minutes.
+Utilise les barres de défilement du navigateur.	Uses the browser's scrollbars.
+Propose un créneau sous le pointeur, sur les lignes libres.	Offers a slot under the pointer, on free rows.
+Un appui sur une ligne libre trace un créneau, au lieu de faire défiler.	Pressing a free row draws a slot, instead of scrolling.
+Affiche « Add task » sous l'arbre, si `on_create_task` est fourni.	Shows "Add task" under the tree, when `on_create_task` is given.
+Zoome avec Ctrl et la molette, ou en pinçant le pavé tactile.	Zooms with Ctrl and the wheel, or by pinching the touchpad.
+Zoom imposé, 1 pour la taille normale.	Controlled zoom, 1 for normal size.
+Garde la barre de navigation en haut de la page.	Keeps the navigation bar at the top of the page.
+Jours non travaillés. Par défaut, les week-ends.	Non-working days. By default, weekends.
+Colonnes de l'arbre, après le nom.	Columns of the tree, after the name.
+Contenu fixe à la fin de l'en-tête de l'arbre, par exemple un menu des colonnes.	Fixed content at the end of the tree header, for example a column menu.
+Pastilles au bord de l'axe, qui ramènent aux barres hors de vue.	Chips at the edge of the axis, which lead back to bars out of view.
+Ajoute des périodes quand le défilement approche du bord.	Adds periods when scrolling gets close to the edge.
+Cases à cocher des lignes sans enfants.	Checkboxes of the rows without children.
+Lignes repliées, si l'appelant les pilote.	Collapsed rows, when the caller controls them.
+Permet de planifier aussi sur les lignes qui en contiennent d'autres.	Also allows scheduling on rows that contain others.
+Résume les barres contenues dans une ligne qui n'en a pas elle-même.	Sums up the bars contained in a row that has none of its own.
+Montre les périodes prévues derrière les barres.	Shows the planned periods behind the bars.
+Relie par une flèche les évènements qui dépendent l'un de l'autre.	Links dependent events with an arrow.
+Classes des barres.	Classes of the bars.
+Classes des périodes prévues.	Classes of the planned periods.
+Classes des flèches.	Classes of the arrows.
+Contenu d'une barre.	Content of a bar.
+Éléments du menu contextuel d'une barre.	Items of the context menu of a bar.
+Titre d'une ligne de l'arbre.	Title of a row of the tree.
+Éléments du menu contextuel d'une ligne de l'arbre.	Items of the context menu of a row of the tree.
+Contenu affiché quand il n'y a aucune ligne.	Content shown when there is no row.
+Remplace la copie de la barre qu'on déplace.	Replaces the copy of the bar being moved.
+Remplace le trait et les horaires du bord qu'on tire.	Replaces the line and times of the edge being pulled.
+Remplace le repère du créneau proposé.	Replaces the mark of the offered slot.
+Calcule l'avancement d'une ligne à partir des évènements qu'elle contient. Par défaut, leur moyenne pondérée par la durée.	Works out the progress of a row from the events it contains. By default, their average weighted by length.
+Texte de l'infobulle, à la place de la date du jour.	Text of the tooltip, instead of today's date.
+Met en forme le titre, reçu en texte.	Formats the title, received as text.
+Échelles proposées, dans l'ordre du menu. Par défaut, toutes.	Scales offered, in the order of the menu. By default, all.
+Suit les réponses tant que le lecteur est à la fin. Le moindre geste de sa part arrête le suivi.	Follows the replies as long as the reader is at the end. The slightest gesture on their part stops it.
+Où s'ouvre la conversation ; changer cette valeur la rouvre.	Where the conversation opens; changing this value reopens it.
+Distance d'un bord en dessous de laquelle on le considère atteint, en pixels.	Distance from an edge below which it counts as reached, in pixels.
+Hauteur du message précédent laissée visible au-dessus d'un échange ancré, en pixels.	Height of the previous message left visible above an anchored exchange, in pixels.
+Marge au-dessus d'un message rejoint, en pixels.	Margin above a message that is scrolled to, in pixels.
+Nom lu par les lecteurs d'écran ; « Messages » sinon.	Name read by screen readers; "Messages" otherwise.
+Garde le message lu à sa place quand d'autres arrivent au-dessus.	Keeps the message being read in place when others arrive above.
+Classes de l'espace ajouté sous un échange ancré trop court pour monter en haut.	Classes of the space added under an anchored exchange too short to reach the top.
+Identifiant stable, nécessaire pour rejoindre ce message et savoir s'il est à l'écran.	Stable id, needed to scroll to this message and to know whether it is on screen.
+Marque le début d'un échange : la question, pas la réponse.	Marks the start of an exchange: the question, not the answer.
+Défilement animé.	Animated scroll.
+Questions, dans l'ordre. Sans cette liste, les étapes sont celles des [`QuestionnaireItem`] affichés.	Questions, in order. Without this list, the steps are those of the [`QuestionnaireItem`]s displayed.
+Question affichée au départ ; la première sinon.	Question displayed at first; otherwise the first one.
+Question affichée, si l'appelant la pilote avec `on_item_change`.	Displayed question, when the caller controls it with `on_item_change`.
+Touches qui choisissent une réponse : A, B, C… ou 1, 2, 3…	Keys that choose an answer: A, B, C… or 1, 2, 3…
+Laisse aussi le navigateur vérifier les champs.	Also lets the browser check the fields.
+Appelé à l'envoi, une fois toutes les questions vérifiées. `ev.prevent_default()` retient l'envoi au serveur.	Called on submission, once every question is checked. `ev.prevent_default()` holds back the request to the server.
+Appelé à la remise à zéro. `ev.prevent_default()` l'annule.	Called on reset. `ev.prevent_default()` cancels it.
+Texte de l'avancement, à la place de « Question 1 of 3 ».	Text of the progress, instead of "Question 1 of 3".
+Contenu dessiné d'après l'avancement ; le texte reste annoncé aux lecteurs d'écran.	Content drawn from the progress; the text is still announced to screen readers.
+Nom de la question, qui est aussi celui du champ envoyé.	Name of the question, which is also that of the field sent.
+Accepte plusieurs réponses.	Accepts several answers.
+Exige une réponse ; sinon [`QuestionnaireSkip`] permet de passer.	Requires an answer; otherwise [`QuestionnaireSkip`] lets the user move on.
+Signale une erreur décidée par l'appelant.	Shows an error decided by the caller.
+Retire la question du parcours.	Takes the question out of the sequence.
+Identifiants d'autres éléments qui décrivent la question.	Ids of other elements that describe the question.
+Choisie au départ, et après une remise à zéro.	Chosen at first, and after a reset.
+État piloté par l'appelant, avec `on_checked_change`.	State controlled by the caller, with `on_checked_change`.
+Texte au départ, et après une remise à zéro.	Text at first, and after a reset.
+Texte piloté par l'appelant, avec `on_value_change`.	Text controlled by the caller, with `on_value_change`.
+Texte à la place du message habituel ; sans valeur, celui-ci revient.	Text instead of the usual message; without a value, the usual one returns.
+Traits imposés. Ils sont comparés par leur contenu : une copie de la même valeur garde l'historique, une valeur différente le vide. Sans cette prop, la zone garde les siens.	Controlled strokes. They are compared by content: a copy of the same value keeps the history, a different value clears it. Without this prop, the pad keeps its own.
+Appelé une fois par trait fini, puis par effacement, annulation et rétablissement ; jamais pendant le geste.	Called once per finished stroke, then per erase, undo and redo; never during the gesture.
+Commande la zone depuis l'extérieur.	Controls the pad from outside.
+Couleur CSS de l'encre. Sans elle, l'encre suit la couleur du texte, donc le thème.	CSS colour of the ink. Without it, the ink follows the text colour, hence the theme.
+Diamètre le plus fin, en pixels CSS. Égal à `max_width`, le trait est constant.	Thinnest diameter, in CSS pixels. Equal to `max_width`, the stroke is constant.
+De 0, le geste brut, à 1 : plus c'est haut, plus les courbes sont douces et plus l'encre suit avec retard.	From 0, the raw gesture, to 1: the higher it is, the smoother the curves and the later the ink follows.
+N'accepte que ces pointeurs : `vec![SignaturePadPointerType::Pen]` ignore la main posée sur l'écran.	Only accepts these pointers: `vec![SignaturePadPointerType::Pen]` ignores the hand resting on the screen.
+Envoie la signature avec le formulaire, sous ce nom.	Sends the signature with the form, under this name.
+Identifiant du formulaire, s'il n'entoure pas la zone.	Id of the form, when it does not surround the pad.
+Ce que porte le champ du formulaire. `Png` et `Jpeg` redessinent une image à chaque trait.	What the form field carries. `Png` and `Jpeg` redraw an image on each stroke.
+Nom lu par les lecteurs d'écran. Par défaut, « Signature pad ».	Name read by screen readers. By default, "Signature pad".
+Identifiant du libellé visible, à la place de `label`.	Id of the visible label, instead of `label`.
+Identifiant d'un texte d'aide ou d'erreur.	Id of a help or error text.
+Nom du bouton. Par défaut, « Clear signature » quand il n'a qu'une icône.	Name of the button. By default, "Clear signature" when it only has an icon.
+Nom du bouton. Par défaut, « Undo » quand il n'a qu'une icône.	Name of the button. By default, "Undo" when it only has an icon.
+Nom du bouton. Par défaut, « Redo » quand il n'a qu'une icône.	Name of the button. By default, "Redo" when it only has an icon.
+Nom du bouton. Par défaut, « Save signature » quand il n'a qu'une icône.	Name of the button. By default, "Save signature" when it only has an icon.
+Espace gardé autour de l'encre.	Space kept around the ink.
+Encre des traits sans couleur propre.	Ink of the strokes without a colour of their own.
+Valeur imposée. Sans cette prop, le sélecteur gère la sienne.	Controlled value. Without this prop, the picker manages its own.
+Affichage sur 12 ou 24 heures. La valeur reste sur 24 heures.	Display on 12 or 24 hours. The value stays on 24 hours.
+Première heure possible, comprise. Après `max`, la fenêtre passe minuit.	First possible time, included. After `max`, the window crosses midnight.
+Dernière heure possible, comprise.	Last possible time, included.
+Exclut des heures une à une, d'après la valeur et l'heure.	Excludes times one by one, by value and hour.
+Les choix attendent le bouton OK ; fermer le panneau les abandonne.	The choices wait for the OK button; closing the panel drops them.
+Estompe le haut et le bas d'une colonne tant que des lignes y restent cachées.	Fades the top and bottom of a column while rows remain hidden there.
+Texte de l'en-tête. Par défaut, celui de l'unité.	Text of the header. By default, that of the unit.
+Par défaut, un masque : `--:--`.	By default, a mask: `--:--`.
+Par défaut, bouton principal si une confirmation est demandée, sinon secondaire.	By default, a primary button when a confirmation is required, otherwise secondary.
+Côté du dessin en pixels, quand aucune classe ne fixe sa taille.	Side of the drawing in pixels, when no class sets its size.
+Masque l'icône aux lecteurs d'écran. À désactiver si on lui donne un rôle ou un libellé.	Hides the icon from screen readers. Turn it off when giving it a role or a label.
+Suffixe de `data-chart`. Engendré s'il manque.	Suffix of `data-chart`. Generated when missing.
+Valeur de `data-chart`.	Value of `data-chart`.
+Une ligne par catégorie.	One row per category.
+Écart entre les barres d'une même catégorie.	Gap between the bars of the same category.
+Écart laissé de chaque côté d'une catégorie.	Gap left on each side of a category.
+Épaisseur des barres qui n'en fixent pas une.	Thickness of the bars that do not set one.
+Angle de la première catégorie, en degrés : 90 est en haut.	Angle of the first category, in degrees: 90 is at the top.
+Clé des valeurs portées par l'axe.	Key of the values carried by the axis.
+Garde l'axe pour l'échelle sans le dessiner.	Keeps the axis for the scale without drawing it.
+Place l'axe en haut.	Puts the axis at the top.
+Écart entre le trait d'une graduation et son texte.	Gap between the line of a tick and its text.
+Texte d'une graduation.	Text of a tick.
+Marge intérieure, à gauche puis à droite.	Inner margin, left then right.
+Place l'axe à droite.	Puts the axis on the right.
+Bornes de l'axe. Sans elles, de zéro au plus grand.	Limits of the axis. Without them, from zero to the largest value.
+Marge intérieure, en haut puis en bas.	Inner margin, top then bottom.
+Pointillés : `"3 3"`.	Dashes: `"3 3"`.
+Couleur du fond.	Background colour.
+Autres attributs des lignes.	Other attributes of the lines.
+Clé des valeurs. Elle nomme aussi la série.	Key of the values. It also names the series.
+Rayon des coins : un pour tous, ou `[4, 4, 0, 0]` depuis le coin haut gauche.	Corner radius: one for all, or `[4, 4, 0, 0]` from the top left corner.
+Les séries de même nom s'empilent.	Series with the same name are stacked.
+Longueur minimale d'une barre, pour que les petites valeurs restent visibles.	Minimum length of a bar, so that small values stay visible.
+Piste derrière chaque barre.	Track behind each bar.
+Dessin d'une barre, à la place du rectangle.	Drawing of a bar, instead of the rectangle.
+Autres attributs des rectangles.	Other attributes of the rectangles.
+Façon de relier les points.	How the points are joined.
+Couleur du trait ; `"none"` l'enlève.	Colour of the line; `"none"` removes it.
+Relie les points de part et d'autre d'une valeur absente.	Joins the points on either side of a missing value.
+Point de la valeur survolée.	Dot of the hovered value.
+Autres attributs des tracés.	Other attributes of the paths.
+Autres attributs du tracé.	Other attributes of the path.
+Une ligne par part.	One row per slice.
+Clé des noms, pour la légende et l'infobulle.	Key of the names, for the legend and the tooltip.
+Rayon du trou : un anneau dès qu'il n'est pas nul.	Radius of the hole: a ring as soon as it is not zero.
+Écart entre les parts, en degrés.	Gap between the slices, in degrees.
+Ouverture minimale d'une part, en degrés.	Minimum opening of a slice, in degrees.
+Couleur des parts qui n'en ont pas.	Colour of the slices that have none.
+Couleur d'une part d'après sa ligne. Elle l'emporte sur la case `fill`.	Colour of a slice from its row. It wins over the `fill` cell.
+Forme de la part survolée.	Shape of the hovered slice.
+Autres attributs des parts.	Other attributes of the slices.
+Contenu posé avec les parts, par exemple un [`ChartLabel`](super::ChartLabel).	Content laid with the slices, for example a [`ChartLabel`](super::ChartLabel).
+Clé des valeurs.	Key of the values.
+Piste complète derrière chaque barre.	Complete track behind each bar.
+Valeur écrite sur chaque barre.	Value written on each bar.
+Autres attributs des barres.	Other attributes of the bars.
+Autres attributs du polygone.	Other attributes of the polygon.
+Sans elle, des catégories, sauf autour de barres radiales.	Without it, categories, except around radial bars.
+Texte des graduations.	Text of the ticks.
+Contour du graphique.	Outline of the chart.
+Sans elle, des nombres, sauf sous des barres radiales.	Without it, numbers, except under radial bars.
+Direction de l'axe, en degrés.	Direction of the axis, in degrees.
+Traits du centre vers chaque catégorie.	Lines from the centre to each category.
+Autres attributs des traits.	Other attributes of the strokes.
+Dessin, d'après le centre et les rayons du graphique.	Drawing, from the centre and radii of the chart.
+Repère dessiné sous la bulle : une bande derrière les barres, un trait ailleurs.	Mark drawn under the bubble: a band behind bars, a line elsewhere.
+Ouvre la bulle sur une ligne tant que la souris n'est pas venue.	Opens the bubble on a row until the mouse comes.
+Écart avec le point visé, en pixels.	Gap with the target point, in pixels.
+Contenu, en général [`ChartTooltipContent`].	Content, usually [`ChartTooltipContent`].
+Couleur commune à tous les repères.	Colour shared by all the marks.
+Clé qui nomme chaque valeur : une case de la ligne, dont le contenu est cherché dans la configuration.	Key that names each value: a cell of the row, whose content is looked up in the configuration.
+Même chose pour le titre.	Same for the title.
+Dessin du titre.	Drawing of the title.
+Dessin d'une valeur, à la place de la ligne habituelle.	Drawing of a value, instead of the usual line.
+Place la légende en haut.	Puts the legend at the top.
+Contenu, en général [`ChartLegendContent`].	Content, usually [`ChartLegendContent`].
+Montre la pastille même si la série a une icône.	Shows the swatch even if the series has an icon.
+Clé qui nomme chaque entrée : une case de la ligne, dont le contenu est cherché dans la configuration.	Key that names each entry: a cell of the row, whose content is looked up in the configuration.
+Nombre de fichiers à ne pas dépasser. Ne compte que si `multiple` est vrai.	Number of files not to exceed. Only counts when `multiple` is true.
+Taille d'un fichier à ne pas dépasser, en octets.	File size not to exceed, in bytes.
+Types acceptés, séparés par des virgules : `.pdf`, `image/*` ou `image/png`. `*` les accepte tous.	Accepted types, separated by commas: `.pdf`, `image/*` or `image/png`. `*` accepts all.
+Permet plusieurs fichiers. Sinon, un nouveau fichier remplace le précédent.	Allows several files. Otherwise, a new file replaces the previous one.
+Fichiers déjà enregistrés, présents au départ.	Files already saved, present at first.
+Appelé avec toute la sélection quand elle change.	Called with the whole selection when it changes.
+Appelé avec les seuls fichiers qui viennent d'être acceptés.	Called with only the files that have just been accepted.
+Appelé quand aucun fichier n'a été accepté.	Called when no file was accepted.
+Langue d'emojibase : `en`, `fr`, `de`, `ja`, `pt`, `zh-hant` et d'autres.	Emojibase language: `en`, `fr`, `de`, `ja`, `pt`, `zh-hant` and others.
+Jeux de codes courts à charger. Aucun : la demande n'est pas faite.	Sets of shortcodes to load. None: the request is not made.
+Identifiant de la racine. Elle n'est pas affichée, seuls ses descendants le sont.	Id of the root. It is not displayed, only its descendants are.
+Donnée d'un élément, d'après son identifiant.	Data of an item, by its id.
+Nom d'un élément, affiché et lu par les lecteurs d'écran.	Name of an item, displayed and read by screen readers.
+Identifiants des enfants d'un élément, dans l'ordre.	Ids of the children of an item, in order.
+Dit si un élément se déplie. Par défaut, ceux qui ont des enfants.	Tells whether an item expands. By default, those that have children.
+Éléments dépliés au départ.	Items expanded at first.
+Élément que Tab atteint au départ. Par défaut, le premier.	Item that Tab reaches at first. By default, the first.
+Permet de sélectionner : clic, Ctrl ou Maj et clic, Ctrl + Espace, Maj et flèches, Ctrl + A.	Allows selecting: click, Ctrl or Shift and click, Ctrl + Space, Shift and arrows, Ctrl + A.
+Éléments sélectionnés au départ. Ne compte que si `selectable` est vrai.	Items selected at first. Only counts when `selectable` is true.
+Sélection imposée : les clics et les raccourcis ne la changent plus.	Controlled selection: clicks and shortcuts no longer change it.
+Appelé avec l'identifiant de l'élément cliqué, ou validé au clavier.	Called with the id of the item clicked, or validated by keyboard.
+Commandes, créées par l'appelant avec [`EventCalendarApi::new`].	Commands, created by the caller with [`EventCalendarApi::new`].
+Évènements imposés. Sans cette prop, le calendrier garde les siens.	Controlled events. Without this prop, the calendar keeps its own.
+Vue affichée, si l'appelant la pilote.	View on display, when the caller controls it.
+Vues proposées, dans l'ordre du menu. Par défaut, toutes, celle des ressources seulement s'il y en a.	Views on offer, in menu order. By default, all of them, the resource view only when there are resources.
+Nombre de jours de la vue [`CalendarView::Days`].	Number of days in the [`CalendarView::Days`] view.
+Gestes permis : déplacer, redimensionner, tracer un créneau.	Gestures allowed: move, resize, draw a slot.
+Réglages que l'utilisateur change pendant l'usage. Ils passent avant les props du même nom.	Settings the user changes while using the calendar. They win over the props of the same name.
+Estompe le calendrier et le rend inerte pendant un chargement.	Dims the calendar and makes it inert while loading.
+Première heure des vues graduées.	First hour of the time grid views.
+Dernière heure des vues graduées.	Last hour of the time grid views.
+Durée d'un créneau choisi d'un clic, en minutes.	Length of a slot picked with one click, in minutes.
+Pas sur lequel les gestes s'alignent, en minutes.	Step the gestures snap to, in minutes.
+Nombre de jours de l'agenda.	Number of days in the agenda.
+Affiche toujours six semaines dans la vue du mois, pour que sa hauteur ne change pas d'un mois à l'autre.	Always shows six weeks in the month view, so its height stays the same from month to month.
+Montre les jours des mois voisins.	Shows the days of the neighboring months.
+Ressources à réserver. Chacune a sa colonne dans la vue des ressources.	Resources to book. Each one has its column in the resource view.
+Jours du week-end, 0 pour dimanche.	Weekend days, 0 for Sunday.
+Période affichée : c'est le moment de charger ses évènements.	Period on display: the time to load its events.
+Clic sur un évènement. `prevent_default` empêche sa sélection.	Click on an event. `prevent_default` keeps it from being selected.
+Tentative de geste sur un évènement qui ne le permet pas.	Gesture attempted on an event that does not allow it.
+Clic sur un créneau libre.	Click on a free slot.
+Créneau libre tracé.	Free slot drawn.
+Clic sur « +N ». Répondre faux empêche la liste de s'ouvrir.	Click on “+N”. Answering false keeps the list from opening.
+Heure en haut des vues graduées à l'ouverture.	Hour at the top of the time grid views when they open.
+Pas de la marge et des lignes des vues graduées, en minutes, de 5 à 240.	Step of the gutter and lines in the time grid views, in minutes, from 5 to 240.
+Nombre d'évènements par case du mois. Par défaut, autant que la hauteur le permet.	Number of events per month cell. By default, as many as the height allows.
+Numéros des semaines dans la vue du mois.	Week numbers in the month view.
+Montre une touche à côté de chaque vue du menu. Le clavier reste à brancher par l'application.	Shows a key next to each view in the menu. The application still has to wire the keyboard.
+Laisse le calendrier prendre toute sa hauteur, et la page défiler.	Lets the calendar take its full height, and the page scroll.
+Classes d'un jour.	Classes of a day.
+Classes d'aujourd'hui.	Classes of today.
+Bouton d'ajout au survol d'une case du mois. Il appelle `on_slot_click`.	Add button when hovering a month cell. It calls `on_slot_click`.
+Jours non travaillés, marqués dans toutes les vues.	Days off, marked in every view.
+Classes ajoutées aux parties du calendrier.	Classes added to the parts of the calendar.
+Nombres de jours proposés par le menu des vues.	Day counts offered by the view menu.
+Infobulle des évènements. Par défaut, celle du navigateur.	Tooltip of the events. By default, the browser's own.
+Durée en dessous de laquelle un évènement s'écrit sur une seule ligne, en minutes.	Length below which an event is written on a single line, in minutes.
+Alignement de la liste ouverte par « +N ».	Alignment of the list opened by “+N”.
+Contenu d'un évènement. `None` garde le contenu habituel.	Content of an event. `None` keeps the usual content.
+Contenu d'un évènement dans l'agenda.	Content of an event in the agenda.
+Contenu de l'infobulle d'un évènement.	Content of an event's tooltip.
+Fond d'une colonne de jour, sous les évènements.	Background of a day column, below the events.
+Étiquette d'une ligne de la marge. `None` garde l'heure.	Label of a gutter line. `None` keeps the hour.
+Ligne des journées entières : les jours, et leurs évènements.	All-day row: the days, and their events.
+Texte du bouton « +N ».	Text of the “+N” button.
+Contenu de la liste ouverte par « +N ». Le second élément la ferme.	Content of the list opened by “+N”. The second item closes it.
+Contenu de l'agenda quand il n'y a aucun évènement.	Content of the agenda when there are no events.
+Vue dont il prend l'apparence. Par défaut, celle qui est affichée.	View whose look it takes. By default, the one on display.
+`Week`, `Day` ou `Days`. Les jours eux-mêmes suivent la vue du calendrier.	`Week`, `Day` or `Days`. The days themselves follow the calendar's view.
+Première heure affichée. Par défaut, celle du calendrier.	First hour shown. By default, the calendar's.
+Dernière heure affichée. Par défaut, celle du calendrier.	Last hour shown. By default, the calendar's.
+Affiche la ligne des journées entières.	Shows the all-day row.
+Pas de la marge et des lignes, en minutes. Par défaut, celui du calendrier.	Step of the gutter and lines, in minutes. By default, the calendar's.
+Nombre maximal d'évènements par case. Par défaut, la prop `max_events_per_cell` du calendrier.	Maximum number of events per cell. By default, the calendar's `max_events_per_cell` prop.
+Montre toujours la période affichée, ou toujours un seul jour. Par défaut, selon la vue.	Always shows the period on display, or always a single day. By default, depends on the view.
+Texte de l'infobulle. Sans lui, il n'y en a pas.	Text of the tooltip. Without it, there is none.
+À couper quand le calendrier n'a qu'une vue.	Turn off when the calendar has only one view.

@@ -1,0 +1,159 @@
+/* Habillage du site. Les composants gardent leur propre style. */
+@source "../src";
+@source "../../rustui-examples/src";
+@source "../../rustui-dashboards/src";
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --font-inter: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  /* Pigments de fer : bleu de Prusse, ocre jaune. L'encre est le bleu poussé presque au noir. */
+  --champ: oklch(0.295 0.064 245);
+  --ocre: oklch(0.775 0.137 78);
+  --ocre-vif: oklch(0.83 0.137 82);
+  --encre: oklch(0.2 0.04 248);
+  --bleu: oklch(0.42 0.095 247);
+  --jeton-commentaire: oklch(0.5 0.01 180);
+  --jeton-chaine: oklch(0.45 0.09 150);
+  --jeton-mot: oklch(0.45 0.15 10);
+  --jeton-balise: oklch(0.42 0.09 245);
+  --jeton-attribut: oklch(0.46 0.09 65);
+}
+
+.dark {
+  color-scheme: dark;
+  --champ: oklch(0.27 0.058 245);
+  --bleu: oklch(0.83 0.075 240);
+  --jeton-commentaire: oklch(0.68 0.01 180);
+  --jeton-chaine: oklch(0.82 0.1 150);
+  --jeton-mot: oklch(0.8 0.1 10);
+  --jeton-balise: oklch(0.82 0.08 240);
+  --jeton-attribut: oklch(0.84 0.09 80);
+}
+
+@theme inline {
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --color-bleu: var(--bleu);
+  --color-champ: var(--champ);
+  --color-ocre: var(--ocre);
+  --color-ocre-vif: var(--ocre-vif);
+  --color-encre: var(--encre);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    scrollbar-color: var(--input) transparent;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  ::selection {
+    background: var(--ocre);
+    color: var(--encre);
+  }
+  :focus-visible {
+    outline-color: var(--bleu);
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Marges latérales communes aux pages sans liste de composants. */
+@utility cadre {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-inline: --spacing(4);
+  @variant sm {
+    padding-inline: --spacing(6);
+  }
+  @variant lg {
+    padding-inline: --spacing(8);
+  }
+}
+
+@utility titre-affiche {
+  font-size: clamp(2.5rem, 1.3rem + 4.4vw, 5rem);
+  font-stretch: 86%;
+  font-weight: 720;
+  letter-spacing: -0.022em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+@utility titre {
+  font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);
+  font-stretch: 90%;
+  font-weight: 680;
+  letter-spacing: -0.016em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+@utility lien {
+  color: var(--bleu);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Ces exemples occupent toute la fenetre d'une application : ici, la hauteur d'un cadre. */
+[data-slot="sidebar-wrapper"].h-dvh {
+  height: 35rem;
+}
+
+/* Texte suivi des pages de documentation. */
+@utility prose {
+  max-width: 68ch;
+  line-height: 1.65;
+  & code:not(pre code) {
+    @apply bg-muted text-foreground rounded px-1 py-0.5 font-mono text-[0.875em];
+  }
+}
+
+@utility code {
+  @apply bg-muted/60 rounded-lg p-4 font-mono text-[0.8125rem] leading-relaxed;
+  tab-size: 4;
+  font-variant-ligatures: none;
+  & .c {
+    color: var(--jeton-commentaire);
+  }
+  & .s {
+    color: var(--jeton-chaine);
+  }
+  & .k {
+    color: var(--jeton-mot);
+  }
+  & .t,
+  & .n {
+    color: var(--jeton-balise);
+  }
+  & .a {
+    color: var(--jeton-attribut);
+  }
+}

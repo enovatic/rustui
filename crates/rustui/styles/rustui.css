@@ -1,0 +1,10 @@
+/* Assemble par tools/codegen/styles.mjs depuis ReUI et shadcn/ui (MIT). Ne pas modifier. */
+@import "./style-luma.css" layer(base);
+@import "./style-lyra.css" layer(base);
+@import "./style-maia.css" layer(base);
+@import "./style-mira.css" layer(base);
+@import "./style-nova.css" layer(base);
+@import "./style-rhea.css" layer(base);
+@import "./style-sera.css" layer(base);
+@import "./style-vega.css" layer(base);
+@import "./base.css";
