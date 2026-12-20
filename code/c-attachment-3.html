@@ -1,0 +1,93 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">struct</span> <span class="t">Shot</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    dimensions: &amp;'<span class="k">static</span> str,
+    src: &amp;'<span class="k">static</span> str,
+    alt: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">static</span> <span class="t">SHOTS</span>: [<span class="t">Shot</span>; <span class="n">5</span>] = [
+    <span class="t">Shot</span> {
+        id: <span class="s">"gradient"</span>,
+        name: <span class="s">"brand-gradient.png"</span>,
+        dimensions: <span class="s">"2400 x 1600"</span>,
+        src: <span class="s">"https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=120&amp;h=120&amp;dpr=2&amp;q=80"</span>,
+        alt: <span class="s">"Purple and orange gradient artwork"</span>,
+    },
+    <span class="t">Shot</span> {
+        id: <span class="s">"mesh"</span>,
+        name: <span class="s">"mesh-backdrop.png"</span>,
+        dimensions: <span class="s">"1800 x 1200"</span>,
+        src: <span class="s">"https://images.unsplash.com/photo-1620121692029-d088224ddc74?w=120&amp;h=120&amp;dpr=2&amp;q=80"</span>,
+        alt: <span class="s">"Blue and violet mesh render"</span>,
+    },
+    <span class="t">Shot</span> {
+        id: <span class="s">"spectrum"</span>,
+        name: <span class="s">"spectrum-wash.jpg"</span>,
+        dimensions: <span class="s">"3000 x 2000"</span>,
+        src: <span class="s">"https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=120&amp;h=120&amp;dpr=2&amp;q=80"</span>,
+        alt: <span class="s">"Soft rainbow spectrum wash"</span>,
+    },
+    <span class="t">Shot</span> {
+        id: <span class="s">"waves"</span>,
+        name: <span class="s">"wave-pattern.png"</span>,
+        dimensions: <span class="s">"1200 x 1200"</span>,
+        src: <span class="s">"https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=120&amp;h=120&amp;dpr=2&amp;q=80"</span>,
+        alt: <span class="s">"Magenta and violet wave pattern"</span>,
+    },
+    <span class="t">Shot</span> {
+        id: <span class="s">"ink"</span>,
+        name: <span class="s">"ink-render.png"</span>,
+        dimensions: <span class="s">"2000 x 1400"</span>,
+        src: <span class="s">"https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=120&amp;h=120&amp;dpr=2&amp;q=80"</span>,
+        alt: <span class="s">"Colourful ink dispersing in water"</span>,
+    },
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAttachment3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selected = <span class="t">RwSignal</span>::new(<span class="t">None</span>::&lt;&amp;'<span class="k">static</span> <span class="t">Shot</span>&gt;);
+    <span class="k">let</span> is_selected = <span class="k">move</span> |shot: &amp;<span class="t">Shot</span>| selected.get().is_some_and(|selected| selected.id == shot.id);
+    <span class="k">let</span> card = <span class="k">move</span> |shot: &amp;'<span class="k">static</span> <span class="t">Shot</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Attachment</span> <span class="a">orientation</span>=<span class="t">AttachmentOrientation</span>::<span class="t">Vertical</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentMedia</span> <span class="a">variant</span>=<span class="t">AttachmentMediaVariant</span>::<span class="t">Image</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=shot.src <span class="a">alt</span>=shot.alt <span class="a">width</span>=<span class="s">"120"</span> <span class="a">height</span>=<span class="s">"120"</span> <span class="a">loading</span>=<span class="s">"lazy"</span> <span class="a">decoding</span>=<span class="s">"async"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/AttachmentMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentTitle</span><span class="t">&gt;</span>{shot.name}<span class="t">&lt;/AttachmentTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AttachmentContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentTrigger</span>
+                    <span class="a">attr:r#type</span>=<span class="s">"button"</span>
+                    <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"Preview {}"</span>, shot.name)
+                    <span class="a">attr:aria-pressed</span>=<span class="k">move</span> || is_selected(shot).to_string()
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| selected.set(<span class="t">Some</span>(shot))
+                <span class="t">/&gt;</span>
+            <span class="t">&lt;/Attachment</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> details = <span class="k">move</span> || {
+        <span class="k">match</span> selected.get() {
+        <span class="t">Some</span>(shot) =&gt; <span class="k">view!</span> {
+            {shot.name}
+            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+            {shot.dimensions}
+        }
+        .into_any(),
+        <span class="t">None</span> =&gt; <span class="s">"Select a shot to see its details."</span>.into_any(),
+    }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-sm flex-col gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AttachmentGroup</span> <span class="a">attr:role</span>=<span class="s">"group"</span> <span class="a">attr:aria-label</span>=<span class="s">"Screenshots in this thread"</span><span class="t">&gt;</span>
+                {<span class="t">SHOTS</span>.iter().map(card).collect_view()}
+            <span class="t">&lt;/AttachmentGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span> <span class="a">aria-live</span>=<span class="s">"polite"</span><span class="t">&gt;</span>
+                {details}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

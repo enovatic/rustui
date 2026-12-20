@@ -1,0 +1,63 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">SOURCE</span>: &amp;str = <span class="s">"def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a"</span>;
+
+<span class="k">const</span> <span class="t">KEYWORDS</span>: [&amp;str; <span class="n">4</span>] = [<span class="s">"def"</span>, <span class="s">"for"</span>, <span class="s">"in"</span>, <span class="s">"return"</span>];
+
+<span class="c">/// N'importe quel outil peut produire ces lignes ; ici, seuls les mots-clés ont une couleur.</span>
+<span class="k">fn</span> lines() -&gt; <span class="t">Vec</span><span class="t">&lt;CodeBlockLine</span><span class="t">&gt;</span> {
+    <span class="k">let</span> <span class="k">mut</span> lines = to_plain_lines(<span class="t">SOURCE</span>, <span class="n">1</span>);
+    <span class="k">for</span> line <span class="k">in</span> &amp;<span class="k">mut</span> lines {
+        line.tokens = tokens(&amp;line.text);
+    }
+    lines
+}
+
+<span class="k">fn</span> tokens(text: &amp;str) -&gt; <span class="t">Vec</span><span class="t">&lt;CodeBlockToken</span><span class="t">&gt;</span> {
+    <span class="k">let</span> <span class="k">mut</span> tokens = <span class="t">Vec</span>::new();
+    <span class="k">let</span> <span class="k">mut</span> plain = <span class="t">String</span>::new();
+    <span class="k">for</span> piece <span class="k">in</span> text.split_inclusive(|c: char| !c.is_alphanumeric()) {
+        <span class="k">let</span> word = piece.trim_end_matches(|c: char| !c.is_alphanumeric());
+        <span class="k">if</span> <span class="t">KEYWORDS</span>.contains(&amp;word) {
+            <span class="k">if</span> !plain.is_empty() {
+                tokens.push(plain.as_str().into());
+                plain.clear();
+            }
+            tokens.push(<span class="t">CodeBlockToken</span> {
+                content: word.into(),
+                color: <span class="t">Some</span>(<span class="s">"#cf222e"</span>.into()),
+                color_dark: <span class="t">Some</span>(<span class="s">"#ff7b72"</span>.into()),
+                ..<span class="t">Default</span>::default()
+            });
+            plain.push_str(&amp;piece[word.len()..]);
+        } <span class="k">else</span> {
+            plain.push_str(piece);
+        }
+    }
+    <span class="k">if</span> !plain.is_empty() {
+        tokens.push(plain.as_str().into());
+    }
+    tokens
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span> <span class="a">lines</span>=lines() <span class="a">show_line_numbers</span>=<span class="k">true</span> <span class="a">label</span>=<span class="s">"Python code"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"fib.py"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"No shiki on the client"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CodeBlockCopyButton</span> <span class="a">value</span>=<span class="t">SOURCE</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

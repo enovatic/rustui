@@ -1,0 +1,112 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Task</span> {
+    id: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    color: <span class="t">BadgeVariant</span>,
+}
+
+<span class="k">fn</span> board() -&gt; <span class="t">KanbanColumns</span><span class="t">&lt;Task</span><span class="t">&gt;</span> {
+    <span class="k">let</span> task = |id, title, label, color| <span class="t">Task</span> { id, title, label, color };
+    <span class="k">vec!</span>[
+        (
+            <span class="s">"todo"</span>.to_string(),
+            <span class="k">vec!</span>[
+                task(<span class="s">"1"</span>, <span class="s">"Design landing page"</span>, <span class="s">"Design"</span>, <span class="t">BadgeVariant</span>::<span class="t">InfoLight</span>),
+                task(<span class="s">"2"</span>, <span class="s">"Set up CI/CD pipeline"</span>, <span class="s">"DevOps"</span>, <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>),
+                task(<span class="s">"3"</span>, <span class="s">"Write unit tests"</span>, <span class="s">"Testing"</span>, <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>),
+            ],
+        ),
+        (
+            <span class="s">"doing"</span>.to_string(),
+            <span class="k">vec!</span>[
+                task(<span class="s">"4"</span>, <span class="s">"Implement auth flow"</span>, <span class="s">"Backend"</span>, <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span>),
+                task(<span class="s">"5"</span>, <span class="s">"Create component library"</span>, <span class="s">"Frontend"</span>, <span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span>),
+            ],
+        ),
+        (<span class="s">"done"</span>.to_string(), <span class="k">vec!</span>[task(<span class="s">"6"</span>, <span class="s">"Project kickoff"</span>, <span class="s">"Planning"</span>, <span class="t">BadgeVariant</span>::<span class="t">InfoLight</span>)]),
+    ]
+}
+
+<span class="c">/// Title, icon and icon classes of a column.</span>
+<span class="k">fn</span> heading(id: &amp;str) -&gt; (&amp;'<span class="k">static</span> str, <span class="t">IconData</span>, &amp;'<span class="k">static</span> str) {
+    <span class="k">match</span> id {
+        <span class="s">"todo"</span> =&gt; (<span class="s">"To Do"</span>, lucide::<span class="t">CIRCLE_ICON</span>, <span class="s">"size-4"</span>),
+        <span class="s">"doing"</span> =&gt; (<span class="s">"In Progress"</span>, lucide::<span class="t">CIRCLE_DOT_ICON</span>, <span class="s">"text-muted-foreground size-4"</span>),
+        _ =&gt; (<span class="s">"Done"</span>, lucide::<span class="t">CIRCLE_CHECK_ICON</span>, <span class="s">"size-4"</span>),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">TaskCard</span>(task: <span class="t">Task</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;KanbanItem</span> <span class="a">value</span>=task.id<span class="t">&gt;</span>
+            <span class="t">&lt;KanbanItemHandle</span><span class="t">&gt;</span>
+                <span class="t">&lt;Frame</span> <span class="a">variant</span>=<span class="t">FrameVariant</span>::<span class="t">Ghost</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{task.title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=task.color <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-fit"</span><span class="t">&gt;</span>
+                                {task.label}
+                            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+            <span class="t">&lt;/KanbanItemHandle</span><span class="t">&gt;</span>
+        <span class="t">&lt;/KanbanItem</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">TaskColumn</span>(id: <span class="t">String</span>, <span class="a">#[prop(into)] tasks: Signal&lt;Vec&lt;Task&gt;&gt;) -&gt; impl IntoView {
+    let (title, icon, icon_class) = heading(&amp;id);
+    view! {
+        &lt;KanbanColumn value=id.clone()&gt;
+            &lt;Frame spacing=FrameSpacing::Sm class="h-full"&gt;
+                &lt;FrameHeader class="flex flex-row items-center gap-2"&gt;
+                    &lt;Icon icon class=icon_class /&gt;
+                    &lt;FrameTitle&gt;{title}&lt;/FrameTitle&gt;
+                    &lt;Badge variant=BadgeVariant::Outline size=BadgeSize::Sm class="ml-auto"&gt;
+                        {move || tasks.read().len()}
+                    &lt;/Badge&gt;
+                &lt;/FrameHeader&gt;
+                &lt;KanbanColumnContent value=id class="flex flex-col gap-2 p-0.5"&gt;
+                    &lt;For each=move || tasks.get() key=|task| task.id let:task&gt;
+                        &lt;TaskCard task /&gt;
+                    &lt;/For&gt;
+                &lt;/KanbanColumnContent&gt;
+            &lt;/Frame&gt;
+        &lt;/KanbanColumn&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CKanban3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="t">RwSignal</span>::new(board());
+    <span class="k">let</span> tasks_of = <span class="k">move</span> |id: <span class="t">String</span>| {
+        <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+            columns.with(|columns| {
+                <span class="k">let</span> column = columns.iter().find(|(column, _)| *column == id);
+                column.map(|(_, tasks)| tasks.clone()).unwrap_or_default()
+            })
+        })
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Kanban</span>
+            <span class="a">value</span>=columns
+            <span class="a">on_value_change</span>=<span class="k">move</span> |next| columns.set(next)
+            <span class="a">get_item_value</span>=|task: &amp;<span class="t">Task</span>| task.id.to_string()
+        <span class="t">&gt;</span>
+            <span class="t">&lt;KanbanBoard</span> <span class="a">class</span>=<span class="s">"grid auto-rows-fr grid-cols-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || columns.get() <span class="a">key</span>=|(id, _)| id.clone() <span class="k">let</span>((id, _))<span class="t">&gt;</span>
+                    <span class="t">&lt;TaskColumn</span> <span class="a">id</span>=id.clone() <span class="a">tasks</span>=tasks_of(id) <span class="t">/&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/KanbanBoard</span><span class="t">&gt;</span>
+            <span class="t">&lt;KanbanOverlay</span> <span class="a">class</span>=<span class="s">"bg-muted/10 rounded-md border-2 border-dashed"</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/Kanban</span><span class="t">&gt;</span>
+    }
+}

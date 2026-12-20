@@ -1,0 +1,36 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDropdownMenu6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> show_status_bar = <span class="t">RwSignal</span>::new(<span class="k">true</span>);
+    <span class="k">let</span> show_activity_bar = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> show_panel = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-fit"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Checkboxes"</span>
+                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuContent</span> <span class="a">class</span>=<span class="s">"min-w-40"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Appearance"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuCheckboxItem</span> <span class="a">checked</span>=show_status_bar <span class="a">on_checked_change</span>=<span class="k">move</span> |next| show_status_bar.set(next)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LAYOUT_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"Status Bar"</span>
+                        <span class="t">&lt;/DropdownMenuCheckboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuCheckboxItem</span> <span class="a">checked</span>=show_activity_bar <span class="a">on_checked_change</span>=<span class="k">move</span> |next| show_activity_bar.set(next) <span class="a">disabled</span>=<span class="k">true</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ACTIVITY_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"Activity Bar"</span>
+                        <span class="t">&lt;/DropdownMenuCheckboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuCheckboxItem</span> <span class="a">checked</span>=show_panel <span class="a">on_checked_change</span>=<span class="k">move</span> |next| show_panel.set(next)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PANEL_LEFT_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"Panel"</span>
+                        <span class="t">&lt;/DropdownMenuCheckboxItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

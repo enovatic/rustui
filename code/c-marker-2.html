@@ -1,0 +1,47 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMarker2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-sm flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GIT_BRANCH_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/MarkerIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Checked out fix/rate-limit-window"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEARCH_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/MarkerIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Searched 214 files for rateLimit("</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/MarkerIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Read src/lib/rate-limit.ts"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PENCIL_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/MarkerIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Edited src/lib/rate-limit.ts, 2 hunks"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TERMINAL_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/MarkerIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Ran pnpm test rate-limit"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOOK_OPEN_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/MarkerIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Read the Upstash quota docs"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

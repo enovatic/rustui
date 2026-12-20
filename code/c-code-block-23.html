@@ -1,0 +1,70 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">r#"export async function syncWorkspace(workspaceId: string) {
+  const workspace = await db.workspace.findUnique({ where: { id: workspaceId } })
+
+  if (!workspace) {
+    throw new WorkspaceNotFoundError(workspaceId)
+  }
+
+  const members = await db.member.findMany({ where: { workspaceId } })
+
+  for (const member of members) {
+    if (member.status === "invited") {
+      await mail.send({
+        to: member.email,
+        template: "workspace-reminder",
+      })
+    }
+  }
+
+  return { synced: members.length }
+}"#</span>;
+
+<span class="c">/// Première ligne de chaque partie repliable.</span>
+<span class="k">const</span> <span class="t">REGION_STARTS</span>: [usize; <span class="n">5</span>] = [<span class="n">1</span>, <span class="n">4</span>, <span class="n">10</span>, <span class="n">11</span>, <span class="n">12</span>];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock23</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// La branche intérieure est repliée au départ : replier la ligne 10 puis la rouvrir la retrouve repliée.</span>
+    <span class="k">let</span> folded = <span class="t">RwSignal</span>::new(<span class="k">vec!</span>[<span class="n">11</span>]);
+    <span class="k">view!</span> {
+        <span class="t">&lt;CodeBlock</span>
+            <span class="a">code</span>=<span class="t">CODE</span>
+            <span class="a">language</span>=<span class="s">"typescript"</span>
+            <span class="a">show_line_numbers</span>=<span class="k">true</span>
+            <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span>
+            <span class="a">foldable</span>=<span class="k">true</span>
+            <span class="a">folded</span>=folded
+            <span class="a">on_folded_change</span>=<span class="k">move</span> |next| folded.set(next)
+        <span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlockHeader</span> <span class="a">class</span>=<span class="s">"gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"sync-workspace.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto flex items-center gap-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| folded.set(<span class="t">REGION_STARTS</span>.to_vec())
+                    <span class="t">&gt;</span>
+                        <span class="s">"Fold all"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                        <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || folded.read().is_empty())
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| folded.set(<span class="t">Vec</span>::new())
+                    <span class="t">&gt;</span>
+                        <span class="s">"Unfold all"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Separator</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span> <span class="a">class</span>=<span class="s">"h-4"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;CodeBlockCopyButton</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="s">"rounded-[inherit] **:data-[slot=scroll-area-viewport]:max-h-72"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockContent</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;ScrollBar</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+        <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+    }
+}

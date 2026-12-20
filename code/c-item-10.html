@@ -1,0 +1,49 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CItem10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-xs flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FOLDER_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-3.5"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Project"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">InfoLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span><span class="t">&gt;</span><span class="s">"In Progress"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Website Redesign"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                        <span class="s">"Complete overhaul of the marketing site with a focus on conversion optimization and modern design patterns."</span>
+                    <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Open"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"SC"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"SC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"AJ"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"AJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"EP"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"EP"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AvatarGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Progress</span> <span class="a">value</span>=<span class="n">65.0</span> <span class="a">class</span>=<span class="s">"w-20"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"65%"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

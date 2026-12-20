@@ -1,0 +1,97 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Tone</span> {
+    <span class="t">None</span>,
+    <span class="t">Low</span>,
+    <span class="t">Medium</span>,
+    <span class="t">High</span>,
+    <span class="t">Urgent</span>,
+}
+
+<span class="k">const</span> <span class="t">PRIORITIES</span>: [(&amp;str, &amp;str, <span class="t">Tone</span>); <span class="n">5</span>] = [
+    (<span class="s">"none"</span>, <span class="s">"No Priority"</span>, <span class="t">Tone</span>::<span class="t">None</span>),
+    (<span class="s">"low"</span>, <span class="s">"Low"</span>, <span class="t">Tone</span>::<span class="t">Low</span>),
+    (<span class="s">"medium"</span>, <span class="s">"Medium"</span>, <span class="t">Tone</span>::<span class="t">Medium</span>),
+    (<span class="s">"high"</span>, <span class="s">"High"</span>, <span class="t">Tone</span>::<span class="t">High</span>),
+    (<span class="s">"urgent"</span>, <span class="s">"Urgent"</span>, <span class="t">Tone</span>::<span class="t">Urgent</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCombobox22</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> priority = <span class="t">RwSignal</span>::new(<span class="t">PRIORITIES</span>[<span class="n">0</span>].<span class="n">0.to_string</span>());
+    <span class="k">let</span> chosen = |value: <span class="t">Values</span>| <span class="k">match</span> <span class="t">PRIORITIES</span>.iter().find(|(id, ..)| *id == value.first()) {
+        <span class="t">Some</span>((_, label, tone)) =&gt; priority_label(label, *tone).into_any(),
+        <span class="t">None</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Set priority"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+    };
+    <span class="k">let</span> option = |(value, label, tone): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, <span class="t">Tone</span>)| {
+        <span class="k">view!</span> { <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=value<span class="t">&gt;</span>{priority_label(label, tone)}<span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span> }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Combobox</span>
+                <span class="a">items</span>=<span class="t">PRIORITIES</span>.map(|(value, label, _)| (value, label))
+                <span class="a">value</span>=priority
+                <span class="a">on_value_change</span>=<span class="k">move</span> |next| priority.set(next)
+                <span class="a">auto_highlight</span>=<span class="k">true</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full justify-between font-normal"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxValue</span> <span class="a">view</span>=chosen <span class="t">/&gt;</span>
+                <span class="t">&lt;/ComboboxTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxContent</span> <span class="a">class</span>=<span class="s">"max-w-(--anchor-width) min-w-(--anchor-width)"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxInput</span> <span class="a">show_trigger</span>=<span class="k">false</span> <span class="a">attr:placeholder</span>=<span class="s">"Change priority"</span> <span class="a">class</span>=<span class="s">"mb-1"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ComboboxEmpty</span><span class="t">&gt;</span><span class="s">"No priorities found."</span><span class="t">&lt;/ComboboxEmpty</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxList</span><span class="t">&gt;</span>
+                        {<span class="t">PRIORITIES</span>.map(option).collect_view()}
+                    <span class="t">&lt;/ComboboxList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ComboboxContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Combobox</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> priority_label(label: &amp;'<span class="k">static</span> str, tone: <span class="t">Tone</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> urgent = tone == <span class="t">Tone</span>::<span class="t">Urgent</span>;
+    <span class="k">let</span> color = <span class="k">if</span> urgent { <span class="s">"text-yellow-500!"</span> } <span class="k">else</span> { <span class="s">"text-foreground!"</span> };
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"text-foreground! flex min-w-0 items-center gap-2"</span>, <span class="k">if</span> urgent { <span class="s">"text-yellow-500!"</span> } <span class="k">else</span> { <span class="s">""</span> })<span class="t">&gt;</span>
+            {priority_glyph(tone)}
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate"</span>, color)<span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> priority_glyph(tone: <span class="t">Tone</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> bars = <span class="k">match</span> tone {
+        <span class="t">Tone</span>::<span class="t">None</span> =&gt; {
+            <span class="k">let</span> class = <span class="s">"text-muted-foreground! [&amp;_*]:text-muted-foreground! size-4 shrink-0"</span>;
+            <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="a">class</span>=class <span class="t">/&gt;</span> }.into_any();
+        }
+        <span class="t">Tone</span>::<span class="t">Urgent</span> =&gt; {
+            <span class="k">let</span> class = <span class="s">"size-4 shrink-0 text-yellow-500! [&amp;_*]:text-yellow-500!"</span>;
+            <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRIANGLE_ALERT_ICON</span> <span class="a">class</span>=class <span class="t">/&gt;</span> }.into_any();
+        }
+        <span class="t">Tone</span>::<span class="t">Low</span> =&gt; <span class="n">1</span>,
+        <span class="t">Tone</span>::<span class="t">Medium</span> =&gt; <span class="n">2</span>,
+        <span class="t">Tone</span>::<span class="t">High</span> =&gt; <span class="n">3</span>,
+    };
+    <span class="c">// Bars above the level stay visible, but faded.</span>
+    <span class="k">let</span> bar = |(index, (x, y, height))| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;rect</span> <span class="a">x</span>=x <span class="a">y</span>=y <span class="a">width</span>=<span class="s">"2.5"</span> <span class="a">height</span>=height <span class="a">rx</span>=<span class="s">"1"</span> <span class="a">fill</span>=<span class="s">"currentColor"</span> <span class="a">opacity</span>=(index <span class="t">&gt;</span>= bars).then_some(<span class="s">"0.28"</span>) <span class="t">/&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;svg</span>
+            <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+            <span class="a">viewBox</span>=<span class="s">"0 0 16 16"</span>
+            <span class="a">fill</span>=<span class="s">"none"</span>
+            <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-4 shrink-0"</span>, <span class="s">"text-foreground! [&amp;_*]:text-foreground!"</span>)
+        <span class="t">&gt;</span>
+            {[(<span class="s">"3"</span>, <span class="s">"9"</span>, <span class="s">"4"</span>), (<span class="s">"7"</span>, <span class="s">"6"</span>, <span class="s">"7"</span>), (<span class="s">"11"</span>, <span class="s">"3"</span>, <span class="s">"10"</span>)].into_iter().enumerate().map(bar).collect_view()}
+        <span class="t">&lt;/svg</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}

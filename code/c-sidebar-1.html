@@ -1,0 +1,361 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Workspace</span> {
+    name: &amp;'<span class="k">static</span> str,
+    plan: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">WORKSPACES</span>: [<span class="t">Workspace</span>; <span class="n">3</span>] = [
+    <span class="t">Workspace</span> {
+        name: <span class="s">"ReUI Labs"</span>,
+        plan: <span class="s">"Pro"</span>,
+        initials: <span class="s">"RL"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    },
+    <span class="t">Workspace</span> {
+        name: <span class="s">"Acme Robotics"</span>,
+        plan: <span class="s">"Team"</span>,
+        initials: <span class="s">"AR"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    },
+    <span class="t">Workspace</span> {
+        name: <span class="s">"Personal"</span>,
+        plan: <span class="s">"Free"</span>,
+        initials: <span class="s">"PS"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    },
+];
+
+<span class="c">/// Label, icon, badge and whether this is the current page.</span>
+<span class="k">const</span> <span class="t">NAV</span>: [(&amp;str, <span class="t">IconData</span>, <span class="t">Option</span><span class="t">&lt;u32</span><span class="t">&gt;</span>, bool); <span class="n">6</span>] = [
+    (<span class="s">"Overview"</span>, lucide::<span class="t">LAYOUT_DASHBOARD_ICON</span>, <span class="t">None</span>, <span class="k">false</span>),
+    (<span class="s">"Inbox"</span>, lucide::<span class="t">INBOX_ICON</span>, <span class="t">Some</span>(<span class="n">12</span>), <span class="k">false</span>),
+    (<span class="s">"Deployments"</span>, lucide::<span class="t">ROCKET_ICON</span>, <span class="t">None</span>, <span class="k">true</span>),
+    (<span class="s">"Analytics"</span>, lucide::<span class="t">BAR_CHART3_ICON</span>, <span class="t">None</span>, <span class="k">false</span>),
+    (<span class="s">"Logs"</span>, lucide::<span class="t">FILE_TEXT_ICON</span>, <span class="t">Some</span>(<span class="n">3</span>), <span class="k">false</span>),
+    (<span class="s">"Storage"</span>, lucide::<span class="t">LAYERS_ICON</span>, <span class="t">None</span>, <span class="k">false</span>),
+];
+
+<span class="k">const</span> <span class="t">PROJECTS</span>: [&amp;str; <span class="n">4</span>] = [<span class="s">"Checkout API"</span>, <span class="s">"Design system"</span>, <span class="s">"Marketing site"</span>, <span class="s">"Edge cache"</span>];
+
+<span class="c">/// Title, branch, time and whether it failed.</span>
+<span class="k">const</span> <span class="t">DEPLOYMENTS</span>: [(&amp;str, &amp;str, &amp;str, bool); <span class="n">4</span>] = [
+    (<span class="s">"Tighten the webhook retry window"</span>, <span class="s">"main"</span>, <span class="s">"12m ago"</span>, <span class="k">false</span>),
+    (<span class="s">"Split the pricing bundle"</span>, <span class="s">"release/2.8"</span>, <span class="s">"1h ago"</span>, <span class="k">false</span>),
+    (<span class="s">"Move invoices to the edge cache"</span>, <span class="s">"feat/edge"</span>, <span class="s">"3h ago"</span>, <span class="k">true</span>),
+    (<span class="s">"Add locale fallbacks to search"</span>, <span class="s">"main"</span>, <span class="s">"Yesterday"</span>, <span class="k">false</span>),
+];
+
+<span class="k">const</span> <span class="t">STATS</span>: [(&amp;str, &amp;str); <span class="n">3</span>] = [(<span class="s">"Build time"</span>, <span class="s">"42s"</span>), (<span class="s">"Success rate"</span>, <span class="s">"99.2%"</span>), (<span class="s">"Open PRs"</span>, <span class="s">"7"</span>)];
+
+<span class="c">/// Highlights the row while its menu is open.</span>
+<span class="k">const</span> <span class="t">OPEN_ROW</span>: &amp;str = <span class="s">"aria-expanded:bg-sidebar-accent aria-expanded:text-sidebar-accent-foreground"</span>;
+
+<span class="k">const</span> <span class="t">MARK</span>: &amp;str = <span class="s">r#"&lt;circle cx="70.634" cy="29.8334" r="4.69799" fill="currentColor"&gt;&lt;/circle&gt;&lt;path fill-rule="evenodd" clip-rule="evenodd" d="M25.668 57.0144V29.8332C25.668 27.2386 27.7713 25.1352 30.366 25.1352C32.9606 25.1352 35.0639 27.2386 35.0639 29.8332V57.0144C35.0639 61.833 38.9702 65.7392 43.7888 65.7392H57.2116C62.0302 65.7392 65.9364 61.833 65.9364 57.0144V43.7258C65.9364 41.1312 68.0398 39.0278 70.6344 39.0278C73.229 39.0278 75.3324 41.1312 75.3324 43.7258V57.0144C75.3324 67.0222 67.2194 75.1352 57.2116 75.1352H43.7888C33.7809 75.1352 25.668 67.0222 25.668 57.0144Z" fill="currentColor"&gt;&lt;/path&gt;"#</span>;
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">BrandMark</span>(<span class="a">#[prop(optional)] class: &amp;'static str) -&gt; impl IntoView {
+    let tile = "bg-sidebar-primary text-sidebar-primary-foreground flex size-6 shrink-0 items-center justify-center rounded-md";
+    view! {
+        &lt;span aria-hidden="true" class=cn!(tile, class).to_string()&gt;
+            &lt;svg
+                viewBox="25.5002 25.1352 50 50"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                class="size-3"
+                inner_html=MARK
+            &gt;&lt;/svg&gt;
+        &lt;/span&gt;
+    }
+}
+
+/// No `aria-label` on the trigger: it would replace the workspace name a screen reader gets from the text.
+#[component]</span>
+<span class="k">fn</span> <span class="t">WorkspaceSwitcher</span>(workspace: <span class="t">RwSignal</span><span class="t">&lt;Workspace</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> trigger = sidebar_menu_button_as(<span class="t">SidebarMenuButtonVariant</span>::<span class="t">Default</span>, <span class="t">SidebarMenuButtonSize</span>::<span class="t">Lg</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=trigger <span class="a">class</span>=<span class="t">OPEN_ROW</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BrandMark</span> <span class="a">class</span>=<span class="s">"size-8 rounded-lg [&amp;&gt;svg]:size-4"</span> <span class="t">/&gt;</span>
+                        <span class="c">// Without `min-w-0`, a long name would push the chevron out of the column.</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"grid min-w-0 flex-1 text-left leading-tight"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span>{<span class="k">move</span> || workspace.get().name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sidebar-foreground/70 truncate text-xs"</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || workspace.get().plan}<span class="s">" plan"</span>
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRONS_UP_DOWN_ICON</span> <span class="a">class</span>=<span class="s">"ml-auto opacity-60"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Bottom</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Workspaces"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                            {<span class="t">WORKSPACES</span>
+                                .map(|item| {
+                                    <span class="k">view!</span> {
+                                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| workspace.set(item)<span class="t">&gt;</span>
+                                            <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=item.avatar <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                                                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{item.initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{item.name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                            {<span class="k">move</span> || {
+                                                (workspace.get() == item)
+                                                    .then(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"ml-auto size-3.5"</span> <span class="t">/&gt;</span> })
+                                            }}
+                                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    }
+                                })
+                                .collect_view()}
+                        <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"New workspace"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">WorkspaceNav</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroupLabel</span><span class="t">&gt;</span><span class="s">"Workspace"</span><span class="t">&lt;/SidebarGroupLabel</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroupContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+                    {<span class="t">NAV</span>
+                        .map(|(label, icon, badge, current)| {
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SidebarMenuButton</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">is_active</span>=current<span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+                                    <span class="c">// Beside the button, so that the link keeps its own name.</span>
+                                    {badge.map(|count| <span class="k">view!</span> { <span class="t">&lt;SidebarMenuBadge</span><span class="t">&gt;</span>{count}<span class="t">&lt;/SidebarMenuBadge</span><span class="t">&gt;</span> })}
+                                <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+                            }
+                        })
+                        .collect_view()}
+                <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarGroupContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarGroup</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ProjectNav</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroupLabel</span><span class="t">&gt;</span><span class="s">"Projects"</span><span class="t">&lt;/SidebarGroupLabel</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroupAction</span> <span class="a">attr:r#type</span>=<span class="s">"button"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"New project"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarGroupAction</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroupContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+                    {<span class="t">PROJECTS</span>
+                        .map(|name| {
+                            <span class="c">// Hidden until hover from 768px up; a touch screen always shows it.</span>
+                            <span class="k">let</span> actions = sidebar_menu_action_as(<span class="k">true</span>).attr(<span class="s">"aria-label"</span>, <span class="k">format!</span>(<span class="s">"Actions for {name}"</span>));
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SidebarMenuButton</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FOLDER_ICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=actions<span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;DropdownMenuContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Right</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Rename"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">COPY_ICON</span> <span class="t">/&gt;</span>
+                                                    <span class="s">"Duplicate"</span>
+                                                <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARCHIVE_ICON</span> <span class="t">/&gt;</span>
+                                                    <span class="s">"Archive"</span>
+                                                <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+                            }
+                        })
+                        .collect_view()}
+                <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarGroupContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarGroup</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">AccountMenu</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> trigger = sidebar_menu_button_as(<span class="t">SidebarMenuButtonVariant</span>::<span class="t">Default</span>, <span class="t">SidebarMenuButtonSize</span>::<span class="t">Lg</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=trigger <span class="a">class</span>=<span class="t">OPEN_ROW</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/shadcn.png"</span> <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"NR"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"grid min-w-0 flex-1 text-left leading-tight"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Nadia Rahman"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sidebar-foreground/70 truncate text-xs"</span><span class="t">&gt;</span><span class="s">"nadia@reui.io"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="a">class</span>=<span class="s">"ml-auto opacity-60"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Right</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Nadia Rahman"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Profile"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CREDIT_CARD_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Billing"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BELL_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Notifications"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOG_OUT_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Sign out"</span>
+                                <span class="t">&lt;DropdownMenuShortcut</span><span class="t">&gt;</span><span class="s">"⇧⌘Q"</span><span class="t">&lt;/DropdownMenuShortcut</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">DeploymentRow</span>(title: &amp;'<span class="k">static</span> str, branch: &amp;'<span class="k">static</span> str, time: &amp;'<span class="k">static</span> str, failed: bool) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (icon, tone, outcome) = <span class="k">if</span> failed {
+        (lucide::<span class="t">ALERT_CIRCLE_ICON</span>, <span class="s">"text-destructive size-3.5 shrink-0"</span>, <span class="s">"Failed"</span>)
+    } <span class="k">else</span> {
+        (lucide::<span class="t">CIRCLE_CHECK_ICON</span>, <span class="s">"text-success size-3.5 shrink-0"</span>, <span class="s">"Succeeded"</span>)
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=tone <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>{outcome}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate"</span><span class="t">&gt;</span>{title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hidden shrink-0 text-xs sm:inline"</span><span class="t">&gt;</span>{branch}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs"</span><span class="t">&gt;</span>{time}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Workbench</span>(workspace: <span class="t">RwSignal</span><span class="t">&lt;Workspace</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="c">// `min-w-0`: a long breadcrumb truncates instead of pushing the sidebar off the left edge.</span>
+        <span class="t">&lt;SidebarInset</span> <span class="a">class</span>=<span class="s">"min-w-0 overflow-hidden"</span><span class="t">&gt;</span>
+            <span class="t">&lt;header</span> <span class="a">class</span>=<span class="s">"flex h-12 shrink-0 items-center gap-2 border-b px-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarTrigger</span> <span class="a">class</span>=<span class="s">"-ml-1"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Breadcrumb</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BreadcrumbList</span> <span class="a">class</span>=<span class="s">"flex-nowrap"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BreadcrumbItem</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;BreadcrumbLink</span> <span class="a">attr:href</span>=<span class="s">"#"</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || workspace.get().name}
+                            <span class="t">&lt;/BreadcrumbLink</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BreadcrumbSeparator</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;BreadcrumbPage</span><span class="t">&gt;</span><span class="s">"Deployments"</span><span class="t">&lt;/BreadcrumbPage</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/BreadcrumbList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Breadcrumb</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"ml-auto"</span><span class="t">&gt;</span>
+                    <span class="s">"Invite"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/header</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex-1 overflow-auto p-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid gap-3 sm:grid-cols-3"</span><span class="t">&gt;</span>
+                    {<span class="t">STATS</span>
+                        .map(|(label, value)| {
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;Card</span> <span class="a">size</span>=<span class="t">CardSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>{label}<span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;CardTitle</span><span class="t">&gt;</span>{value}<span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                            }
+                        })
+                        .collect_view()}
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span> <span class="a">size</span>=<span class="t">CardSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"mt-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Recent deployments"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5"</span><span class="t">&gt;</span>
+                            {<span class="t">DEPLOYMENTS</span>
+                                .map(|(title, branch, time, failed)| {
+                                    <span class="k">view!</span> { <span class="t">&lt;DeploymentRow</span> <span class="a">title</span>=title <span class="a">branch</span>=branch <span class="a">time</span>=time <span class="a">failed</span>=failed <span class="t">/&gt;</span> }
+                                })
+                                .collect_view()}
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarInset</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSidebar1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> workspace = <span class="t">RwSignal</span>::new(<span class="t">WORKSPACES</span>[<span class="n">0</span>]);
+    <span class="k">view!</span> {
+        <span class="c">// The provider is as tall as the window unless both a height and a `min-h-*` are given.</span>
+        <span class="t">&lt;SidebarProvider</span> <span class="a">class</span>=<span class="s">"relative h-dvh min-h-0 w-full overflow-hidden"</span><span class="t">&gt;</span>
+            <span class="c">// The panel is fixed to the window by default: `absolute h-full` keeps it inside this frame.</span>
+            <span class="t">&lt;Sidebar</span> <span class="a">variant</span>=<span class="t">SidebarVariant</span>::<span class="t">Inset</span> <span class="a">class</span>=<span class="s">"absolute h-full"</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;WorkspaceSwitcher</span> <span class="a">workspace</span>=workspace <span class="t">/&gt;</span>
+                <span class="t">&lt;/SidebarHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarContent</span> <span class="a">attr:role</span>=<span class="s">"navigation"</span> <span class="a">attr:aria-label</span>=<span class="s">"Workspace"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;WorkspaceNav</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ProjectNav</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/SidebarContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarSeparator</span> <span class="a">class</span>=<span class="s">"mx-0"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AccountMenu</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/SidebarFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sidebar</span><span class="t">&gt;</span>
+            <span class="t">&lt;Workbench</span> <span class="a">workspace</span>=workspace <span class="t">/&gt;</span>
+        <span class="t">&lt;/SidebarProvider</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,237 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::collections::<span class="t">HashSet</span>;
+
+<span class="k">fn</span> globe_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GLOBE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> compass_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">COMPASS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="c">/// Drapeau d'un code pays : deux indicateurs régionaux Unicode.</span>
+<span class="k">fn</span> flag_of(iso2: &amp;str) -&gt; <span class="t">String</span> {
+    iso2.chars().filter_map(|letter| char::from_u32(letter <span class="k">as</span> u32 + <span class="n">127397</span>)).collect()
+}
+
+<span class="k">fn</span> flag_icon(iso2: &amp;'<span class="k">static</span> str) -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(<span class="k">move</span> || {
+        <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"w-5 text-center text-base leading-none"</span><span class="t">&gt;</span>{flag_of(iso2)}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+    })
+}
+
+<span class="k">type</span> <span class="t">Region</span> = (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> [(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)]);
+<span class="k">type</span> <span class="t">Continent</span> = (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> [<span class="t">Region</span>]);
+
+<span class="k">const</span> <span class="t">CONTINENTS</span>: &amp;[<span class="t">Continent</span>] = &amp;[
+    (
+        <span class="s">"europe"</span>,
+        <span class="s">"Europe"</span>,
+        &amp;[
+            (
+                <span class="s">"western"</span>,
+                <span class="s">"Western Europe"</span>,
+                &amp;[
+                    (<span class="s">"DE"</span>, <span class="s">"Germany"</span>),
+                    (<span class="s">"FR"</span>, <span class="s">"France"</span>),
+                    (<span class="s">"NL"</span>, <span class="s">"Netherlands"</span>),
+                    (<span class="s">"BE"</span>, <span class="s">"Belgium"</span>),
+                    (<span class="s">"AT"</span>, <span class="s">"Austria"</span>),
+                    (<span class="s">"CH"</span>, <span class="s">"Switzerland"</span>),
+                ],
+            ),
+            (
+                <span class="s">"northern"</span>,
+                <span class="s">"Northern Europe"</span>,
+                &amp;[
+                    (<span class="s">"GB"</span>, <span class="s">"United Kingdom"</span>),
+                    (<span class="s">"IE"</span>, <span class="s">"Ireland"</span>),
+                    (<span class="s">"SE"</span>, <span class="s">"Sweden"</span>),
+                    (<span class="s">"NO"</span>, <span class="s">"Norway"</span>),
+                    (<span class="s">"DK"</span>, <span class="s">"Denmark"</span>),
+                    (<span class="s">"FI"</span>, <span class="s">"Finland"</span>),
+                ],
+            ),
+            (<span class="s">"southern"</span>, <span class="s">"Southern Europe"</span>, &amp;[(<span class="s">"IT"</span>, <span class="s">"Italy"</span>), (<span class="s">"ES"</span>, <span class="s">"Spain"</span>), (<span class="s">"PT"</span>, <span class="s">"Portugal"</span>), (<span class="s">"GR"</span>, <span class="s">"Greece"</span>)]),
+            (<span class="s">"central"</span>, <span class="s">"Central Europe"</span>, &amp;[(<span class="s">"PL"</span>, <span class="s">"Poland"</span>), (<span class="s">"CZ"</span>, <span class="s">"Czechia"</span>), (<span class="s">"HU"</span>, <span class="s">"Hungary"</span>), (<span class="s">"RO"</span>, <span class="s">"Romania"</span>)]),
+        ],
+    ),
+    (
+        <span class="s">"americas"</span>,
+        <span class="s">"Americas"</span>,
+        &amp;[
+            (<span class="s">"north"</span>, <span class="s">"North America"</span>, &amp;[(<span class="s">"US"</span>, <span class="s">"United States"</span>), (<span class="s">"CA"</span>, <span class="s">"Canada"</span>), (<span class="s">"MX"</span>, <span class="s">"Mexico"</span>)]),
+            (
+                <span class="s">"south"</span>,
+                <span class="s">"South America"</span>,
+                &amp;[(<span class="s">"BR"</span>, <span class="s">"Brazil"</span>), (<span class="s">"AR"</span>, <span class="s">"Argentina"</span>), (<span class="s">"CL"</span>, <span class="s">"Chile"</span>), (<span class="s">"CO"</span>, <span class="s">"Colombia"</span>), (<span class="s">"PE"</span>, <span class="s">"Peru"</span>)],
+            ),
+            (
+                <span class="s">"central"</span>,
+                <span class="s">"Central America"</span>,
+                &amp;[(<span class="s">"CR"</span>, <span class="s">"Costa Rica"</span>), (<span class="s">"PA"</span>, <span class="s">"Panama"</span>), (<span class="s">"GT"</span>, <span class="s">"Guatemala"</span>), (<span class="s">"DO"</span>, <span class="s">"Dominican Republic"</span>)],
+            ),
+        ],
+    ),
+    (
+        <span class="s">"apac"</span>,
+        <span class="s">"Asia Pacific"</span>,
+        &amp;[
+            (
+                <span class="s">"east"</span>,
+                <span class="s">"East Asia"</span>,
+                &amp;[(<span class="s">"JP"</span>, <span class="s">"Japan"</span>), (<span class="s">"KR"</span>, <span class="s">"South Korea"</span>), (<span class="s">"CN"</span>, <span class="s">"China"</span>), (<span class="s">"TW"</span>, <span class="s">"Taiwan"</span>), (<span class="s">"HK"</span>, <span class="s">"Hong Kong"</span>)],
+            ),
+            (
+                <span class="s">"southeast"</span>,
+                <span class="s">"Southeast Asia"</span>,
+                &amp;[
+                    (<span class="s">"SG"</span>, <span class="s">"Singapore"</span>),
+                    (<span class="s">"MY"</span>, <span class="s">"Malaysia"</span>),
+                    (<span class="s">"TH"</span>, <span class="s">"Thailand"</span>),
+                    (<span class="s">"VN"</span>, <span class="s">"Vietnam"</span>),
+                    (<span class="s">"ID"</span>, <span class="s">"Indonesia"</span>),
+                    (<span class="s">"PH"</span>, <span class="s">"Philippines"</span>),
+                ],
+            ),
+            (<span class="s">"south"</span>, <span class="s">"South Asia"</span>, &amp;[(<span class="s">"IN"</span>, <span class="s">"India"</span>), (<span class="s">"PK"</span>, <span class="s">"Pakistan"</span>), (<span class="s">"BD"</span>, <span class="s">"Bangladesh"</span>), (<span class="s">"LK"</span>, <span class="s">"Sri Lanka"</span>)]),
+        ],
+    ),
+    (
+        <span class="s">"mideast"</span>,
+        <span class="s">"Middle East"</span>,
+        &amp;[
+            (
+                <span class="s">"gulf"</span>,
+                <span class="s">"Gulf States"</span>,
+                &amp;[
+                    (<span class="s">"AE"</span>, <span class="s">"United Arab Emirates"</span>),
+                    (<span class="s">"SA"</span>, <span class="s">"Saudi Arabia"</span>),
+                    (<span class="s">"QA"</span>, <span class="s">"Qatar"</span>),
+                    (<span class="s">"KW"</span>, <span class="s">"Kuwait"</span>),
+                    (<span class="s">"BH"</span>, <span class="s">"Bahrain"</span>),
+                    (<span class="s">"OM"</span>, <span class="s">"Oman"</span>),
+                ],
+            ),
+            (<span class="s">"levant"</span>, <span class="s">"Levant"</span>, &amp;[(<span class="s">"IL"</span>, <span class="s">"Israel"</span>), (<span class="s">"JO"</span>, <span class="s">"Jordan"</span>), (<span class="s">"LB"</span>, <span class="s">"Lebanon"</span>)]),
+        ],
+    ),
+    (
+        <span class="s">"africa"</span>,
+        <span class="s">"Africa"</span>,
+        &amp;[
+            (<span class="s">"north"</span>, <span class="s">"North Africa"</span>, &amp;[(<span class="s">"MA"</span>, <span class="s">"Morocco"</span>), (<span class="s">"EG"</span>, <span class="s">"Egypt"</span>), (<span class="s">"TN"</span>, <span class="s">"Tunisia"</span>), (<span class="s">"DZ"</span>, <span class="s">"Algeria"</span>)]),
+            (<span class="s">"west"</span>, <span class="s">"West Africa"</span>, &amp;[(<span class="s">"NG"</span>, <span class="s">"Nigeria"</span>), (<span class="s">"GH"</span>, <span class="s">"Ghana"</span>), (<span class="s">"SN"</span>, <span class="s">"Senegal"</span>), (<span class="s">"CI"</span>, <span class="s">"Cote d'Ivoire"</span>)]),
+            (<span class="s">"east"</span>, <span class="s">"East Africa"</span>, &amp;[(<span class="s">"KE"</span>, <span class="s">"Kenya"</span>), (<span class="s">"TZ"</span>, <span class="s">"Tanzania"</span>), (<span class="s">"ET"</span>, <span class="s">"Ethiopia"</span>), (<span class="s">"UG"</span>, <span class="s">"Uganda"</span>)]),
+            (<span class="s">"south"</span>, <span class="s">"Southern Africa"</span>, &amp;[(<span class="s">"ZA"</span>, <span class="s">"South Africa"</span>), (<span class="s">"BW"</span>, <span class="s">"Botswana"</span>), (<span class="s">"NA"</span>, <span class="s">"Namibia"</span>)]),
+        ],
+    ),
+    (
+        <span class="s">"oceania"</span>,
+        <span class="s">"Oceania"</span>,
+        &amp;[
+            (<span class="s">"anz"</span>, <span class="s">"Australia and New Zealand"</span>, &amp;[(<span class="s">"AU"</span>, <span class="s">"Australia"</span>), (<span class="s">"NZ"</span>, <span class="s">"New Zealand"</span>)]),
+            (
+                <span class="s">"pacific"</span>,
+                <span class="s">"Pacific Islands"</span>,
+                &amp;[(<span class="s">"FJ"</span>, <span class="s">"Fiji"</span>), (<span class="s">"PG"</span>, <span class="s">"Papua New Guinea"</span>), (<span class="s">"NC"</span>, <span class="s">"New Caledonia"</span>), (<span class="s">"PF"</span>, <span class="s">"French Polynesia"</span>)],
+            ),
+        ],
+    ),
+];
+
+<span class="c">// Trois segments séparés par des points, jamais un point dans un segment : le résumé compte les séparateurs.</span>
+<span class="k">fn</span> zones() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="t">CONTINENTS</span>
+        .iter()
+        .map(|&amp;(continent, continent_label, regions)| {
+            <span class="t">CascaderNode</span>::new(continent, continent_label).icon(globe_icon()).children(regions.iter().map(
+                |&amp;(region, region_label, countries)| {
+                    <span class="t">CascaderNode</span>::new(<span class="k">format!</span>(<span class="s">"{continent}.{region}"</span>), region_label).icon(compass_icon()).children(
+                        countries.iter().map(|&amp;(iso2, name)| {
+                            <span class="t">CascaderNode</span>::new(<span class="k">format!</span>(<span class="s">"{continent}.{region}.{}"</span>, iso2.to_lowercase()), name)
+                                .icon(flag_icon(iso2))
+                                <span class="c">// La recherche trouve l'Allemagne sur « DE » comme sur son nom.</span>
+                                .keywords([iso2])
+                        }),
+                    )
+                },
+            ))
+        })
+        .collect()
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ZoneValue</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selection = use_cascader_selection();
+    <span class="k">move</span> || {
+        <span class="k">let</span> committed: <span class="t">HashSet</span><span class="t">&lt;String</span><span class="t">&gt;</span> = selection.selected().into_iter().map(|node| node.value).collect();
+        <span class="c">// Une valeur que l'arbre ne connaît plus donne un chemin vide : on l'écarte avant de lire sa fin.</span>
+        <span class="k">let</span> chains: <span class="t">Vec</span><span class="t">&lt;Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span>&gt; = selection.paths().into_iter().filter(|path| !path.is_empty()).collect();
+        <span class="k">if</span> selection.is_empty() || chains.is_empty() {
+            <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate"</span><span class="t">&gt;</span><span class="s">"Select shipping destinations"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }
+                .into_any();
+        }
+        <span class="k">let</span> countries = chains.iter().filter(|path| path.last().is_some_and(|node| node.children.is_empty())).count();
+        <span class="k">let</span> covering = chains
+            .iter()
+            .filter(|path| path.len() &lt; <span class="n">2</span> || !committed.contains(&amp;path[path.len() - <span class="n">2</span>].value))
+            .filter_map(|path| path.last().map(|node| node.label.clone()))
+            .collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+            .join(<span class="s">", "</span>);
+        <span class="k">let</span> unit = <span class="k">if</span> countries == <span class="n">1</span> { <span class="s">"country"</span> } <span class="k">else</span> { <span class="s">"countries"</span> };
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center gap-1.5 text-start"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 truncate"</span><span class="t">&gt;</span>{covering}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span>{<span class="k">format!</span>(<span class="s">"· {countries} {unit}"</span>)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader18</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> expanded = <span class="t">RwSignal</span>::new(<span class="k">vec!</span>[<span class="s">"europe"</span>.to_string(), <span class="s">"europe.western"</span>.to_string()]);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Cascader</span>
+                    <span class="a">multiple</span>=<span class="k">true</span>
+                    <span class="a">cascade</span>=<span class="k">true</span>
+                    <span class="a">selectable</span>=<span class="t">CascaderSelectable</span>::<span class="t">Any</span>
+                    <span class="a">mode</span>=<span class="t">CascaderMode</span>::<span class="t">Tree</span>
+                    <span class="a">items</span>=zones()
+                    <span class="a">values</span>=value
+                    <span class="a">on_values_change</span>=<span class="k">move</span> |next| value.set(next)
+                    <span class="a">expanded</span>=expanded
+                    <span class="a">on_expanded_change</span>=<span class="k">move</span> |next| expanded.set(next)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderTrigger</span>
+                        <span class="a">attr:aria-label</span>=<span class="s">"Shipping destinations"</span>
+                        <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                            .with_class(<span class="s">"w-full justify-between gap-2 font-normal"</span>)
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;ZoneValue</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                    <span class="c">// Plus large que le bouton : chaque niveau de retrait reste pris sur la place du libellé.</span>
+                    <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-[26rem]"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderInput</span> <span class="a">show_back</span>=<span class="k">false</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

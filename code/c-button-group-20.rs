@@ -1,0 +1,27 @@
+use leptos::prelude::*;
+use rustui::*;
+use rustui::icons::lucide;
+
+#[component]
+pub fn CButtonGroup20() -> impl IntoView {
+    view! {
+        <ButtonGroup class="max-w-xs">
+            <InputGroup>
+                <InputGroupAddon>
+                    <Icon icon=lucide::SEARCH_ICON decorative=false attr:aria-hidden="true" />
+                </InputGroupAddon>
+                <InputGroupInput attr:placeholder="Filter records..." />
+            </InputGroup>
+            <DropdownMenu>
+                <DropdownMenuTrigger render=button_as(ButtonVariant::Default, ButtonSize::Default).attr("aria-label", "Search").with_class("border-primary border")>
+                    "Search"
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align=Align::End class="w-40">
+                    <DropdownMenuItem>"All Records"</DropdownMenuItem>
+                    <DropdownMenuItem>"Recent"</DropdownMenuItem>
+                    <DropdownMenuItem>"Archived"</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </ButtonGroup>
+    }
+}

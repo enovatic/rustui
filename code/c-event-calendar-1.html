@@ -1,0 +1,510 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">DateLocale</span>, <span class="t">TimeZone</span>, locale, use_today};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">// ------------------------------------------------------------------ data</span>
+
+<span class="c">/// Resources unlock the resource day view, so the view switcher offers every view.</span>
+<span class="k">fn</span> team() -&gt; <span class="t">Vec</span><span class="t">&lt;EventCalendarResource</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">EventCalendarResource</span>::new(<span class="s">"alex"</span>, <span class="s">"Alex"</span>).color(<span class="s">"var(--color-blue-500)"</span>),
+        <span class="t">EventCalendarResource</span>::new(<span class="s">"mia"</span>, <span class="s">"Mia"</span>).color(<span class="s">"var(--color-violet-500)"</span>),
+        <span class="t">EventCalendarResource</span>::new(<span class="s">"sam"</span>, <span class="s">"Sam"</span>).color(<span class="s">"var(--color-emerald-500)"</span>),
+    ]
+}
+
+<span class="c">/// A balanced current week, plus a light scatter in the nearby weeks. Days count from this week's Sunday.</span>
+<span class="k">fn</span> events(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">let</span> week = today.start_of_week(<span class="n">0</span>);
+    <span class="k">let</span> day = |offset: i64| <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(week.add_days(offset));
+    <span class="k">let</span> timed = |id: &amp;str, title: &amp;str, on: i64, start: f64, hours: f64, who: &amp;str, color: <span class="t">Option</span>&lt;&amp;str&gt;| {
+        <span class="k">let</span> at = |hour: f64| day(on).add_minutes((hour * <span class="n">60.0</span>) <span class="k">as</span> i64);
+        <span class="t">ScheduleEvent</span> {
+            color: color.map(|color| <span class="k">format!</span>(<span class="s">"var(--color-{color}-500)"</span>)),
+            resource_id: <span class="t">Some</span>(who.to_string()),
+            ..<span class="t">ScheduleEvent</span>::new(id, title, at(start), at(start + hours))
+        }
+    };
+    <span class="k">vec!</span>[
+        timed(<span class="s">"team-sync"</span>, <span class="s">"Team sync"</span>, <span class="n">1</span>, <span class="n">9.0</span>, <span class="n">0.5</span>, <span class="s">"alex"</span>, <span class="t">None</span>),
+        timed(<span class="s">"design-review"</span>, <span class="s">"Design review"</span>, <span class="n">2</span>, <span class="n">11.0</span>, <span class="n">1.0</span>, <span class="s">"mia"</span>, <span class="t">Some</span>(<span class="s">"violet"</span>)),
+        timed(<span class="s">"product-demo"</span>, <span class="s">"Product demo"</span>, <span class="n">3</span>, <span class="n">15.0</span>, <span class="n">1.0</span>, <span class="s">"sam"</span>, <span class="t">Some</span>(<span class="s">"emerald"</span>)),
+        timed(<span class="s">"roadmap-planning"</span>, <span class="s">"Roadmap planning"</span>, <span class="n">4</span>, <span class="n">10.0</span>, <span class="n">1.5</span>, <span class="s">"alex"</span>, <span class="t">Some</span>(<span class="s">"indigo"</span>)),
+        timed(<span class="s">"client-call"</span>, <span class="s">"Client call"</span>, <span class="n">5</span>, <span class="n">14.0</span>, <span class="n">1.0</span>, <span class="s">"mia"</span>, <span class="t">Some</span>(<span class="s">"amber"</span>)),
+        <span class="t">ScheduleEvent</span> {
+            all_day: <span class="k">true</span>,
+            color: <span class="t">Some</span>(<span class="s">"var(--color-rose-500)"</span>.to_string()),
+            ..<span class="t">ScheduleEvent</span>::new(<span class="s">"team-offsite"</span>, <span class="s">"Team offsite"</span>, day(<span class="n">4</span>), day(<span class="n">6</span>))
+        },
+        timed(<span class="s">"sprint-planning"</span>, <span class="s">"Sprint planning"</span>, <span class="n">9</span>, <span class="n">9.5</span>, <span class="n">1.0</span>, <span class="s">"sam"</span>, <span class="t">Some</span>(<span class="s">"blue"</span>)),
+        timed(<span class="s">"quarterly-review"</span>, <span class="s">"Quarterly review"</span>, <span class="n">17</span>, <span class="n">13.0</span>, <span class="n">1.5</span>, <span class="s">"alex"</span>, <span class="t">Some</span>(<span class="s">"cyan"</span>)),
+    ]
+}
+
+<span class="c">/// Custom content for two events. `None` keeps the built-in dot, title and time for the others.</span>
+<span class="k">fn</span> event_content(state: <span class="t">EventCalendarEventState</span>) -&gt; <span class="t">Option</span><span class="t">&lt;AnyView</span><span class="t">&gt;</span> {
+    <span class="k">let</span> event = state.segment.get().occurrence.event;
+    <span class="k">let</span> title = event.title.clone();
+    <span class="k">match</span> event.id.as_str() {
+        <span class="s">"design-review"</span> =&gt; {
+            <span class="k">let</span> attendee = |initials: &amp;'<span class="k">static</span> str, color: &amp;'<span class="k">static</span> str| {
+                <span class="k">view!</span> {
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"ring-background size-4 ring-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="k">format!</span>(
+                            <span class="s">"{color} text-[8px] font-semibold text-white"</span>,
+                        )<span class="t">&gt;</span>{initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                }
+            };
+            <span class="k">let</span> content = <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex shrink-0 -space-x-1"</span><span class="t">&gt;</span>
+                    {attendee(<span class="s">"MJ"</span>, <span class="s">"bg-violet-500"</span>)} {attendee(<span class="s">"AL"</span>, <span class="s">"bg-sky-500"</span>)}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate font-medium"</span><span class="t">&gt;</span>{title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            };
+            <span class="t">Some</span>(content.into_any())
+        }
+        <span class="c">// One row for the dot, the title and the pill: a tall block of the time grid stacks its children.</span>
+        <span class="s">"client-call"</span> =&gt; {
+            <span class="k">let</span> content = <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-full min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span>
+                        <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                        <span class="a">class</span>=<span class="s">"-me-0.5 size-1.5 shrink-0 rounded-full bg-(--ec-event-color)"</span>
+                    <span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate font-medium"</span><span class="t">&gt;</span>{title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"ms-auto shrink-0 rounded bg-(--ec-event-color)/25 px-1 text-[10px] font-semibold"</span><span class="t">&gt;</span>
+                        <span class="s">"30m"</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            };
+            <span class="t">Some</span>(content.into_any())
+        }
+        _ =&gt; <span class="t">None</span>,
+    }
+}
+
+<span class="c">// ------------------------------------------------------------------ languages and time zones</span>
+
+<span class="k">const</span> <span class="t">LANGUAGES</span>: [(&amp;str, &amp;str); <span class="n">6</span>] =
+    [(<span class="s">"en"</span>, <span class="s">"English"</span>), (<span class="s">"de"</span>, <span class="s">"Deutsch"</span>), (<span class="s">"fr"</span>, <span class="s">"Français"</span>), (<span class="s">"es"</span>, <span class="s">"Español"</span>), (<span class="s">"ja"</span>, <span class="s">"日本語"</span>), (<span class="s">"ar"</span>, <span class="s">"العربية"</span>)];
+
+<span class="c">/// Dates of the language, and the labels it doesn't cover.</span>
+<span class="k">fn</span> language(id: &amp;str) -&gt; (&amp;'<span class="k">static</span> <span class="t">DateLocale</span>, <span class="t">EventCalendarLabels</span>) {
+    <span class="k">let</span> labels = |[today, all_day, no_events]: [&amp;'<span class="k">static</span> str; <span class="n">3</span>],
+                  more: <span class="k">fn</span>(usize) -&gt; <span class="t">String</span>,
+                  days: <span class="k">fn</span>(i64) -&gt; <span class="t">String</span>,
+                  [month, week, day, agenda, resource]: [&amp;'<span class="k">static</span> str; <span class="n">5</span>]| <span class="t">EventCalendarLabels</span> {
+        today,
+        all_day,
+        no_events,
+        more,
+        days,
+        views: [month, week, day, <span class="s">""</span>, agenda, resource],
+        ..<span class="t">EventCalendarLabels</span>::default()
+    };
+    <span class="k">match</span> id {
+        <span class="s">"de"</span> =&gt; (
+            &amp;locale::<span class="t">DE</span>,
+            labels(
+                [<span class="s">"Heute"</span>, <span class="s">"Ganztägig"</span>, <span class="s">"Keine Termine"</span>],
+                |count| <span class="k">format!</span>(<span class="s">"+{count} weitere"</span>),
+                |count| <span class="k">format!</span>(<span class="s">"{count} Tage"</span>),
+                [<span class="s">"Monat"</span>, <span class="s">"Woche"</span>, <span class="s">"Tag"</span>, <span class="s">"Agenda"</span>, <span class="s">"Zeitraster"</span>],
+            ),
+        ),
+        <span class="s">"fr"</span> =&gt; (
+            &amp;locale::<span class="t">FR</span>,
+            labels(
+                [<span class="s">"Aujourd'hui"</span>, <span class="s">"Journée entière"</span>, <span class="s">"Aucun événement"</span>],
+                |count| <span class="k">format!</span>(<span class="s">"+{count} autres"</span>),
+                |count| <span class="k">format!</span>(<span class="s">"{count} jours"</span>),
+                [<span class="s">"Mois"</span>, <span class="s">"Semaine"</span>, <span class="s">"Jour"</span>, <span class="s">"Agenda"</span>, <span class="s">"Grille horaire"</span>],
+            ),
+        ),
+        <span class="s">"es"</span> =&gt; (
+            &amp;locale::<span class="t">ES</span>,
+            labels(
+                [<span class="s">"Hoy"</span>, <span class="s">"Todo el día"</span>, <span class="s">"Sin eventos"</span>],
+                |count| <span class="k">format!</span>(<span class="s">"+{count} más"</span>),
+                |count| <span class="k">format!</span>(<span class="s">"{count} días"</span>),
+                [<span class="s">"Mes"</span>, <span class="s">"Semana"</span>, <span class="s">"Día"</span>, <span class="s">"Agenda"</span>, <span class="s">"Cuadrícula"</span>],
+            ),
+        ),
+        <span class="s">"ja"</span> =&gt; (
+            &amp;locale::<span class="t">JA</span>,
+            labels(
+                [<span class="s">"今日"</span>, <span class="s">"終日"</span>, <span class="s">"予定なし"</span>],
+                |count| <span class="k">format!</span>(<span class="s">"他{count}件"</span>),
+                |count| <span class="k">format!</span>(<span class="s">"{count}日間"</span>),
+                [<span class="s">"月"</span>, <span class="s">"週"</span>, <span class="s">"日"</span>, <span class="s">"予定"</span>, <span class="s">"タイムグリッド"</span>],
+            ),
+        ),
+        <span class="s">"ar"</span> =&gt; (
+            &amp;locale::<span class="t">AR</span>,
+            labels(
+                [<span class="s">"اليوم"</span>, <span class="s">"طوال اليوم"</span>, <span class="s">"لا توجد أحداث"</span>],
+                |count| <span class="k">format!</span>(<span class="s">"+{count} المزيد"</span>),
+                |count| <span class="k">format!</span>(<span class="s">"{count} أيام"</span>),
+                [<span class="s">"شهر"</span>, <span class="s">"أسبوع"</span>, <span class="s">"يوم"</span>, <span class="s">"جدول الأعمال"</span>, <span class="s">"شبكة زمنية"</span>],
+            ),
+        ),
+        _ =&gt; (&amp;locale::<span class="t">EN_US</span>, <span class="t">EventCalendarLabels</span>::default()),
+    }
+}
+
+<span class="c">/// Each option gives its id, its label and the name of its zone.</span>
+<span class="k">const</span> <span class="t">TIME_ZONES</span>: [(&amp;str, &amp;str, <span class="t">Option</span>&lt;&amp;str&gt;); <span class="n">5</span>] = [
+    (<span class="s">"local"</span>, <span class="s">"Browser"</span>, <span class="t">None</span>),
+    (<span class="s">"ny"</span>, <span class="s">"New York"</span>, <span class="t">Some</span>(<span class="s">"America/New_York"</span>)),
+    (<span class="s">"london"</span>, <span class="s">"London"</span>, <span class="t">Some</span>(<span class="s">"Europe/London"</span>)),
+    (<span class="s">"tokyo"</span>, <span class="s">"Tokyo"</span>, <span class="t">Some</span>(<span class="s">"Asia/Tokyo"</span>)),
+    (<span class="s">"kolkata"</span>, <span class="s">"Kolkata"</span>, <span class="t">Some</span>(<span class="s">"Asia/Kolkata"</span>)),
+];
+
+<span class="k">fn</span> time_zone(id: &amp;str) -&gt; <span class="t">TimeZone</span> {
+    <span class="k">let</span> name = <span class="t">TIME_ZONES</span>.iter().find(|(zone, ..)| *zone == id).and_then(|(.., name)| *name);
+    name.and_then(<span class="t">TimeZone</span>::named).unwrap_or(<span class="t">TimeZone</span>::<span class="t">LOCAL</span>)
+}
+
+<span class="c">// ------------------------------------------------------------------ settings</span>
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Settings</span> {
+    weekends: bool,
+    week_numbers: bool,
+    now_indicator: bool,
+    off_days: bool,
+    interactions: <span class="t">ScheduleInteractions</span>,
+    week_start: <span class="t">String</span>,
+    day_start: <span class="t">String</span>,
+    day_end: <span class="t">String</span>,
+    interval: <span class="t">String</span>,
+    snap: <span class="t">String</span>,
+    event_tooltip: bool,
+    day_add_button: bool,
+    language: <span class="t">String</span>,
+    time_zone: <span class="t">String</span>,
+}
+
+<span class="k">impl</span> <span class="t">Default</span> <span class="k">for</span> <span class="t">Settings</span> {
+    <span class="k">fn</span> default() -&gt; <span class="t">Self</span> {
+        <span class="t">Self</span> {
+            weekends: <span class="k">true</span>,
+            week_numbers: <span class="k">false</span>,
+            now_indicator: <span class="k">true</span>,
+            off_days: <span class="k">false</span>,
+            interactions: <span class="t">ScheduleInteractions</span>::default(),
+            week_start: <span class="s">"0"</span>.to_string(),
+            day_start: <span class="s">"0"</span>.to_string(),
+            day_end: <span class="s">"24"</span>.to_string(),
+            interval: <span class="s">"60"</span>.to_string(),
+            snap: <span class="s">"15"</span>.to_string(),
+            event_tooltip: <span class="k">false</span>,
+            day_add_button: <span class="k">false</span>,
+            language: <span class="s">"en"</span>.to_string(),
+            time_zone: <span class="s">"local"</span>.to_string(),
+        }
+    }
+}
+
+<span class="c">/// Points to one setting, to read it or to change it.</span>
+<span class="k">type</span> <span class="t">Setting</span><span class="t">&lt;T</span><span class="t">&gt;</span> = <span class="k">fn</span>(&amp;<span class="k">mut</span> <span class="t">Settings</span>) -&gt; &amp;<span class="k">mut</span> <span class="t">T</span>;
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">SettingSwitch</span>(
+    settings: <span class="t">RwSignal</span><span class="t">&lt;Settings</span><span class="t">&gt;</span>,
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    field: <span class="t">Setting</span><span class="t">&lt;bool</span><span class="t">&gt;</span>,
+) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Label</span> <span class="a">html_for</span>=id <span class="a">class</span>=<span class="s">"font-normal"</span><span class="t">&gt;</span>
+                {label}
+            <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+            <span class="t">&lt;Switch</span>
+                <span class="a">id</span>=id
+                <span class="a">checked</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || *field(&amp;<span class="k">mut</span> settings.get()))
+                <span class="a">on_checked_change</span>=<span class="k">move</span> |checked| settings.update(|settings| *field(settings) = checked)
+            <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">SettingSelect</span>(
+    settings: <span class="t">RwSignal</span><span class="t">&lt;Settings</span><span class="t">&gt;</span>,
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    <span class="a">#[prop(default = "w-28")] width: &amp;'static str,
+    options: Vec&lt;(&amp;'static str, &amp;'static str)&gt;,
+    field: Setting&lt;String&gt;,
+) -&gt; impl IntoView {
+    let choices = options.clone();
+    let item = |(value, label): (&amp;'static str, &amp;'static str)| view! { &lt;SelectItem value=value&gt;{label}&lt;/SelectItem&gt; };
+    view! {
+        &lt;div class="flex items-center justify-between gap-4"&gt;
+            &lt;Label html_for=id class="font-normal"&gt;
+                {label}
+            &lt;/Label&gt;
+            // `items` gives the label to show for the current value.
+            &lt;Select
+                items=options
+                value=Signal::derive(move || field(&amp;mut settings.get()).clone())
+                on_value_change=move |value| settings.update(|settings| *field(settings) = value)
+            &gt;
+                &lt;SelectTrigger id=id size=SelectSize::Sm class=width&gt;
+                    &lt;SelectValue /&gt;
+                &lt;/SelectTrigger&gt;
+                &lt;SelectContent&gt;{choices.iter().copied().map(item).collect_view()}&lt;/SelectContent&gt;
+            &lt;/Select&gt;
+        &lt;/div&gt;
+    }
+}
+
+/// `has_hours` tells whether the current view renders an hour track, the only place where its settings show.
+#[component]</span>
+<span class="k">fn</span> <span class="t">SettingsMenu</span>(settings: <span class="t">RwSignal</span><span class="t">&lt;Settings</span><span class="t">&gt;</span>, has_hours: <span class="t">Memo</span><span class="t">&lt;bool</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> zones = || <span class="t">TIME_ZONES</span>.iter().map(|(id, label, _)| (*id, *label)).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SETTINGS2_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                <span class="s">"Settings"</span>
+            <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span> <span class="a">side_offset</span>=<span class="n">8.0</span> <span class="a">class</span>=<span class="s">"w-80"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Tabs</span> <span class="a">default_value</span>=<span class="s">"view"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsList</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"view"</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span>
+                            <span class="s">"View"</span>
+                        <span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || has_hours.get()<span class="t">&gt;</span>
+                            <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"time"</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span>
+                                <span class="s">"Time grid"</span>
+                            <span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"behavior"</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span>
+                            <span class="s">"Behavior"</span>
+                        <span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"region"</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span>
+                            <span class="s">"Region"</span>
+                        <span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TabsList</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"view"</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-weekends"</span>
+                            <span class="a">label</span>=<span class="s">"Weekends"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.weekends
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-week-numbers"</span>
+                            <span class="a">label</span>=<span class="s">"Week numbers"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.week_numbers
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-now"</span>
+                            <span class="a">label</span>=<span class="s">"Now indicator"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.now_indicator
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-off-days"</span>
+                            <span class="a">label</span>=<span class="s">"Mark off days"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.off_days
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-day-add"</span>
+                            <span class="a">label</span>=<span class="s">"Day add button"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.day_add_button
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSelect</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-week-start"</span>
+                            <span class="a">label</span>=<span class="s">"Week starts"</span>
+                            <span class="a">options</span>=<span class="k">vec!</span>[(<span class="s">"0"</span>, <span class="s">"Sunday"</span>), (<span class="s">"1"</span>, <span class="s">"Monday"</span>)]
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.week_start
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"time"</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SettingSelect</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-day-start"</span>
+                            <span class="a">label</span>=<span class="s">"Day starts"</span>
+                            <span class="a">options</span>=<span class="k">vec!</span>[(<span class="s">"0"</span>, <span class="s">"00:00"</span>), (<span class="s">"6"</span>, <span class="s">"06:00"</span>), (<span class="s">"8"</span>, <span class="s">"08:00"</span>)]
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.day_start
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSelect</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-day-end"</span>
+                            <span class="a">label</span>=<span class="s">"Day ends"</span>
+                            <span class="a">options</span>=<span class="k">vec!</span>[(<span class="s">"18"</span>, <span class="s">"18:00"</span>), (<span class="s">"20"</span>, <span class="s">"20:00"</span>), (<span class="s">"24"</span>, <span class="s">"24:00"</span>)]
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.day_end
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSelect</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-interval"</span>
+                            <span class="a">label</span>=<span class="s">"Grid interval"</span>
+                            <span class="a">options</span>=<span class="k">vec!</span>[(<span class="s">"30"</span>, <span class="s">"30 min"</span>), (<span class="s">"60"</span>, <span class="s">"60 min"</span>)]
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.interval
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSelect</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-snap"</span>
+                            <span class="a">label</span>=<span class="s">"Drag snap"</span>
+                            <span class="a">options</span>=<span class="k">vec!</span>[(<span class="s">"5"</span>, <span class="s">"5 min"</span>), (<span class="s">"15"</span>, <span class="s">"15 min"</span>), (<span class="s">"30"</span>, <span class="s">"30 min"</span>)]
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.snap
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"behavior"</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-drag"</span>
+                            <span class="a">label</span>=<span class="s">"Drag to move"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.interactions.drag
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-resize"</span>
+                            <span class="a">label</span>=<span class="s">"Drag to resize"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.interactions.resize
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-select-slot"</span>
+                            <span class="a">label</span>=<span class="s">"Drag to create"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.interactions.select_slot
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-tooltip"</span>
+                            <span class="a">label</span>=<span class="s">"Event tooltips"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.event_tooltip
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"region"</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SettingSelect</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-language"</span>
+                            <span class="a">label</span>=<span class="s">"Language"</span>
+                            <span class="a">width</span>=<span class="s">"w-36"</span>
+                            <span class="a">options</span>=<span class="t">LANGUAGES</span>.to_vec()
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.language
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSelect</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"ec-set-timezone"</span>
+                            <span class="a">label</span>=<span class="s">"Time zone"</span>
+                            <span class="a">width</span>=<span class="s">"w-36"</span>
+                            <span class="a">options</span>=zones()
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.time_zone
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-relaxed"</span><span class="t">&gt;</span>
+                            <span class="s">"Language switches the date-fns locale and every UI label. Time zone shifts all event times. Arabic also flips the calendar to right-to-left."</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Tabs</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">class</span>=<span class="s">"mt-4 w-full"</span>
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| settings.set(<span class="t">Settings</span>::default())
+                <span class="t">&gt;</span>
+                    <span class="s">"Reset to defaults"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">// ------------------------------------------------------------------ calendar</span>
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEventCalendar1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> calendar = <span class="t">EventCalendarApi</span>::new();
+    <span class="k">let</span> settings = <span class="t">RwSignal</span>::new(<span class="t">Settings</span>::default());
+    <span class="k">let</span> view = <span class="t">RwSignal</span>::new(<span class="t">CalendarView</span>::<span class="t">Month</span>);
+    <span class="k">let</span> added = <span class="t">StoredValue</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> words = <span class="t">Signal</span>::derive(<span class="k">move</span> || language(&amp;settings.get().language));
+    <span class="k">let</span> number = <span class="k">move</span> |field: <span class="t">Setting</span><span class="t">&lt;String</span><span class="t">&gt;</span>| {
+        <span class="t">Signal</span>::derive(<span class="k">move</span> || field(&amp;<span class="k">mut</span> settings.get()).parse::<span class="t">&lt;i64</span><span class="t">&gt;</span>().unwrap_or_default())
+    };
+    <span class="k">let</span> view_settings = <span class="k">move</span> || {
+        <span class="k">let</span> settings = settings.get();
+        <span class="t">EventCalendarViewSettings</span> {
+            weekends: <span class="t">Some</span>(settings.weekends),
+            week_numbers: <span class="t">Some</span>(settings.week_numbers),
+            now_indicator: <span class="t">Some</span>(settings.now_indicator),
+            off_days: <span class="t">Some</span>(settings.off_days),
+        }
+    };
+
+    <span class="c">// An hour at noon today. A real app would open a form.</span>
+    <span class="k">let</span> add_event = <span class="k">move</span> |_| {
+        <span class="k">let</span> start = <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(today.get_untracked()).add_minutes(<span class="n">12</span> * <span class="n">60</span>);
+        <span class="k">let</span> id = added.get_value();
+        added.set_value(id + <span class="n">1</span>);
+        calendar.add_event(<span class="t">ScheduleEvent</span> {
+            resource_id: <span class="t">Some</span>(<span class="s">"alex"</span>.to_string()),
+            color: <span class="t">Some</span>(<span class="s">"var(--color-blue-500)"</span>.to_string()),
+            ..<span class="t">ScheduleEvent</span>::new(<span class="k">format!</span>(<span class="s">"new-event-{id}"</span>), <span class="s">"New event"</span>, start, start.add_minutes(<span class="n">60</span>))
+        });
+        calendar.go_to(start);
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span> <span class="a">dir</span>=<span class="k">move</span> || <span class="k">if</span> settings.get().language == <span class="s">"ar"</span> { <span class="s">"rtl"</span> } <span class="k">else</span> { <span class="s">"ltr"</span> }<span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EventCalendar</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || events(today.get()))
+                        <span class="a">default_view</span>=<span class="t">CalendarView</span>::<span class="t">Month</span>
+                        <span class="a">on_view_change</span>=<span class="k">move</span> |next| view.set(next)
+                        <span class="a">resources</span>=team()
+                        <span class="a">api</span>=calendar
+                        <span class="a">render_event</span>=event_content
+                        <span class="a">locale</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || words.get().<span class="n">0</span>)
+                        <span class="a">labels</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || words.get().<span class="n">1</span>)
+                        <span class="a">time_zone</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || time_zone(&amp;settings.get().time_zone))
+                        <span class="a">view_settings</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="t">Some</span>(view_settings()))
+                        <span class="a">interactions</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="t">Some</span>(settings.get().interactions))
+                        <span class="a">on_interactions_change</span>=<span class="k">move</span> |interactions| {
+                            settings.update(|settings| settings.interactions = interactions)
+                        }
+                        <span class="a">week_starts_on</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || settings.get().week_start.parse::<span class="t">&lt;u32</span><span class="t">&gt;</span>().ok())
+                        day_start_hour=number(|settings| &amp;<span class="k">mut</span> settings.day_start)
+                        day_end_hour=number(|settings| &amp;<span class="k">mut</span> settings.day_end)
+                        interval=number(|settings| &amp;<span class="k">mut</span> settings.interval)
+                        snap_duration=number(|settings| &amp;<span class="k">mut</span> settings.snap)
+                        event_tooltip=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                            settings.get().event_tooltip.then(<span class="t">EventCalendarTooltip</span>::default)
+                        })
+                        day_add_button=<span class="t">Signal</span>::derive(<span class="k">move</span> || settings.get().day_add_button)
+                        off_days=<span class="t">OffDays</span>::from(<span class="k">true</span>)
+                        class=<span class="s">"h-[640px] w-full"</span>
+                    &gt;
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 pe-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;EventCalendarNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;EventCalendarToolbar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SettingsMenu</span>
+                                    <span class="a">settings</span>=settings
+                                    <span class="a">has_hours</span>=<span class="t">Memo</span>::new(<span class="k">move</span> |_| view.get().has_hours())
+                                <span class="t">/&gt;</span>
+                                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=add_event<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"New event"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/EventCalendarToolbar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;EventCalendarContent</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/EventCalendar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

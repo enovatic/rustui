@@ -1,0 +1,85 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// The range cannot cross midnight: the start stops at 23:30, so the shortest meeting still ends by 23:45, the last 15-minute</span>
+<span class="c">/// slot of the day.</span>
+<span class="k">const</span> <span class="t">STEP</span>: i32 = <span class="n">15</span>;
+<span class="k">const</span> <span class="t">LATEST_END</span>: i32 = <span class="n">23</span> * <span class="n">60</span> + <span class="n">45</span>;
+
+<span class="c">/// Minutes since midnight, both ways, through the picker's own value format.</span>
+<span class="k">fn</span> to_minutes(value: &amp;str) -&gt; i32 {
+    parse_time_value(value).map_or(<span class="n">0</span>, |time| (time.hour * <span class="n">60</span> + time.minute) <span class="k">as</span> i32)
+}
+
+<span class="k">fn</span> from_minutes(minutes: i32) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> time = <span class="t">TimePickerTime</span>::new((minutes / <span class="n">60</span>) <span class="k">as</span> u32, (minutes % <span class="n">60</span>) <span class="k">as</span> u32, <span class="n">0</span>);
+    format_time_value(&amp;time, <span class="t">TimePickerGranularity</span>::<span class="t">Minute</span>)
+}
+
+<span class="k">fn</span> format_duration(minutes: i32) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> (minutes / <span class="n">60</span>, minutes % <span class="n">60</span>) {
+        (<span class="n">0</span>, rest) =&gt; <span class="k">format!</span>(<span class="s">"{rest} min"</span>),
+        (hours, <span class="n">0</span>) =&gt; <span class="k">format!</span>(<span class="s">"{hours} h"</span>),
+        (hours, rest) =&gt; <span class="k">format!</span>(<span class="s">"{hours} h {rest} min"</span>),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimePicker8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> start = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"09:00"</span>.to_string()));
+    <span class="k">let</span> end = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"10:00"</span>.to_string()));
+    <span class="k">let</span> change_start = <span class="k">move</span> |next: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> before = start.get_untracked();
+        start.set(next.clone());
+        <span class="k">let</span> (<span class="t">Some</span>(next), <span class="t">Some</span>(until)) = (next, end.get_untracked()) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="c">// The end moves by the same amount, so the meeting keeps its length. After a Clear there is no old start to shift</span>
+        <span class="c">// from, so the end is only pushed past the new start when it would otherwise sit before it.</span>
+        <span class="k">let</span> shift = before.map_or(<span class="n">0</span>, |before| to_minutes(&amp;next) - to_minutes(&amp;before));
+        <span class="k">let</span> shifted = (to_minutes(&amp;until) + shift).max(to_minutes(&amp;next) + <span class="t">STEP</span>);
+        end.set(<span class="t">Some</span>(from_minutes(shifted.min(<span class="t">LATEST_END</span>))));
+    };
+    <span class="k">let</span> earliest_end = <span class="t">Signal</span>::derive(<span class="k">move</span> || start.get().map(|start| from_minutes(to_minutes(&amp;start) + <span class="t">STEP</span>)));
+    <span class="k">let</span> status = <span class="k">move</span> || <span class="k">match</span> (start.get(), end.get()) {
+        (<span class="t">Some</span>(start), <span class="t">Some</span>(end)) =&gt; {
+            <span class="k">format!</span>(<span class="s">"Duration: {}"</span>, format_duration(to_minutes(&amp;end) - to_minutes(&amp;start)))
+        }
+        _ =&gt; <span class="s">"Pick a start and an end time"</span>.to_string(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-sm flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldGroup</span> <span class="a">class</span>=<span class="s">"grid grid-cols-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="s">"c-time-picker-8-start-label"</span> <span class="a">html_for</span>=<span class="s">"c-time-picker-8-start"</span><span class="t">&gt;</span>
+                        <span class="s">"Start"</span>
+                    <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimePicker</span>
+                        <span class="a">id</span>=<span class="s">"c-time-picker-8-start"</span>
+                        <span class="a">minute_step</span>=<span class="t">STEP</span> <span class="k">as</span> u32
+                        <span class="a">max</span>=<span class="s">"23:30"</span>
+                        <span class="a">value</span>=start
+                        <span class="a">on_value_change</span>=change_start
+                        <span class="a">labelled_by</span>=<span class="s">"c-time-picker-8-start-label"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="s">"c-time-picker-8-end-label"</span> <span class="a">html_for</span>=<span class="s">"c-time-picker-8-end"</span><span class="t">&gt;</span>
+                        <span class="s">"End"</span>
+                    <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="c">// A `min` that follows the start disables every earlier slot, so the duration can never reach zero or go</span>
+                    <span class="c">// negative.</span>
+                    <span class="t">&lt;TimePicker</span>
+                        <span class="a">id</span>=<span class="s">"c-time-picker-8-end"</span>
+                        <span class="a">minute_step</span>=<span class="t">STEP</span> <span class="k">as</span> u32
+                        <span class="a">min</span>=earliest_end
+                        <span class="a">value</span>=end
+                        <span class="a">on_value_change</span>=<span class="k">move</span> |next| end.set(next)
+                        <span class="a">labelled_by</span>=<span class="s">"c-time-picker-8-end-label"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                {status}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

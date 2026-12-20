@@ -1,0 +1,130 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSheet3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center justify-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Sheet</span><span class="t">&gt;</span>
+                <span class="t">&lt;SheetTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"top"</span>
+                <span class="t">&lt;/SheetTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;SheetContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Top</span> <span class="a">class</span>=<span class="s">"data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SheetHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetTitle</span><span class="t">&gt;</span>
+                            <span class="s">"Sheet Side: "</span>
+                            {<span class="s">"top"</span>}
+                        <span class="t">&lt;/SheetTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetDescription</span><span class="t">&gt;</span>
+                            <span class="s">"This sheet opens from the "</span>
+                            {<span class="s">"top"</span>}
+                            {<span class="s">" side of the screen."</span>}
+                        <span class="t">&lt;/SheetDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SheetHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground p-4 text-sm"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SheetFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetClose</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                            <span class="s">"Close"</span>
+                        <span class="t">&lt;/SheetClose</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SheetFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SheetContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sheet</span><span class="t">&gt;</span>
+            <span class="t">&lt;Sheet</span><span class="t">&gt;</span>
+                <span class="t">&lt;SheetTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"right"</span>
+                <span class="t">&lt;/SheetTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;SheetContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Right</span> <span class="a">class</span>=<span class="s">"data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SheetHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetTitle</span><span class="t">&gt;</span>
+                            <span class="s">"Sheet Side: "</span>
+                            {<span class="s">"right"</span>}
+                        <span class="t">&lt;/SheetTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetDescription</span><span class="t">&gt;</span>
+                            <span class="s">"This sheet opens from the "</span>
+                            {<span class="s">"right"</span>}
+                            {<span class="s">" side of the screen."</span>}
+                        <span class="t">&lt;/SheetDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SheetHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground p-4 text-sm"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SheetFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetClose</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                            <span class="s">"Close"</span>
+                        <span class="t">&lt;/SheetClose</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SheetFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SheetContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sheet</span><span class="t">&gt;</span>
+            <span class="t">&lt;Sheet</span><span class="t">&gt;</span>
+                <span class="t">&lt;SheetTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"bottom"</span>
+                <span class="t">&lt;/SheetTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;SheetContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Bottom</span> <span class="a">class</span>=<span class="s">"data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SheetHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetTitle</span><span class="t">&gt;</span>
+                            <span class="s">"Sheet Side: "</span>
+                            {<span class="s">"bottom"</span>}
+                        <span class="t">&lt;/SheetTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetDescription</span><span class="t">&gt;</span>
+                            <span class="s">"This sheet opens from the "</span>
+                            {<span class="s">"bottom"</span>}
+                            {<span class="s">" side of the screen."</span>}
+                        <span class="t">&lt;/SheetDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SheetHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground p-4 text-sm"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SheetFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetClose</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                            <span class="s">"Close"</span>
+                        <span class="t">&lt;/SheetClose</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SheetFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SheetContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sheet</span><span class="t">&gt;</span>
+            <span class="t">&lt;Sheet</span><span class="t">&gt;</span>
+                <span class="t">&lt;SheetTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"left"</span>
+                <span class="t">&lt;/SheetTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;SheetContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Left</span> <span class="a">class</span>=<span class="s">"data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SheetHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetTitle</span><span class="t">&gt;</span>
+                            <span class="s">"Sheet Side: "</span>
+                            {<span class="s">"left"</span>}
+                        <span class="t">&lt;/SheetTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetDescription</span><span class="t">&gt;</span>
+                            <span class="s">"This sheet opens from the "</span>
+                            {<span class="s">"left"</span>}
+                            {<span class="s">" side of the screen."</span>}
+                        <span class="t">&lt;/SheetDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SheetHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground p-4 text-sm"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"mb-2"</span><span class="t">&gt;</span><span class="s">"Lorem ipsum dolor sit amet, consectetur adipiscing elit."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SheetFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetClose</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                            <span class="s">"Close"</span>
+                        <span class="t">&lt;/SheetClose</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SheetFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SheetContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sheet</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

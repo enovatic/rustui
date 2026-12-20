@@ -1,0 +1,72 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileUpload1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> upload = use_file_upload(<span class="t">FileUploadOptions</span> { accept: <span class="s">"image/*"</span>.to_string(), ..<span class="t">Default</span>::default() });
+    <span class="k">let</span> image = <span class="t">Memo</span>::new(<span class="k">move</span> |_| upload.files().into_iter().next());
+    <span class="k">let</span> preview = <span class="t">Memo</span>::new(<span class="k">move</span> |_| image.get().and_then(|image| image.preview));
+    <span class="k">let</span> picture = <span class="k">move</span> || <span class="k">match</span> preview.get() {
+        <span class="t">Some</span>(src) =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;img</span> <span class="a">class</span>=<span class="s">"size-full object-cover"</span> <span class="a">src</span>=src <span class="a">alt</span>=<span class="s">"Preview of uploaded image"</span> <span class="a">width</span>=<span class="n">32</span> <span class="a">height</span>=<span class="n">32</span> <span class="t">/&gt;</span>
+        }
+        .into_any(),
+        <span class="t">None</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_USER_ROUND_ICON</span> <span class="a">class</span>=<span class="s">"opacity-60"</span> <span class="a">size</span>=<span class="n">16</span> <span class="t">/&gt;</span> }.into_any(),
+    };
+    <span class="k">let</span> caption = <span class="k">move</span> || <span class="k">match</span> image.get() {
+        <span class="t">Some</span>(image) =&gt; {
+            <span class="k">let</span> name = image.file.name();
+            <span class="k">view!</span> {
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"inline-flex gap-2 text-xs"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate"</span> <span class="a">aria-live</span>=<span class="s">"polite"</span><span class="t">&gt;</span>
+                        {name.clone()}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="s">" "</span>
+                    <span class="t">&lt;button</span>
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| upload.remove_file(&amp;image.id)
+                        <span class="a">class</span>=<span class="s">"text-destructive cursor-pointer font-medium hover:underline"</span>
+                        <span class="a">aria-label</span>=<span class="k">format!</span>(<span class="s">"Remove {name}"</span>)
+                    <span class="t">&gt;</span>
+                        <span class="s">"Remove"</span>
+                    <span class="t">&lt;/button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+        <span class="t">None</span> =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"inline-flex gap-2 text-xs"</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate"</span> <span class="a">aria-live</span>=<span class="s">"polite"</span><span class="t">&gt;</span>
+                    <span class="s">"No image attached"</span>
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"inline-flex items-center gap-2 align-top"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span>
+                    <span class="a">class</span>=<span class="s">"border-input rounded-md relative flex size-9 shrink-0 items-center justify-center overflow-hidden border"</span>
+                    <span class="a">aria-label</span>=<span class="k">move</span> || {
+                        <span class="k">if</span> preview.read().is_some() { <span class="s">"Preview of uploaded image"</span> } <span class="k">else</span> { <span class="s">"Default user avatar"</span> }
+                    }
+                <span class="t">&gt;</span>
+                    {picture}
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative inline-block"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">on:click</span>=<span class="k">move</span> |_| upload.open_file_dialog() <span class="a">attr:aria-haspopup</span>=<span class="s">"dialog"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> image.read().is_some() { <span class="s">"Change image"</span> } <span class="k">else</span> { <span class="s">"Upload image"</span> }}
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;input</span>
+                        {..upload.input_props()}
+                        <span class="a">class</span>=<span class="s">"sr-only"</span>
+                        <span class="a">aria-label</span>=<span class="s">"Upload image file"</span>
+                        <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            {caption}
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

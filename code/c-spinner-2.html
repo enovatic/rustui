@@ -1,0 +1,21 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSpinner2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center justify-center gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                <span class="s">" Processing…"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">disabled</span>=<span class="k">true</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                <span class="s">" Loading…"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span> <span class="a">disabled</span>=<span class="k">true</span> <span class="a">attr:aria-label</span>=<span class="s">"Loading"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,483 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Locale</span> {
+    <span class="t">En</span>,
+    <span class="t">De</span>,
+    <span class="t">Ja</span>,
+}
+
+<span class="c">/// Le même texte en anglais, en allemand et en japonais.</span>
+<span class="k">type</span> <span class="t">Words</span> = [&amp;'<span class="k">static</span> str; <span class="n">3</span>];
+
+<span class="k">impl</span> <span class="t">Locale</span> {
+    <span class="k">fn</span> pick(<span class="k">self</span>, words: <span class="t">Words</span>) -&gt; &amp;'<span class="k">static</span> str {
+        words[<span class="k">self</span> <span class="k">as</span> usize]
+    }
+
+    <span class="c">/// Textes du composant. Ce qui n'est pas traduit ici n'apparaît jamais dans cette barre.</span>
+    <span class="k">fn</span> labels(<span class="k">self</span>) -&gt; <span class="t">FilterLabels</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">En</span> =&gt; <span class="t">DEFAULT_FILTER_LABELS</span>,
+            <span class="t">Self</span>::<span class="t">De</span> =&gt; <span class="t">FilterLabels</span> {
+                add_filter: <span class="s">"Filter hinzufügen"</span>,
+                search_fields: <span class="s">"Attribute suchen..."</span>,
+                search_operators: <span class="s">"Bedingungen suchen..."</span>,
+                search_options: <span class="s">"Optionen suchen..."</span>,
+                fields_label: <span class="s">"Attribute"</span>,
+                filters_label: <span class="s">"Filter"</span>,
+                chip_menu: |field| <span class="k">format!</span>(<span class="s">"Optionen für {field}"</span>),
+                clear: <span class="s">"Zurücksetzen"</span>,
+                apply: <span class="s">"Übernehmen"</span>,
+                discard: <span class="s">"Verwerfen"</span>,
+                remove: <span class="s">"Entfernen"</span>,
+                duplicate: <span class="s">"Duplizieren"</span>,
+                negate: <span class="s">"Umkehren"</span>,
+                <span class="c">// L'allemand place « nicht » après le verbe : aucun préfixe ne convient.</span>
+                negated: |operator| <span class="k">match</span> operator {
+                    <span class="s">"beginnt mit"</span> =&gt; <span class="s">"beginnt nicht mit"</span>.into(),
+                    <span class="s">"endet mit"</span> =&gt; <span class="s">"endet nicht mit"</span>.into(),
+                    <span class="s">"enthält alle von"</span> =&gt; <span class="s">"enthält nicht alle von"</span>.into(),
+                    other =&gt; other.into(),
+                },
+                empty: <span class="s">"Keine Ergebnisse"</span>,
+                value_placeholder: <span class="s">"Text eingeben..."</span>,
+                no_value: <span class="s">"kein Wert"</span>,
+                incomplete: <span class="s">"unvollständiger Filter"</span>,
+                select_condition: <span class="s">"Bedingung wählen"</span>,
+                read_only: <span class="s">"Schreibgeschützt. Diese Filter können nicht geändert werden."</span>,
+                value_count: |count| <span class="k">format!</span>(<span class="s">"{count} ausgewählt"</span>),
+                value_detail: |summary, values| <span class="k">format!</span>(<span class="s">"{summary}: {}"</span>, values.join(<span class="s">", "</span>)),
+                value_range: |from, to| <span class="k">format!</span>(<span class="s">"{from} bis {to}"</span>),
+                range_from: |field| <span class="k">format!</span>(<span class="s">"{field} von"</span>),
+                range_to: |field| <span class="k">format!</span>(<span class="s">"{field} bis"</span>),
+                range_separator: <span class="s">"bis"</span>,
+                count_announcement: |count| <span class="k">format!</span>(<span class="s">"{count} Filter aktiv"</span>),
+                results_announcement: |count| {
+                    <span class="k">if</span> count == <span class="n">1</span> { <span class="s">"1 Ergebnis"</span>.into() } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"{count} Ergebnisse"</span>) }
+                },
+                ..<span class="t">DEFAULT_FILTER_LABELS</span>
+            },
+            <span class="t">Self</span>::<span class="t">Ja</span> =&gt; <span class="t">FilterLabels</span> {
+                add_filter: <span class="s">"フィルターを追加"</span>,
+                search_fields: <span class="s">"属性を検索..."</span>,
+                search_operators: <span class="s">"条件を検索..."</span>,
+                search_options: <span class="s">"オプションを検索..."</span>,
+                fields_label: <span class="s">"属性"</span>,
+                filters_label: <span class="s">"フィルター"</span>,
+                chip_menu: |field| <span class="k">format!</span>(<span class="s">"{field}のフィルターオプション"</span>),
+                clear: <span class="s">"クリア"</span>,
+                apply: <span class="s">"適用"</span>,
+                discard: <span class="s">"破棄"</span>,
+                remove: <span class="s">"削除"</span>,
+                duplicate: <span class="s">"複製"</span>,
+                negate: <span class="s">"反転"</span>,
+                <span class="c">// En japonais, c'est le verbe qui porte la négation.</span>
+                negated: |operator| <span class="k">match</span> operator {
+                    <span class="s">"で始まる"</span> =&gt; <span class="s">"で始まらない"</span>.into(),
+                    <span class="s">"で終わる"</span> =&gt; <span class="s">"で終わらない"</span>.into(),
+                    <span class="s">"のすべてを含む"</span> =&gt; <span class="s">"のすべては含まない"</span>.into(),
+                    other =&gt; other.into(),
+                },
+                empty: <span class="s">"結果がありません"</span>,
+                value_placeholder: <span class="s">"テキストを入力..."</span>,
+                no_value: <span class="s">"値なし"</span>,
+                incomplete: <span class="s">"不完全なフィルター"</span>,
+                select_condition: <span class="s">"条件を選択"</span>,
+                read_only: <span class="s">"読み取り専用です。これらのフィルターは変更できません。"</span>,
+                value_count: |count| <span class="k">format!</span>(<span class="s">"{count}件選択"</span>),
+                value_detail: |summary, values| <span class="k">format!</span>(<span class="s">"{summary}: {}"</span>, values.join(<span class="s">"、"</span>)),
+                value_range: |from, to| <span class="k">format!</span>(<span class="s">"{from}から{to}"</span>),
+                range_from: |field| <span class="k">format!</span>(<span class="s">"{field}（開始）"</span>),
+                range_to: |field| <span class="k">format!</span>(<span class="s">"{field}（終了）"</span>),
+                range_separator: <span class="s">"から"</span>,
+                count_announcement: |count| <span class="k">format!</span>(<span class="s">"フィルター{count}件を適用中"</span>),
+                results_announcement: |count| <span class="k">format!</span>(<span class="s">"{count}件の結果"</span>),
+                ..<span class="t">DEFAULT_FILTER_LABELS</span>
+            },
+        }
+    }
+
+    <span class="c">/// Les conditions ont leur propre table : on peut les reformuler sans toucher au reste.</span>
+    <span class="k">fn</span> operators(<span class="k">self</span>) -&gt; <span class="t">FilterOperatorLabels</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">En</span> =&gt; &amp;[],
+            <span class="t">Self</span>::<span class="t">De</span> =&gt; &amp;[
+                (<span class="s">"contains"</span>, <span class="s">"enthält"</span>),
+                (<span class="s">"not_contains"</span>, <span class="s">"enthält nicht"</span>),
+                (<span class="s">"starts_with"</span>, <span class="s">"beginnt mit"</span>),
+                (<span class="s">"ends_with"</span>, <span class="s">"endet mit"</span>),
+                (<span class="s">"is"</span>, <span class="s">"ist"</span>),
+                (<span class="s">"is_not"</span>, <span class="s">"ist nicht"</span>),
+                (<span class="s">"is_any_of"</span>, <span class="s">"ist eines von"</span>),
+                (<span class="s">"is_none_of"</span>, <span class="s">"ist keines von"</span>),
+                (<span class="s">"has_any_of"</span>, <span class="s">"enthält eines von"</span>),
+                (<span class="s">"has_all_of"</span>, <span class="s">"enthält alle von"</span>),
+                (<span class="s">"has_none_of"</span>, <span class="s">"enthält keines von"</span>),
+                (<span class="s">"eq"</span>, <span class="s">"ist gleich"</span>),
+                (<span class="s">"neq"</span>, <span class="s">"ist ungleich"</span>),
+                (<span class="s">"gt"</span>, <span class="s">"ist größer als"</span>),
+                (<span class="s">"gte"</span>, <span class="s">"ist mindestens"</span>),
+                (<span class="s">"lt"</span>, <span class="s">"ist kleiner als"</span>),
+                (<span class="s">"lte"</span>, <span class="s">"ist höchstens"</span>),
+                (<span class="s">"between"</span>, <span class="s">"liegt zwischen"</span>),
+                (<span class="s">"not_between"</span>, <span class="s">"liegt nicht zwischen"</span>),
+                (<span class="s">"empty"</span>, <span class="s">"ist leer"</span>),
+                (<span class="s">"not_empty"</span>, <span class="s">"ist nicht leer"</span>),
+            ],
+            <span class="t">Self</span>::<span class="t">Ja</span> =&gt; &amp;[
+                (<span class="s">"contains"</span>, <span class="s">"を含む"</span>),
+                (<span class="s">"not_contains"</span>, <span class="s">"を含まない"</span>),
+                (<span class="s">"starts_with"</span>, <span class="s">"で始まる"</span>),
+                (<span class="s">"ends_with"</span>, <span class="s">"で終わる"</span>),
+                (<span class="s">"is"</span>, <span class="s">"と等しい"</span>),
+                (<span class="s">"is_not"</span>, <span class="s">"と等しくない"</span>),
+                (<span class="s">"is_any_of"</span>, <span class="s">"のいずれか"</span>),
+                (<span class="s">"is_none_of"</span>, <span class="s">"のいずれでもない"</span>),
+                (<span class="s">"has_any_of"</span>, <span class="s">"のいずれかを含む"</span>),
+                (<span class="s">"has_all_of"</span>, <span class="s">"のすべてを含む"</span>),
+                (<span class="s">"has_none_of"</span>, <span class="s">"のいずれも含まない"</span>),
+                (<span class="s">"eq"</span>, <span class="s">"と等しい"</span>),
+                (<span class="s">"neq"</span>, <span class="s">"と等しくない"</span>),
+                (<span class="s">"gt"</span>, <span class="s">"より大きい"</span>),
+                (<span class="s">"gte"</span>, <span class="s">"以上"</span>),
+                (<span class="s">"lt"</span>, <span class="s">"より小さい"</span>),
+                (<span class="s">"lte"</span>, <span class="s">"以下"</span>),
+                (<span class="s">"between"</span>, <span class="s">"の範囲内"</span>),
+                (<span class="s">"not_between"</span>, <span class="s">"の範囲外"</span>),
+                (<span class="s">"empty"</span>, <span class="s">"が空"</span>),
+                (<span class="s">"not_empty"</span>, <span class="s">"が空でない"</span>),
+            ],
+        }
+    }
+
+    <span class="k">fn</span> changes(<span class="k">self</span>, count: usize) -&gt; <span class="t">String</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">En</span> <span class="k">if</span> count == <span class="n">1</span> =&gt; <span class="s">"1 change"</span>.into(),
+            <span class="t">Self</span>::<span class="t">En</span> =&gt; <span class="k">format!</span>(<span class="s">"{count} changes"</span>),
+            <span class="t">Self</span>::<span class="t">De</span> <span class="k">if</span> count == <span class="n">1</span> =&gt; <span class="s">"1 Änderung"</span>.into(),
+            <span class="t">Self</span>::<span class="t">De</span> =&gt; <span class="k">format!</span>(<span class="s">"{count} Änderungen"</span>),
+            <span class="t">Self</span>::<span class="t">Ja</span> =&gt; <span class="k">format!</span>(<span class="s">"変更{count}件"</span>),
+        }
+    }
+}
+
+<span class="k">const</span> <span class="t">FIELDS</span>: [(&amp;str, <span class="t">Words</span>); <span class="n">5</span>] = [
+    (<span class="s">"title"</span>, [<span class="s">"Title"</span>, <span class="s">"Titel"</span>, <span class="s">"タイトル"</span>]),
+    (<span class="s">"status"</span>, [<span class="s">"Status"</span>, <span class="s">"Status"</span>, <span class="s">"ステータス"</span>]),
+    (<span class="s">"priority"</span>, [<span class="s">"Priority"</span>, <span class="s">"Priorität"</span>, <span class="s">"優先度"</span>]),
+    (<span class="s">"assignee"</span>, [<span class="s">"Assignee"</span>, <span class="s">"Bearbeiter"</span>, <span class="s">"担当者"</span>]),
+    (<span class="s">"score"</span>, [<span class="s">"Score"</span>, <span class="s">"Punktzahl"</span>, <span class="s">"スコア"</span>]),
+];
+
+<span class="k">const</span> <span class="t">STATUSES</span>: [(&amp;str, &amp;str, <span class="t">Words</span>); <span class="n">5</span>] = [
+    (<span class="s">"todo"</span>, <span class="s">"bg-zinc-400"</span>, [<span class="s">"To Do"</span>, <span class="s">"Offen"</span>, <span class="s">"未着手"</span>]),
+    (<span class="s">"in-progress"</span>, <span class="s">"bg-amber-500"</span>, [<span class="s">"In Progress"</span>, <span class="s">"In Bearbeitung"</span>, <span class="s">"進行中"</span>]),
+    (<span class="s">"review"</span>, <span class="s">"bg-sky-500"</span>, [<span class="s">"In Review"</span>, <span class="s">"In Prüfung"</span>, <span class="s">"レビュー中"</span>]),
+    (<span class="s">"done"</span>, <span class="s">"bg-emerald-500"</span>, [<span class="s">"Done"</span>, <span class="s">"Erledigt"</span>, <span class="s">"完了"</span>]),
+    (<span class="s">"cancelled"</span>, <span class="s">"bg-destructive"</span>, [<span class="s">"Cancelled"</span>, <span class="s">"Abgebrochen"</span>, <span class="s">"中止"</span>]),
+];
+
+<span class="k">const</span> <span class="t">PRIORITIES</span>: [(&amp;str, &amp;str, <span class="t">Words</span>); <span class="n">5</span>] = [
+    (<span class="s">"low"</span>, <span class="s">"bg-emerald-500"</span>, [<span class="s">"Low"</span>, <span class="s">"Niedrig"</span>, <span class="s">"低"</span>]),
+    (<span class="s">"medium"</span>, <span class="s">"bg-yellow-500"</span>, [<span class="s">"Medium"</span>, <span class="s">"Mittel"</span>, <span class="s">"中"</span>]),
+    (<span class="s">"high"</span>, <span class="s">"bg-violet-500"</span>, [<span class="s">"High"</span>, <span class="s">"Hoch"</span>, <span class="s">"高"</span>]),
+    (<span class="s">"urgent"</span>, <span class="s">"bg-orange-500"</span>, [<span class="s">"Urgent"</span>, <span class="s">"Dringend"</span>, <span class="s">"緊急"</span>]),
+    (<span class="s">"critical"</span>, <span class="s">"bg-destructive"</span>, [<span class="s">"Critical"</span>, <span class="s">"Kritisch"</span>, <span class="s">"重大"</span>]),
+];
+
+<span class="k">const</span> <span class="t">ANY_STATUS</span>: <span class="t">Words</span> = [<span class="s">"any status"</span>, <span class="s">"beliebiger Status"</span>, <span class="s">"すべてのステータス"</span>];
+<span class="k">const</span> <span class="t">ANY_PRIORITY</span>: <span class="t">Words</span> = [<span class="s">"any priority"</span>, <span class="s">"beliebige Priorität"</span>, <span class="s">"すべての優先度"</span>];
+<span class="k">const</span> <span class="t">ANYONE</span>: <span class="t">Words</span> = [<span class="s">"anyone"</span>, <span class="s">"alle"</span>, <span class="s">"全員"</span>];
+
+<span class="k">const</span> <span class="t">TEAM</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">8</span>] = [
+    (<span class="s">"ada"</span>, <span class="s">"Ada Lovelace"</span>, <span class="s">"women/1"</span>),
+    (<span class="s">"grace"</span>, <span class="s">"Grace Hopper"</span>, <span class="s">"women/2"</span>),
+    (<span class="s">"alan"</span>, <span class="s">"Alan Turing"</span>, <span class="s">"men/3"</span>),
+    (<span class="s">"katherine"</span>, <span class="s">"Katherine Johnson"</span>, <span class="s">"women/4"</span>),
+    (<span class="s">"edsger"</span>, <span class="s">"Edsger Dijkstra"</span>, <span class="s">"men/5"</span>),
+    (<span class="s">"barbara"</span>, <span class="s">"Barbara Liskov"</span>, <span class="s">"women/6"</span>),
+    (<span class="s">"tim"</span>, <span class="s">"Tim Berners-Lee"</span>, <span class="s">"men/7"</span>),
+    (<span class="s">"margaret"</span>, <span class="s">"Margaret Hamilton"</span>, <span class="s">"women/8"</span>),
+];
+
+<span class="k">fn</span> field_label(locale: <span class="t">Locale</span>, id: &amp;str) -&gt; &amp;'<span class="k">static</span> str {
+    <span class="k">let</span> (_, words) = <span class="t">FIELDS</span>.into_iter().find(|(field, _)| *field == id).expect(<span class="s">"champ inconnu"</span>);
+    locale.pick(words)
+}
+
+<span class="c">/// La couleur suit la valeur, jamais la langue.</span>
+<span class="k">fn</span> tone(option: &amp;<span class="t">FilterOption</span>) -&gt; &amp;'<span class="k">static</span> str {
+    <span class="k">let</span> <span class="k">mut</span> tones = <span class="t">STATUSES</span>.into_iter().chain(<span class="t">PRIORITIES</span>);
+    tones.find(|(value, _, _)| *value == option.value).map_or(<span class="s">"bg-muted-foreground"</span>, |(_, tone, _)| tone)
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Dot</span>(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-2 shrink-0 rounded-full"</span>, class) <span class="t">/&gt;</span> }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Person</span>(img: &amp;'<span class="k">static</span> str, name: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> initials = name.split(' ').filter_map(|part| part.chars().next()).collect::<span class="t">&lt;String</span><span class="t">&gt;</span>();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://randomuser.me/api/portraits/{img}.jpg"</span>) <span class="a">alt</span>=name <span class="t">/&gt;</span>
+            <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span>{initials.clone()}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Pastilles qui se chevauchent, et leur nombre.</span>
+<span class="k">fn</span> stacked_dots(options: &amp;[<span class="t">FilterOption</span>], empty: &amp;'<span class="k">static</span> str) -&gt; <span class="t">AnyView</span> {
+    <span class="k">match</span> options {
+        [] =&gt; empty.into_any(),
+        [only] =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Dot</span> <span class="a">class</span>=tone(only) <span class="t">/&gt;</span>
+                {only.label.clone()}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        many =&gt; {
+            <span class="k">let</span> dots = many
+                .iter()
+                .take(<span class="n">4</span>)
+                .map(|option| {
+                    <span class="k">let</span> class = <span class="k">cn!</span>(<span class="s">"ring-background -ml-1 size-2.5 rounded-full ring-2 first:ml-0"</span>, tone(option));
+                    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=class <span class="t">/&gt;</span> }
+                })
+                .collect_view();
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center"</span><span class="t">&gt;</span>{dots}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{many.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    }
+}
+
+<span class="k">fn</span> face(option: &amp;<span class="t">FilterOption</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> person = <span class="t">TEAM</span>.into_iter().find(|(value, _, _)| *value == option.value);
+    person.map(|(_, name, img)| <span class="k">view!</span> { <span class="t">&lt;Person</span> <span class="a">img</span>=img <span class="a">name</span>=name <span class="t">/&gt;</span> }).into_any()
+}
+
+<span class="c">/// Trois visages au plus, puis le nombre de ceux qui restent.</span>
+<span class="k">fn</span> stacked_people(options: &amp;[<span class="t">FilterOption</span>], empty: &amp;'<span class="k">static</span> str) -&gt; <span class="t">AnyView</span> {
+    <span class="k">match</span> options {
+        [] =&gt; empty.into_any(),
+        [only] =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                {face(only)}
+                {only.label.clone()}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        many =&gt; {
+            <span class="k">let</span> faces = many.iter().take(<span class="n">3</span>).map(face).collect_view();
+            <span class="k">let</span> overflow = many.len().saturating_sub(<span class="n">3</span>);
+            <span class="k">let</span> overflow = (overflow &gt; <span class="n">0</span>).then(|| {
+                <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span><span class="s">"+"</span> {overflow}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+            });
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarGroup</span> <span class="a">class</span>=<span class="s">"-space-x-1 *:data-[slot=avatar]:size-4"</span><span class="t">&gt;</span>
+                        {faces}
+                    <span class="t">&lt;/AvatarGroup</span><span class="t">&gt;</span>
+                    {overflow}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    }
+}
+
+<span class="k">fn</span> schema(locale: <span class="t">Locale</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;FilterField</span><span class="t">&gt;</span> {
+    <span class="k">let</span> field = |id| <span class="t">FilterField</span>::new(id, field_label(locale, id));
+    <span class="k">let</span> option = |(value, tone, words): (&amp;str, &amp;'<span class="k">static</span> str, <span class="t">Words</span>)| {
+        <span class="t">FilterOption</span>::new(value, locale.pick(words)).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Dot</span> <span class="a">class</span>=tone <span class="t">/&gt;</span> })
+    };
+    <span class="k">vec!</span>[
+        field(<span class="s">"title"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TYPE_ICON</span> <span class="t">/&gt;</span> }),
+        field(<span class="s">"status"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is_any_of"</span>)
+            .options(<span class="t">STATUSES</span>.map(option))
+            .searchable(<span class="k">false</span>)
+            .render_value(<span class="k">move</span> |display| stacked_dots(&amp;display.options, locale.pick(<span class="t">ANY_STATUS</span>)))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DOT_ICON</span> <span class="t">/&gt;</span> }),
+        field(<span class="s">"priority"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Multiselect</span>)
+            .options(<span class="t">PRIORITIES</span>.map(option))
+            .searchable(<span class="k">false</span>)
+            .render_value(<span class="k">move</span> |display| stacked_dots(&amp;display.options, locale.pick(<span class="t">ANY_PRIORITY</span>)))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FLAG_ICON</span> <span class="t">/&gt;</span> }),
+        field(<span class="s">"assignee"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Multiselect</span>)
+            .class(<span class="s">"w-56"</span>)
+            .options(<span class="t">TEAM</span>.map(|(value, name, img)| {
+                <span class="t">FilterOption</span>::new(value, name).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Person</span> <span class="a">img</span>=img <span class="a">name</span>=name <span class="t">/&gt;</span> })
+            }))
+            .sort_selected(<span class="t">FilterSortSelected</span>::<span class="t">Label</span>)
+            .render_value(<span class="k">move</span> |display| stacked_people(&amp;display.options, locale.pick(<span class="t">ANYONE</span>)))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ROUND_CHECK_ICON</span> <span class="t">/&gt;</span> }),
+        field(<span class="s">"score"</span>).value_type(<span class="t">FilterValueType</span>::<span class="t">Number</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">HASH_ICON</span> <span class="t">/&gt;</span> }),
+    ]
+}
+
+<span class="c">/// Un réglage et toutes ses valeurs. Rappuyer sur la valeur choisie ne la retire pas.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Setting</span><span class="t">&lt;T</span>: <span class="t">Copy</span> + <span class="t">PartialEq</span> + <span class="t">Send</span> + <span class="t">Sync</span> + '<span class="k">static</span>, <span class="k">const</span> <span class="t">N</span>: usize<span class="t">&gt;</span>(
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    value: <span class="t">RwSignal</span><span class="t">&lt;T</span><span class="t">&gt;</span>,
+    options: [(<span class="t">T</span>, &amp;'<span class="k">static</span> str); <span class="t">N</span>],
+) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> pressed = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">let</span> current = value.get();
+        options.iter().filter(|(option, _)| *option == current).map(|(_, label)| label.to_string()).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+    });
+    <span class="k">let</span> press = <span class="k">move</span> |next: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span>| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>((option, _)) = options.iter().find(|(_, label)| next.iter().any(|next| next == label)) {
+            value.set(*option);
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex shrink-0 flex-col gap-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">id</span>=id <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>
+                {label}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;ToggleGroup</span>
+                <span class="a">attr:aria-labelledby</span>=id
+                <span class="a">variant</span>=<span class="t">ToggleVariant</span>::<span class="t">Outline</span>
+                <span class="a">size</span>=<span class="t">ToggleSize</span>::<span class="t">Sm</span>
+                <span class="a">spacing</span>=<span class="n">0.0</span>
+                <span class="a">value</span>=pressed
+                <span class="a">on_value_change</span>=press
+            <span class="t">&gt;</span>
+                {options
+                    .into_iter()
+                    .map(|(_, label)| <span class="k">view!</span> { <span class="t">&lt;ToggleGroupItem</span> <span class="a">value</span>=label<span class="t">&gt;</span>{label}<span class="t">&lt;/ToggleGroupItem</span><span class="t">&gt;</span> })
+                    .collect_view()}
+            <span class="t">&lt;/ToggleGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Interaction</span> {
+    <span class="t">Editable</span>,
+    <span class="t">ReadOnly</span>,
+    <span class="t">Disabled</span>,
+}
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Change</span> {
+    reason: <span class="t">FilterChangeReason</span>,
+    field: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+    count: usize,
+}
+
+<span class="c">/// Les trois derniers changements. Un changement répété augmente le compte du plus récent.</span>
+<span class="k">fn</span> record(changes: &amp;<span class="k">mut</span> <span class="t">Vec</span><span class="t">&lt;Change</span><span class="t">&gt;</span>, change: &amp;<span class="t">FilterChange</span>) {
+    <span class="k">let</span> (reason, field) = (change.reason, change.field.as_ref().map(|field| field.id.clone()));
+    <span class="k">match</span> changes.first_mut() {
+        <span class="t">Some</span>(newest) <span class="k">if</span> newest.reason == reason &amp;&amp; newest.field == field =&gt; newest.count += <span class="n">1</span>,
+        _ =&gt; changes.insert(<span class="n">0</span>, <span class="t">Change</span> { reason, field, count: <span class="n">1</span> }),
+    }
+    changes.truncate(<span class="n">3</span>);
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> locale = <span class="t">RwSignal</span>::new(<span class="t">Locale</span>::<span class="t">En</span>);
+    <span class="k">let</span> size = <span class="t">RwSignal</span>::new(<span class="t">FilterSize</span>::<span class="t">Default</span>);
+    <span class="k">let</span> interaction = <span class="t">RwSignal</span>::new(<span class="t">Interaction</span>::<span class="t">Editable</span>);
+    <span class="k">let</span> fires = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> changes = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;Change</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="t">FilterQuery</span>::new([
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"status"</span>], <span class="s">"is_any_of"</span>).value(<span class="k">vec!</span>[<span class="s">"in-progress"</span>, <span class="s">"review"</span>]),
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-2"</span>, [<span class="s">"priority"</span>], <span class="s">"has_any_of"</span>).value(<span class="k">vec!</span>[<span class="s">"urgent"</span>]),
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-3"</span>, [<span class="s">"assignee"</span>], <span class="s">"has_any_of"</span>).value(<span class="k">vec!</span>[<span class="s">"ada"</span>, <span class="s">"grace"</span>, <span class="s">"alan"</span>, <span class="s">"katherine"</span>]),
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-4"</span>, [<span class="s">"score"</span>], <span class="s">"gte"</span>).value(<span class="n">60</span>),
+    ]));
+    <span class="k">let</span> on_query_change = <span class="k">move</span> |change: <span class="t">FilterChange</span>| {
+        changes.update(|changes| record(changes, &amp;change));
+        fires.update(|fires| *fires += <span class="n">1</span>);
+        query.set(change.query);
+    };
+    <span class="k">let</span> badges = <span class="k">move</span> || {
+        <span class="k">let</span> locale = locale.get();
+        <span class="k">let</span> badge = |(at, <span class="t">Change</span> { reason, field, count }): (usize, <span class="t">Change</span>)| {
+            <span class="k">let</span> variant = <span class="k">if</span> at == <span class="n">0</span> { <span class="t">BadgeVariant</span>::<span class="t">Default</span> } <span class="k">else</span> { <span class="t">BadgeVariant</span>::<span class="t">Secondary</span> };
+            <span class="k">let</span> field = field.map(|id| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"opacity-75"</span><span class="t">&gt;</span>{field_label(locale, &amp;id)}<span class="t">&lt;/span</span><span class="t">&gt;</span> });
+            <span class="k">let</span> count = (count &gt; <span class="n">1</span>).then(|| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"tabular-nums opacity-75"</span><span class="t">&gt;</span><span class="s">"×"</span> {count}<span class="t">&lt;/span</span><span class="t">&gt;</span> });
+            <span class="k">view!</span> {
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant <span class="a">class</span>=<span class="s">"gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-mono"</span><span class="t">&gt;</span>{reason.as_str()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    {field}
+                    {count}
+                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            }
+        };
+        changes.get().into_iter().enumerate().map(badge).collect_view()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col gap-2.5 min-[30rem]:gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Filters</span>
+                <span class="a">fields</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || schema(locale.get()))
+                <span class="a">query</span>=query
+                <span class="a">size</span>=size
+                <span class="a">read_only</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || interaction.get() == <span class="t">Interaction</span>::<span class="t">ReadOnly</span>)
+                <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || interaction.get() == <span class="t">Interaction</span>::<span class="t">Disabled</span>)
+                <span class="a">labels</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || locale.get().labels())
+                <span class="a">operator_labels</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || locale.get().operators())
+                <span class="a">show_clear</span>=<span class="k">true</span>
+                <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                    <span class="k">cn!</span>(
+                        <span class="s">"-mx-1.5 rounded-md p-1.5 transition-colors"</span>,
+                        <span class="s">"data-readonly:bg-muted data-readonly:inset-ring-border data-readonly:inset-ring"</span>,
+                        <span class="k">if</span> interaction.get() == <span class="t">Interaction</span>::<span class="t">Disabled</span> { <span class="s">"opacity-60"</span> } <span class="k">else</span> { <span class="s">""</span> },
+                    )
+                })
+                <span class="a">on_query_change</span>=on_query_change
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-end gap-x-6 gap-y-3 pb-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Setting</span>
+                        <span class="a">id</span>=<span class="s">"c-filters-12-language"</span>
+                        <span class="a">label</span>=<span class="s">"Language"</span>
+                        <span class="a">value</span>=locale
+                        <span class="a">options</span>=[(<span class="t">Locale</span>::<span class="t">En</span>, <span class="s">"English"</span>), (<span class="t">Locale</span>::<span class="t">De</span>, <span class="s">"Deutsch"</span>), (<span class="t">Locale</span>::<span class="t">Ja</span>, <span class="s">"日本語"</span>)]
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;Setting</span>
+                        <span class="a">id</span>=<span class="s">"c-filters-12-size"</span>
+                        <span class="a">label</span>=<span class="s">"Size"</span>
+                        <span class="a">value</span>=size
+                        <span class="a">options</span>=[(<span class="t">FilterSize</span>::<span class="t">Sm</span>, <span class="s">"Small"</span>), (<span class="t">FilterSize</span>::<span class="t">Default</span>, <span class="s">"Default"</span>)]
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;Setting</span>
+                        <span class="a">id</span>=<span class="s">"c-filters-12-state"</span>
+                        <span class="a">label</span>=<span class="s">"State"</span>
+                        <span class="a">value</span>=interaction
+                        <span class="a">options</span>=[
+                            (<span class="t">Interaction</span>::<span class="t">Editable</span>, <span class="s">"Editable"</span>),
+                            (<span class="t">Interaction</span>::<span class="t">ReadOnly</span>, <span class="s">"Read only"</span>),
+                            (<span class="t">Interaction</span>::<span class="t">Disabled</span>, <span class="s">"Disabled"</span>),
+                        ]
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border/60 flex flex-wrap items-center gap-1.5 border-t py-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || locale.get().changes(fires.get())}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    {badges}
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,36 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDropdownMenu7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> position = <span class="t">RwSignal</span>::new(<span class="s">"bottom"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-fit"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Radio Group"</span>
+                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Panel Position"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuRadioGroup</span> <span class="a">value</span>=position <span class="a">on_value_change</span>=<span class="k">move</span> |next| position.set(next)<span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuRadioItem</span> <span class="a">value</span>=<span class="s">"top"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_UP_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Top"</span>
+                            <span class="t">&lt;/DropdownMenuRadioItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuRadioItem</span> <span class="a">value</span>=<span class="s">"bottom"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_DOWN_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Bottom"</span>
+                            <span class="t">&lt;/DropdownMenuRadioItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuRadioItem</span> <span class="a">value</span>=<span class="s">"right"</span> <span class="a">disabled</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_RIGHT_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Right"</span>
+                            <span class="t">&lt;/DropdownMenuRadioItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuRadioGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

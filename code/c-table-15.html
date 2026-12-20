@@ -1,0 +1,149 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTable15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-2xl flex-col"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Table</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"w-12 text-center"</span><span class="t">&gt;</span><span class="s">"#"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span><span class="t">&gt;</span><span class="s">"Player"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span><span class="t">&gt;</span><span class="s">"Level"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"text-right"</span><span class="t">&gt;</span><span class="s">"Score"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"text-right"</span><span class="t">&gt;</span><span class="s">"Change"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TableHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableBody</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-center text-sm font-bold"</span><span class="t">&gt;</span><span class="s">"1"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sarah Chen"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"SC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Sarah Chen"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"@sarahchen"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Info</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Diamond"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right font-mono text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"12,840"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"inline-flex items-center gap-0.5 text-sm"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRENDING_UP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-success size-3.5"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-success"</span><span class="t">&gt;</span><span class="s">"+320"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-center text-sm font-bold"</span><span class="t">&gt;</span><span class="s">"2"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Marcus Johnson"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Marcus Johnson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"@marcusj"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Default</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Platinum"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right font-mono text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"11,250"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"inline-flex items-center gap-0.5 text-sm"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRENDING_UP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-success size-3.5"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-success"</span><span class="t">&gt;</span><span class="s">"+180"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-center text-sm font-bold"</span><span class="t">&gt;</span><span class="s">"3"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Emily Park"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"EP"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Emily Park"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"@emilyp"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Default</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Platinum"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right font-mono text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"10,890"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"inline-flex items-center gap-0.5 text-sm"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRENDING_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-destructive size-3.5"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-destructive"</span><span class="t">&gt;</span><span class="s">"-45"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-center text-sm font-bold"</span><span class="t">&gt;</span><span class="s">"4"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"David Kim"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"DK"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"David Kim"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"@davidk"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Warning</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Gold"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right font-mono text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"9,420"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"inline-flex items-center gap-0.5 text-sm"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRENDING_UP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-success size-3.5"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-success"</span><span class="t">&gt;</span><span class="s">"+520"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-center text-sm font-bold"</span><span class="t">&gt;</span><span class="s">"5"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sofia Davis"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"SD"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Sofia Davis"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"@sofiad"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Warning</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Gold"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right font-mono text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"8,750"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"inline-flex items-center gap-0.5 text-sm"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRENDING_UP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-success size-3.5"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-success"</span><span class="t">&gt;</span><span class="s">"+90"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TableBody</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Table</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

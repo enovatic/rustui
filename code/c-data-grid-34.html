@@ -1,0 +1,290 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">AVATARS</span>: [&amp;str; <span class="n">6</span>] = [
+    <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+];
+
+<span class="k">const</span> <span class="t">NAMES</span>: [&amp;str; <span class="n">10</span>] = [
+    <span class="s">"Alex Johnson"</span>,
+    <span class="s">"Sarah Chen"</span>,
+    <span class="s">"Michael Rodriguez"</span>,
+    <span class="s">"Emma Wilson"</span>,
+    <span class="s">"David Kim"</span>,
+    <span class="s">"Aron Thompson"</span>,
+    <span class="s">"James Brown"</span>,
+    <span class="s">"Maria Garcia"</span>,
+    <span class="s">"Nick Johnson"</span>,
+    <span class="s">"Liam Thompson"</span>,
+];
+
+<span class="k">const</span> <span class="t">COMPANIES</span>: [&amp;str; <span class="n">10</span>] = [<span class="s">"Apple"</span>, <span class="s">"OpenAI"</span>, <span class="s">"Meta"</span>, <span class="s">"Tesla"</span>, <span class="s">"SAP"</span>, <span class="s">"Keenthemes"</span>, <span class="s">"BBVA"</span>, <span class="s">"Sony"</span>, <span class="s">"LVMH"</span>, <span class="s">"ENI"</span>];
+
+<span class="k">const</span> <span class="t">STATUSES</span>: [&amp;str; <span class="n">3</span>] = [<span class="s">"Active"</span>, <span class="s">"Inactive"</span>, <span class="s">"Pending"</span>];
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">User</span> {
+    id: usize,
+    name: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    email: <span class="t">String</span>,
+    company: &amp;'<span class="k">static</span> str,
+    status: &amp;'<span class="k">static</span> str,
+    balance: f64,
+}
+
+<span class="c">/// What a real application sends to its server.</span>
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Query</span> {
+    page: <span class="t">Pagination</span>,
+    sort: <span class="t">Option</span><span class="t">&lt;ColumnSort</span><span class="t">&gt;</span>,
+    search: <span class="t">String</span>,
+    status: <span class="t">String</span>,
+}
+
+<span class="c">/// The same 487 users at every call.</span>
+<span class="k">fn</span> records() -&gt; <span class="k">impl</span> <span class="t">Iterator</span><span class="t">&lt;Item</span> = <span class="t">User</span><span class="t">&gt;</span> {
+    (<span class="n">0..487</span>).map(|index| {
+        <span class="k">let</span> name = <span class="t">NAMES</span>[index % <span class="t">NAMES</span>.len()];
+        <span class="t">User</span> {
+            id: index + <span class="n">1</span>,
+            name,
+            avatar: <span class="t">AVATARS</span>[index % <span class="t">AVATARS</span>.len()],
+            email: <span class="k">format!</span>(<span class="s">"{}{}@company.com"</span>, name.to_lowercase().replace(' ', <span class="s">"."</span>), index + <span class="n">1</span>),
+            company: <span class="t">COMPANIES</span>[index * <span class="n">3</span> % <span class="t">COMPANIES</span>.len()],
+            status: <span class="t">STATUSES</span>[index % <span class="t">STATUSES</span>.len()],
+            balance: ((<span class="n">1000.0</span> + (index <span class="k">as</span> f64 * <span class="n">137.17</span>) % <span class="n">9000.0</span>) * <span class="n">100.0</span>).round() / <span class="n">100.0</span>,
+        }
+    })
+}
+
+<span class="c">/// Stands for the server: filters, sorts, counts, then keeps one page. Returns its rows and the total.</span>
+<span class="k">fn</span> answer(query: &amp;<span class="t">Query</span>) -&gt; (<span class="t">Vec</span><span class="t">&lt;User</span><span class="t">&gt;</span>, usize) {
+    <span class="k">let</span> search = query.search.to_lowercase();
+    <span class="k">let</span> found = |text: &amp;str| text.to_lowercase().contains(&amp;search);
+    <span class="k">let</span> <span class="k">mut</span> rows: <span class="t">Vec</span><span class="t">&lt;User</span><span class="t">&gt;</span> = records()
+        .filter(|user| query.status == <span class="s">"all"</span> || user.status == query.status)
+        .filter(|user| found(user.name) || found(&amp;user.email) || found(user.company))
+        .collect();
+    <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(sort) = &amp;query.sort {
+        rows.sort_by(|a, b| {
+            <span class="k">let</span> order = <span class="k">match</span> sort.id.as_str() {
+                <span class="s">"name"</span> =&gt; a.name.cmp(b.name),
+                <span class="s">"company"</span> =&gt; a.company.to_lowercase().cmp(&amp;b.company.to_lowercase()),
+                <span class="s">"status"</span> =&gt; a.status.cmp(b.status),
+                _ =&gt; a.balance.total_cmp(&amp;b.balance),
+            };
+            <span class="k">if</span> sort.desc { order.reverse() } <span class="k">else</span> { order }
+        });
+    }
+    <span class="k">let</span> total = rows.len();
+    <span class="k">let</span> <span class="t">Pagination</span> { page, size } = query.page;
+    (rows.into_iter().skip(page * size).take(size).collect(), total)
+}
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="k">fn</span> money(amount: f64) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> format = <span class="t">NumberFormat</span> { minimum_fraction_digits: <span class="t">Some</span>(<span class="n">2</span>), ..<span class="t">Default</span>::default() };
+    format.format(amount, <span class="s">"en-US"</span>)
+}
+
+<span class="k">fn</span> columns() -&gt; <span class="t">Vec</span><span class="t">&lt;DataColumn</span><span class="t">&lt;User</span><span class="t">&gt;</span>&gt; {
+    <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |user: &amp;<span class="t">User</span>| user.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"User"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = row.original().clone();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-7"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=user.avatar <span class="a">alt</span>=user.name <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(user.name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{user.name}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>{user.email}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .min_size(<span class="n">220.0</span>)
+            .auto_size()
+            .skeleton(|| {
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"size-7 rounded-full"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-1.5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-3.5 w-24"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-3 w-36"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            }),
+        <span class="t">DataColumn</span>::new(<span class="s">"company"</span>, |user: &amp;<span class="t">User</span>| user.company)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Company"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground"</span><span class="t">&gt;</span>{row.original().company}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+            .size(<span class="n">130.0</span>)
+            .skeleton(|| <span class="k">view!</span> { <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-4 w-20"</span> <span class="t">/&gt;</span> }),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, |user: &amp;<span class="t">User</span>| user.status)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Status"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> status = row.original().status;
+                <span class="k">let</span> variant = <span class="k">match</span> status {
+                    <span class="s">"Active"</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">SuccessOutline</span>,
+                    <span class="s">"Inactive"</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">InfoOutline</span>,
+                    _ =&gt; <span class="t">BadgeVariant</span>::<span class="t">WarningOutline</span>,
+                };
+                <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant<span class="t">&gt;</span>{status}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">120.0</span>)
+            .skeleton(|| <span class="k">view!</span> { <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-5 w-16"</span> <span class="t">/&gt;</span> }),
+        <span class="t">DataColumn</span>::new(<span class="s">"balance"</span>, |user: &amp;<span class="t">User</span>| user.balance)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Balance"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span><span class="s">"$"</span>{money(row.original().balance)}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+            .size(<span class="n">140.0</span>)
+            .skeleton(|| <span class="k">view!</span> { <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-4 w-24"</span> <span class="t">/&gt;</span> }),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid34</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (rows, set_rows) = signal(<span class="t">Vec</span>::new());
+    <span class="k">let</span> (total, set_total) = signal(<span class="n">0</span>);
+    <span class="k">let</span> (is_loading, set_loading) = signal(<span class="k">true</span>);
+    <span class="k">let</span> typed = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> search = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> status = <span class="t">RwSignal</span>::new(<span class="s">"all"</span>.to_string());
+    <span class="c">// Paging and sorting are the work of the server. The total gives the number of pages.</span>
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns(), rows)
+        .row_id(|user| user.id.to_string())
+        .page_size(<span class="n">5</span>)
+        .manual_pagination()
+        .manual_sorting()
+        .row_count(total)
+        .build();
+
+    <span class="c">// One query once typing stops. The old page has no meaning for the new results.</span>
+    <span class="t">Effect</span>::watch(
+        <span class="k">move</span> || typed.get().trim().to_string(),
+        <span class="k">move</span> |text, _, _| {
+            <span class="k">let</span> text = text.clone();
+            <span class="k">let</span> timer = set_timeout_with_handle(
+                <span class="k">move</span> || {
+                    search.set(text);
+                    table.set_page(<span class="n">0</span>);
+                },
+                <span class="t">Duration</span>::from_millis(<span class="n">350</span>),
+            );
+            on_cleanup(<span class="k">move</span> || _ = timer.map(|timer| timer.clear()));
+        },
+        <span class="k">false</span>,
+    );
+
+    <span class="k">let</span> query = <span class="t">Memo</span>::new(<span class="k">move</span> |_| <span class="t">Query</span> {
+        page: table.pagination().get(),
+        sort: table.sorting().with(|sorting| sorting.first().cloned()),
+        search: search.get(),
+        status: status.get(),
+    });
+    <span class="c">// A newer query cancels the answer to the previous one.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> || {
+        <span class="k">let</span> query = query.get();
+        set_loading.set(<span class="k">true</span>);
+        <span class="k">let</span> timer = set_timeout_with_handle(
+            <span class="k">move</span> || {
+                <span class="k">let</span> (rows, total) = answer(&amp;query);
+                set_rows.set(rows);
+                set_total.set(total);
+                set_loading.set(<span class="k">false</span>);
+            },
+            <span class="t">Duration</span>::from_millis(<span class="n">500</span>),
+        );
+        on_cleanup(<span class="k">move</span> || _ = timer.map(|timer| timer.clear()));
+    });
+
+    <span class="k">let</span> has_filters = <span class="k">move</span> || !typed.read().trim().is_empty() || *status.read() != <span class="s">"all"</span>;
+    <span class="k">let</span> clear = <span class="k">move</span> |_| {
+        typed.set(<span class="t">String</span>::new());
+        search.set(<span class="t">String</span>::new());
+        status.set(<span class="s">"all"</span>.to_string());
+        table.set_page(<span class="n">0</span>);
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span>
+            <span class="a">table</span>=table
+            <span class="a">record_count</span>=total
+            <span class="a">is_loading</span>=is_loading
+            <span class="a">layout</span>=<span class="t">DataGridLayout</span> { columns_resizable: <span class="k">true</span>, ..<span class="t">Default</span>::default() }
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full gap-3 py-3.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"items-center px-3.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="s">"Users"</span>
+                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Secondary</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span>{total}<span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardAction</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center justify-end gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Input</span>
+                            <span class="a">attr:value</span>=<span class="k">move</span> || typed.get()
+                            <span class="a">prop:value</span>=<span class="k">move</span> || typed.get()
+                            <span class="a">on:input</span>=<span class="k">move</span> |ev| typed.set(event_target_value(&amp;ev))
+                            <span class="a">attr:aria-label</span>=<span class="s">"Search users"</span>
+                            <span class="a">attr:placeholder</span>=<span class="s">"Search name, email, company..."</span>
+                            <span class="a">class</span>=<span class="s">"w-56"</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;Select</span>
+                            <span class="a">items</span>=[
+                                (<span class="s">"all"</span>, <span class="s">"All statuses"</span>),
+                                (<span class="s">"Active"</span>, <span class="s">"Active"</span>),
+                                (<span class="s">"Inactive"</span>, <span class="s">"Inactive"</span>),
+                                (<span class="s">"Pending"</span>, <span class="s">"Pending"</span>),
+                            ]
+                            <span class="a">value</span>=status
+                            <span class="a">on_value_change</span>=<span class="k">move</span> |chosen: <span class="t">String</span>| {
+                                status.set(chosen);
+                                table.set_page(<span class="n">0</span>);
+                            }
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;SelectTrigger</span> <span class="a">class</span>=<span class="s">"w-32"</span> <span class="a">attr:aria-label</span>=<span class="s">"Filter by status"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SelectValue</span> <span class="a">placeholder</span>=<span class="s">"Status"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SelectContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SelectItem</span> <span class="a">value</span>=<span class="s">"all"</span><span class="t">&gt;</span><span class="s">"All statuses"</span><span class="t">&lt;/SelectItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SelectItem</span> <span class="a">value</span>=<span class="s">"Active"</span><span class="t">&gt;</span><span class="s">"Active"</span><span class="t">&lt;/SelectItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SelectItem</span> <span class="a">value</span>=<span class="s">"Inactive"</span><span class="t">&gt;</span><span class="s">"Inactive"</span><span class="t">&lt;/SelectItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SelectItem</span> <span class="a">value</span>=<span class="s">"Pending"</span><span class="t">&gt;</span><span class="s">"Pending"</span><span class="t">&lt;/SelectItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || {
+                            has_filters().then(|| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=clear<span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                        <span class="s">"Clear"</span>
+                                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                                }
+                            })
+                        }}
+                    <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"border-t p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"border-none bg-transparent! px-3.5 py-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridPagination</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

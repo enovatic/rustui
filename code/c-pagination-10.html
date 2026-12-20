@@ -1,0 +1,33 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CPagination10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Pagination</span><span class="t">&gt;</span>
+            <span class="t">&lt;PaginationContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationPrevious</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">is_active</span>=<span class="k">true</span><span class="t">&gt;</span><span class="s">"1"</span><span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"2"</span><span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"3"</span><span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"4"</span><span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationEllipsis</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationNext</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PaginationContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Pagination</span><span class="t">&gt;</span>
+    }
+}

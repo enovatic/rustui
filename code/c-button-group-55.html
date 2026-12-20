@@ -1,0 +1,51 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CButtonGroup55</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;ButtonGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;ButtonGroupText</span> <span class="a">class</span>=<span class="s">"border-input bg-muted/40 text-muted-foreground gap-1.5 border px-2.5 text-xs"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CREDIT_CARD_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3.5 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium tabular-nums"</span><span class="t">&gt;</span><span class="s">"USD 12,480"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ButtonGroupText</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Hold"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ButtonGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;ButtonGroup</span> <span class="a">class</span>=<span class="s">"**:data-[slot=button]:border-r-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="s">"Release"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;ButtonGroupSeparator</span> <span class="a">class</span>=<span class="s">"bg-primary/72"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Default</span>, <span class="t">ButtonSize</span>::<span class="t">IconSm</span>).with_class(<span class="s">"border-primary-foreground/20 rounded-l-none border-l"</span>).attr(<span class="s">"aria-label"</span>, <span class="s">"More payout actions"</span>)<span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span> <span class="a">side_offset</span>=<span class="n">8.0</span> <span class="a">class</span>=<span class="s">"w-44"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CALENDAR_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                <span class="s">"Schedule for Friday"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CREDIT_CARD_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                <span class="s">"Change destination"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                <span class="s">"Export receipt"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                <span class="s">"Cancel payout"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ButtonGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

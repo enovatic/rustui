@@ -1,0 +1,49 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">FORMATS</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">5</span>] = [
+    (<span class="s">"pdf"</span>, <span class="s">"PDF document"</span>, <span class="s">"Fixed layout, ready to share or print"</span>),
+    (<span class="s">"docx"</span>, <span class="s">"Word document"</span>, <span class="s">"Editable in Word or Google Docs"</span>),
+    (<span class="s">"xlsx"</span>, <span class="s">"Excel workbook"</span>, <span class="s">"Every table on its own sheet"</span>),
+    (<span class="s">"csv"</span>, <span class="s">"CSV table"</span>, <span class="s">"Plain rows for any data tool"</span>),
+    (<span class="s">"png"</span>, <span class="s">"PNG images"</span>, <span class="s">"One image per page, for slides"</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> format = <span class="t">RwSignal</span>::new(<span class="s">"pdf"</span>.to_string());
+    <span class="k">let</span> exported = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> option = |(value, title, description)| {
+        <span class="k">let</span> id = <span class="k">format!</span>(<span class="s">"reui-file-type-12-{value}"</span>);
+        <span class="k">view!</span> {
+            <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=id.clone()<span class="t">&gt;</span>
+                <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=value <span class="t">/&gt;</span>
+                    <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span>{title}<span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>{description}<span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;RadioGroupItem</span> <span class="a">value</span>=value <span class="a">id</span>=id <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;FieldSet</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldLegend</span><span class="t">&gt;</span><span class="s">"Export format"</span><span class="t">&lt;/FieldLegend</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"Q3 revenue report, 24 pages."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;RadioGroup</span> <span class="a">value</span>=format <span class="a">on_value_change</span>=<span class="k">move</span> |next| format.set(next)<span class="t">&gt;</span>
+                {<span class="t">FORMATS</span>.map(option).collect_view()}
+            <span class="t">&lt;/RadioGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground min-w-0 text-xs"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || exported.get().map(|format| <span class="k">format!</span>(<span class="s">"Exported q3-revenue-report.{format}"</span>))}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"button"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| exported.set(<span class="t">Some</span>(format.get_untracked()))<span class="t">&gt;</span>
+                    <span class="s">"Export "</span>
+                    {<span class="k">move</span> || format.get().to_uppercase()}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/FieldSet</span><span class="t">&gt;</span>
+    }
+}

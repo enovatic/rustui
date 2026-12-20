@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des services · RustUI</title>
+<meta name="description" content="Quatre-vingt-dix jours de disponibilité, la latence en direct, le journal et l'incident en cours.">
+<meta name="theme-color" content="rgb(12 47 76)">
+<link rel="icon" href="/rustui/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="/rustui/dashboards/operations/">
+<link rel="alternate" hreflang="fr" href="/rustui/fr/tableaux-de-bord/operations/">
+<link rel="preload" href="/rustui/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const g=k=>{try{return localStorage.getItem(k)}catch{}};let s=g("rustui-style"),t=g("rustui-theme");{try{localStorage.setItem("rustui-lang","fr")}catch{}}if(!["nova","vega","maia","lyra","mira","luma","sera","rhea"].includes(s))s="nova";const c=document.documentElement.classList;c.add("style-"+s);if(t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)c.add("dark");document.write('<link rel="stylesheet" href="/rustui/css/'+s+'.css">')})();var __RESOLVED_RESOURCES=[],__SERIALIZED_ERRORS=[],__INCOMPLETE_CHUNKS=[];</script>
+<noscript><link rel="stylesheet" href="/rustui/css/nova.css"><style>[data-js]{display:none!important}</style></noscript>
+<script type="module">import start from "/rustui/wasm/rustui_site.js"; start();</script>
+</head>
+<body><a href="#main" class="bg-background sr-only z-50 rounded-md border px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Aller au contenu<!></a><header class="dark bg-champ text-foreground sticky top-0 z-40"><div class="mx-auto flex h-15 w-full max-w-[92rem] items-center gap-2 px-4 sm:px-6 lg:px-8"><a href="/rustui/fr/" aria-label="RustUI, accueil" class="flex items-center gap-2.5 text-xl font-bold tracking-tight"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6"><path fill="#e2a83b" d="M0 0h10v24H0z"/><path fill="#e2a83b" d="M13 0h11v11H13z"/><path fill="#c4512d" d="M13 14h11v10H13z"/></svg>RustUI<!><!></a><nav aria-label="Site" class="ml-5 flex items-center gap-1 max-lg:hidden"><a href="/rustui/fr/tableaux-de-bord/" aria-current="page" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Tableaux de bord<!></a><a href="/rustui/fr/composants/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Composants<!></a><a href="/rustui/fr/installation/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Installation<!></a><a href="/rustui/fr/mcp/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Serveur MCP<!></a><!><!></nav><div class="ml-auto flex items-center gap-1"><div data-js><div data-island="toolbar" data-arg="" class=""><div class="flex items-center gap-1.5"><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-outline cn-button-size-sm text-foreground/80 min-w-44 justify-start font-normal max-lg:hidden"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-search"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>Chercher<kbd data-slot="kbd" class="cn-kbd pointer-events-none inline-flex items-center justify-center select-none text-foreground/80 ml-auto bg-white/12!">Ctrl K<!></kbd><!><!></button><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm lg:hidden" aria-label="Chercher"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-search"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><!></button><div data-slot="dialog-header" class="cn-dialog-header flex flex-col sr-only"><h2 data-slot="dialog-title" class="cn-dialog-title cn-font-heading">Chercher dans le site<!></h2><p data-slot="dialog-description" class="cn-dialog-description">Pages, composants et exemples<!></p><!><!></div><!><!><!><div data-slot="native-select-wrapper" data-size="sm" class="cn-native-select-wrapper group/native-select relative has-[select:disabled]:opacity-50 w-24 max-sm:hidden"><select data-slot="native-select" data-size="sm" aria-label="Style visuel du site" class="cn-native-select outline-none disabled:pointer-events-none disabled:cursor-not-allowed"><option data-slot="native-select-option" value="nova" selected class="bg-[Canvas] text-[CanvasText]">Nova<!></option><option data-slot="native-select-option" value="vega" class="bg-[Canvas] text-[CanvasText]">Vega<!></option><option data-slot="native-select-option" value="maia" class="bg-[Canvas] text-[CanvasText]">Maia<!></option><option data-slot="native-select-option" value="lyra" class="bg-[Canvas] text-[CanvasText]">Lyra<!></option><option data-slot="native-select-option" value="mira" class="bg-[Canvas] text-[CanvasText]">Mira<!></option><option data-slot="native-select-option" value="luma" class="bg-[Canvas] text-[CanvasText]">Luma<!></option><option data-slot="native-select-option" value="sera" class="bg-[Canvas] text-[CanvasText]">Sera<!></option><option data-slot="native-select-option" value="rhea" class="bg-[Canvas] text-[CanvasText]">Rhea<!></option><!><!></select><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-slot="native-select-icon" class="lucide lucide-chevron-down cn-native-select-icon pointer-events-none absolute select-none"><path d="m6 9 6 6 6-6"></path></svg><!><!></div><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm" aria-label="Passer au thème sombre"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-moon"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><!></button><!><!></div><!></div><!></div><a href="/rustui/dashboards/operations/" hreflang="en" lang="en" class="text-foreground/80 hover:text-foreground rounded-sm px-2 py-2 text-sm underline-offset-4 hover:underline"><span class="max-sm:sr-only">English<!></span><span aria-hidden="true" class="uppercase sm:hidden">en<!></span><!><!></a><div data-js><div data-island="menu" data-arg="" class=""><button data-slot="sheet-trigger" type="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" data-base-ui-click-trigger="" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm lg:hidden" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-menu"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><!></button><!><!><!></div><!></div><!><!></div><!><!></div><!></header><main id="main" tabindex="-1" class="outline-none"><div class="cadre flex flex-col gap-12 py-10 lg:py-12"><div class="flex flex-col gap-6"><nav aria-label="breadcrumb" data-slot="breadcrumb" class="cn-breadcrumb"><ol data-slot="breadcrumb-list" class="cn-breadcrumb-list flex flex-wrap items-center wrap-break-word"><li data-slot="breadcrumb-item" class="cn-breadcrumb-item inline-flex items-center"><a data-slot="breadcrumb-link" href="/rustui/fr/tableaux-de-bord/" class="cn-breadcrumb-link">Tableaux de bord<!></a><!></li><li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" class="cn-breadcrumb-separator"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-chevron-right cn-rtl-flip"><path d="m9 18 6-6-6-6"></path></svg><!></li><li data-slot="breadcrumb-item" class="cn-breadcrumb-item inline-flex items-center"><span data-slot="breadcrumb-page" role="link" aria-disabled="true" aria-current="page" class="cn-breadcrumb-page">Suivi des services<!></span><!></li><!><!></ol><!></nav><header class="flex flex-col gap-3"><h1 class="titre">Suivi des services<!></h1><p class="text-muted-foreground max-w-[62ch] text-lg leading-relaxed">Quatre-vingt-dix jours de disponibilité, la latence en direct, le journal et l'incident en cours.<!></p><!><!></header><!><!></div><div data-island="preview" data-arg="operations" class=""><div class="flex flex-col gap-3"><div class="flex flex-wrap items-center justify-between gap-3"><div role="group" data-slot="toggle-group" data-variant="outline" data-spacing="2" data-orientation="horizontal" aria-orientation="horizontal" aria-label="Largeur de l'aperçu" class="cn-toggle-group group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] data-vertical:flex-col data-vertical:items-stretch max-md:hidden" style="--gap:2;"><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="true" aria-disabled="false" data-pressed="" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-monitor"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>Ordinateur<!><!></button><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="false" aria-disabled="false" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-tablet"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"></rect><line x1="12" x2="12.01" y1="18" y2="18"></line></svg>Tablette<!><!></button><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="false" aria-disabled="false" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-smartphone"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>Téléphone<!><!></button><!><!></div><a href="/rustui/preview/fr/operations/" target="_blank" class="lien font-medium">Ouvrir en plein écran<!></a><!><!></div><div class="bg-muted rounded-xl border max-md:hidden"><iframe src="/rustui/preview/fr/operations/" title="Suivi des services" loading="lazy" class="bg-background mx-auto block h-[min(54rem,84dvh)] min-h-136 w-full max-w-full rounded-[calc(var(--radius-xl)-1px)] transition-[width] duration-300 ease-out motion-reduce:transition-none"></iframe><!></div><a href="/rustui/preview/fr/operations/" class="block overflow-hidden rounded-xl border md:hidden"><img src="/rustui/shots/fr-operations-phone-light.webp" alt="Suivi des services" width="780" height="1360" loading="lazy" class="h-auto w-full dark:hidden"><img src="/rustui/shots/fr-operations-phone-dark.webp" alt="Suivi des services" width="780" height="1360" loading="lazy" class="h-auto w-full hidden dark:block"><!><!></a><!><!></div><!></div><section class="grid gap-x-12 gap-y-8 lg:grid-cols-12"><div class="flex min-w-0 flex-col gap-8 lg:col-span-4"><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">Ce qu'il permet<!></h2><ul class="text-muted-foreground flex list-disc flex-col gap-1.5 pl-5 leading-relaxed"><li>Suspendre les mesures en direct pour les examiner<!></li><li>Filtrer le journal par service et par gravité<!></li><li>Suivre l'incident et intervenir<!></li><!><!></ul><!><!></div><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">Composants employés<!></h2><ul class="flex flex-wrap gap-x-4 gap-y-1.5"><li><a href="/rustui/fr/composants/button/" class="lien">Button<!></a><!></li><li><a href="/rustui/fr/composants/switch/" class="lien">Switch<!></a><!></li><li><a href="/rustui/fr/composants/label/" class="lien">Label<!></a><!></li><li><a href="/rustui/fr/composants/badge/" class="lien">Badge<!></a><!></li><li><a href="/rustui/fr/composants/card/" class="lien">Card<!></a><!></li><li><a href="/rustui/fr/composants/table/" class="lien">Table<!></a><!></li><li><a href="/rustui/fr/composants/chart/" class="lien">Chart<!></a><!></li><li><a href="/rustui/fr/composants/timeline/" class="lien">Timeline<!></a><!></li><li><a href="/rustui/fr/composants/sonner/" class="lien">Sonner<!></a><!></li><!><!></ul><!><!></div><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">L'ajouter à votre projet<!></h2><p class="text-muted-foreground max-w-[52ch] leading-relaxed">Une fois la bibliothèque <a href="/rustui/fr/installation/" class="lien">installée<!></a>, enregistrez ce fichier dans <code class="font-mono text-[0.875em]">src/operations.rs<!></code> et affichez son composant public. Rien d'autre n'est nécessaire.<!><!></p><div data-slot="frame" data-spacing="sm" id="usage" class="relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius) style-vega:[--frame-radius:var(--radius-xl)] style-nova:[--frame-radius:var(--radius-xl)] style-lyra:[--frame-radius:0px] style-maia:[--frame-radius:var(--radius-2xl)] style-mira:[--frame-radius:var(--radius-lg)] style-luma:[--frame-radius:var(--radius-4xl)] style-sera:[--frame-radius:0px] style-rhea:[--frame-radius:min(var(--radius-4xl),24px)] [--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)] [--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px] [--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))] style-luma:[--frame-gap:--spacing(1)] style-luma:[--frame-px:--spacing(1)] style-luma:[--frame-py:--spacing(1.25)] style-luma:[--frame-panel-header-gap:--spacing(1.5)] style-luma:[--frame-panel-footer-gap:--spacing(1.5)] style-luma:[--frame-panel-py-adjust:--spacing(0.5)] style-luma:[--frame-panel-header-py-adjust:--spacing(1)] style-luma:[--frame-panel-footer-py-adjust:--spacing(1)] [--frame-panel-bg:var(--color-card)] [--frame-panel-border-color:var(--color-border)] [--frame-border-color:var(--color-border)] [--frame-panel-radius:calc(var(--frame-radius)-var(--frame-px)-1px)] border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-px-base:--spacing(3)] [--frame-panel-py-base:--spacing(3.5)] [--frame-panel-header-px-base:--spacing(3)] [--frame-panel-header-py-base:--spacing(1.5)] [--frame-panel-footer-px-base:--spacing(3)] [--frame-panel-footer-py-base:--spacing(1.5)] data-[spacing=sm]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-0.5 data-[spacing=default]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-1 data-[spacing=lg]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-2"><header data-slot="frame-panel-header" class="flex px-(--frame-panel-header-px) py-(--frame-panel-header-py) flex-row items-center justify-between gap-3"><div data-slot="frame-panel-title" class="text-sm font-medium">src/main.rs<!></div><div data-js class="-my-1"><div data-island="copy" data-arg="usage" class=""><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span aria-live="polite">Copier<!></span><span class="sr-only"> ce code<!></span><!><!></button><!></div><!></div><!><!></header><div data-slot="frame-panel" class="relative overflow-hidden rounded-(--frame-panel-radius) border border-(--frame-panel-border-color) bg-(--frame-panel-bg) bg-clip-padding shadow-xs grow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--frame-panel-radius)-1px)] before:shadow-black/5 dark:bg-clip-border dark:before:shadow-white/5 px-(--frame-panel-px) py-(--frame-panel-py) p-0!"><pre tabindex="0" role="region" aria-label="Code : src/main.rs" class="code scrollbar overflow-x-auto bg-transparent!"><code><span class="k">mod</span> operations;
+
+<span class="k">fn</span> main() {
+    leptos::mount::mount_to_body(operations::<span class="t">Operations</span>);
+}</code><!></pre><!></div><!><!></div><!><!></div><!><!></div><div class="min-w-0 lg:col-span-8"><div data-slot="frame" data-spacing="sm" id="code-operations" class="relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius) style-vega:[--frame-radius:var(--radius-xl)] style-nova:[--frame-radius:var(--radius-xl)] style-lyra:[--frame-radius:0px] style-maia:[--frame-radius:var(--radius-2xl)] style-mira:[--frame-radius:var(--radius-lg)] style-luma:[--frame-radius:var(--radius-4xl)] style-sera:[--frame-radius:0px] style-rhea:[--frame-radius:min(var(--radius-4xl),24px)] [--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)] [--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px] [--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))] style-luma:[--frame-gap:--spacing(1)] style-luma:[--frame-px:--spacing(1)] style-luma:[--frame-py:--spacing(1.25)] style-luma:[--frame-panel-header-gap:--spacing(1.5)] style-luma:[--frame-panel-footer-gap:--spacing(1.5)] style-luma:[--frame-panel-py-adjust:--spacing(0.5)] style-luma:[--frame-panel-header-py-adjust:--spacing(1)] style-luma:[--frame-panel-footer-py-adjust:--spacing(1)] [--frame-panel-bg:var(--color-card)] [--frame-panel-border-color:var(--color-border)] [--frame-border-color:var(--color-border)] [--frame-panel-radius:calc(var(--frame-radius)-var(--frame-px)-1px)] border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-px-base:--spacing(3)] [--frame-panel-py-base:--spacing(3.5)] [--frame-panel-header-px-base:--spacing(3)] [--frame-panel-header-py-base:--spacing(1.5)] [--frame-panel-footer-px-base:--spacing(3)] [--frame-panel-footer-py-base:--spacing(1.5)] data-[spacing=sm]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-0.5 data-[spacing=default]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-1 data-[spacing=lg]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-2"><header data-slot="frame-panel-header" class="flex px-(--frame-panel-header-px) py-(--frame-panel-header-py) flex-row items-center justify-between gap-3"><div data-slot="frame-panel-title" class="text-sm font-medium">operations.rs<span class="text-muted-foreground ml-2 font-normal">552 lignes<!></span><!><!></div><div data-js class="-my-1"><div data-island="copy" data-arg="code-operations" class=""><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span aria-live="polite">Copier<!></span><span class="sr-only"> ce code<!></span><!><!></button><!></div><!></div><!><!></header><div data-slot="frame-panel" class="relative overflow-hidden rounded-(--frame-panel-radius) border border-(--frame-panel-border-color) bg-(--frame-panel-bg) bg-clip-padding shadow-xs grow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--frame-panel-radius)-1px)] before:shadow-black/5 dark:bg-clip-border dark:before:shadow-white/5 px-(--frame-panel-px) py-(--frame-panel-py) p-0!"><pre tabindex="0" role="region" aria-label="Code du tableau de bord" class="code scrollbar max-h-160 overflow-auto bg-transparent!"><code><span class="c">//! Infrastructure: state of each service over 90 days, live latency and log, and the incident in progress.</span>
+
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">DateLocale</span>, <span class="t">Moment</span>, <span class="t">TimeZone</span>, locale, use_now, use_today};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">LOCALE</span>: &amp;str = <span class="s">"fr-FR"</span>;
+<span class="k">static</span> <span class="t">DATES</span>: &amp;<span class="t">DateLocale</span> = &amp;locale::<span class="t">FR</span>;
+
+<span class="c">/// How often a new measure arrives, and how many the chart keeps.</span>
+<span class="k">const</span> <span class="t">STEP</span>: i64 = <span class="n">2</span>;
+<span class="k">const</span> <span class="t">POINTS</span>: i64 = <span class="n">60</span>;
+<span class="k">const</span> <span class="t">DAYS</span>: i64 = <span class="n">90</span>;
+
+<span class="k">struct</span> <span class="t">Service</span> {
+    name: &amp;'<span class="k">static</span> str,
+    about: &amp;'<span class="k">static</span> str,
+    <span class="c">/// Usual 95th percentile of the response time, in milliseconds.</span>
+    latency: f64,
+    <span class="c">/// Response time the team commits to.</span>
+    target: f64,
+    <span class="c">/// Share of failed requests.</span>
+    errors: f64,
+    <span class="c">/// Requests per second.</span>
+    traffic: f64,
+    <span class="c">/// Days ago and minutes of interruption.</span>
+    outages: &amp;'<span class="k">static</span> [(i64, u32)],
+}
+
+<span class="k">const</span> <span class="t">SERVICES</span>: [<span class="t">Service</span>; <span class="n">6</span>] = [
+    <span class="t">Service</span> {
+        name: <span class="s">"Paiement"</span>,
+        about: <span class="s">"Règlement et création des commandes"</span>,
+        latency: <span class="n">610.0</span>,
+        target: <span class="n">400.0</span>,
+        errors: <span class="n">0.019</span>,
+        traffic: <span class="n">84.0</span>,
+        outages: &amp;[(<span class="n">0</span>, <span class="n">23</span>), (<span class="n">31</span>, <span class="n">6</span>), (<span class="n">72</span>, <span class="n">41</span>)],
+    },
+    <span class="t">Service</span> {
+        name: <span class="s">"API publique"</span>,
+        about: <span class="s">"Partenaires et applications mobiles"</span>,
+        latency: <span class="n">142.0</span>,
+        target: <span class="n">250.0</span>,
+        errors: <span class="n">0.0008</span>,
+        traffic: <span class="n">1240.0</span>,
+        outages: &amp;[(<span class="n">18</span>, <span class="n">9</span>)],
+    },
+    <span class="t">Service</span> {
+        name: <span class="s">"Recherche"</span>,
+        about: <span class="s">"Index du catalogue"</span>,
+        latency: <span class="n">88.0</span>,
+        target: <span class="n">150.0</span>,
+        errors: <span class="n">0.0003</span>,
+        traffic: <span class="n">412.0</span>,
+        outages: &amp;[(<span class="n">44</span>, <span class="n">64</span>), (<span class="n">45</span>, <span class="n">12</span>)],
+    },
+    <span class="t">Service</span> {
+        name: <span class="s">"Webhooks"</span>,
+        about: <span class="s">"Évènements envoyés aux partenaires"</span>,
+        latency: <span class="n">205.0</span>,
+        target: <span class="n">500.0</span>,
+        errors: <span class="n">0.0041</span>,
+        traffic: <span class="n">133.0</span>,
+        outages: &amp;[],
+    },
+    <span class="t">Service</span> {
+        name: <span class="s">"Images"</span>,
+        about: <span class="s">"Redimensionnement et cache"</span>,
+        latency: <span class="n">46.0</span>,
+        target: <span class="n">120.0</span>,
+        errors: <span class="n">0.0001</span>,
+        traffic: <span class="n">2890.0</span>,
+        outages: &amp;[(<span class="n">63</span>, <span class="n">4</span>)],
+    },
+    <span class="t">Service</span> {
+        name: <span class="s">"Base de données"</span>,
+        about: <span class="s">"Une primaire et deux répliques"</span>,
+        latency: <span class="n">12.0</span>,
+        target: <span class="n">30.0</span>,
+        errors: <span class="n">0.0</span>,
+        traffic: <span class="n">5120.0</span>,
+        outages: &amp;[(<span class="n">72</span>, <span class="n">38</span>)],
+    },
+];
+
+<span class="c">/// Place, share of the traffic and extra latency.</span>
+<span class="k">const</span> <span class="t">REGIONS</span>: [(&amp;str, f64, f64); <span class="n">4</span>] =
+    [(<span class="s">"Francfort"</span>, <span class="n">0.44</span>, <span class="n">0.92</span>), (<span class="s">"Paris"</span>, <span class="n">0.27</span>, <span class="n">1.0</span>), (<span class="s">"Virginie"</span>, <span class="n">0.19</span>, <span class="n">1.18</span>), (<span class="s">"Singapour"</span>, <span class="n">0.10</span>, <span class="n">1.46</span>)];
+
+<span class="k">impl</span> <span class="t">Service</span> {
+    <span class="k">fn</span> is_slow(&amp;<span class="k">self</span>) -&gt; bool {
+        <span class="k">self</span>.latency &gt; <span class="k">self</span>.target
+    }
+
+    <span class="k">fn</span> minutes_down(&amp;<span class="k">self</span>, days_ago: i64) -&gt; u32 {
+        <span class="k">self</span>.outages.iter().find(|(day, _)| *day == days_ago).map_or(<span class="n">0</span>, |(_, minutes)| *minutes)
+    }
+
+    <span class="k">fn</span> uptime(&amp;<span class="k">self</span>) -&gt; f64 {
+        <span class="k">let</span> down: u32 = <span class="k">self</span>.outages.iter().map(|(_, minutes)| minutes).sum();
+        <span class="n">1.0</span> - f64::from(down) / (<span class="t">DAYS</span> <span class="k">as</span> f64 * <span class="n">24.0</span> * <span class="n">60.0</span>)
+    }
+
+    <span class="c">/// Sample measure at a given step: 50th, 95th and 99th percentiles. Replace with your monitoring data.</span>
+    <span class="k">fn</span> measure(&amp;<span class="k">self</span>, step: i64) -&gt; [f64; <span class="n">3</span>] {
+        <span class="k">let</span> noise = |salt: f64| ((step <span class="k">as</span> f64 * <span class="n">12.9898</span> + salt + <span class="k">self</span>.latency).sin() * <span class="n">43_758.547</span>).rem_euclid(<span class="n">1.0</span>);
+        <span class="k">let</span> wave = <span class="n">1.0</span> + <span class="n">0.08</span> * (step <span class="k">as</span> f64 / <span class="n">9.0</span>).sin();
+        <span class="k">let</span> p95 = <span class="k">self</span>.latency * wave * (<span class="n">0.94</span> + <span class="n">0.12</span> * noise(<span class="n">1.0</span>));
+        [p95 * (<span class="n">0.42</span> + <span class="n">0.04</span> * noise(<span class="n">2.0</span>)), p95, p95 * (<span class="n">1.35</span> + <span class="n">0.3</span> * noise(<span class="n">3.0</span>))].map(f64::round)
+    }
+}
+
+<span class="k">fn</span> number(value: f64, digits: u8) -&gt; <span class="t">String</span> {
+    <span class="t">NumberFormat</span> { maximum_fraction_digits: <span class="t">Some</span>(digits), ..<span class="t">NumberFormat</span>::default() }.format(value, <span class="t">LOCALE</span>)
+}
+
+<span class="k">fn</span> percent(value: f64, digits: u8) -&gt; <span class="t">String</span> {
+    <span class="t">NumberFormat</span> {
+        style: <span class="t">NumberStyle</span>::<span class="t">Percent</span>,
+        minimum_fraction_digits: <span class="t">Some</span>(digits),
+        maximum_fraction_digits: <span class="t">Some</span>(digits),
+        ..<span class="t">NumberFormat</span>::default()
+    }
+    .format(value, <span class="t">LOCALE</span>)
+}
+
+<span class="k">fn</span> clock(moment: <span class="t">Moment</span>) -&gt; <span class="t">String</span> {
+    <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.wall(moment).format_in(<span class="s">"HH:mm:ss"</span>, <span class="t">DATES</span>)
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq, Eq)]</span>
+<span class="k">enum</span> <span class="t">Level</span> {
+    <span class="t">Info</span>,
+    <span class="t">Warning</span>,
+    <span class="t">Error</span>,
+}
+
+<span class="k">impl</span> <span class="t">Level</span> {
+    <span class="k">fn</span> label(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Info</span> =&gt; <span class="s">"info"</span>,
+            <span class="t">Self</span>::<span class="t">Warning</span> =&gt; <span class="s">"warning"</span>,
+            <span class="t">Self</span>::<span class="t">Error</span> =&gt; <span class="s">"error"</span>,
+        }
+    }
+
+    <span class="k">fn</span> tone(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Info</span> =&gt; <span class="s">"text-muted-foreground"</span>,
+            <span class="t">Self</span>::<span class="t">Warning</span> =&gt; <span class="s">"text-amber-700 dark:text-amber-400"</span>,
+            <span class="t">Self</span>::<span class="t">Error</span> =&gt; <span class="s">"text-destructive"</span>,
+        }
+    }
+}
+
+<span class="c">/// Service, level and message. The log goes round this list.</span>
+<span class="k">const</span> <span class="t">MESSAGES</span>: [(usize, <span class="t">Level</span>, &amp;str); <span class="n">12</span>] = [
+    (<span class="n">1</span>, <span class="t">Level</span>::<span class="t">Info</span>, <span class="s">"GET /v2/orders 200 in 131 ms"</span>),
+    (<span class="n">0</span>, <span class="t">Level</span>::<span class="t">Error</span>, <span class="s">"POST /payments 504 after 10 000 ms, provider=mollie"</span>),
+    (<span class="n">4</span>, <span class="t">Level</span>::<span class="t">Info</span>, <span class="s">"cache hit 98.2%, 41 320 objects"</span>),
+    (<span class="n">2</span>, <span class="t">Level</span>::<span class="t">Info</span>, <span class="s">"index refreshed, 18 204 documents in 1.4 s"</span>),
+    (<span class="n">0</span>, <span class="t">Level</span>::<span class="t">Warning</span>, <span class="s">"connection pool at 92%, 8 requests queued"</span>),
+    (<span class="n">5</span>, <span class="t">Level</span>::<span class="t">Info</span>, <span class="s">"checkpoint complete, 214 MB written"</span>),
+    (<span class="n">3</span>, <span class="t">Level</span>::<span class="t">Warning</span>, <span class="s">"delivery retry 3 of 8, partner=colis-express"</span>),
+    (<span class="n">1</span>, <span class="t">Level</span>::<span class="t">Info</span>, <span class="s">"POST /v2/carts 201 in 97 ms"</span>),
+    (<span class="n">0</span>, <span class="t">Level</span>::<span class="t">Error</span>, <span class="s">"POST /payments 504 after 10 000 ms, provider=mollie"</span>),
+    (<span class="n">5</span>, <span class="t">Level</span>::<span class="t">Info</span>, <span class="s">"replica lag 0.2 s"</span>),
+    (<span class="n">3</span>, <span class="t">Level</span>::<span class="t">Info</span>, <span class="s">"214 events delivered"</span>),
+    (<span class="n">0</span>, <span class="t">Level</span>::<span class="t">Info</span>, <span class="s">"switched to provider=adyen for 20% of payments"</span>),
+];
+
+<span class="c">/// Newest measure, the service shown and whether new measures are drawn.</span>
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Monitor</span> {
+    step: <span class="t">RwSignal</span><span class="t">&lt;i64</span><span class="t">&gt;</span>,
+    service: <span class="t">RwSignal</span><span class="t">&lt;usize</span><span class="t">&gt;</span>,
+    paused: <span class="t">RwSignal</span><span class="t">&lt;bool</span><span class="t">&gt;</span>,
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Header</span>(monitor: <span class="t">Monitor</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> slow = <span class="t">SERVICES</span>.iter().filter(|service| service.is_slow()).count();
+    <span class="k">view!</span> {
+        <span class="t">&lt;header</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-x-4 gap-y-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"me-auto"</span><span class="t">&gt;</span>
+                <span class="t">&lt;h1</span> <span class="a">class</span>=<span class="s">"cn-font-heading text-xl font-semibold tracking-tight"</span><span class="t">&gt;</span><span class="s">"Production"</span><span class="t">&lt;/h1</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                    {<span class="k">format!</span>(<span class="s">"{} services sur {} tiennent leur objectif"</span>, <span class="t">SERVICES</span>.len() - slow, <span class="t">SERVICES</span>.len())}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm tabular-nums"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || {
+                    <span class="k">let</span> at = clock(<span class="t">Moment</span>::from_millis(monitor.step.get() * <span class="t">STEP</span> * <span class="n">1000</span>));
+                    <span class="k">if</span> monitor.paused.get() { <span class="k">format!</span>(<span class="s">"En pause depuis {at}"</span>) } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"Mis à jour à {at}"</span>) }
+                }}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                <span class="a">on:click</span>=<span class="k">move</span> |_| monitor.paused.update(|paused| *paused = !*paused)
+            <span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> monitor.paused.get() { lucide::<span class="t">PLAY_ICON</span> } <span class="k">else</span> { lucide::<span class="t">PAUSE_ICON</span> }) <span class="t">/&gt;</span>
+                {<span class="k">move</span> || <span class="k">if</span> monitor.paused.get() { <span class="s">"Reprendre"</span> } <span class="k">else</span> { <span class="s">"Pause"</span> }}
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/header</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// One thin bar per day. Pointing at a day writes its date and what happened in place of the 90-day figure.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ServiceRow</span>(monitor: <span class="t">Monitor</span>, index: usize) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> service = &amp;<span class="t">SERVICES</span>[index];
+    <span class="k">let</span> pointed = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;i64</span><span class="t">&gt;</span>);
+    <span class="k">let</span> chosen = <span class="t">Signal</span>::derive(<span class="k">move</span> || monitor.service.get() == index);
+    <span class="k">let</span> summary = <span class="k">move</span> || <span class="k">match</span> pointed.get() {
+        <span class="t">None</span> =&gt; <span class="k">format!</span>(<span class="s">"{} sur {DAYS} jours"</span>, percent(service.uptime(), <span class="n">2</span>)),
+        <span class="t">Some</span>(day) =&gt; {
+            <span class="k">let</span> date = today.get().add_days(-day).format_in(<span class="s">"d MMM"</span>, <span class="t">DATES</span>);
+            <span class="k">match</span> service.minutes_down(day) {
+                <span class="n">0</span> =&gt; <span class="k">format!</span>(<span class="s">"{date} : aucune interruption"</span>),
+                minutes =&gt; <span class="k">format!</span>(<span class="s">"{date} : {minutes} min d'arrêt"</span>),
+            }
+        }
+    };
+    <span class="k">let</span> day = <span class="k">move</span> |day: i64| {
+        <span class="k">let</span> color = <span class="k">match</span> service.minutes_down(day) {
+            <span class="n">0</span> =&gt; <span class="s">"bg-emerald-600/70 dark:bg-emerald-500/60"</span>,
+            <span class="n">1..15</span> =&gt; <span class="s">"bg-amber-500"</span>,
+            _ =&gt; <span class="s">"bg-red-600 dark:bg-red-500"</span>,
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex h-full flex-1 px-[0.5px]"</span> <span class="a">on:pointerenter</span>=<span class="k">move</span> |_| pointed.set(<span class="t">Some</span>(day))<span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">format!</span>(<span class="s">"w-full rounded-[1px] {color}"</span>) <span class="t">/&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> (state, variant) =
+        <span class="k">if</span> service.is_slow() { (<span class="s">"Lent"</span>, <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>) } <span class="k">else</span> { (<span class="s">"Normal"</span>, <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>) };
+    <span class="k">view!</span> {
+        <span class="t">&lt;li</span><span class="t">&gt;</span>
+            <span class="t">&lt;button</span>
+                <span class="a">type</span>=<span class="s">"button"</span>
+                <span class="a">aria-pressed</span>=<span class="k">move</span> || chosen.get().to_string()
+                <span class="a">on:click</span>=<span class="k">move</span> |_| monitor.service.set(index)
+                <span class="a">class</span>=<span class="s">"hover:bg-muted/40 aria-pressed:bg-muted/70 focus-visible:ring-ring/50 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 px-(--card-spacing) py-3 text-start outline-none focus-visible:ring-3 focus-visible:ring-inset sm:grid-cols-[11rem_minmax(0,1fr)_5.5rem]"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"block text-sm font-medium"</span><span class="t">&gt;</span>{service.name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground block truncate text-xs"</span><span class="t">&gt;</span>{service.about}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"max-sm:order-3 max-sm:col-span-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span>
+                        <span class="a">class</span>=<span class="s">"flex h-6"</span>
+                        <span class="a">role</span>=<span class="s">"img"</span>
+                        <span class="a">aria-label</span>=<span class="k">format!</span>(<span class="s">"Disponible à {} sur {DAYS} jours"</span>, percent(service.uptime(), <span class="n">2</span>))
+                        <span class="a">on:pointerleave</span>=<span class="k">move</span> |_| pointed.set(<span class="t">None</span>)
+                    <span class="t">&gt;</span>
+                        {(<span class="n">0..DAYS</span>).rev().map(day).collect_view()}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground mt-1 block text-xs tabular-nums"</span><span class="t">&gt;</span>{summary}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex flex-col items-end gap-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant<span class="t">&gt;</span>{state}<span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{} ms"</span>, number(service.measure(monitor.step.get())[<span class="n">1</span>], <span class="n">0</span>))}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/li</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Services</span>(monitor: <span class="t">Monitor</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"gap-0 overflow-hidden pb-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"border-b"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Services"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>
+                    <span class="s">"Interruptions par jour, et temps de réponse de 95 requêtes sur 100"</span>
+                <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"divide-y"</span><span class="t">&gt;</span>
+                {(<span class="n">0..SERVICES.len</span>()).map(|index| <span class="k">view!</span> { <span class="t">&lt;ServiceRow</span> <span class="a">monitor</span>=monitor <span class="a">index</span>=index <span class="t">/&gt;</span> }).collect_view()}
+            <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// The slower the percentile, the stronger the line.</span>
+<span class="k">fn</span> latency_config() -&gt; <span class="t">ChartConfig</span> {
+    <span class="t">ChartConfig</span>::new()
+        .entry(<span class="s">"p99"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"99 sur 100"</span>).theme(<span class="s">"#92400e"</span>, <span class="s">"#fbbf24"</span>))
+        .entry(<span class="s">"p95"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"95 sur 100"</span>).theme(<span class="s">"#d97706"</span>, <span class="s">"#d97706"</span>))
+        .entry(<span class="s">"p50"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"La moitié"</span>).theme(<span class="s">"#f0b45c"</span>, <span class="s">"#92400e"</span>))
+        .entry(<span class="s">"target"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Objectif, 95 sur 100"</span>).color(<span class="s">"var(--muted-foreground)"</span>))
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Latency</span>(monitor: <span class="t">Monitor</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> service = <span class="k">move</span> || &amp;<span class="t">SERVICES</span>[monitor.service.get()];
+    <span class="k">let</span> rows = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">let</span> (last, service) = (monitor.step.get(), service());
+        <span class="k">let</span> row = |step: i64| {
+            <span class="k">let</span> [p50, p95, p99] = service.measure(step);
+            <span class="t">ChartRow</span>::new([
+                (<span class="s">"time"</span>, <span class="t">ChartValue</span>::from(clock(<span class="t">Moment</span>::from_millis(step * <span class="t">STEP</span> * <span class="n">1000</span>)))),
+                (<span class="s">"p50"</span>, p50.into()),
+                (<span class="s">"p95"</span>, p95.into()),
+                (<span class="s">"p99"</span>, p99.into()),
+                (<span class="s">"target"</span>, service.target.into()),
+            ])
+        };
+        (last - <span class="t">POINTS</span> + <span class="n">1..</span>=last).map(row).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+    });
+    <span class="k">let</span> amount = |item: <span class="t">ChartTooltipItem</span>| {
+        <span class="k">let</span> name = latency_config().label(&amp;item.name).unwrap_or_default().to_string();
+        <span class="k">let</span> color = <span class="k">format!</span>(<span class="s">"background:var(--color-{})"</span>, item.name);
+        <span class="k">let</span> value = number(item.value.number().unwrap_or_default(), <span class="n">0</span>);
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"my-auto h-0.5 w-3 shrink-0 rounded-full"</span> <span class="a">style</span>=color <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex-1"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground ms-3 font-medium tabular-nums"</span><span class="t">&gt;</span>{<span class="k">format!</span>(<span class="s">"{value} ms"</span>)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> line = |key: &amp;'<span class="k">static</span> str, width: f64| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Line</span>
+                <span class="a">data_key</span>=key
+                <span class="a">stroke</span>=<span class="k">format!</span>(<span class="s">"var(--color-{key})"</span>)
+                <span class="a">stroke_width</span>=width
+                <span class="a">curve</span>=<span class="t">CurveType</span>::<span class="t">Monotone</span>
+                <span class="a">dot</span>=<span class="k">false</span>
+                <span class="a">animated</span>=<span class="k">false</span>
+            <span class="t">/&gt;</span>
+        }
+    };
+    <span class="k">let</span> region = <span class="k">move</span> |(place, share, extra): (&amp;'<span class="k">static</span> str, f64, f64)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"ps-(--card-spacing)"</span><span class="t">&gt;</span>{place}<span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-end tabular-nums"</span><span class="t">&gt;</span>{<span class="k">move</span> || number(service().traffic * share, <span class="n">0</span>)}<span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-end tabular-nums"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{} ms"</span>, number(service().measure(monitor.step.get())[<span class="n">1</span>] * extra, <span class="n">0</span>))}
+                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"pe-(--card-spacing) text-end tabular-nums"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || percent(service().errors * extra, <span class="n">2</span>)}
+                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"gap-0 pb-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{} : temps de réponse"</span>, service().name)}<span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Deux dernières minutes, en millisecondes"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"pt-4 pb-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;ChartContainer</span> <span class="a">config</span>=latency_config() <span class="a">class</span>=<span class="s">"aspect-auto h-56 w-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;LineChart</span> <span class="a">data</span>=rows <span class="a">margin</span>=<span class="t">ChartMargin</span>::new(<span class="n">8.0</span>, <span class="n">8.0</span>, <span class="n">0.0</span>, <span class="n">0.0</span>)<span class="t">&gt;</span>
+                        <span class="t">&lt;CartesianGrid</span> <span class="a">vertical</span>=<span class="k">false</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;XAxis</span> <span class="a">data_key</span>=<span class="s">"time"</span> <span class="a">tick_line</span>=<span class="k">false</span> <span class="a">axis_line</span>=<span class="k">false</span> <span class="a">tick_margin</span>=<span class="n">8.0</span> <span class="a">min_tick_gap</span>=<span class="n">48.0</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;YAxis</span> <span class="a">tick_line</span>=<span class="k">false</span> <span class="a">axis_line</span>=<span class="k">false</span> <span class="a">width</span>=<span class="n">44.0</span> <span class="a">tick_count</span>=<span class="n">4</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;ChartTooltip</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartTooltipContent</span> <span class="a">class</span>=<span class="s">"min-w-48"</span> <span class="a">formatter</span>=amount <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartTooltip</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Line</span>
+                            <span class="a">data_key</span>=<span class="s">"target"</span>
+                            <span class="a">stroke</span>=<span class="s">"var(--color-target)"</span>
+                            <span class="a">stroke_width</span>=<span class="n">1.5</span>
+                            <span class="a">stroke_dasharray</span>=<span class="s">"6 4"</span>
+                            <span class="a">dot</span>=<span class="k">false</span>
+                            <span class="a">animated</span>=<span class="k">false</span>
+                        <span class="t">/&gt;</span>
+                        {line(<span class="s">"p50"</span>, <span class="n">2.0</span>)}
+                        {line(<span class="s">"p95"</span>, <span class="n">2.0</span>)}
+                        {line(<span class="s">"p99"</span>, <span class="n">2.0</span>)}
+                        <span class="t">&lt;ChartLegend</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartLegendContent</span> <span class="a">class</span>=<span class="s">"flex-wrap gap-y-1"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartLegend</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/LineChart</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ChartContainer</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;Table</span> <span class="a">class</span>=<span class="s">"border-t"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"ps-(--card-spacing)"</span><span class="t">&gt;</span><span class="s">"Région"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"text-end"</span><span class="t">&gt;</span><span class="s">"Requêtes/s"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"text-end"</span><span class="t">&gt;</span><span class="s">"Réponse"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"pe-(--card-spacing) text-end"</span><span class="t">&gt;</span><span class="s">"Erreurs"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TableHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableBody</span><span class="t">&gt;</span>{<span class="t">REGIONS</span>.map(region).collect_view()}<span class="t">&lt;/TableBody</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Table</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Incident</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> now = use_now();
+    <span class="k">let</span> started = <span class="t">StoredValue</span>::new(now.get_untracked().add_minutes(-<span class="n">23</span>));
+    <span class="k">let</span> at = <span class="k">move</span> |minutes: i64| {
+        <span class="k">let</span> wall = <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.wall(started.get_value().add_minutes(minutes));
+        wall.format_in(<span class="s">"HH:mm"</span>, <span class="t">DATES</span>)
+    };
+    <span class="c">// Minutes after the start, author and text.</span>
+    <span class="k">let</span> updates = <span class="t">RwSignal</span>::new(<span class="k">vec!</span>[
+        (<span class="n">0</span>, <span class="s">"Alerte"</span>, <span class="s">"Les paiements par Mollie dépassent 10 secondes dans toutes les régions."</span>),
+        (
+            <span class="n">4</span>,
+            <span class="s">"Anouk Peeters"</span>,
+            <span class="s">"Leur page d'état confirme un incident. Aucune donnée perdue : les commandes restent en file."</span>,
+        ),
+        (<span class="n">15</span>, <span class="s">"Dries Maes"</span>, <span class="s">"20 % des paiements passent par Adyen. Les erreurs sont tombées de 6 à 2 %."</span>),
+    ]);
+    <span class="k">let</span> closed = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> more = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> shift = <span class="k">move</span> |_| {
+        more.set(<span class="k">true</span>);
+        updates.update(|updates| updates.push((<span class="n">23</span>, <span class="s">"Vous"</span>, <span class="s">"Tous les paiements passent par Adyen."</span>)));
+        toast::success(<span class="s">"Paiements basculés vers Adyen"</span>).description(<span class="s">"Mollie reste configuré en secours."</span>).show();
+    };
+    <span class="k">let</span> close = <span class="k">move</span> |_| {
+        closed.set(<span class="k">true</span>);
+        updates.update(|updates| updates.push((<span class="n">23</span>, <span class="s">"Vous"</span>, <span class="s">"Incident clos."</span>)));
+    };
+    <span class="k">let</span> update = <span class="k">move</span> |(index, (minutes, author, text)): (usize, (i64, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str))| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=index <span class="k">as</span> f64 + <span class="n">1.0</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span>{<span class="k">format!</span>(<span class="s">"{}, {author}"</span>, at(minutes))}<span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;TimelineContent</span> <span class="a">class</span>=<span class="s">"text-foreground"</span><span class="t">&gt;</span>{text}<span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> state =
+        <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> closed.get() { <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> } <span class="k">else</span> { <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> });
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Paiements lents"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>{<span class="k">format!</span>(<span class="s">"Depuis {}, 2 personnes dessus"</span>, at(<span class="n">0</span>))}<span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=state<span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">if</span> closed.get() { <span class="s">"Clos"</span> } <span class="k">else</span> { <span class="s">"En cours"</span> }}<span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || {
+                    <span class="k">let</span> updates = updates.get();
+                    <span class="k">let</span> count = updates.len() <span class="k">as</span> f64;
+                    <span class="k">view!</span> {
+                        <span class="t">&lt;Timeline</span> <span class="a">value</span>=count<span class="t">&gt;</span>{updates.into_iter().enumerate().map(update).collect_view()}<span class="t">&lt;/Timeline</span><span class="t">&gt;</span>
+                    }
+                }}
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"flex-wrap gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=more <span class="a">on:click</span>=shift<span class="t">&gt;</span>
+                    <span class="s">"Tout basculer vers Adyen"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">disabled</span>=closed <span class="a">on:click</span>=close<span class="t">&gt;</span>
+                    <span class="s">"Clore l'incident"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Log</span>(monitor: <span class="t">Monitor</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> only = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> problems = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> lines = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> last = monitor.step.get();
+        <span class="k">let</span> (only, problems) = (only.get().then(|| monitor.service.get()), problems.get());
+        <span class="k">let</span> line = |step: i64| (step, <span class="t">MESSAGES</span>[step.rem_euclid(<span class="t">MESSAGES</span>.len() <span class="k">as</span> i64) <span class="k">as</span> usize]);
+        <span class="k">let</span> keep = |(_, (service, level, _)): &amp;(i64, (usize, <span class="t">Level</span>, &amp;str))| {
+            only.is_none_or(|only| only == *service) &amp;&amp; (!problems || *level != <span class="t">Level</span>::<span class="t">Info</span>)
+        };
+        (last - <span class="n">150..</span>=last).rev().map(line).filter(keep).take(<span class="n">14</span>).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+    });
+    <span class="k">let</span> filter = |id: &amp;'<span class="k">static</span> str, value: <span class="t">RwSignal</span><span class="t">&lt;bool</span><span class="t">&gt;</span>, label: <span class="t">Signal</span><span class="t">&lt;String</span><span class="t">&gt;</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Label</span> <span class="a">html_for</span>=id <span class="a">class</span>=<span class="s">"flex items-center gap-2 text-sm font-normal"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Switch</span> <span class="a">id</span>=id <span class="a">size</span>=<span class="t">SwitchSize</span>::<span class="t">Sm</span> <span class="a">checked</span>=value <span class="a">on_checked_change</span>=<span class="k">move</span> |on| value.set(on) <span class="t">/&gt;</span>
+                {label}
+            <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> service = <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{} seulement"</span>, <span class="t">SERVICES</span>[monitor.service.get()].name));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"gap-0 overflow-hidden pb-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-x-5 gap-y-2 border-b"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span> <span class="a">class</span>=<span class="s">"me-auto"</span><span class="t">&gt;</span><span class="s">"Journal"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                {filter(<span class="s">"log-service"</span>, only, service)}
+                {filter(<span class="s">"log-problems"</span>, problems, <span class="t">Signal</span>::stored(<span class="s">"Alertes et erreurs"</span>.to_string()))}
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;ol</span> <span class="a">class</span>=<span class="s">"h-80 overflow-auto py-2 font-mono text-xs leading-6"</span> <span class="a">tabindex</span>=<span class="s">"0"</span> <span class="a">aria-label</span>=<span class="s">"Journal, du plus récent au plus ancien"</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || lines.get() <span class="a">key</span>=|(step, _)| *step <span class="k">let</span>((step, (service, level, text)))<span class="t">&gt;</span>
+                    <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"hover:bg-muted/50 flex gap-4 px-(--card-spacing) whitespace-nowrap"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;time</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{clock(<span class="t">Moment</span>::from_millis(step * <span class="t">STEP</span> * <span class="n">1000</span>))}<span class="t">&lt;/time</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">format!</span>(<span class="s">"w-14 shrink-0 {}"</span>, level.tone())<span class="t">&gt;</span>{level.label()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"w-32 shrink-0"</span><span class="t">&gt;</span>{<span class="t">SERVICES</span>[service].name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span>{text}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ol</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">Operations</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> now = use_now();
+    <span class="k">let</span> monitor = <span class="t">Monitor</span> {
+        step: <span class="t">RwSignal</span>::new(now.get_untracked().millis() / <span class="n">1000</span> / <span class="t">STEP</span>),
+        service: <span class="t">RwSignal</span>::new(<span class="n">0</span>),
+        paused: <span class="t">RwSignal</span>::new(<span class="k">false</span>),
+    };
+    <span class="c">// Measures arrive while the page is open; a hidden tab catches up on the next one.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> tick = <span class="k">move</span> || {
+            <span class="k">if</span> !monitor.paused.get_untracked() {
+                monitor.step.set(<span class="t">Moment</span>::now().millis() / <span class="n">1000</span> / <span class="t">STEP</span>);
+            }
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_interval_with_handle(tick, <span class="t">Duration</span>::from_secs(<span class="t">STEP</span> <span class="k">as</span> u64)) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background min-h-svh"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto max-w-[90rem] space-y-4 p-4 lg:space-y-6 lg:p-6"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Header</span> <span class="a">monitor</span>=monitor <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-1 items-start gap-4 lg:gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Services</span> <span class="a">monitor</span>=monitor <span class="t">/&gt;</span>
+                    <span class="t">&lt;Latency</span> <span class="a">monitor</span>=monitor <span class="t">/&gt;</span>
+                    <span class="t">&lt;Log</span> <span class="a">monitor</span>=monitor <span class="t">/&gt;</span>
+                    <span class="t">&lt;Incident</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;Toaster</span> <span class="a">position</span>=<span class="t">ToastPosition</span>::<span class="t">BottomRight</span> <span class="t">/&gt;</span>
+    }
+}</code><!></pre><!></div><!><!></div><!></div><!><!></section><nav aria-label="Autres tableaux de bord" class="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t pt-6"><span class="font-medium">Autres tableaux de bord<!></span><a href="/rustui/fr/tableaux-de-bord/sales/" class="lien">Ventes d'une boutique<!></a><a href="/rustui/fr/tableaux-de-bord/clinic/" class="lien">Planning d'un cabinet<!></a><a href="/rustui/fr/tableaux-de-bord/project/" class="lien">Planning de projet<!></a><a href="/rustui/fr/tableaux-de-bord/support/" class="lien">Support client<!></a><a href="/rustui/fr/tableaux-de-bord/treasury/" class="lien">Trésorerie<!></a><!><!><!></nav><!><!></div><!></main><footer class="dark bg-champ text-foreground"><div class="mx-auto flex w-full max-w-[92rem] flex-wrap items-start justify-between gap-x-12 gap-y-6 px-4 py-12 sm:px-6 lg:px-8"><p class="text-foreground/80 max-w-[68ch] text-sm leading-relaxed">Portage indépendant en Rust des composants MIT de ReUI et shadcn/ui. Les tableaux de bord sont originaux. Sans lien avec Keenthemes ; les blocks Pro de ReUI n'en font pas partie.<!></p><nav aria-label="Pied de page" class="flex flex-wrap gap-x-5 gap-y-2 text-sm"><a href="/rustui/fr/tableaux-de-bord/" class="underline-offset-4 hover:underline">Tableaux de bord<!></a><a href="/rustui/fr/composants/" class="underline-offset-4 hover:underline">Composants<!></a><a href="/rustui/fr/installation/" class="underline-offset-4 hover:underline">Installation<!></a><a href="/rustui/fr/mcp/" class="underline-offset-4 hover:underline">Serveur MCP<!></a><a href="/rustui/fr/licences/" class="underline-offset-4 hover:underline">Licences<!></a><a href="https://github.com/enovatic/rustui" class="underline-offset-4 hover:underline">Code source<!></a><!><!></nav><!><!></div><!></footer><!></body>
+</html>

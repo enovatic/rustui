@@ -1,0 +1,143 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">TimeZone</span>, use_today};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Each room is a column of the resource view.</span>
+<span class="k">fn</span> rooms() -&gt; <span class="t">Vec</span><span class="t">&lt;EventCalendarResource</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">EventCalendarResource</span>::new(<span class="s">"r101"</span>, <span class="s">"101 · King"</span>).color(<span class="s">"var(--color-blue-500)"</span>),
+        <span class="t">EventCalendarResource</span>::new(<span class="s">"r102"</span>, <span class="s">"102 · Queen"</span>).color(<span class="s">"var(--color-emerald-500)"</span>),
+        <span class="t">EventCalendarResource</span>::new(<span class="s">"r204"</span>, <span class="s">"204 · Twin"</span>).color(<span class="s">"var(--color-violet-500)"</span>),
+        <span class="t">EventCalendarResource</span>::new(<span class="s">"r301"</span>, <span class="s">"Suite 301"</span>).color(<span class="s">"var(--color-amber-500)"</span>),
+    ]
+}
+
+<span class="c">/// One source for the color of the blocks and for the legend.</span>
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">enum</span> <span class="t">Status</span> {
+    <span class="t">Occupied</span>,
+    <span class="t">CheckOut</span>,
+    <span class="t">Housekeeping</span>,
+    <span class="t">CheckIn</span>,
+}
+
+<span class="k">impl</span> <span class="t">Status</span> {
+    <span class="k">const</span> <span class="t">ALL</span>: [<span class="t">Self</span>; <span class="n">4</span>] = [<span class="t">Self</span>::<span class="t">Occupied</span>, <span class="t">Self</span>::<span class="t">CheckOut</span>, <span class="t">Self</span>::<span class="t">Housekeeping</span>, <span class="t">Self</span>::<span class="t">CheckIn</span>];
+
+    <span class="k">const</span> <span class="k">fn</span> label(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Occupied</span> =&gt; <span class="s">"Occupied"</span>,
+            <span class="t">Self</span>::<span class="t">CheckOut</span> =&gt; <span class="s">"Check-out"</span>,
+            <span class="t">Self</span>::<span class="t">Housekeeping</span> =&gt; <span class="s">"Housekeeping"</span>,
+            <span class="t">Self</span>::<span class="t">CheckIn</span> =&gt; <span class="s">"Check-in"</span>,
+        }
+    }
+
+    <span class="k">const</span> <span class="k">fn</span> color(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Occupied</span> =&gt; <span class="s">"var(--color-emerald-500)"</span>,
+            <span class="t">Self</span>::<span class="t">CheckOut</span> =&gt; <span class="s">"var(--color-rose-500)"</span>,
+            <span class="t">Self</span>::<span class="t">Housekeeping</span> =&gt; <span class="s">"var(--color-cyan-500)"</span>,
+            <span class="t">Self</span>::<span class="t">CheckIn</span> =&gt; <span class="s">"var(--color-blue-500)"</span>,
+        }
+    }
+}
+
+<span class="c">/// Hours are fractional: 11.5 is 11:30.</span>
+<span class="k">fn</span> booking(day: <span class="t">Date</span>, id: &amp;str, title: &amp;str, (start, end): (f64, f64), room: &amp;str, status: <span class="t">Status</span>) -&gt; <span class="t">ScheduleEvent</span> {
+    <span class="k">let</span> at = |hour: f64| <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(day).add_minutes((hour * <span class="n">60.0</span>).round() <span class="k">as</span> i64);
+    <span class="t">ScheduleEvent</span> {
+        resource_id: <span class="t">Some</span>(room.to_string()),
+        color: <span class="t">Some</span>(status.color().to_string()),
+        ..<span class="t">ScheduleEvent</span>::new(id, title, at(start), at(end))
+    }
+}
+
+<span class="c">/// A hotel's day: stays, turnovers, housekeeping and check-ins.</span>
+<span class="k">fn</span> bookings(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">use</span> <span class="t">Status</span>::{<span class="t">CheckIn</span>, <span class="t">CheckOut</span>, <span class="t">Housekeeping</span>, <span class="t">Occupied</span>};
+    [
+        (<span class="s">"stay-reed"</span>, <span class="s">"Occupied · Reed"</span>, (<span class="n">8.0</span>, <span class="n">10.0</span>), <span class="s">"r101"</span>, <span class="t">Occupied</span>),
+        (<span class="s">"checkout-reed"</span>, <span class="s">"Check-out · Reed"</span>, (<span class="n">10.0</span>, <span class="n">10.5</span>), <span class="s">"r101"</span>, <span class="t">CheckOut</span>),
+        (<span class="s">"clean-101"</span>, <span class="s">"Housekeeping"</span>, (<span class="n">10.5</span>, <span class="n">12.0</span>), <span class="s">"r101"</span>, <span class="t">Housekeeping</span>),
+        (<span class="s">"checkin-alvarez"</span>, <span class="s">"Check-in · Alvarez"</span>, (<span class="n">14.0</span>, <span class="n">15.0</span>), <span class="s">"r101"</span>, <span class="t">CheckIn</span>),
+        (<span class="s">"stay-chen"</span>, <span class="s">"Occupied · Chen"</span>, (<span class="n">8.0</span>, <span class="n">16.0</span>), <span class="s">"r102"</span>, <span class="t">Occupied</span>),
+        (<span class="s">"checkout-chen"</span>, <span class="s">"Check-out · Chen"</span>, (<span class="n">16.0</span>, <span class="n">16.5</span>), <span class="s">"r102"</span>, <span class="t">CheckOut</span>),
+        (<span class="s">"clean-102"</span>, <span class="s">"Housekeeping"</span>, (<span class="n">16.5</span>, <span class="n">18.0</span>), <span class="s">"r102"</span>, <span class="t">Housekeeping</span>),
+        (<span class="s">"checkout-novak"</span>, <span class="s">"Check-out · Novak"</span>, (<span class="n">11.0</span>, <span class="n">11.5</span>), <span class="s">"r204"</span>, <span class="t">CheckOut</span>),
+        (<span class="s">"clean-204"</span>, <span class="s">"Deep clean"</span>, (<span class="n">11.5</span>, <span class="n">13.0</span>), <span class="s">"r204"</span>, <span class="t">Housekeeping</span>),
+        (<span class="s">"checkin-ford"</span>, <span class="s">"Check-in · Ford"</span>, (<span class="n">15.0</span>, <span class="n">16.0</span>), <span class="s">"r204"</span>, <span class="t">CheckIn</span>),
+        (<span class="s">"stay-ford"</span>, <span class="s">"Occupied · Ford"</span>, (<span class="n">16.0</span>, <span class="n">20.0</span>), <span class="s">"r204"</span>, <span class="t">Occupied</span>),
+        (<span class="s">"clean-301"</span>, <span class="s">"Housekeeping"</span>, (<span class="n">8.0</span>, <span class="n">9.5</span>), <span class="s">"r301"</span>, <span class="t">Housekeeping</span>),
+        (<span class="s">"checkin-osei"</span>, <span class="s">"Check-in · Osei"</span>, (<span class="n">10.0</span>, <span class="n">11.0</span>), <span class="s">"r301"</span>, <span class="t">CheckIn</span>),
+        (<span class="s">"stay-osei"</span>, <span class="s">"Occupied · Osei"</span>, (<span class="n">11.0</span>, <span class="n">20.0</span>), <span class="s">"r301"</span>, <span class="t">Occupied</span>),
+    ]
+    .into_iter()
+    .map(|(id, title, hours, room, status)| booking(today, id, title, hours, room, status))
+    .collect()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEventCalendar2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> calendar = <span class="t">EventCalendarApi</span>::new();
+    <span class="k">let</span> added = <span class="t">StoredValue</span>::new(<span class="n">0</span>);
+
+    <span class="c">// An hour at noon in the first room. A real app would open a form.</span>
+    <span class="k">let</span> add_booking = <span class="k">move</span> |_| {
+        <span class="k">let</span> id = added.get_value();
+        added.set_value(id + <span class="n">1</span>);
+        <span class="k">let</span> id = <span class="k">format!</span>(<span class="s">"booking-{id}"</span>);
+        <span class="k">let</span> event = booking(today.get_untracked(), &amp;id, <span class="s">"New booking"</span>, (<span class="n">12.0</span>, <span class="n">13.0</span>), <span class="s">"r101"</span>, <span class="t">Status</span>::<span class="t">CheckIn</span>);
+        <span class="k">let</span> start = event.start;
+        calendar.add_event(event);
+        calendar.go_to(start);
+    };
+    <span class="k">let</span> legend = |status: <span class="t">Status</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span>
+                    <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                    <span class="a">class</span>=<span class="s">"size-2 rounded-full"</span>
+                    <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"background-color:{}"</span>, status.color())
+                <span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {status.label()}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EventCalendar</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || bookings(today.get()))
+                        <span class="a">default_view</span>=<span class="t">CalendarView</span>::<span class="t">Resource</span>
+                        <span class="a">resources</span>=rooms()
+                        <span class="a">day_start_hour</span>=<span class="n">8</span>
+                        <span class="a">day_end_hour</span>=<span class="n">20</span>
+                        <span class="a">interval</span>=<span class="n">60</span>
+                        <span class="c">// A stray drag must not carve out a booking: creation goes through the button.</span>
+                        <span class="a">default_interactions</span>=<span class="t">ScheduleInteractions</span> { select_slot: <span class="k">false</span>, ..<span class="t">Default</span>::default() }
+                        <span class="a">api</span>=calendar
+                        <span class="a">class</span>=<span class="s">"h-[600px] w-full"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 pe-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;EventCalendarNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span> <span class="a">view_switcher</span>=<span class="k">false</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;EventCalendarToolbar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=add_booking<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"New booking"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/EventCalendarToolbar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;EventCalendarContent</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/EventCalendar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-3 text-xs"</span><span class="t">&gt;</span>
+                        {<span class="t">Status</span>::<span class="t">ALL</span>.map(legend).collect_view()}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,34 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSpinner3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-3 gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                <span class="s">"Updating"</span>
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Secondary</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                <span class="s">"Syncing"</span>
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                <span class="s">"Loading"</span>
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                <span class="s">"Updating"</span>
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                <span class="s">"Syncing"</span>
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">InfoLight</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                <span class="s">"Loading"</span>
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

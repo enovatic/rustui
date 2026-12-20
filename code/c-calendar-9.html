@@ -1,0 +1,45 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> dropdown(list: <span class="t">CalendarDropdown</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Select</span> <span class="a">value</span>=list.value <span class="a">on_value_change</span>=list.on_change<span class="t">&gt;</span>
+            <span class="t">&lt;SelectTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;SelectValue</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;SelectContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || list.options.get() <span class="a">key</span>=|option| option.value.clone() <span class="k">let</span>:option<span class="t">&gt;</span>
+                    <span class="t">&lt;SelectItem</span> <span class="a">value</span>=option.value <span class="a">disabled</span>=option.disabled<span class="t">&gt;</span>
+                        {option.label}
+                    <span class="t">&lt;/SelectItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCalendar9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> date = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="t">Date</span>::today()));
+    <span class="k">let</span> classes = <span class="t">CalendarClasses</span> {
+        nav: <span class="t">Some</span>(
+            <span class="s">"flex items-center w-full absolute top-0 inset-x-0 justify-between pointer-events-none [&amp;&gt;button]:pointer-events-auto"</span>,
+        ),
+        dropdowns: <span class="t">Some</span>(<span class="s">"flex w-full items-center justify-center gap-3 [&amp;&gt;span]:text-sm [&amp;&gt;span]:font-medium"</span>),
+        ..<span class="t">Default</span>::default()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Calendar</span>
+                    <span class="a">selected</span>=date
+                    <span class="a">caption_layout</span>=<span class="t">CalendarCaption</span>::<span class="t">DropdownYears</span>
+                    <span class="a">start_month</span>=<span class="t">Date</span>::new(<span class="n">1980</span>, <span class="n">7</span>, <span class="n">1</span>)
+                    <span class="a">classes</span>=classes
+                    <span class="a">dropdown</span>=dropdown
+                <span class="t">/&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,12 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CButton47</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Button</span> <span class="a">attr:aria-label</span>=<span class="s">"Updates (new)"</span><span class="t">&gt;</span>
+            <span class="s">"Updates"</span>
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Success</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span><span class="s">"New"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+    }
+}

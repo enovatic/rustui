@@ -1,0 +1,56 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCollapsible4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"h-72 w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Collapsible</span> <span class="a">class</span>=<span class="s">"relative"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardTitle</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"3 days remaining in cycle"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Billing"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/60 border-border rounded-lg space-y-2 border p-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex justify-between text-sm font-medium"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"$18.08 / $20"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"$200"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Progress</span> <span class="a">value</span>=<span class="n">90.0</span> <span class="a">class</span>=<span class="s">"**:data-[slot=progress-track]:bg-primary/20 **:data-[slot=progress-track]:h-1.5"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CollapsibleContent</span> <span class="a">class</span>=<span class="s">"h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5 pt-6"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex justify-between text-xs"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"Requests"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"$210.84"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex justify-between text-xs"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"Active CPU"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"$21.95"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex justify-between text-xs"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"Events"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"$21.20"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex justify-between text-xs"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"Storage Usage"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"$20.45"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"absolute -bottom-3.5 left-1/2 -translate-x-1/2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CollapsibleTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">IconSm</span>).with_class(<span class="s">"bg-background! rounded-full shadow-sm"</span>)<span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"size-3.5 transition-transform in-aria-expanded:rotate-180"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Toggle details"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CollapsibleTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

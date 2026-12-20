@@ -1,0 +1,118 @@
+<span class="k">use</span> leptos::html::<span class="t">P</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CLAUSES</span>: [(u32, &amp;str, &amp;str); <span class="n">4</span>] = [
+    (<span class="n">2</span>, <span class="s">"Scope of work"</span>, <span class="s">"Design and build of the marketing site, 6 templates."</span>),
+    (<span class="n">3</span>, <span class="s">"Payment terms"</span>, <span class="s">"Invoiced monthly in arrears, due within 30 days."</span>),
+    (<span class="n">4</span>, <span class="s">"Ownership"</span>, <span class="s">"Source files transfer to the client on final payment."</span>),
+    (<span class="n">5</span>, <span class="s">"Termination"</span>, <span class="s">"Either party, with 30 days written notice."</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSignaturePad10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> initialed = <span class="t">RwSignal</span>::new([<span class="k">false</span>; <span class="t">CLAUSES</span>.len()]);
+    <span class="k">let</span> submitted = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> count = <span class="t">Memo</span>::new(<span class="k">move</span> |_| initialed.get().into_iter().filter(|done| *done).count());
+    <span class="k">let</span> complete = <span class="k">move</span> || count.get() == <span class="t">CLAUSES</span>.len();
+
+    <span class="k">let</span> sent = <span class="t">NodeRef</span>::<span class="t">&lt;P</span><span class="t">&gt;</span>::new();
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(sent) = sent.get() {
+            <span class="k">let</span> _ = sent.focus();
+        }
+    });
+
+    <span class="k">let</span> clause = <span class="k">move</span> |(index, (number, title, description)): (usize, (u32, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str))| {
+        <span class="k">let</span> done = <span class="t">Memo</span>::new(<span class="k">move</span> |_| initialed.get()[index]);
+        <span class="k">let</span> on_change = <span class="k">move</span> |strokes: <span class="t">Vec</span><span class="t">&lt;SignaturePadStroke</span><span class="t">&gt;</span>| {
+            initialed.update(|initialed| initialed[index] = !strokes.is_empty());
+        };
+        <span class="k">let</span> icon = <span class="k">move</span> || {
+            <span class="k">if</span> done.get() {
+                <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_CHECK_ICON</span> <span class="a">class</span>=<span class="s">"text-success"</span> <span class="t">/&gt;</span> }
+            } <span class="k">else</span> {
+                <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DASHED_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span> <span class="t">/&gt;</span> }
+            }
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>
+                    {icon}
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span>
+                        {number} <span class="s">". "</span> {title}
+                        {<span class="k">move</span> || done.get().then(|| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">", initialed"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> })}
+                    <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>{description}<span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="c">// Initials are small, so the line range is narrower too.</span>
+                    <span class="t">&lt;SignaturePad</span>
+                        <span class="a">min_width</span>=<span class="n">0.6</span>
+                        <span class="a">max_width</span>=<span class="n">2.4</span>
+                        <span class="a">read_only</span>=submitted
+                        <span class="a">class</span>=<span class="s">"w-28"</span>
+                        <span class="a">on_value_change</span>=on_change
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;SignaturePadArea</span>
+                            <span class="a">variant</span>=<span class="t">SignaturePadAreaVariant</span>::<span class="t">Muted</span>
+                            <span class="a">label</span>=<span class="k">format!</span>(<span class="s">"Initials for {title}"</span>)
+                            <span class="a">class</span>=<span class="s">"h-14"</span>
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;SignaturePadPlaceholder</span><span class="t">&gt;</span><span class="s">"Initials"</span><span class="t">&lt;/SignaturePadPlaceholder</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || done.get() &amp;&amp; !submitted.get()<span class="t">&gt;</span>
+                                <span class="t">&lt;SignaturePadControls</span> <span class="a">class</span>=<span class="s">"end-1 top-1"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SignaturePadClear</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/SignaturePadControls</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/SignaturePadArea</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SignaturePad</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        }
+    };
+
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-lg flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-start justify-between gap-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Initial each clause"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Your initials confirm you have read the section."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                    <span class="k">if</span> complete() { <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> } <span class="k">else</span> { <span class="t">BadgeVariant</span>::<span class="t">Secondary</span> }
+                })<span class="t">&gt;</span>{count} <span class="s">" of "</span> {<span class="t">CLAUSES</span>.len()} <span class="s">" initialed"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;ItemGroup</span><span class="t">&gt;</span>{<span class="t">CLAUSES</span>.into_iter().enumerate().map(clause).collect_view()}<span class="t">&lt;/ItemGroup</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || {
+                <span class="k">if</span> submitted.get() {
+                    <span class="k">view!</span> {
+                        <span class="t">&lt;p</span>
+                            <span class="a">node_ref</span>=sent
+                            <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                            <span class="a">role</span>=<span class="s">"status"</span>
+                            <span class="a">class</span>=<span class="s">"self-end text-sm font-medium outline-none"</span>
+                        <span class="t">&gt;</span>
+                            <span class="s">"Initials submitted"</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    }
+                        .into_any()
+                } <span class="k">else</span> {
+                    <span class="k">view!</span> {
+                        <span class="t">&lt;Button</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || !complete())
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| submitted.set(<span class="k">true</span>)
+                            <span class="a">class</span>=<span class="s">"self-end"</span>
+                        <span class="t">&gt;</span>
+                            <span class="s">"Submit initials"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    }
+                        .into_any()
+                }
+            }}
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

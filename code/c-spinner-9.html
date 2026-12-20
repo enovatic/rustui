@@ -1,0 +1,28 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSpinner9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-xs flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Checking availability..."</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">class</span>=<span class="s">"text-success size-3.5"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-success font-medium"</span><span class="t">&gt;</span><span class="s">"Connected"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">" — syncing data"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Spinner</span> <span class="a">class</span>=<span class="s">"text-warning size-3.5"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-warning font-medium"</span><span class="t">&gt;</span><span class="s">"Reconnecting"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">" — attempt 3 of 5"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

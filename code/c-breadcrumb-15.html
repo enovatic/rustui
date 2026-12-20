@@ -1,0 +1,52 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CBreadcrumb15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Frame</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+            <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;Breadcrumb</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BreadcrumbList</span> <span class="a">class</span>=<span class="s">"gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;BreadcrumbLink</span> <span class="a">attr:href</span>=<span class="s">"#"</span> <span class="a">class</span>=<span class="s">"text-foreground flex items-center gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/vercel.png"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"VC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/BreadcrumbLink</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BreadcrumbSeparator</span> <span class="a">class</span>=<span class="s">"text-muted-foreground/60"</span><span class="t">&gt;</span><span class="s">"/"</span><span class="t">&lt;/BreadcrumbSeparator</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;BreadcrumbLink</span> <span class="a">attr:href</span>=<span class="s">"#"</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/shadcn.png"</span> <span class="a">class</span>=<span class="s">"object-cover"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MP"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground leading-tight font-medium"</span><span class="t">&gt;</span><span class="s">"shadcn"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground leading-tight"</span><span class="t">&gt;</span><span class="s">"ui@shadcn.com"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/BreadcrumbLink</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BreadcrumbSeparator</span> <span class="a">class</span>=<span class="s">"text-muted-foreground/60"</span><span class="t">&gt;</span><span class="s">"/"</span><span class="t">&lt;/BreadcrumbSeparator</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;BreadcrumbPage</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex size-6 items-center justify-center rounded-md bg-sky-100 text-sky-500 dark:bg-sky-500/10 dark:text-sky-400"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground leading-tight font-medium"</span><span class="t">&gt;</span><span class="s">"Document"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex items-center gap-1 leading-tight"</span><span class="t">&gt;</span>
+                                        <span class="s">"agents.md"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/BreadcrumbPage</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/BreadcrumbList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Breadcrumb</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+    }
+}

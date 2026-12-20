@@ -1,0 +1,302 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::wasm_bindgen::<span class="t">JsCast</span>;
+<span class="k">use</span> leptos::wasm_bindgen::closure::<span class="t">Closure</span>;
+<span class="k">use</span> leptos::web_sys::{<span class="t">DragEvent</span>, <span class="t">File</span>, <span class="t">FileList</span>, <span class="t">HtmlInputElement</span>, <span class="t">Url</span>};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">MAX_FILES</span>: usize = <span class="n">10</span>;
+<span class="k">const</span> <span class="t">MAX_SIZE</span>: f64 = <span class="n">2.0</span> * <span class="n">1024.0</span> * <span class="n">1024.0</span>;
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">ImageFile</span> {
+    id: <span class="t">String</span>,
+    file: <span class="t">UploadSource</span>,
+    preview: <span class="t">String</span>,
+    progress: f64,
+}
+
+<span class="c">/// Size in bytes, with a space before the unit.</span>
+<span class="k">fn</span> size_label(bytes: f64) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> text = format_bytes_with(bytes, <span class="n">1</span>);
+    <span class="k">match</span> text.find(char::is_alphabetic) {
+        <span class="t">Some</span>(unit) <span class="k">if</span> !text.contains(' ') =&gt; <span class="k">format!</span>(<span class="s">"{} {}"</span>, &amp;text[..unit], &amp;text[unit..]),
+        _ =&gt; text,
+    }
+}
+
+<span class="k">fn</span> listed(files: <span class="t">Option</span><span class="t">&lt;FileList</span><span class="t">&gt;</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;File</span><span class="t">&gt;</span> {
+    files.map(|files| (<span class="n">0..files.length</span>()).filter_map(|at| files.item(at)).collect()).unwrap_or_default()
+}
+
+<span class="c">/// Opens the browser's file picker, then hands over what was chosen.</span>
+<span class="k">fn</span> browse(picked: <span class="k">impl</span> <span class="t">FnOnce</span>(<span class="t">Vec</span><span class="t">&lt;File</span><span class="t">&gt;</span>) + '<span class="k">static</span>) {
+    <span class="k">let</span> <span class="t">Ok</span>(input) = document().create_element(<span class="s">"input"</span>) <span class="k">else</span> { <span class="k">return</span> };
+    <span class="k">let</span> input: <span class="t">HtmlInputElement</span> = input.unchecked_into();
+    input.set_type(<span class="s">"file"</span>);
+    input.set_multiple(<span class="k">true</span>);
+    input.set_accept(<span class="s">"image/*"</span>);
+    <span class="k">let</span> field = input.clone();
+    <span class="k">let</span> changed = <span class="t">Closure</span>::once_into_js(<span class="k">move</span> || picked(listed(field.files())));
+    input.set_onchange(<span class="t">Some</span>(changed.unchecked_ref()));
+    input.click();
+}
+
+<span class="k">fn</span> refusal(file: &amp;<span class="t">File</span>, count: usize) -&gt; <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span> {
+    <span class="k">let</span> problem = <span class="k">if</span> !file.type_().starts_with(<span class="s">"image/"</span>) {
+        <span class="s">"File must be an image"</span>.to_string()
+    } <span class="k">else</span> <span class="k">if</span> file.size() &gt; <span class="t">MAX_SIZE</span> {
+        <span class="k">format!</span>(<span class="s">"File size must be less than {:.1}MB"</span>, <span class="t">MAX_SIZE</span> / <span class="n">1024.0</span> / <span class="n">1024.0</span>)
+    } <span class="k">else</span> <span class="k">if</span> count &gt;= <span class="t">MAX_FILES</span> {
+        <span class="k">format!</span>(<span class="s">"Maximum {MAX_FILES} files allowed"</span>)
+    } <span class="k">else</span> {
+        <span class="k">return</span> <span class="t">None</span>;
+    };
+    <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"{}: {problem}"</span>, file.name()))
+}
+
+<span class="k">fn</span> simulate_upload(images: <span class="t">RwSignal</span><span class="t">&lt;Vec</span><span class="t">&lt;ImageFile</span><span class="t">&gt;</span>&gt;, id: <span class="t">String</span>) {
+    <span class="k">let</span> step = <span class="k">move</span> || {
+        <span class="k">let</span> progress = images.try_update(|images| {
+            <span class="k">let</span> image = images.iter_mut().find(|image| image.id == id)?;
+            image.progress = (image.progress + js_sys::<span class="t">Math</span>::random() * <span class="n">20.0</span>).min(<span class="n">100.0</span>);
+            <span class="t">Some</span>(image.progress)
+        });
+        <span class="k">if</span> progress.flatten().is_some_and(|progress| progress &lt; <span class="n">100.0</span>) {
+            simulate_upload(images, id);
+        }
+    };
+    set_timeout(step, <span class="t">Duration</span>::from_millis(<span class="n">100</span>));
+}
+
+<span class="k">fn</span> keep(ev: &amp;<span class="t">DragEvent</span>) {
+    ev.prevent_default();
+    ev.stop_propagation();
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">UploadProgress</span>(
+    image: <span class="t">ImageFile</span>,
+    images: <span class="t">RwSignal</span><span class="t">&lt;Vec</span><span class="t">&lt;ImageFile</span><span class="t">&gt;</span>&gt;,
+    card_class: &amp;'<span class="k">static</span> str,
+    content_class: &amp;'<span class="k">static</span> str,
+    <span class="a">#[prop(into)] on_remove: Callback&lt;()&gt;,
+) -&gt; impl IntoView {
+    let ImageFile { id, file, progress, .. } = image;
+    let progress =
+        Memo::new(move |_| images.read().iter().find(|image| image.id == id).map_or(progress, |image| image.progress));
+    view! {
+        &lt;Card class=card_class&gt;
+            &lt;CardContent class=content_class&gt;
+                &lt;div class="border-border flex size-[32px] shrink-0 items-center justify-center rounded-md border"&gt;
+                    &lt;Icon icon=lucide::IMAGE_ICON class="text-muted-foreground size-4" /&gt;
+                &lt;/div&gt;
+                &lt;div class="flex w-full flex-col gap-1.5"&gt;
+                    &lt;div class="-mt-2 flex w-full items-center justify-between gap-2.5"&gt;
+                        &lt;div class="flex items-center gap-2.5"&gt;
+                            &lt;span class="text-foreground text-xs leading-none font-medium"&gt;{file.name()}&lt;/span&gt;
+                            &lt;span class="text-muted-foreground text-xs leading-none font-normal"&gt;
+                                {size_label(file.size())}
+                            &lt;/span&gt;
+                            &lt;Show when=move || { progress.get() &lt; 100.0 }&gt;
+                                &lt;p class="text-muted-foreground text-xs"&gt;
+                                    "Uploading... " {move || progress.get().round()} "%"
+                                &lt;/p&gt;
+                            &lt;/Show&gt;
+                        &lt;/div&gt;
+                        &lt;Button
+                            on:click=move |_| on_remove.run(())
+                            variant=ButtonVariant::Ghost
+                            size=ButtonSize::Icon
+                            class="size-6"
+                        &gt;
+                            &lt;Icon icon=lucide::CIRCLE_XICON class="size-3.5" /&gt;
+                        &lt;/Button&gt;
+                    &lt;/div&gt;
+
+                    &lt;Progress
+                        value=Signal::derive(move || progress.get())
+                        class="h-1 transition-all duration-300 [&amp;&gt;div]:bg-zinc-950 dark:[&amp;&gt;div]:bg-zinc-50"
+                    /&gt;
+                &lt;/div&gt;
+            &lt;/CardContent&gt;
+        &lt;/Card&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">ImageTile</span>(
+    src: <span class="t">String</span>,
+    <span class="a">#[prop(into)] alt: Signal&lt;String&gt;,
+    button_class: &amp;'static str,
+    #[prop(into)] on_remove: Callback&lt;()&gt;,
+) -&gt; impl IntoView {
+    view! {
+        &lt;Card class="bg-accent/50 group/item relative flex shrink-0 items-center justify-center rounded-md p-0 shadow-none"&gt;
+            &lt;img src=src class="h-[120px] w-full rounded-md object-cover" alt=move || alt.get() /&gt;
+            &lt;Button
+                on:click=move |_| on_remove.run(())
+                variant=ButtonVariant::Outline
+                size=ButtonSize::Icon
+                class=cn!(
+                    "absolute size-6 rounded-full opacity-0 shadow-sm group-hover/item:opacity-100 dark:bg-zinc-800 hover:dark:bg-zinc-700",
+                    button_class
+                )
+            &gt;
+                &lt;Icon icon=lucide::XICON class="size-3.5" /&gt;
+            &lt;/Button&gt;
+        &lt;/Card&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">UploadErrors</span>(<span class="a">#[prop(into)] errors: Signal&lt;Vec&lt;String&gt;&gt;) -&gt; impl IntoView {
+    view! {
+        &lt;Show when=move || !errors.read().is_empty()&gt;
+            &lt;Alert variant=AlertVariant::Destructive class="mt-5"&gt;
+                &lt;Icon icon=lucide::CIRCLE_ALERT_ICON /&gt;
+                &lt;AlertTitle&gt;"File upload error(s)"&lt;/AlertTitle&gt;
+                &lt;AlertDescription&gt;
+                    {move || errors.get().into_iter().map(|error| view! { &lt;p class="last:mb-0"&gt;{error}&lt;/p&gt; }).collect_view()}
+                &lt;/AlertDescription&gt;
+            &lt;/Alert&gt;
+        &lt;/Show&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileUpload7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> images = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;ImageFile</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> dragging = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> errors = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>::new());
+    <span class="c">// Product views already online, by number.</span>
+    <span class="k">let</span> defaults = <span class="t">RwSignal</span>::new(<span class="k">vec!</span>[<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]);
+
+    <span class="k">let</span> add_images = <span class="k">move</span> |files: <span class="t">Vec</span><span class="t">&lt;File</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> count = images.read_untracked().len();
+        <span class="k">let</span> <span class="k">mut</span> added = <span class="t">Vec</span>::new();
+        <span class="k">let</span> <span class="k">mut</span> refused = <span class="t">Vec</span>::new();
+        <span class="k">for</span> file <span class="k">in</span> files {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(error) = refusal(&amp;file, count) {
+                refused.push(error);
+                continue;
+            }
+            added.push(<span class="t">ImageFile</span> {
+                id: <span class="k">format!</span>(<span class="s">"{}-{}"</span>, js_sys::<span class="t">Date</span>::now(), js_sys::<span class="t">Math</span>::random()),
+                preview: <span class="t">Url</span>::create_object_url_with_blob(&amp;file).unwrap_or_default(),
+                file: file.into(),
+                progress: <span class="n">0.0</span>,
+            });
+        }
+        <span class="k">if</span> !refused.is_empty() {
+            errors.update(|errors| errors.extend(refused));
+        }
+        <span class="k">for</span> image <span class="k">in</span> &amp;added {
+            simulate_upload(images, image.id.clone());
+        }
+        images.update(|images| images.extend(added));
+    };
+    <span class="k">let</span> remove_image = <span class="k">move</span> |id: &amp;str| {
+        images.update(|images| {
+            images.retain(|image| {
+                <span class="k">let</span> kept = image.id != id;
+                <span class="k">if</span> !kept {
+                    <span class="k">let</span> _ = <span class="t">Url</span>::revoke_object_url(&amp;image.preview);
+                }
+                kept
+            });
+        });
+    };
+    <span class="k">let</span> any = <span class="t">Memo</span>::new(<span class="k">move</span> |_| !images.read().is_empty());
+    <span class="k">let</span> tile = <span class="k">move</span> |image: <span class="t">ImageFile</span>| {
+        <span class="k">let</span> id = image.id.clone();
+        <span class="k">let</span> place = <span class="t">Memo</span>::new(<span class="k">move</span> |_| images.read().iter().position(|image| image.id == id).unwrap_or_default());
+        <span class="k">view!</span> {
+            <span class="t">&lt;ImageTile</span>
+                <span class="a">src</span>=image.preview
+                <span class="a">alt</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"Product view {}"</span>, place.get() + <span class="n">1</span>))
+                <span class="a">button_class</span>=<span class="s">"end-2 top-2"</span>
+                <span class="a">on_remove</span>=<span class="k">move</span> |()| remove_image(&amp;image.id)
+            <span class="t">/&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-4xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mb-6"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-4 gap-2.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || defaults.get() <span class="a">key</span>=|number| *number <span class="k">let</span>:number<span class="t">&gt;</span>
+                        <span class="t">&lt;ImageTile</span>
+                            <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://picsum.photos/1000/800?grayscale&amp;random={}"</span>, number + <span class="n">3</span>)
+                            <span class="a">alt</span>=<span class="k">format!</span>(<span class="s">"Product view {number}"</span>)
+                            <span class="a">button_class</span>=<span class="s">"end-1 top-1"</span>
+                            <span class="a">on_remove</span>=<span class="k">move</span> |()| defaults.update(|all| all.retain(|other| *other != number))
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+                <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || any.get()<span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-4 grid grid-cols-4 gap-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || images.get() <span class="a">key</span>=|image| image.id.clone() <span class="a">children</span>=tile <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+            <span class="t">&lt;Card</span>
+                <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                    <span class="k">cn!</span>(
+                        <span class="s">"rounded-md border-dashed shadow-none transition-colors"</span>,
+                        <span class="k">if</span> dragging.get() {
+                            <span class="s">"border-primary bg-primary/5"</span>
+                        } <span class="k">else</span> {
+                            <span class="s">"border-muted-foreground/25 hover:border-muted-foreground/50"</span>
+                        }
+                    )
+                })
+                <span class="a">on:dragenter</span>=<span class="k">move</span> |ev: <span class="t">DragEvent</span>| {
+                    keep(&amp;ev);
+                    dragging.set(<span class="k">true</span>);
+                }
+                <span class="a">on:dragleave</span>=<span class="k">move</span> |ev: <span class="t">DragEvent</span>| {
+                    keep(&amp;ev);
+                    dragging.set(<span class="k">false</span>);
+                }
+                <span class="a">on:dragover</span>=<span class="k">move</span> |ev: <span class="t">DragEvent</span>| keep(&amp;ev)
+                <span class="a">on:drop</span>=<span class="k">move</span> |ev: <span class="t">DragEvent</span>| {
+                    keep(&amp;ev);
+                    dragging.set(<span class="k">false</span>);
+                    add_images(listed(ev.data_transfer().and_then(|data| data.files())));
+                }
+            <span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"text-center"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border mx-auto mb-3 flex size-[32px] items-center justify-center rounded-full border"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOUD_UPLOAD_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;h3</span> <span class="a">class</span>=<span class="s">"text-foreground mb-0.5 text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"Choose a file or drag &amp; drop here."</span><span class="t">&lt;/h3</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-secondary-foreground mb-3 block text-xs font-normal"</span><span class="t">&gt;</span>
+                        <span class="s">"JPEG, PNG, up to "</span> {size_label(<span class="t">MAX_SIZE</span>)} <span class="s">"."</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=<span class="k">move</span> |_| browse(add_images)<span class="t">&gt;</span>
+                        <span class="s">"Browse File"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+
+            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || any.get()<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-6 space-y-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || images.get() <span class="a">key</span>=|image| image.id.clone() <span class="k">let</span>:image<span class="t">&gt;</span>
+                        <span class="t">&lt;UploadProgress</span>
+                            <span class="a">image</span>=image.clone()
+                            <span class="a">images</span>=images
+                            <span class="a">card_class</span>=<span class="s">"rounded-md p-0 shadow-none"</span>
+                            <span class="a">content_class</span>=<span class="s">"flex items-center gap-2 p-3"</span>
+                            <span class="a">on_remove</span>=<span class="k">move</span> |()| remove_image(&amp;image.id)
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+
+            <span class="t">&lt;UploadErrors</span> <span class="a">errors</span>=errors <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

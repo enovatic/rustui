@@ -1,0 +1,40 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CRadioGroup12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;RadioGroup</span> <span class="a">default_value</span>=<span class="s">"emma"</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"emma-wilson"</span> <span class="a">class</span>=<span class="s">"p-0!"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldTitle</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&amp;w=150&amp;h=150&amp;auto=format&amp;fit=crop"</span> <span class="a">alt</span>=<span class="s">"Emma Wilson"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"EW"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-start"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"Emma Wilson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"@emmawilson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;RadioGroupItem</span> <span class="a">value</span>=<span class="s">"emma"</span> <span class="a">id</span>=<span class="s">"emma-wilson"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"john-doe"</span> <span class="a">class</span>=<span class="s">"p-0!"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldTitle</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&amp;w=150&amp;h=150&amp;auto=format&amp;fit=crop"</span> <span class="a">alt</span>=<span class="s">"John Doe"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"JD"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-start"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"John Doe"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"@johndoe"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;RadioGroupItem</span> <span class="a">value</span>=<span class="s">"john"</span> <span class="a">id</span>=<span class="s">"john-doe"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/RadioGroup</span><span class="t">&gt;</span>
+    }
+}

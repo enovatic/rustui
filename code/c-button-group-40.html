@@ -1,0 +1,14 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CButtonGroup40</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;ButtonGroup</span> <span class="a">orientation</span>=<span class="t">ButtonGroupOrientation</span>::<span class="t">Vertical</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"bg-muted justify-start"</span>)<span class="t">&gt;</span><span class="s">"Dashboard"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"justify-start"</span><span class="t">&gt;</span><span class="s">"Analytics"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"justify-start"</span><span class="t">&gt;</span><span class="s">"Settings"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"justify-start"</span><span class="t">&gt;</span><span class="s">"Help"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ButtonGroup</span><span class="t">&gt;</span>
+    }
+}

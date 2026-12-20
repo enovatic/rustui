@@ -1,0 +1,69 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">"function applyDiscount(order: Order) {
+  if (order.coupon) {
+    const rate = COUPONS[order.coupon]
+    order.total = order.total * (1 - rate)
+  }
+  return order
+}"</span>;
+
+<span class="c">/// Les lignes choisies ne se suivent pas forcément : seul leur nombre est juste.</span>
+<span class="k">fn</span> describe(lines: &amp;[usize]) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> lines {
+        [] =&gt; <span class="s">"Select lines to ask about them"</span>.into(),
+        [line] =&gt; <span class="k">format!</span>(<span class="s">"Ask about line {line}"</span>),
+        lines =&gt; <span class="k">format!</span>(<span class="s">"Ask about {} lines"</span>, lines.len()),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selected = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;usize</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> is_empty = <span class="t">Memo</span>::new(<span class="k">move</span> |_| selected.read().is_empty());
+    <span class="k">let</span> count = <span class="k">move</span> || {
+        (!is_empty.get()).then(|| {
+            <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span><span class="t">&gt;</span>{<span class="k">move</span> || selected.read().len()} <span class="s">" selected"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+        })
+    };
+    <span class="k">let</span> clear = <span class="k">move</span> || {
+        (!is_empty.get()).then(|| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;Button</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| selected.set(<span class="t">Vec</span>::new())
+                <span class="t">&gt;</span>
+                    <span class="s">"Clear"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            }
+        })
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-2xl flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span>
+                <span class="a">code</span>=<span class="t">CODE</span>
+                <span class="a">language</span>=<span class="s">"typescript"</span>
+                <span class="a">show_line_numbers</span>=<span class="k">true</span>
+                <span class="a">selectable</span>=<span class="k">true</span>
+                <span class="a">selected_lines</span>=selected
+                <span class="a">on_selected_lines_change</span>=<span class="k">move</span> |lines| selected.set(lines)
+            <span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"discount.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        {count}
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Click a line, shift-click to extend"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=is_empty<span class="t">&gt;</span>
+                    {<span class="k">move</span> || describe(&amp;selected.read())}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                {clear}
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

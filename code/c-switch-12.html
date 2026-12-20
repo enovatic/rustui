@@ -1,0 +1,21 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSwitch12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"sw-danger"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldTitle</span> <span class="a">class</span>=<span class="s">"text-destructive"</span><span class="t">&gt;</span><span class="s">"Delete all data on sign out"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                            <span class="s">"When enabled, all local data will be permanently removed when you sign out. This action cannot be undone."</span>
+                        <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="s">"sw-danger"</span> <span class="a">class</span>=<span class="s">"data-checked:bg-destructive"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

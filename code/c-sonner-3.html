@@ -1,0 +1,28 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSonner3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-3 gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast(<span class="s">"Top Left"</span>).description(<span class="s">"Notification appears in the top left."</span>).position(<span class="t">ToastPosition</span>::<span class="t">TopLeft</span>).show(); }<span class="t">&gt;</span>
+                <span class="s">"Top Left"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast(<span class="s">"Top Center"</span>).description(<span class="s">"Notification appears in the top center."</span>).position(<span class="t">ToastPosition</span>::<span class="t">TopCenter</span>).show(); }<span class="t">&gt;</span>
+                <span class="s">"Top Center"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast(<span class="s">"Top Right"</span>).description(<span class="s">"Notification appears in the top right."</span>).position(<span class="t">ToastPosition</span>::<span class="t">TopRight</span>).show(); }<span class="t">&gt;</span>
+                <span class="s">"Top Right"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast(<span class="s">"Bottom Left"</span>).description(<span class="s">"Notification appears in the bottom left."</span>).position(<span class="t">ToastPosition</span>::<span class="t">BottomLeft</span>).show(); }<span class="t">&gt;</span>
+                <span class="s">"Bottom Left"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast(<span class="s">"Bottom Center"</span>).description(<span class="s">"Notification appears in the bottom center."</span>).position(<span class="t">ToastPosition</span>::<span class="t">BottomCenter</span>).show(); }<span class="t">&gt;</span>
+                <span class="s">"Bottom Center"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast(<span class="s">"Bottom Right"</span>).description(<span class="s">"Notification appears in the bottom right."</span>).position(<span class="t">ToastPosition</span>::<span class="t">BottomRight</span>).show(); }<span class="t">&gt;</span>
+                <span class="s">"Bottom Right"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

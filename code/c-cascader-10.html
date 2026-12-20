@@ -1,0 +1,142 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> flag_icon(flag: &amp;'<span class="k">static</span> str) -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(
+        <span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"w-5 text-center text-base leading-none"</span><span class="t">&gt;</span>{flag}<span class="t">&lt;/span</span><span class="t">&gt;</span> },
+    )
+}
+
+<span class="k">fn</span> laender() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"europa"</span>, <span class="s">"Europa"</span>).icon(flag_icon(<span class="s">"🌍"</span>)).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.de"</span>, <span class="s">"Deutschland"</span>).icon(flag_icon(<span class="s">"🇩🇪"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.fr"</span>, <span class="s">"Frankreich"</span>).icon(flag_icon(<span class="s">"🇫🇷"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.it"</span>, <span class="s">"Italien"</span>).icon(flag_icon(<span class="s">"🇮🇹"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.nl"</span>, <span class="s">"Niederlande"</span>).icon(flag_icon(<span class="s">"🇳🇱"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.at"</span>, <span class="s">"Österreich"</span>).icon(flag_icon(<span class="s">"🇦🇹"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.pl"</span>, <span class="s">"Polen"</span>).icon(flag_icon(<span class="s">"🇵🇱"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.pt"</span>, <span class="s">"Portugal"</span>).icon(flag_icon(<span class="s">"🇵🇹"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.se"</span>, <span class="s">"Schweden"</span>).icon(flag_icon(<span class="s">"🇸🇪"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.ch"</span>, <span class="s">"Schweiz"</span>).icon(flag_icon(<span class="s">"🇨🇭"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"europa.es"</span>, <span class="s">"Spanien"</span>).icon(flag_icon(<span class="s">"🇪🇸"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"asien"</span>, <span class="s">"Asien"</span>).icon(flag_icon(<span class="s">"🌏"</span>)).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"asien.cn"</span>, <span class="s">"China"</span>).icon(flag_icon(<span class="s">"🇨🇳"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"asien.in"</span>, <span class="s">"Indien"</span>).icon(flag_icon(<span class="s">"🇮🇳"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"asien.id"</span>, <span class="s">"Indonesien"</span>).icon(flag_icon(<span class="s">"🇮🇩"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"asien.jp"</span>, <span class="s">"Japan"</span>).icon(flag_icon(<span class="s">"🇯🇵"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"asien.kr"</span>, <span class="s">"Südkorea"</span>).icon(flag_icon(<span class="s">"🇰🇷"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"asien.th"</span>, <span class="s">"Thailand"</span>).icon(flag_icon(<span class="s">"🇹🇭"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"asien.vn"</span>, <span class="s">"Vietnam"</span>).icon(flag_icon(<span class="s">"🇻🇳"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"afrika"</span>, <span class="s">"Afrika"</span>).icon(flag_icon(<span class="s">"🌍"</span>)).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"afrika.eg"</span>, <span class="s">"Ägypten"</span>).icon(flag_icon(<span class="s">"🇪🇬"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"afrika.gh"</span>, <span class="s">"Ghana"</span>).icon(flag_icon(<span class="s">"🇬🇭"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"afrika.ke"</span>, <span class="s">"Kenia"</span>).icon(flag_icon(<span class="s">"🇰🇪"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"afrika.ma"</span>, <span class="s">"Marokko"</span>).icon(flag_icon(<span class="s">"🇲🇦"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"afrika.ng"</span>, <span class="s">"Nigeria"</span>).icon(flag_icon(<span class="s">"🇳🇬"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"afrika.za"</span>, <span class="s">"Südafrika"</span>).icon(flag_icon(<span class="s">"🇿🇦"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"nordamerika"</span>, <span class="s">"Nordamerika"</span>).icon(flag_icon(<span class="s">"🌎"</span>)).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"nordamerika.ca"</span>, <span class="s">"Kanada"</span>).icon(flag_icon(<span class="s">"🇨🇦"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"nordamerika.mx"</span>, <span class="s">"Mexiko"</span>).icon(flag_icon(<span class="s">"🇲🇽"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"nordamerika.us"</span>, <span class="s">"Vereinigte Staaten"</span>).icon(flag_icon(<span class="s">"🇺🇸"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"mittelamerika"</span>, <span class="s">"Mittelamerika"</span>).icon(flag_icon(<span class="s">"🌎"</span>)).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"mittelamerika.bz"</span>, <span class="s">"Belize"</span>).icon(flag_icon(<span class="s">"🇧🇿"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"mittelamerika.cr"</span>, <span class="s">"Costa Rica"</span>).icon(flag_icon(<span class="s">"🇨🇷"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"mittelamerika.gt"</span>, <span class="s">"Guatemala"</span>).icon(flag_icon(<span class="s">"🇬🇹"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"mittelamerika.pa"</span>, <span class="s">"Panama"</span>).icon(flag_icon(<span class="s">"🇵🇦"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"suedamerika"</span>, <span class="s">"Südamerika"</span>).icon(flag_icon(<span class="s">"🌎"</span>)).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"suedamerika.ar"</span>, <span class="s">"Argentinien"</span>).icon(flag_icon(<span class="s">"🇦🇷"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"suedamerika.br"</span>, <span class="s">"Brasilien"</span>).icon(flag_icon(<span class="s">"🇧🇷"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"suedamerika.cl"</span>, <span class="s">"Chile"</span>).icon(flag_icon(<span class="s">"🇨🇱"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"suedamerika.co"</span>, <span class="s">"Kolumbien"</span>).icon(flag_icon(<span class="s">"🇨🇴"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"suedamerika.pe"</span>, <span class="s">"Peru"</span>).icon(flag_icon(<span class="s">"🇵🇪"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"suedamerika.uy"</span>, <span class="s">"Uruguay"</span>).icon(flag_icon(<span class="s">"🇺🇾"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"ozeanien"</span>, <span class="s">"Ozeanien"</span>).icon(flag_icon(<span class="s">"🌏"</span>)).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"ozeanien.au"</span>, <span class="s">"Australien"</span>).icon(flag_icon(<span class="s">"🇦🇺"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"ozeanien.fj"</span>, <span class="s">"Fidschi"</span>).icon(flag_icon(<span class="s">"🇫🇯"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"ozeanien.nz"</span>, <span class="s">"Neuseeland"</span>).icon(flag_icon(<span class="s">"🇳🇿"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"ozeanien.pg"</span>, <span class="s">"Papua-Neuguinea"</span>).icon(flag_icon(<span class="s">"🇵🇬"</span>)),
+        ]),
+    ]
+}
+
+<span class="k">fn</span> plural(count: usize, one: &amp;str, many: &amp;str) -&gt; <span class="t">String</span> {
+    <span class="k">format!</span>(<span class="s">"{count} {}"</span>, <span class="k">if</span> count == <span class="n">1</span> { one } <span class="k">else</span> { many })
+}
+
+<span class="c">// Toutes les chaînes du sélecteur en allemand, y compris celles que seul un lecteur d'écran prononce.</span>
+<span class="k">fn</span> labels() -&gt; <span class="t">CascaderLabels</span> {
+    <span class="t">CascaderLabels</span> {
+        search: |parent| <span class="k">match</span> parent {
+            <span class="t">Some</span>(parent) =&gt; <span class="k">format!</span>(<span class="s">"{parent} durchsuchen..."</span>),
+            <span class="t">None</span> =&gt; <span class="s">"Land suchen..."</span>.into(),
+        },
+        back: <span class="s">"Zurück"</span>,
+        empty: <span class="s">"Keine Ergebnisse gefunden."</span>,
+        loading: <span class="s">"Wird geladen..."</span>,
+        selected_count: |count| <span class="k">format!</span>(<span class="s">"{count} ausgewählt"</span>),
+        breadcrumb_label: <span class="s">"Navigationspfad"</span>,
+        panel_label: <span class="s">"Länderauswahl"</span>,
+        root_level: <span class="s">"Alle Regionen"</span>,
+        item_count: |count| plural(count, <span class="s">"Land"</span>, <span class="s">"Länder"</span>),
+        branch_affordance: <span class="s">"Untermenü"</span>,
+        keyboard_hint: |mode, _| {
+            <span class="k">match</span> mode {
+                <span class="t">CascaderMode</span>::<span class="t">Tree</span> =&gt; {
+                    <span class="s">"Mit der Pfeiltaste nach rechts aufklappen, mit der Pfeiltaste nach links zuklappen."</span>
+                }
+                <span class="t">CascaderMode</span>::<span class="t">Columns</span> =&gt; {
+                    <span class="s">"Mit der Pfeiltaste nach rechts die nächste Spalte öffnen, mit der Pfeiltaste nach links zurück."</span>
+                }
+                <span class="t">CascaderMode</span>::<span class="t">Drill</span> =&gt; {
+                    <span class="s">"Mit der Pfeiltaste nach rechts eine Ebene öffnen, mit der Pfeiltaste nach links zurück."</span>
+                }
+            }
+            .into()
+        },
+        root_announcement: |count| <span class="k">format!</span>(<span class="s">"Alle Regionen, {}"</span>, plural(count, <span class="s">"Region"</span>, <span class="s">"Regionen"</span>)),
+        level_announcement: |parent, depth, count| {
+            <span class="k">format!</span>(<span class="s">"{parent}, Ebene {depth}, {}"</span>, plural(count, <span class="s">"Land"</span>, <span class="s">"Länder"</span>))
+        },
+        results_announcement: |count| <span class="k">if</span> count == <span class="n">1</span> { <span class="s">"1 Ergebnis"</span>.into() } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"{count} Ergebnisse"</span>) },
+        ..<span class="t">CascaderLabels</span>::default()
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span> <span class="a">items</span>=laender() <span class="a">value</span>=value <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next) <span class="a">labels</span>=labels()<span class="t">&gt;</span>
+                <span class="c">// Le nom du champ est annoncé dans la langue de sa valeur.</span>
+                <span class="t">&lt;CascaderTrigger</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Land"</span>
+                    <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                        .with_class(<span class="s">"w-72 justify-between gap-2 font-normal"</span>)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderValue</span> <span class="a">placeholder</span>=<span class="s">"Land wählen"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-72"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

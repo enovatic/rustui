@@ -1,0 +1,129 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CNavigationMenu4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;NavigationMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;NavigationMenuList</span><span class="t">&gt;</span>
+                    <span class="t">&lt;NavigationMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;NavigationMenuTrigger</span><span class="t">&gt;</span><span class="s">"Industries"</span><span class="t">&lt;/NavigationMenuTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;NavigationMenuContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-[500px]"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"grid grid-cols-2 gap-1"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;li</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;NavigationMenuLink</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">class</span>=<span class="s">"flex items-start gap-2 p-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ICON</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-sm leading-none font-medium"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Individuals"</span>
+                                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-snug"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Keep your finances organized."</span>
+                                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/NavigationMenuLink</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;li</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;NavigationMenuLink</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">class</span>=<span class="s">"flex items-start gap-2 p-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BUILDING_ICON</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-sm leading-none font-medium"</span><span class="t">&gt;</span><span class="s">"LLCs"</span><span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-snug"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Benefit from tax write-offs."</span>
+                                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/NavigationMenuLink</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;li</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;NavigationMenuLink</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">class</span>=<span class="s">"flex items-start gap-2 p-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DOLLAR_SIGN_ICON</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-sm leading-none font-medium"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Freelancers"</span>
+                                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-snug"</span><span class="t">&gt;</span>
+                                                    <span class="s">"For independent workers."</span>
+                                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/NavigationMenuLink</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;li</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;NavigationMenuLink</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">class</span>=<span class="s">"flex items-start gap-2 p-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LAYOUT_GRID_ICON</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-sm leading-none font-medium"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Investors"</span>
+                                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-snug"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Make and grow your money."</span>
+                                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/NavigationMenuLink</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;li</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;NavigationMenuLink</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">class</span>=<span class="s">"flex items-start gap-2 p-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SPARKLES_ICON</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-sm leading-none font-medium"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Small businesses"</span>
+                                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-snug"</span><span class="t">&gt;</span>
+                                                    <span class="s">"We take care of your taxes."</span>
+                                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/NavigationMenuLink</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;li</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;NavigationMenuLink</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">class</span>=<span class="s">"flex items-start gap-2 p-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DOLLAR_SIGN_ICON</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-sm leading-none font-medium"</span><span class="t">&gt;</span><span class="s">"Crypto"</span><span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-snug"</span><span class="t">&gt;</span>
+                                                    <span class="s">"For tech enthusiasts."</span>
+                                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/NavigationMenuLink</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;li</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;NavigationMenuLink</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">class</span>=<span class="s">"flex items-start gap-2 p-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BUILDING_ICON</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-sm leading-none font-medium"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Big companies"</span>
+                                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-snug"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Run your finances easily."</span>
+                                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/NavigationMenuLink</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;li</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;NavigationMenuLink</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">class</span>=<span class="s">"flex items-start gap-2 p-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">RADIO_ICON</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-sm leading-none font-medium"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Investments"</span>
+                                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-snug"</span><span class="t">&gt;</span>
+                                                    <span class="s">"Launch your ideas worldwide."</span>
+                                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/NavigationMenuLink</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-2 px-1 pb-1"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Button</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">native_button</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                        <span class="s">"Learn more"</span>
+                                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/NavigationMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/NavigationMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/NavigationMenuList</span><span class="t">&gt;</span>
+            <span class="t">&lt;/NavigationMenu</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

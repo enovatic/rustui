@@ -1,0 +1,28 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CButtonGroup49</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> active = <span class="t">RwSignal</span>::new(<span class="s">"dashboard"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;ButtonGroup</span> <span class="a">orientation</span>=<span class="t">ButtonGroupOrientation</span>::<span class="t">Vertical</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"justify-start"</span>, <span class="k">if</span> active.get() == <span class="s">"dashboard"</span> { <span class="s">"bg-muted"</span> } <span class="k">else</span> { <span class="s">""</span> })) <span class="a">on:click</span>=<span class="k">move</span> |_| active.set(<span class="s">"dashboard"</span>.to_string())<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LAYOUT_DASHBOARD_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="s">"Dashboard"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"justify-start"</span>, <span class="k">if</span> active.get() == <span class="s">"analytics"</span> { <span class="s">"bg-muted"</span> } <span class="k">else</span> { <span class="s">""</span> })) <span class="a">on:click</span>=<span class="k">move</span> |_| active.set(<span class="s">"analytics"</span>.to_string())<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BAR_CHART2_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="s">"Analytics"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"justify-start"</span>, <span class="k">if</span> active.get() == <span class="s">"settings"</span> { <span class="s">"bg-muted"</span> } <span class="k">else</span> { <span class="s">""</span> })) <span class="a">on:click</span>=<span class="k">move</span> |_| active.set(<span class="s">"settings"</span>.to_string())<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SETTINGS_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="s">"Settings"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"justify-start"</span>, <span class="k">if</span> active.get() == <span class="s">"help"</span> { <span class="s">"bg-muted"</span> } <span class="k">else</span> { <span class="s">""</span> })) <span class="a">on:click</span>=<span class="k">move</span> |_| active.set(<span class="s">"help"</span>.to_string())<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_HELP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="s">"Help"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ButtonGroup</span><span class="t">&gt;</span>
+    }
+}

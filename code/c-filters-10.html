@@ -1,0 +1,498 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Valeur, libellé et couleur, dans l'ordre du pipeline.</span>
+<span class="k">const</span> <span class="t">STAGES</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">5</span>] = [
+    (<span class="s">"discovery"</span>, <span class="s">"Discovery"</span>, <span class="s">"bg-zinc-400"</span>),
+    (<span class="s">"evaluation"</span>, <span class="s">"Evaluation"</span>, <span class="s">"bg-sky-500"</span>),
+    (<span class="s">"negotiation"</span>, <span class="s">"Negotiation"</span>, <span class="s">"bg-amber-500"</span>),
+    (<span class="s">"closed-won"</span>, <span class="s">"Closed won"</span>, <span class="s">"bg-emerald-500"</span>),
+    (<span class="s">"closed-lost"</span>, <span class="s">"Closed lost"</span>, <span class="s">"bg-destructive"</span>),
+];
+
+<span class="k">const</span> <span class="t">OWNERS</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">4</span>] = [
+    (<span class="s">"ada"</span>, <span class="s">"Ada Lovelace"</span>, <span class="s">"1494790108377-be9c29b29330"</span>),
+    (<span class="s">"grace"</span>, <span class="s">"Grace Hopper"</span>, <span class="s">"1438761681033-6461ffad8d80"</span>),
+    (<span class="s">"alan"</span>, <span class="s">"Alan Turing"</span>, <span class="s">"1500648767791-00dcc994a43e"</span>),
+    (<span class="s">"barbara"</span>, <span class="s">"Barbara Liskov"</span>, <span class="s">"1487412720507-e7ab37603c6f"</span>),
+];
+
+<span class="k">const</span> <span class="t">REGIONS</span>: [(&amp;str, &amp;str); <span class="n">3</span>] = [(<span class="s">"emea"</span>, <span class="s">"EMEA"</span>), (<span class="s">"amer"</span>, <span class="s">"AMER"</span>), (<span class="s">"apac"</span>, <span class="s">"APAC"</span>)];
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Deal</span> {
+    id: &amp;'<span class="k">static</span> str,
+    account: &amp;'<span class="k">static</span> str,
+    region: &amp;'<span class="k">static</span> str,
+    seats: u32,
+    stage: &amp;'<span class="k">static</span> str,
+    owner: &amp;'<span class="k">static</span> str,
+    amount: u32,
+}
+
+<span class="c">/// Quatorze affaires, de la plus grosse à la plus petite.</span>
+<span class="a">#[rustfmt::skip]</span>
+<span class="k">const</span> <span class="t">DEALS</span>: [<span class="t">Deal</span>; <span class="n">14</span>] = [
+    <span class="t">Deal</span> { id: <span class="s">"d-1"</span>, account: <span class="s">"Coho Vineyard"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">640</span>, stage: <span class="s">"discovery"</span>, owner: <span class="s">"grace"</span>, amount: <span class="n">72_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-2"</span>, account: <span class="s">"Adatum"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">780</span>, stage: <span class="s">"discovery"</span>, owner: <span class="s">"ada"</span>, amount: <span class="n">64_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-3"</span>, account: <span class="s">"Relecloud"</span>, region: <span class="s">"apac"</span>, seats: <span class="n">880</span>, stage: <span class="s">"evaluation"</span>, owner: <span class="s">"barbara"</span>, amount: <span class="n">58_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-4"</span>, account: <span class="s">"Tailspin Toys"</span>, region: <span class="s">"amer"</span>, seats: <span class="n">310</span>, stage: <span class="s">"negotiation"</span>, owner: <span class="s">"barbara"</span>, amount: <span class="n">52_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-5"</span>, account: <span class="s">"Contoso Group"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">140</span>, stage: <span class="s">"negotiation"</span>, owner: <span class="s">"grace"</span>, amount: <span class="n">48_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-6"</span>, account: <span class="s">"Trey Research"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">350</span>, stage: <span class="s">"negotiation"</span>, owner: <span class="s">"ada"</span>, amount: <span class="n">44_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-7"</span>, account: <span class="s">"Blue Yonder"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">410</span>, stage: <span class="s">"closed-lost"</span>, owner: <span class="s">"barbara"</span>, amount: <span class="n">37_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-8"</span>, account: <span class="s">"Proseware"</span>, region: <span class="s">"apac"</span>, seats: <span class="n">220</span>, stage: <span class="s">"closed-won"</span>, owner: <span class="s">"alan"</span>, amount: <span class="n">31_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-9"</span>, account: <span class="s">"Wingtip Toys"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">60</span>, stage: <span class="s">"evaluation"</span>, owner: <span class="s">"barbara"</span>, amount: <span class="n">26_500</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-10"</span>, account: <span class="s">"Litware"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">500</span>, stage: <span class="s">"negotiation"</span>, owner: <span class="s">"grace"</span>, amount: <span class="n">25_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-11"</span>, account: <span class="s">"Fourth Coffee"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">940</span>, stage: <span class="s">"negotiation"</span>, owner: <span class="s">"alan"</span>, amount: <span class="n">21_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-12"</span>, account: <span class="s">"Northwind"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">620</span>, stage: <span class="s">"evaluation"</span>, owner: <span class="s">"ada"</span>, amount: <span class="n">18_000</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-13"</span>, account: <span class="s">"Woodgrove"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">1_200</span>, stage: <span class="s">"evaluation"</span>, owner: <span class="s">"grace"</span>, amount: <span class="n">15_500</span> },
+    <span class="t">Deal</span> { id: <span class="s">"d-14"</span>, account: <span class="s">"Fabrikam"</span>, region: <span class="s">"emea"</span>, seats: <span class="n">90</span>, stage: <span class="s">"evaluation"</span>, owner: <span class="s">"alan"</span>, amount: <span class="n">9_000</span> },
+];
+
+<span class="c">/// Des mots plus courts pour les quatre comparaisons de ce rapport. Le reste garde son texte.</span>
+<span class="k">const</span> <span class="t">COMPACT_OPERATORS</span>: <span class="t">FilterOperatorLabels</span> =
+    &amp;[(<span class="s">"gt"</span>, <span class="s">"over"</span>), (<span class="s">"gte"</span>, <span class="s">"at least"</span>), (<span class="s">"lt"</span>, <span class="s">"under"</span>), (<span class="s">"lte"</span>, <span class="s">"at most"</span>)];
+
+<span class="k">fn</span> rank(stage: &amp;str) -&gt; usize {
+    <span class="t">STAGES</span>.iter().position(|(value, _, _)| *value == stage).expect(<span class="s">"étape inconnue"</span>)
+}
+
+<span class="k">fn</span> owner(value: &amp;str) -&gt; (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str) {
+    <span class="k">let</span> (_, name, photo) = <span class="t">OWNERS</span>.into_iter().find(|(owner, _, _)| *owner == value).expect(<span class="s">"personne inconnue"</span>);
+    (name, photo)
+}
+
+<span class="k">fn</span> region_label(value: &amp;str) -&gt; &amp;'<span class="k">static</span> str {
+    <span class="t">REGIONS</span>.into_iter().find(|(region, _)| *region == value).expect(<span class="s">"région inconnue"</span>).<span class="n">1</span>
+}
+
+<span class="k">fn</span> money(amount: f64) -&gt; <span class="t">String</span> {
+    <span class="t">NumberFormat</span>::currency(<span class="s">"USD"</span>).digits(<span class="n">0</span>).format(amount, <span class="s">"en-US"</span>)
+}
+
+<span class="k">fn</span> count(number: u32) -&gt; <span class="t">String</span> {
+    <span class="t">NumberFormat</span>::default().format(number.into(), <span class="s">"en-US"</span>)
+}
+
+<span class="c">// ------------------------------------------------------------------ la requête, appliquée aux lignes</span>
+
+<span class="c">/// Un chemin descend dans l'affaire : `account`, puis `seats`.</span>
+<span class="k">fn</span> read(deal: &amp;<span class="t">Deal</span>, path: &amp;[&amp;str]) -&gt; <span class="t">FilterValue</span> {
+    <span class="k">match</span> path {
+        [<span class="s">"stage"</span>] =&gt; deal.stage.into(),
+        [<span class="s">"owner"</span>] =&gt; deal.owner.into(),
+        [<span class="s">"amount"</span>] =&gt; deal.amount.into(),
+        [<span class="s">"account"</span>, <span class="s">"name"</span>] =&gt; deal.account.into(),
+        [<span class="s">"account"</span>, <span class="s">"region"</span>] =&gt; deal.region.into(),
+        [<span class="s">"account"</span>, <span class="s">"seats"</span>] =&gt; deal.seats.into(),
+        _ =&gt; <span class="t">FilterValue</span>::<span class="t">Empty</span>,
+    }
+}
+
+<span class="c">/// Rien à tester pour l'instant : pas de valeur, une liste vidée, ou un intervalle à moitié rempli.</span>
+<span class="k">fn</span> is_incomplete(operator: &amp;str, value: &amp;<span class="t">FilterValue</span>) -&gt; bool {
+    <span class="k">let</span> values = value.to_values();
+    !<span class="k">matches!</span>(operator, <span class="s">"empty"</span> | <span class="s">"not_empty"</span>) &amp;&amp; (values.is_empty() || values.iter().any(<span class="t">FilterValue</span>::is_blank))
+}
+
+<span class="c">/// La condition, appliquée à une affaire. Une règle pas encore finie ne rend rien.</span>
+<span class="k">fn</span> test(deal: &amp;<span class="t">Deal</span>, path: &amp;[&amp;str], operator: &amp;str, value: &amp;<span class="t">FilterValue</span>) -&gt; <span class="t">Option</span><span class="t">&lt;bool</span><span class="t">&gt;</span> {
+    <span class="k">if</span> is_incomplete(operator, value) {
+        <span class="k">return</span> <span class="t">None</span>;
+    }
+    <span class="k">let</span> actual = read(deal, path);
+    <span class="k">let</span> (text, needle) = (actual.to_string().to_lowercase(), value.to_string().to_lowercase());
+    <span class="k">let</span> listed = || value.to_strings().contains(&amp;actual.to_string());
+    <span class="k">let</span> number = actual.as_number().unwrap_or(f64::<span class="t">NAN</span>);
+    <span class="k">let</span> bound = |at: usize| value.to_values().get(at).and_then(<span class="t">FilterValue</span>::as_number).unwrap_or(f64::<span class="t">NAN</span>);
+    <span class="k">let</span> within = || (bound(<span class="n">0</span>)..=bound(<span class="n">1</span>)).contains(&amp;number);
+    <span class="t">Some</span>(<span class="k">match</span> operator {
+        <span class="s">"is"</span> | <span class="s">"is_any_of"</span> =&gt; listed(),
+        <span class="s">"is_not"</span> | <span class="s">"is_none_of"</span> =&gt; !listed(),
+        <span class="s">"contains"</span> =&gt; text.contains(&amp;needle),
+        <span class="s">"not_contains"</span> =&gt; !text.contains(&amp;needle),
+        <span class="s">"starts_with"</span> =&gt; text.starts_with(&amp;needle),
+        <span class="s">"ends_with"</span> =&gt; text.ends_with(&amp;needle),
+        <span class="s">"eq"</span> =&gt; number == bound(<span class="n">0</span>),
+        <span class="s">"neq"</span> =&gt; number != bound(<span class="n">0</span>),
+        <span class="s">"gt"</span> =&gt; number &gt; bound(<span class="n">0</span>),
+        <span class="s">"gte"</span> =&gt; number &gt;= bound(<span class="n">0</span>),
+        <span class="s">"lt"</span> =&gt; number &lt; bound(<span class="n">0</span>),
+        <span class="s">"lte"</span> =&gt; number &lt;= bound(<span class="n">0</span>),
+        <span class="s">"between"</span> =&gt; within(),
+        <span class="s">"not_between"</span> =&gt; !within(),
+        <span class="s">"empty"</span> =&gt; text.is_empty(),
+        <span class="s">"not_empty"</span> =&gt; !text.is_empty(),
+        _ =&gt; <span class="k">return</span> <span class="t">None</span>,
+    })
+}
+
+<span class="c">/// La requête est un arbre : chaque groupe s'applique avec son propre lien.</span>
+<span class="k">fn</span> matches(deal: &amp;<span class="t">Deal</span>, group: &amp;<span class="t">FilterGroup</span>) -&gt; bool {
+    <span class="k">let</span> kept = |node: &amp;<span class="t">FilterNode</span>| <span class="k">match</span> node {
+        <span class="t">FilterNode</span>::<span class="t">Rule</span>(rule) =&gt; {
+            <span class="k">let</span> path = rule.path.iter().map(<span class="t">String</span>::as_str).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+            test(deal, &amp;path, &amp;rule.operator, &amp;rule.value).is_none_or(|kept| kept != rule.negated)
+        }
+        <span class="t">FilterNode</span>::<span class="t">Group</span>(group) =&gt; matches(deal, group),
+    };
+    <span class="k">match</span> group.combinator {
+        _ <span class="k">if</span> group.rules.is_empty() =&gt; <span class="k">true</span>,
+        <span class="t">FilterCombinator</span>::<span class="t">And</span> =&gt; group.rules.iter().all(kept),
+        <span class="t">FilterCombinator</span>::<span class="t">Or</span> =&gt; group.rules.iter().any(kept),
+    }
+}
+
+<span class="c">// ------------------------------------------------------------------ les valeurs, dessinées dans le constructeur</span>
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Dot</span>(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-2 shrink-0 rounded-full"</span>, class) <span class="t">/&gt;</span> }
+}
+
+<span class="c">/// Décoratif : le nom est toujours écrit à côté.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Person</span>(owner: (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (name, photo) = owner;
+    <span class="k">let</span> initials = name.split(' ').filter_map(|part| part.chars().next()).collect::<span class="t">&lt;String</span><span class="t">&gt;</span>();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Avatar</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"size-4.5 shrink-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://images.unsplash.com/photo-{photo}?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>) <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span>{initials.clone()}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Combien d'affaires cette condition garde à elle seule. En rouge si elle n'en garde aucune.</span>
+<span class="k">fn</span> reach(path: &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str], display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">Option</span><span class="t">&lt;impl</span> <span class="t">IntoView</span> + <span class="k">use</span>&lt;<span class="t">&gt;</span>&gt; {
+    <span class="k">let</span> kept = <span class="t">DEALS</span>.iter().map(|deal| test(deal, path, &amp;display.operator.value, &amp;display.value));
+    <span class="k">let</span> hits = kept.collect::<span class="t">&lt;Option</span><span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;&gt;()?.into_iter().filter(|kept| *kept).count();
+    <span class="k">let</span> class = <span class="k">cn!</span>(
+        <span class="s">"shrink-0 text-xs tabular-nums @max-[7rem]/cell:hidden"</span>,
+        <span class="k">if</span> hits == <span class="n">0</span> { <span class="s">"text-destructive"</span> } <span class="k">else</span> { <span class="s">"text-muted-foreground"</span> },
+    );
+    <span class="t">Some</span>(<span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=class<span class="t">&gt;</span>{hits} <span class="s">"/"</span> {<span class="t">DEALS</span>.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+}
+
+<span class="k">fn</span> stage_value(display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> tone = |option: &amp;<span class="t">FilterOption</span>| <span class="t">STAGES</span>[rank(&amp;option.value)].<span class="n">2</span>;
+    <span class="k">match</span> display.options.as_slice() {
+        [] =&gt; <span class="s">"any stage"</span>.into_any(),
+        [only] =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Dot</span> <span class="a">class</span>=tone(only) <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{only.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        many =&gt; {
+            <span class="k">let</span> dots = many
+                .iter()
+                .take(<span class="n">4</span>)
+                .map(|option| {
+                    <span class="k">let</span> class = <span class="k">cn!</span>(<span class="s">"ring-background -ml-1 size-2.5 rounded-full ring-2 first:ml-0"</span>, tone(option));
+                    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=class <span class="t">/&gt;</span> }
+                })
+                .collect_view();
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center"</span><span class="t">&gt;</span>{dots}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{many.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    }
+}
+
+<span class="k">fn</span> owner_value(display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> summary = <span class="k">match</span> display.options.as_slice() {
+        [] =&gt; <span class="k">return</span> <span class="s">"anyone"</span>.into_any(),
+        [only] =&gt; <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{only.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+        many =&gt; <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{many.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+    };
+    <span class="k">let</span> faces =
+        display.options.iter().take(<span class="n">3</span>).map(|option| <span class="k">view!</span> { <span class="t">&lt;Person</span> <span class="a">owner</span>=owner(&amp;option.value) <span class="t">/&gt;</span> }).collect_view();
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarGroup</span><span class="t">&gt;</span>{faces}<span class="t">&lt;/AvatarGroup</span><span class="t">&gt;</span>
+            {summary}
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="c">/// Le montant, écrit comme dans sa colonne. Un intervalle à moitié rempli montre la borne qu'il a.</span>
+<span class="k">fn</span> money_text(display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> values = display.value.to_values();
+    <span class="k">let</span> bounds = values.iter().filter_map(<span class="t">FilterValue</span>::as_number).map(money).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="k">match</span> bounds.as_slice() {
+        [] =&gt; <span class="s">"any amount"</span>.into(),
+        [from, to] =&gt; (display.labels.value_range)(from, to),
+        [only, ..] =&gt; only.clone(),
+    }
+}
+
+<span class="k">fn</span> amount_value(display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate tabular-nums"</span><span class="t">&gt;</span>{money_text(display)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            {reach(&amp;[<span class="s">"amount"</span>], display)}
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="c">/// Deux régions en toutes lettres, puis le nombre de celles qui restent.</span>
+<span class="k">fn</span> region_value(display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> labels = display.options.iter().map(|option| option.label.as_str()).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="k">if</span> labels.is_empty() {
+        <span class="k">return</span> <span class="s">"any region"</span>.into_any();
+    }
+    <span class="k">let</span> (shown, rest) = labels.split_at(labels.len().min(<span class="n">2</span>));
+    <span class="k">let</span> rest = (!rest.is_empty()).then(|| {
+        <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs tabular-nums"</span><span class="t">&gt;</span><span class="s">"+"</span> {rest.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{shown.join(<span class="s">", "</span>)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            {rest}
+            {reach(&amp;[<span class="s">"account"</span>, <span class="s">"region"</span>], display)}
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="c">/// Les points de suspension disent où le texte peut se trouver : « ...acme... », « acme... » ou « ...acme ».</span>
+<span class="k">fn</span> name_value(display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> term = display.value.as_str().unwrap_or_default().trim().to_string();
+    <span class="k">if</span> term.is_empty() {
+        <span class="k">return</span> <span class="s">"any name"</span>.into_any();
+    }
+    <span class="k">let</span> operator = display.operator.value.as_str();
+    <span class="k">let</span> loose = <span class="k">matches!</span>(operator, <span class="s">"contains"</span> | <span class="s">"not_contains"</span>);
+    <span class="k">let</span> ellipsis = |shown: bool| shown.then(|| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"..."</span><span class="t">&lt;/span</span><span class="t">&gt;</span> });
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center"</span><span class="t">&gt;</span>
+                {ellipsis(loose || operator == <span class="s">"ends_with"</span>)}
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{term}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {ellipsis(loose || operator == <span class="s">"starts_with"</span>)}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            {reach(&amp;[<span class="s">"account"</span>, <span class="s">"name"</span>], display)}
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="c">/// Un champ par valeur affichée : aucun filtre ne porte sur quelque chose que le tableau ne montre pas.</span>
+<span class="k">fn</span> schema() -&gt; <span class="t">Vec</span><span class="t">&lt;FilterField</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">FilterField</span>::new(<span class="s">"stage"</span>, <span class="s">"Stage"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is_any_of"</span>)
+            .options(
+                <span class="t">STAGES</span>.map(|(value, label, tone)| {
+                    <span class="t">FilterOption</span>::new(value, label).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Dot</span> <span class="a">class</span>=tone <span class="t">/&gt;</span> })
+                }),
+            )
+            .render_value(stage_value)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SIGNPOST_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"owner"</span>, <span class="s">"Owner"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is_any_of"</span>)
+            .class(<span class="s">"w-56"</span>)
+            .options(<span class="t">OWNERS</span>.map(|(value, name, photo)| {
+                <span class="t">FilterOption</span>::new(value, name).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Person</span> <span class="a">owner</span>=(name, photo) <span class="t">/&gt;</span> })
+            }))
+            .pin_selected(<span class="k">true</span>)
+            .sort_selected(<span class="t">FilterSortSelected</span>::<span class="t">Label</span>)
+            .render_value(owner_value)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"amount"</span>, <span class="s">"Amount"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Number</span>)
+            .default_operator(<span class="s">"gte"</span>)
+            .render_value(amount_value)
+            .value_text(money_text)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BANKNOTE_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"account"</span>, <span class="s">"Account"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BUILDING2_ICON</span> <span class="t">/&gt;</span> }).fields([
+            <span class="t">FilterField</span>::new(<span class="s">"name"</span>, <span class="s">"Name"</span>).render_value(name_value),
+            <span class="t">FilterField</span>::new(<span class="s">"region"</span>, <span class="s">"Region"</span>)
+                .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+                .options(<span class="t">REGIONS</span>.map(|(value, label)| <span class="t">FilterOption</span>::new(value, label)))
+                .searchable(<span class="k">false</span>)
+                .render_value(region_value),
+            <span class="c">// Sans affichage propre, la valeur se tape directement dans la ligne.</span>
+            <span class="t">FilterField</span>::new(<span class="s">"seats"</span>, <span class="s">"Seats"</span>).value_type(<span class="t">FilterValueType</span>::<span class="t">Number</span>),
+        ]),
+    ]
+}
+
+<span class="c">/// Une affaire passe par son montant ou par ses postes, pas forcément les deux : il faut un groupe pour le dire.</span>
+<span class="k">fn</span> seed() -&gt; <span class="t">FilterQuery</span> {
+    <span class="t">FilterQuery</span>::new([
+        <span class="t">FilterNode</span>::from(<span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"stage"</span>], <span class="s">"is_any_of"</span>).value([<span class="s">"evaluation"</span>, <span class="s">"negotiation"</span>])),
+        <span class="t">FilterNode</span>::from(<span class="t">FilterGroup</span>::nested(
+            <span class="s">"seed-group"</span>,
+            <span class="t">FilterCombinator</span>::<span class="t">Or</span>,
+            [
+                <span class="t">FilterRule</span>::new(<span class="s">"seed-2"</span>, [<span class="s">"amount"</span>], <span class="s">"gte"</span>).value(<span class="n">25_000</span>),
+                <span class="t">FilterRule</span>::new(<span class="s">"seed-3"</span>, [<span class="s">"account"</span>, <span class="s">"seats"</span>], <span class="s">"gte"</span>).value(<span class="n">500</span>),
+            ],
+        )),
+        <span class="t">FilterNode</span>::from(<span class="t">FilterRule</span>::new(<span class="s">"seed-4"</span>, [<span class="s">"account"</span>, <span class="s">"region"</span>], <span class="s">"is"</span>).value(<span class="s">"emea"</span>)),
+    ])
+}
+
+<span class="k">fn</span> columns() -&gt; <span class="t">Vec</span><span class="t">&lt;DataColumn</span><span class="t">&lt;Deal</span><span class="t">&gt;</span>&gt; {
+    <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"account"</span>, |deal: &amp;<span class="t">Deal</span>| deal.account)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Account"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> <span class="t">Deal</span> { account, region, .. } = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground truncate font-medium"</span><span class="t">&gt;</span>{account}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate text-xs"</span><span class="t">&gt;</span>{region_label(region)}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">125.0</span>)
+            .header_class(<span class="s">"ps-4"</span>)
+            .cell_class(<span class="s">"ps-4"</span>),
+        <span class="c">// Triée dans l'ordre du pipeline, pas par ordre alphabétique.</span>
+        <span class="t">DataColumn</span>::new(<span class="s">"stage"</span>, |deal: &amp;<span class="t">Deal</span>| rank(deal.stage) <span class="k">as</span> f64)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Stage"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> (_, label, tone) = <span class="t">STAGES</span>[rank(row.original().stage)];
+                <span class="k">view!</span> {
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Dot</span> <span class="a">class</span>=tone <span class="t">/&gt;</span>
+                        {label}
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">110.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"owner"</span>, |deal: &amp;<span class="t">Deal</span>| owner(deal.owner).<span class="n">0</span>)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Owner"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> owner = owner(row.original().owner);
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Person</span> <span class="a">owner</span>=owner <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 truncate"</span><span class="t">&gt;</span>{owner.<span class="n">0</span>}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">134.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"seats"</span>, |deal: &amp;<span class="t">Deal</span>| f64::from(deal.seats))
+            .header_view(|column| {
+                <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Seats"</span> <span class="a">column</span>=column <span class="a">class</span>=<span class="s">"ms-auto -me-2"</span> <span class="t">/&gt;</span> }
+            })
+            .cell(|row| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span>{count(row.original().seats)}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+            .size(<span class="n">79.0</span>)
+            .header_class(<span class="s">"text-right rtl:text-left"</span>)
+            .cell_class(<span class="s">"text-right rtl:text-left"</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"amount"</span>, |deal: &amp;<span class="t">Deal</span>| f64::from(deal.amount))
+            .header_view(|column| {
+                <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Amount"</span> <span class="a">column</span>=column <span class="a">class</span>=<span class="s">"ms-auto -me-2"</span> <span class="t">/&gt;</span> }
+            })
+            .cell(|row| {
+                <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium tabular-nums"</span><span class="t">&gt;</span>{money(row.original().amount.into())}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">104.0</span>)
+            .header_class(<span class="s">"text-right rtl:text-left pe-4"</span>)
+            .cell_class(<span class="s">"text-right rtl:text-left pe-4"</span>),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(seed());
+    <span class="k">let</span> rows = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        query.with(|query| <span class="t">DEALS</span>.into_iter().filter(|deal| matches(deal, query)).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;())
+    });
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns(), rows)
+        .row_id(|deal| deal.id.to_string())
+        .page_size(<span class="n">5</span>)
+        .sorted_by(<span class="t">ColumnSort</span>::desc(<span class="s">"amount"</span>))
+        .build();
+    <span class="c">// Une requête plus étroite peut laisser la page affichée après la dernière.</span>
+    <span class="k">let</span> apply = <span class="k">move</span> |next: <span class="t">FilterQuery</span>| {
+        query.set(next);
+        table.pagination().update(|pagination| pagination.page = <span class="n">0</span>);
+    };
+    <span class="k">let</span> deals = <span class="k">move</span> || rows.with(<span class="t">Vec</span>::len);
+    <span class="c">// Les totaux portent sur toutes les affaires gardées, pas seulement sur la page affichée.</span>
+    <span class="k">let</span> seats = <span class="k">move</span> || count(rows.with(|rows| rows.iter().map(|deal| deal.seats).sum()));
+    <span class="k">let</span> amount = <span class="k">move</span> || money(rows.with(|rows| rows.iter().map(|deal| f64::from(deal.amount)).sum()));
+    <span class="k">let</span> footer = <span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="t">&lt;DataGridTableFootRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridTableFootRowCell</span> <span class="a">col_span</span>=<span class="n">3usize</span> <span class="a">class</span>=<span class="s">"ps-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Filtered total"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DataGridTableFootRowCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridTableFootRowCell</span> <span class="a">class</span>=<span class="s">"text-right font-medium tabular-nums rtl:text-left"</span><span class="t">&gt;</span>
+                    {seats}
+                <span class="t">&lt;/DataGridTableFootRowCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridTableFootRowCell</span> <span class="a">class</span>=<span class="s">"text-right font-medium tabular-nums rtl:text-left pe-4"</span><span class="t">&gt;</span>
+                    {amount}
+                <span class="t">&lt;/DataGridTableFootRowCell</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DataGridTableFootRow</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span>
+            <span class="a">table</span>=table
+            <span class="a">record_count</span>=<span class="t">Signal</span>::derive(deals)
+            <span class="a">empty_message</span>=|| <span class="s">"No deals match these filters"</span>
+            <span class="a">layout</span>=<span class="t">DataGridLayout</span> { dense: <span class="k">true</span>, ..<span class="t">Default</span>::default() }
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full gap-0 p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-3 px-4 py-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col gap-0.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardTitle</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Pipeline"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardDescription</span> <span class="a">class</span>=<span class="s">"truncate text-xs tabular-nums"</span><span class="t">&gt;</span>
+                            {deals} <span class="s">" of "</span> {<span class="t">DEALS</span>.len()} <span class="s">" deals"</span>
+                        <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardAction</span> <span class="a">class</span>=<span class="s">"flex shrink-0 items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Filters</span>
+                            <span class="a">variant</span>=<span class="t">FiltersVariant</span>::<span class="t">Advanced</span>
+                            <span class="a">advanced_align</span>=<span class="t">Align</span>::<span class="t">End</span>
+                            <span class="a">reorderable</span>=<span class="k">true</span>
+                            <span class="a">fields</span>=schema()
+                            <span class="a">operator_labels</span>=<span class="t">COMPACT_OPERATORS</span>
+                            <span class="c">// Le dernier nom suffit à distinguer deux lignes ; le chemin entier reste lu à voix haute.</span>
+                            <span class="a">path_collapse</span>=<span class="t">CascaderCollapse</span>::<span class="t">Start</span>
+                            <span class="a">max_path_segments</span>=<span class="n">1</span>
+                            <span class="a">class</span>=<span class="s">"[--filter-field-width:9rem] [--filter-operator-width:6.5rem] [--filter-value-width:10.5rem]"</span>
+                            <span class="a">query</span>=query
+                            <span class="a">on_query_change</span>=<span class="k">move</span> |change: <span class="t">FilterChange</span>| apply(change.query)
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || query.with(|query| *query == seed()))
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| apply(seed())
+                        <span class="t">&gt;</span>
+                            <span class="s">"Reset"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"border-y px-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTable</span> <span class="a">footer_content</span>=footer <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="c">// `border-t-0` : deux styles dessinent déjà ce trait.</span>
+                <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"border-t-0 px-4 py-2.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridPagination</span>
+                        <span class="a">sizes</span>=<span class="k">vec!</span>[<span class="n">5</span>, <span class="n">10</span>, <span class="n">25</span>]
+                        <span class="a">class</span>=<span class="s">"flex-row py-0 *:py-0! **:order-none! *:last:flex-row!"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

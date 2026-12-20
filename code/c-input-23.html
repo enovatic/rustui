@@ -1,0 +1,111 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">type</span> <span class="t">Requirement</span> = (&amp;'<span class="k">static</span> str, <span class="k">fn</span>(&amp;str) -&gt; bool);
+
+<span class="k">const</span> <span class="t">REQUIREMENTS</span>: [<span class="t">Requirement</span>; <span class="n">5</span>] = [
+    (<span class="s">"At least 8 characters"</span>, |password| password.chars().count() &gt;= <span class="n">8</span>),
+    (<span class="s">"At least 1 number"</span>, |password| password.contains(|c: char| c.is_ascii_digit())),
+    (<span class="s">"At least 1 lowercase letter"</span>, |password| password.contains(|c: char| c.is_ascii_lowercase())),
+    (<span class="s">"At least 1 uppercase letter"</span>, |password| password.contains(|c: char| c.is_ascii_uppercase())),
+    (<span class="s">"At least 1 special character"</span>, |password| password.contains(|c| <span class="s">r#"!@#$%^&amp;*(),.?":{}|&lt;&gt;"#</span>.contains(c))),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInput23</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> password = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> is_visible = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> score = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        password.with(|password| <span class="t">REQUIREMENTS</span>.iter().filter(|(_, is_met)| is_met(password)).count())
+    });
+    <span class="k">let</span> color = <span class="k">move</span> || <span class="k">match</span> score.get() {
+        <span class="n">0</span> =&gt; <span class="s">"bg-border"</span>,
+        <span class="n">1</span> =&gt; <span class="s">"bg-red-500"</span>,
+        <span class="n">2</span> =&gt; <span class="s">"bg-orange-500"</span>,
+        <span class="n">3</span> =&gt; <span class="s">"bg-amber-500"</span>,
+        <span class="n">4</span> =&gt; <span class="s">"bg-green-500"</span>,
+        _ =&gt; <span class="s">"bg-emerald-500"</span>,
+    };
+    <span class="k">let</span> verdict = <span class="k">move</span> || <span class="k">match</span> score.get() {
+        <span class="n">0</span> =&gt; <span class="s">"Enter a password"</span>,
+        <span class="n">1..</span>=<span class="n">2</span> =&gt; <span class="s">"Weak security"</span>,
+        <span class="n">3..</span>=<span class="n">4</span> =&gt; <span class="s">"Medium security"</span>,
+        _ =&gt; <span class="s">"Strong security"</span>,
+    };
+    <span class="k">let</span> segment = <span class="k">move</span> |index| {
+        <span class="k">let</span> class = <span class="k">move</span> || {
+            <span class="k">let</span> color = <span class="k">if</span> index &lt; score.get() { color() } <span class="k">else</span> { <span class="s">"bg-border"</span> };
+            <span class="k">format!</span>(<span class="s">"h-1 flex-1 rounded-full transition-colors duration-500 {color}"</span>)
+        };
+        <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=class <span class="t">/&gt;</span> }
+    };
+    <span class="k">let</span> requirement = <span class="k">move</span> |(text, is_met): <span class="t">Requirement</span>| {
+        <span class="k">let</span> is_met = <span class="t">Memo</span>::new(<span class="k">move</span> |_| password.with(|password| is_met(password)));
+        <span class="k">let</span> mark = <span class="k">move</span> || <span class="k">match</span> is_met.get() {
+            <span class="k">true</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 text-emerald-500"</span> <span class="t">/&gt;</span> }.into_any(),
+            <span class="k">false</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground/60 size-3.5"</span> <span class="t">/&gt;</span> }.into_any(),
+        };
+        <span class="k">let</span> color = <span class="k">move</span> || <span class="k">if</span> is_met.get() { <span class="s">"text-emerald-600"</span> } <span class="k">else</span> { <span class="s">"text-muted-foreground"</span> };
+        <span class="k">view!</span> {
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1"</span><span class="t">&gt;</span>
+                {mark}
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"text-xs transition-colors {}"</span>, color())<span class="t">&gt;</span>
+                    {text}
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> is_met.get() { <span class="s">" - Requirement met"</span> } <span class="k">else</span> { <span class="s">" - Requirement not met"</span> }}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> eye = <span class="k">move</span> || <span class="k">if</span> is_visible.get() { lucide::<span class="t">EYE_OFF_ICON</span> } <span class="k">else</span> { lucide::<span class="t">EYE_ICON</span> };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"reui-input-23"</span><span class="t">&gt;</span><span class="s">"Secure Password"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Input</span>
+                        <span class="a">attr:aria-describedby</span>=<span class="s">"reui-input-23-description"</span>
+                        <span class="a">class</span>=<span class="s">"pe-9"</span>
+                        <span class="a">attr:id</span>=<span class="s">"reui-input-23"</span>
+                        <span class="a">on:input</span>=<span class="k">move</span> |ev| password.set(event_target_value(&amp;ev))
+                        <span class="a">attr:placeholder</span>=<span class="s">"Create a strong password"</span>
+                        <span class="a">attr:r#type</span>=<span class="k">move</span> || <span class="k">if</span> is_visible.get() { <span class="s">"text"</span> } <span class="k">else</span> { <span class="s">"password"</span> }
+                        <span class="a">prop:value</span>=<span class="k">move</span> || password.get()
+                        <span class="a">attr:value</span>=<span class="k">move</span> || password.get()
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;button</span>
+                        <span class="a">aria-controls</span>=<span class="s">"password"</span>
+                        <span class="a">aria-label</span>=<span class="k">move</span> || <span class="k">if</span> is_visible.get() { <span class="s">"Hide password"</span> } <span class="k">else</span> { <span class="s">"Show password"</span> }
+                        <span class="a">aria-pressed</span>=<span class="k">move</span> || is_visible.get().to_string()
+                        <span class="a">class</span>=<span class="s">"text-muted-foreground/80 hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"</span>
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| is_visible.update(|is_visible| *is_visible = !*is_visible)
+                        <span class="a">type</span>=<span class="s">"button"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=<span class="t">Signal</span>::derive(eye) <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span>
+                <span class="a">aria-label</span>=<span class="s">"Password strength"</span>
+                <span class="a">aria-valuemax</span>=<span class="s">"5"</span>
+                <span class="a">aria-valuemin</span>=<span class="s">"0"</span>
+                <span class="a">aria-valuenow</span>=<span class="k">move</span> || score.get().to_string()
+                <span class="a">class</span>=<span class="s">"mt-3 mb-4 flex gap-1"</span>
+                <span class="a">role</span>=<span class="s">"progressbar"</span>
+            <span class="t">&gt;</span>
+                {(<span class="n">0..5</span>).map(segment).collect_view()}
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mb-3 flex items-center justify-between"</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-foreground text-sm font-medium"</span> <span class="a">id</span>=<span class="s">"reui-input-23-description"</span><span class="t">&gt;</span>
+                    {verdict}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>{<span class="k">move</span> || score.get()} <span class="s">"/5 requirements met"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;ul</span> <span class="a">aria-label</span>=<span class="s">"Password requirements"</span> <span class="a">class</span>=<span class="s">"space-y-1.5"</span><span class="t">&gt;</span>
+                {<span class="t">REQUIREMENTS</span>.map(requirement).collect_view()}
+            <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,139 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> catalog() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"electronics"</span>, <span class="s">"Electronics"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"audio"</span>, <span class="s">"Audio"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"headphones"</span>, <span class="s">"Headphones"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"earbuds"</span>, <span class="s">"Earbuds"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"speakers"</span>, <span class="s">"Speakers"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"speaker-stands"</span>, <span class="s">"Speaker stands"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"microphones"</span>, <span class="s">"Microphones"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"turntables"</span>, <span class="s">"Turntables"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"phones"</span>, <span class="s">"Phones &amp; tablets"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"smartphones"</span>, <span class="s">"Smartphones"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"tablets"</span>, <span class="s">"Tablets"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"phone-cases"</span>, <span class="s">"Phone cases"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"phone-chargers"</span>, <span class="s">"Chargers"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"screen-protectors"</span>, <span class="s">"Screen protectors"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"computers"</span>, <span class="s">"Computers"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"laptops"</span>, <span class="s">"Laptops"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"monitors"</span>, <span class="s">"Monitors"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"monitor-stands"</span>, <span class="s">"Monitor stands"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"keyboards"</span>, <span class="s">"Keyboards"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"laptop-sleeves"</span>, <span class="s">"Laptop sleeves"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"cameras"</span>, <span class="s">"Cameras"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"mirrorless"</span>, <span class="s">"Mirrorless cameras"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"lenses"</span>, <span class="s">"Lenses"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"tripods"</span>, <span class="s">"Tripods"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"camera-chargers"</span>, <span class="s">"Chargers"</span>),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"home"</span>, <span class="s">"Home &amp; kitchen"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"kitchen"</span>, <span class="s">"Kitchen"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"cookware"</span>, <span class="s">"Cookware"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"knives"</span>, <span class="s">"Knives"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"small-appliances"</span>, <span class="s">"Small appliances"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"food-storage"</span>, <span class="s">"Food storage"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"furniture"</span>, <span class="s">"Furniture"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"desks"</span>, <span class="s">"Desks"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"office-chairs"</span>, <span class="s">"Office chairs"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"bookcases"</span>, <span class="s">"Bookcases"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"tv-stands"</span>, <span class="s">"TV stands"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"lighting"</span>, <span class="s">"Lighting"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"desk-lamps"</span>, <span class="s">"Desk lamps"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"floor-lamps"</span>, <span class="s">"Floor lamps"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"smart-bulbs"</span>, <span class="s">"Smart bulbs"</span>),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"sports"</span>, <span class="s">"Sports &amp; outdoors"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"cycling"</span>, <span class="s">"Cycling"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"bikes"</span>, <span class="s">"Bikes"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"helmets"</span>, <span class="s">"Helmets"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"bike-lights"</span>, <span class="s">"Bike lights"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"phone-mounts"</span>, <span class="s">"Phone mounts"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"camping"</span>, <span class="s">"Camping"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"tents"</span>, <span class="s">"Tents"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"sleeping-bags"</span>, <span class="s">"Sleeping bags"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"headlamps"</span>, <span class="s">"Headlamps"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"camp-stoves"</span>, <span class="s">"Camp stoves"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"fitness"</span>, <span class="s">"Fitness"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"yoga-mats"</span>, <span class="s">"Yoga mats"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"dumbbells"</span>, <span class="s">"Dumbbells"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"fitness-trackers"</span>, <span class="s">"Fitness trackers"</span>),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"travel"</span>, <span class="s">"Travel"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"luggage"</span>, <span class="s">"Luggage"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"carry-on"</span>, <span class="s">"Carry-on suitcases"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"checked"</span>, <span class="s">"Checked suitcases"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"duffel-bags"</span>, <span class="s">"Duffel bags"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"travel-accessories"</span>, <span class="s">"Travel accessories"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"packing-cubes"</span>, <span class="s">"Packing cubes"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"travel-adapters"</span>, <span class="s">"Travel adapters"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"neck-pillows"</span>, <span class="s">"Neck pillows"</span>),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"office"</span>, <span class="s">"Office supplies"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"notebooks"</span>, <span class="s">"Notebooks"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"pens"</span>, <span class="s">"Pens"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"desk-organizers"</span>, <span class="s">"Desk organizers"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"whiteboards"</span>, <span class="s">"Whiteboards"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"toys"</span>, <span class="s">"Toys &amp; games"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"board-games"</span>, <span class="s">"Board games"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"puzzles"</span>, <span class="s">"Puzzles"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"building-sets"</span>, <span class="s">"Building sets"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"stem-kits"</span>, <span class="s">"STEM kits"</span>),
+        ]),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader21</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="s">"headphones"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"category-trigger"</span><span class="t">&gt;</span><span class="s">"Category"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;Cascader</span>
+                    <span class="a">items</span>=catalog()
+                    <span class="a">value</span>=value
+                    <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)
+                    <span class="a">search_scope</span>=<span class="t">CascaderSearchScope</span>::<span class="t">Global</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderTrigger</span>
+                        <span class="a">id</span>=<span class="s">"category-trigger"</span>
+                        <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                            .with_class(<span class="s">"w-full justify-between font-normal"</span>)
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderValue</span> <span class="a">placeholder</span>=<span class="s">"Select a category"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-(--anchor-width)"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderInput</span> <span class="a">placeholder</span>=<span class="s">"Search all categories..."</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"Where shoppers find this product in the store."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

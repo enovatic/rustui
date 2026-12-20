@@ -1,0 +1,190 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Lookup</span> {
+    <span class="c">/// Intitulé avant, pendant et après la recherche.</span>
+    titles: [&amp;'<span class="k">static</span> str; <span class="n">3</span>],
+    finding: &amp;'<span class="k">static</span> str,
+    href: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+    icon: <span class="t">IconData</span>,
+}
+
+<span class="k">const</span> <span class="t">LOOKUPS</span>: [<span class="t">Lookup</span>; <span class="n">3</span>] = [
+    <span class="t">Lookup</span> {
+        titles: [<span class="s">"Look up order #48213"</span>, <span class="s">"Looking up order #48213"</span>, <span class="s">"Looked up order #48213"</span>],
+        finding: <span class="s">"Shipped Oct 9"</span>,
+        href: <span class="t">Some</span>(<span class="s">"#"</span>),
+        icon: lucide::<span class="t">PACKAGE_ICON</span>,
+    },
+    <span class="t">Lookup</span> {
+        titles: [
+            <span class="s">"Check carrier tracking for 1Z84F0"</span>,
+            <span class="s">"Checking carrier tracking for 1Z84F0"</span>,
+            <span class="s">"Checked carrier tracking for 1Z84F0"</span>,
+        ],
+        finding: <span class="s">"Held at Louisville hub"</span>,
+        href: <span class="t">None</span>,
+        icon: lucide::<span class="t">TRUCK_ICON</span>,
+    },
+    <span class="t">Lookup</span> {
+        titles: [<span class="s">"Read the late delivery policy"</span>, <span class="s">"Reading the late delivery policy"</span>, <span class="s">"Read the late delivery policy"</span>],
+        finding: <span class="s">"Section 4.2"</span>,
+        href: <span class="t">Some</span>(<span class="s">"#"</span>),
+        icon: lucide::<span class="t">BOOK_OPEN_ICON</span>,
+    },
+];
+
+<span class="k">const</span> <span class="t">DRAFTS</span>: [&amp;str; <span class="n">2</span>] = [
+    <span class="s">"Hi Dana, your order is held in Louisville until Friday. I've refunded your $12 shipping."</span>,
+    <span class="s">"Hi Dana, a carrier delay holds your order until Friday. Your $12 shipping is refunded."</span>,
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> draft = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="c">// Recherches finies dans la passe en cours ; toutes, quand rien ne tourne.</span>
+    <span class="k">let</span> finished = <span class="t">RwSignal</span>::new(<span class="t">LOOKUPS</span>.len());
+    <span class="k">let</span> steps_open = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;bool</span><span class="t">&gt;</span>);
+    <span class="k">let</span> is_inserted = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> is_busy = <span class="t">Memo</span>::new(<span class="k">move</span> |_| finished.get() &lt; <span class="t">LOOKUPS</span>.len());
+    <span class="k">let</span> status_ref = <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">P</span><span class="t">&gt;</span>::new();
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> next = finished.get() + <span class="n">1</span>;
+        <span class="k">if</span> next &lt;= <span class="t">LOOKUPS</span>.len()
+            &amp;&amp; <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(<span class="k">move</span> || finished.set(next), <span class="t">Duration</span>::from_millis(<span class="n">700</span>))
+        {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="c">// Les deux boutons se désactivent pendant la passe : le focus passe à la ligne d'état.</span>
+    <span class="k">let</span> on_regenerate = <span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(status) = status_ref.get_untracked() {
+            <span class="k">let</span> _ = status.focus();
+        }
+        is_inserted.set(<span class="k">false</span>);
+        steps_open.set(<span class="t">None</span>);
+        finished.set(<span class="n">0</span>);
+        draft.update(|draft| *draft = (*draft + <span class="n">1</span>) % <span class="t">DRAFTS</span>.len());
+    };
+    <span class="k">let</span> row = <span class="k">move</span> |(index, lookup): (usize, <span class="t">Lookup</span>)| {
+        <span class="k">let</span> <span class="t">Lookup</span> { titles, finding, href, icon } = lookup;
+        <span class="k">let</span> state = <span class="t">Memo</span>::new(<span class="k">move</span> |_| <span class="k">match</span> finished.get() {
+            finished <span class="k">if</span> index &lt; finished =&gt; <span class="n">2</span>,
+            finished <span class="k">if</span> index == finished =&gt; <span class="n">1</span>,
+            _ =&gt; <span class="n">0</span>,
+        });
+        <span class="k">move</span> || {
+            <span class="k">let</span> state = state.get();
+            <span class="k">let</span> status = [<span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Pending</span>), <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>), <span class="t">None</span>][state];
+            <span class="k">let</span> line = <span class="k">view!</span> {
+                <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::stored(status)<span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{titles[state]}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    {(state == <span class="n">2</span>).then(|| <span class="k">view!</span> { <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{finding}<span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span> })}
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            }
+            .into_any();
+            <span class="c">// Seule une recherche finie, avec une fiche derrière elle, mène quelque part.</span>
+            <span class="k">match</span> href.filter(|_| state == <span class="n">2</span>) {
+                <span class="t">Some</span>(href) =&gt; <span class="k">view!</span> { <span class="t">&lt;a</span> <span class="a">href</span>=href<span class="t">&gt;</span>{line}<span class="t">&lt;/a</span><span class="t">&gt;</span> }.into_any(),
+                <span class="t">None</span> =&gt; line,
+            }
+        }
+    };
+    <span class="k">let</span> reply = <span class="k">move</span> || {
+        <span class="k">if</span> is_busy.get() {
+            <span class="k">return</span> <span class="k">view!</span> {
+                <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">TraceLineStatus</span>::<span class="t">Pending</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SPARKLES_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Draft a reply to Dana"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            }
+            .into_any();
+        }
+        <span class="k">let</span> text = <span class="t">DRAFTS</span>[draft.get()];
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SPARKLES_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Drafted a reply to Dana"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-foreground text-pretty"</span><span class="t">&gt;</span>{text}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">let</span> total = <span class="t">LOOKUPS</span>.len();
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="c">// Dépliée pendant la passe, repliée ensuite ; un clic l'emporte toujours.</span>
+                <span class="t">&lt;TraceCollapsible</span>
+                    <span class="a">open</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || steps_open.get().unwrap_or_else(|| is_busy.get()))
+                    <span class="a">on_open_change</span>=<span class="k">move</span> |next| steps_open.set(<span class="t">Some</span>(next))
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || is_busy.get().then_some(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>))<span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEARCH_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || {
+                                    <span class="k">if</span> is_busy.get() { <span class="s">"Checking the order"</span> } <span class="k">else</span> { <span class="s">"Checked the order and policy"</span> }
+                                }}
+                            <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || <span class="k">match</span> finished.get() {
+                                    finished <span class="k">if</span> finished &lt; total =&gt; <span class="k">format!</span>(<span class="s">"{finished} of {total}"</span>),
+                                    _ =&gt; <span class="k">format!</span>(<span class="s">"{total} lookups"</span>),
+                                }}
+                            <span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{<span class="t">LOOKUPS</span>.into_iter().enumerate().map(row).collect_view()}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                {reply}
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=is_busy <span class="a">on:click</span>=<span class="k">move</span> |_| is_inserted.set(<span class="k">true</span>)<span class="t">&gt;</span>
+                    <span class="s">"Insert reply"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="a">disabled</span>=is_busy
+                    <span class="a">on:click</span>=on_regenerate
+                <span class="t">&gt;</span>
+                    <span class="s">"Regenerate"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span>
+                    <span class="a">node_ref</span>=status_ref
+                    <span class="a">role</span>=<span class="s">"status"</span>
+                    <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                    <span class="a">class</span>=<span class="s">"text-muted-foreground ml-auto text-xs outline-none"</span>
+                <span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">match</span> (is_busy.get(), is_inserted.get()) {
+                        (<span class="k">true</span>, _) =&gt; <span class="t">Some</span>(<span class="s">"Drafting a new reply"</span>),
+                        (_, <span class="k">true</span>) =&gt; <span class="t">Some</span>(<span class="s">"Added to the composer"</span>),
+                        _ =&gt; <span class="t">None</span>,
+                    }}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

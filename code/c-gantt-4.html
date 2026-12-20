@@ -1,0 +1,119 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">TimeZone</span>, use_today};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Teammates grouped by squad.</span>
+<span class="k">fn</span> teams() -&gt; <span class="t">Vec</span><span class="t">&lt;GanttResource</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"product-squad"</span>,
+            <span class="s">"Product Squad"</span>,
+            [<span class="t">GanttResource</span>::new(<span class="s">"ada"</span>, <span class="s">"Ada Lovelace"</span>), <span class="t">GanttResource</span>::new(<span class="s">"alan"</span>, <span class="s">"Alan Turing"</span>)],
+        ),
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"design-squad"</span>,
+            <span class="s">"Design Squad"</span>,
+            [<span class="t">GanttResource</span>::new(<span class="s">"grace"</span>, <span class="s">"Grace Hopper"</span>), <span class="t">GanttResource</span>::new(<span class="s">"linus"</span>, <span class="s">"Linus Torvalds"</span>)],
+        ),
+    ]
+}
+
+<span class="c">/// Row id, initials and photo of each teammate. The initials show until the photo is there.</span>
+<span class="k">const</span> <span class="t">PEOPLE</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">4</span>] = [
+    (<span class="s">"ada"</span>, <span class="s">"AL"</span>, <span class="s">"https://randomuser.me/api/portraits/women/44.jpg"</span>),
+    (<span class="s">"alan"</span>, <span class="s">"AT"</span>, <span class="s">"https://randomuser.me/api/portraits/men/32.jpg"</span>),
+    (<span class="s">"grace"</span>, <span class="s">"GH"</span>, <span class="s">"https://randomuser.me/api/portraits/women/68.jpg"</span>),
+    (<span class="s">"linus"</span>, <span class="s">"LT"</span>, <span class="s">"https://randomuser.me/api/portraits/men/54.jpg"</span>),
+];
+
+<span class="c">/// Title and color of the assignments the button adds.</span>
+<span class="k">const</span> <span class="t">TASKS</span>: [(&amp;str, &amp;str); <span class="n">4</span>] =
+    [(<span class="s">"Bug triage"</span>, <span class="s">"amber"</span>), (<span class="s">"Code review"</span>, <span class="s">"rose"</span>), (<span class="s">"Spec draft"</span>, <span class="s">"teal"</span>), (<span class="s">"Pairing"</span>, <span class="s">"indigo"</span>)];
+
+<span class="c">/// An assignment whose `start` counts days from the Sunday of the current week.</span>
+<span class="k">fn</span> assignment(today: <span class="t">Date</span>, id: &amp;str, row: &amp;str, title: &amp;str, start: i64, days: i64, color: &amp;str) -&gt; <span class="t">ScheduleEvent</span> {
+    <span class="k">let</span> day = |offset: i64| <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(today.start_of_week(<span class="n">0</span>).add_days(offset));
+    <span class="t">ScheduleEvent</span> {
+        all_day: <span class="k">true</span>,
+        color: <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"var(--color-{color}-500)"</span>)),
+        resource_id: <span class="t">Some</span>(row.to_string()),
+        ..<span class="t">ScheduleEvent</span>::new(id, title, day(start), day(start + days))
+    }
+}
+
+<span class="k">fn</span> assignments(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        assignment(today, <span class="s">"bar-ada"</span>, <span class="s">"ada"</span>, <span class="s">"Checkout API"</span>, -<span class="n">1</span>, <span class="n">3</span>, <span class="s">"blue"</span>),
+        assignment(today, <span class="s">"bar-alan"</span>, <span class="s">"alan"</span>, <span class="s">"Search Indexing"</span>, <span class="n">0</span>, <span class="n">3</span>, <span class="s">"sky"</span>),
+        assignment(today, <span class="s">"bar-grace"</span>, <span class="s">"grace"</span>, <span class="s">"Dashboard Redesign"</span>, <span class="n">1</span>, <span class="n">3</span>, <span class="s">"violet"</span>),
+        assignment(today, <span class="s">"bar-linus"</span>, <span class="s">"linus"</span>, <span class="s">"Infra Migration"</span>, -<span class="n">2</span>, <span class="n">3</span>, <span class="s">"purple"</span>),
+    ]
+}
+
+<span class="c">/// Squads show their name, people add a photo.</span>
+<span class="k">fn</span> row_label(row: <span class="t">GanttRow</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> resource = row.resource;
+    <span class="k">let</span> name = resource.title.clone();
+    <span class="k">let</span> alt = name.clone();
+    <span class="k">let</span> <span class="t">Some</span>((_, initials, photo)) = <span class="t">PEOPLE</span>.iter().find(|(id, ..)| *id == resource.id) <span class="k">else</span> {
+        <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any();
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=*photo <span class="a">alt</span>=alt <span class="t">/&gt;</span>
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span>{*initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CGantt4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> gantt = <span class="t">GanttApi</span>::new();
+    <span class="k">let</span> added = <span class="t">StoredValue</span>::new(<span class="n">0</span>);
+    <span class="c">// Give a two-day task to the next teammate. Tasks of one person that overlap stack in their row.</span>
+    <span class="k">let</span> add_assignment = <span class="k">move</span> |_| {
+        <span class="k">let</span> count = added.get_value();
+        added.set_value(count + <span class="n">1</span>);
+        <span class="k">let</span> (person, ..) = <span class="t">PEOPLE</span>[count % <span class="t">PEOPLE</span>.len()];
+        <span class="k">let</span> (title, color) = <span class="t">TASKS</span>[count % <span class="t">TASKS</span>.len()];
+        <span class="k">let</span> start = (count % <span class="n">5</span>) <span class="k">as</span> i64 + <span class="n">1</span>;
+        <span class="k">let</span> id = <span class="k">format!</span>(<span class="s">"bar-extra-{count}"</span>);
+        gantt.add_event(assignment(today.get_untracked(), &amp;id, person, title, start, <span class="n">2</span>, color));
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Gantt</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || assignments(today.get()))
+                        <span class="a">resources</span>=teams()
+                        <span class="a">default_scale</span>=<span class="t">GanttScale</span>::<span class="t">Week</span>
+                        <span class="a">api</span>=gantt
+                        <span class="c">// Shade the weekends, so that booked working days stand out.</span>
+                        <span class="a">off_days</span>=<span class="t">OffDays</span>::from(<span class="k">true</span>)
+                        <span class="a">tree_panel</span>=<span class="t">GanttTreePanel</span> { width: <span class="n">220.0</span>, ..<span class="t">GanttTreePanel</span>::default() }
+                        <span class="a">render_resource_label</span>=row_label
+                        <span class="a">class</span>=<span class="s">"h-[440px] w-full"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 border-b pe-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;GanttNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 border-b-0"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;GanttToolbar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=add_assignment<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Add assignment"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/GanttToolbar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;GanttView</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Gantt</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

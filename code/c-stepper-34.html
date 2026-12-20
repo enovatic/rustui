@@ -1,0 +1,160 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Titre et description de chaque étape.</span>
+<span class="k">const</span> <span class="t">STEPS</span>: [(&amp;str, &amp;str); <span class="n">6</span>] = [
+    (<span class="s">"Intake"</span>, <span class="s">"Brief, scope and deadline logged from the request."</span>),
+    (<span class="s">"Structure"</span>, <span class="s">"Sections outlined, each with a named owner."</span>),
+    (<span class="s">"Draft"</span>, <span class="s">"A first pass of every section is shared."</span>),
+    (<span class="s">"Internal check"</span>, <span class="s">"Legal and finance are reviewing pricing and terms."</span>),
+    (<span class="s">"Negotiate"</span>, <span class="s">"Open terms settled with the client's procurement."</span>),
+    (<span class="s">"Package"</span>, <span class="s">"Final proposal exported, signed and sent."</span>),
+];
+<span class="k">const</span> <span class="t">LAST</span>: i32 = <span class="t">STEPS</span>.len() <span class="k">as</span> i32;
+
+<span class="c">/// Flèche découpée dans sa boîte : `--notch` entre dans le bord de départ, `--arrow` sort du bord d'arrivée, et</span>
+<span class="c">/// `--stretch` agrandit les deux pour une copie plus haute aux bords parallèles.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Chevron</span>(<span class="a">#[prop(into)] class: String, #[prop(optional)] children: Option&lt;Children&gt;) -&gt; impl IntoView {
+    const SHAPE: &amp;str = "absolute -z-10 [--a:calc(var(--arrow)*var(--stretch,1))] [--n:calc(var(--notch)*var(--stretch,1))] [clip-path:polygon(calc(var(--n)*0.28)_0,calc(100%_-_var(--a)*1.268)_0,calc(100%_-_var(--a)*1.032)_calc(var(--a)*0.059),calc(100%_-_var(--a)*0.852)_calc(var(--a)*0.223),calc(100%_-_var(--a)*0.185)_calc(50%_-_var(--a)*0.277),calc(100%_-_var(--a)*0.101)_50%,calc(100%_-_var(--a)*0.185)_calc(50%_+_var(--a)*0.277),calc(100%_-_var(--a)*0.852)_calc(100%_-_var(--a)*0.223),calc(100%_-_var(--a)*1.032)_calc(100%_-_var(--a)*0.059),calc(100%_-_var(--a)*1.268)_100%,calc(var(--n)*0.28)_100%,calc(var(--n)*0.148)_calc(100%_-_var(--n)*0.079),calc(var(--n)*0.155)_calc(100%_-_var(--n)*0.233),calc(var(--n)*0.815)_calc(50%_+_var(--n)*0.277),calc(var(--n)*0.899)_50%,calc(var(--n)*0.815)_calc(50%_-_var(--n)*0.277),calc(var(--n)*0.155)_calc(var(--n)*0.233),calc(var(--n)*0.148)_calc(var(--n)*0.079))] rtl:-scale-x-100";
+    view! {
+        &lt;span aria-hidden="true" class=cn!(SHAPE, class)&gt;
+            {children.map(|children| children())}
+        &lt;/span&gt;
+    }
+}
+
+/// Bords de la flèche, tracés à 2 px sur la ligne de découpe, qui n'en garde que le pixel intérieur.
+const NOTCH: &amp;str = r#"&lt;path d="M12 0H2.24C1.28 0 .71 1.07 1.24 1.87L6.52 9.78C7.42 11.12 7.42 12.88 6.52 14.22L1.24 22.13C.71 22.93 1.28 24 2.24 24H12"&gt;&lt;/path&gt;"#;
+const ARROW: &amp;str = r#"&lt;path d="M0 0H1.86C3.2 0 4.45.67 5.19 1.78L10.52 9.78C11.42 11.12 11.42 12.88 10.52 14.22L5.19 22.22C4.45 23.33 3.2 24 1.86 24H0"&gt;&lt;/path&gt;"#;
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">Edge</span>(path: &amp;'<span class="k">static</span> str, <span class="a">#[prop(into)] class: String) -&gt; impl IntoView {
+    view! {
+        &lt;svg
+            viewBox="0 0 12 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class=cn!("absolute -top-px h-[calc(100%+2px)] w-3 overflow-visible", class)
+            inner_html=path
+        &gt;&lt;/svg&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper34</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> current = <span class="t">RwSignal</span>::new(<span class="n">4</span>);
+    <span class="c">// Au-delà de la dernière étape, toutes sont terminées et aucun onglet n'est choisi.</span>
+    <span class="k">let</span> is_all_done = <span class="k">move</span> || current.get() &gt; <span class="t">LAST</span>;
+    <span class="k">let</span> (previous_ref, next_ref) = (<span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">Button</span><span class="t">&gt;</span>::new(), <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">Button</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> row_ref = <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">Div</span><span class="t">&gt;</span>::new();
+    keep_tab_in_view(row_ref, current);
+    <span class="k">let</span> go_to = <span class="k">move</span> |step: i32| {
+        <span class="c">// Le bouton cliqué se désactive à chaque bout : le focus passe à l'autre, que ce pas vient de réactiver.</span>
+        current.set(step);
+        <span class="k">let</span> partner = <span class="k">match</span> step {
+            <span class="n">1</span> =&gt; next_ref,
+            step <span class="k">if</span> step &gt; <span class="t">LAST</span> =&gt; previous_ref,
+            _ =&gt; <span class="k">return</span>,
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(button) = partner.get_untracked() {
+            <span class="k">let</span> _ = button.focus();
+        }
+    };
+    <span class="k">let</span> indicators = <span class="t">StepIndicators</span>::default()
+        .completed(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span> })
+        .inactive(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DASHED_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span> })
+        .loading(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOADER_CIRCLE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 motion-safe:animate-spin"</span> <span class="t">/&gt;</span> });
+    <span class="k">let</span> tab = <span class="k">move</span> |(step, (title, _)): (i32, (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str))| {
+        <span class="k">let</span> tabindex = <span class="t">Signal</span>::derive(<span class="k">move</span> || (step == <span class="t">LAST</span> &amp;&amp; is_all_done()).then_some(<span class="n">0</span>));
+        <span class="k">view!</span> {
+            <span class="c">// L'état de chargement ne se voit que sur l'étape en cours : toutes le portent, et il la suit.</span>
+            <span class="t">&lt;StepperItem</span>
+                <span class="a">step</span>=step
+                <span class="a">loading</span>=<span class="k">true</span>
+                <span class="a">class</span>=<span class="s">"flex-1 @max-3xl:not-data-[state=active]:flex-none @max-sm:not-data-[state=active]:flex-1"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;StepperTrigger</span>
+                    <span class="a">tabindex</span>=tabindex
+                    <span class="a">class</span>=<span class="s">"text-muted-foreground data-[state=completed]:text-success-foreground dark:data-[state=completed]:text-success relative isolate h-6 flex-1 gap-1.5 ps-1.5 pe-4 [--arrow:--spacing(2)] [--notch:--spacing(2)] group-first/step:ps-2 group-first/step:[--notch:0px] group-last/step:pe-2.5 group-last/step:[--arrow:0px] focus-visible:ring-0 data-[state=active]:text-blue-900 dark:data-[state=active]:text-blue-400"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;Chevron</span> <span class="a">class</span>=<span class="s">"bg-ring/50 -inset-y-0.5 -start-[calc(var(--notch)*var(--stretch)+--spacing(0.5))] -end-0.5 hidden [--stretch:7/6] group-first/step:rounded-l-[calc(var(--frame-panel-radius)+--spacing(0.5))] group-last/step:rounded-r-[calc(var(--frame-panel-radius)+--spacing(0.5))] in-focus-visible:block"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;Chevron</span> <span class="a">class</span>=<span class="s">"bg-background after:bg-input/40 group-data-[state=completed]/step:after:bg-success/10 inset-y-0 -start-(--notch) end-0 group-first/step:rounded-l-(--frame-panel-radius) group-last/step:rounded-r-(--frame-panel-radius) after:absolute after:inset-0 after:rounded-[inherit] group-data-[state=active]/step:after:bg-blue-500/20"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"group-data-[state=completed]/step:text-success absolute inset-0 rounded-[inherit] border-y border-current opacity-0 group-first/step:border-l group-last/step:border-r group-data-[state=active]/step:text-blue-500 group-data-[state=active]/step:opacity-10 group-data-[state=completed]/step:opacity-15"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Edge</span> <span class="a">path</span>=<span class="t">NOTCH</span> <span class="a">class</span>=<span class="s">"left-0 group-first/step:hidden"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;Edge</span> <span class="a">path</span>=<span class="t">ARROW</span> <span class="a">class</span>=<span class="s">"right-0 group-last/step:hidden"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Chevron</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"size-3.5 bg-transparent text-current data-[state=active]:bg-transparent data-[state=active]:text-current data-[state=completed]:bg-transparent data-[state=completed]:text-current"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap @max-3xl:not-data-[state=active]:sr-only @max-sm:sr-only"</span><span class="t">&gt;</span>
+                        {title}
+                    <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || (step &lt; current.get()).then(|| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">", completed"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> })}
+                <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> panel = |(step, (title, description)): (i32, (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str))| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;StepperContent</span> <span class="a">value</span>=step<span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Step "</span> {step} <span class="s">" of "</span> {<span class="t">LAST</span>}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{title}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>{description}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Stepper</span>
+            <span class="a">value</span>=current
+            <span class="a">on_value_change</span>=<span class="k">move</span> |next| current.set(next)
+            <span class="a">indicators</span>=indicators
+            <span class="a">class</span>=<span class="s">"flex w-full flex-col items-center gap-6"</span>
+            <span class="a">attr:aria-label</span>=<span class="s">"Proposal plan"</span>
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span>
+                <span class="a">variant</span>=<span class="t">FrameVariant</span>::<span class="t">Inverse</span>
+                <span class="a">class</span>=<span class="s">"border-input/50 @container relative w-full flex-row overflow-x-auto rounded-[min(var(--frame-radius),var(--radius-sm))] [--frame-gap:--spacing(0.5)] [--frame-panel-radius:min(var(--frame-radius),var(--radius-sm)_-_2px)] [--frame-px:--spacing(0.5)] [--frame-py:--spacing(0.5)]"</span>
+                {..}
+                <span class="a">node_ref</span>=row_ref
+            <span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-input/60 text-muted-foreground flex shrink-0 items-center rounded-(--frame-panel-radius) px-1.5 text-xs font-medium whitespace-nowrap uppercase tabular-nums"</span><span class="t">&gt;</span>
+                    <span class="s">"Plan "</span> {<span class="k">move</span> || current.get() - <span class="n">1</span>} <span class="s">"/"</span> {<span class="t">LAST</span>}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperNav</span> <span class="a">class</span>=<span class="s">"min-w-max flex-1 gap-0.5"</span><span class="t">&gt;</span>{(<span class="n">1..</span>).zip(<span class="t">STEPS</span>).map(tab).collect_view()}<span class="t">&lt;/StepperNav</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+            <span class="t">&lt;StepperPanel</span> <span class="a">class</span>=<span class="s">"text-center"</span><span class="t">&gt;</span>
+                {(<span class="n">1..</span>).zip(<span class="t">STEPS</span>).map(panel).collect_view()}
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="t">LAST</span> + <span class="n">1</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"All "</span> {<span class="t">LAST</span>} <span class="s">" steps done"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Proposal ready"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"The package is ready to send to the client."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-3 flex justify-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() == <span class="n">1</span>)
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(current.get_untracked() - <span class="n">1</span>)
+                        {..}
+                        <span class="a">node_ref</span>=previous_ref
+                    <span class="t">&gt;</span>
+                        <span class="s">"Previous"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">disabled</span>=<span class="t">Signal</span>::derive(is_all_done)
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(current.get_untracked() + <span class="n">1</span>)
+                        {..}
+                        <span class="a">node_ref</span>=next_ref
+                    <span class="t">&gt;</span>
+                        <span class="s">"Next"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperPanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Stepper</span><span class="t">&gt;</span>
+    }
+}

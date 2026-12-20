@@ -1,0 +1,71 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCalendar19</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = <span class="t">Date</span>::today();
+    <span class="k">let</span> date = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(today));
+    <span class="k">let</span> time = <span class="t">RwSignal</span>::new(<span class="s">"10:00"</span>.to_string());
+    <span class="k">let</span> booked = <span class="t">DateRange</span>::new(today, today.add_days(<span class="n">2</span>));
+    <span class="k">let</span> slot = <span class="k">move</span> |index: u32| {
+        <span class="k">let</span> label = <span class="k">format!</span>(<span class="s">"{:02}:{:02}"</span>, <span class="n">9</span> + index / <span class="n">4</span>, index % <span class="n">4</span> * <span class="n">15</span>);
+        <span class="k">let</span> own = label.clone();
+        <span class="k">let</span> chosen = label.clone();
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span>
+                <span class="a">variant</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                    <span class="k">if</span> time.with(|time| *time == own) { <span class="t">ButtonVariant</span>::<span class="t">Default</span> } <span class="k">else</span> { <span class="t">ButtonVariant</span>::<span class="t">Outline</span> }
+                })
+                <span class="a">on:click</span>=<span class="k">move</span> |_| time.set(chosen.clone())
+                <span class="a">class</span>=<span class="s">"w-full shadow-none"</span>
+            <span class="t">&gt;</span>
+                {label}
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> summary = <span class="k">move</span> |date: <span class="t">Date</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-4 shrink-0"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span>
+                <span class="s">"Your meeting is booked for"</span>
+                {<span class="s">" "</span>}
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span>{<span class="s">" "</span>} {date.format(<span class="s">"EEEE, MMMM d"</span>)} {<span class="s">" "</span>}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="s">"at "</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span>{time}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"gap-0 p-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"flex h-max items-center justify-start border-b px-4! py-3!"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Book your appointment"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"relative p-0 md:pr-48"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"p-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Calendar</span> <span class="a">selected</span>=date <span class="a">disabled</span>=<span class="k">vec!</span>[booked.into()] <span class="a">show_outside_days</span>=<span class="k">false</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"inset-y-0 right-0 flex w-full flex-col gap-4 border-t max-md:h-60 md:absolute md:w-48 md:border-t-0 md:border-l"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="s">"h-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2 p-4"</span><span class="t">&gt;</span>{(<span class="n">0..37</span>).map(slot).collect_view()}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-4 border-t px-4 py-3! md:flex-row"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex max-w-64 items-center gap-2 text-sm"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">match</span> date.get() {
+                        <span class="t">Some</span>(date) =&gt; summary(date).into_any(),
+                        <span class="t">None</span> =&gt; <span class="s">"Select a date and time for your meeting."</span>.into_any(),
+                    }}
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || date.get().is_none())
+                    <span class="a">class</span>=<span class="s">"w-full md:ml-auto md:w-auto"</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="t">&gt;</span>
+                    <span class="s">"Confirm"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

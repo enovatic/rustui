@@ -1,0 +1,56 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">STATUSES</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">6</span>] = [
+    (<span class="s">"ready"</span>, <span class="s">"Ready"</span>, <span class="s">"bg-emerald-400"</span>),
+    (<span class="s">"error"</span>, <span class="s">"Error"</span>, <span class="s">"bg-red-500"</span>),
+    (<span class="s">"building"</span>, <span class="s">"Building"</span>, <span class="s">"bg-amber-500"</span>),
+    (<span class="s">"queued"</span>, <span class="s">"Queued"</span>, <span class="s">"bg-blue-500"</span>),
+    (<span class="s">"initializing"</span>, <span class="s">"Initializing"</span>, <span class="s">"bg-primary"</span>),
+    (<span class="s">"canceled"</span>, <span class="s">"Canceled"</span>, <span class="s">"bg-fuchsia-500"</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSelect23</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selected = <span class="t">RwSignal</span>::new(<span class="t">STATUSES</span>[..<span class="n">5</span>].iter().map(|(value, ..)| value.to_string()).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;());
+    <span class="k">let</span> summary = |values: <span class="t">Values</span>| {
+        <span class="k">let</span> shown = <span class="t">STATUSES</span>.iter().filter(|(value, ..)| values.<span class="n">0.iter</span>().any(|v| v == value));
+        <span class="k">let</span> dots = shown.map(|(.., color)| <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"ring-background size-2.5 shrink-0 rounded-full ring-2"</span>, *color)<span class="t">&gt;</span><span class="t">&lt;/div</span><span class="t">&gt;</span> });
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 overflow-hidden"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex -space-x-1 overflow-hidden"</span><span class="t">&gt;</span>{dots.collect_view()}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"Status"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    {values.<span class="n">0.len</span>()} <span class="s">"/"</span> {<span class="t">STATUSES</span>.len()}
+                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> option = |(value, label, color): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;SelectItem</span> <span class="a">value</span>=value<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-2 rounded-full"</span>, color)<span class="t">&gt;</span><span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SelectItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Select</span>
+                <span class="a">multiple</span>=<span class="k">true</span>
+                <span class="a">values</span>=selected
+                <span class="a">on_values_change</span>=<span class="k">move</span> |next| selected.set(next)
+                <span class="a">items</span>=<span class="t">STATUSES</span>.map(|(value, label, _)| (value, label))
+            <span class="t">&gt;</span>
+                <span class="t">&lt;SelectTrigger</span> <span class="a">class</span>=<span class="s">"w-full justify-between"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SelectValue</span> <span class="a">view</span>=summary <span class="t">/&gt;</span>
+                <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;SelectContent</span> <span class="a">align_item_with_trigger</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"min-w-48"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SelectGroup</span><span class="t">&gt;</span>{<span class="t">STATUSES</span>.map(option).collect_view()}<span class="t">&lt;/SelectGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

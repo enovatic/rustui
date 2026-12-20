@@ -1,0 +1,173 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Emoji names, keywords and category labels come from each locale's data. These are the picker's own strings and the copy</span>
+<span class="c">/// around it.</span>
+<span class="k">struct</span> <span class="t">Copy</span> {
+    locale: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    language: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    description: &amp;'<span class="k">static</span> str,
+    labels: <span class="t">EmojiPickerLabels</span>,
+}
+
+<span class="k">const</span> <span class="t">LOCALES</span>: [<span class="t">Copy</span>; <span class="n">4</span>] = [
+    <span class="t">Copy</span> {
+        locale: <span class="s">"en"</span>,
+        name: <span class="s">"English"</span>,
+        language: <span class="s">"Language"</span>,
+        title: <span class="s">"Status emoji"</span>,
+        description: <span class="s">"Shown next to your name."</span>,
+        labels: <span class="t">DEFAULT_EMOJI_PICKER_LABELS</span>,
+    },
+    <span class="t">Copy</span> {
+        locale: <span class="s">"de"</span>,
+        name: <span class="s">"Deutsch"</span>,
+        language: <span class="s">"Sprache"</span>,
+        title: <span class="s">"Status-Emoji"</span>,
+        description: <span class="s">"Wird neben deinem Namen angezeigt."</span>,
+        labels: <span class="t">EmojiPickerLabels</span> {
+            search: <span class="s">"Emoji suchen"</span>,
+            clear_search: <span class="s">"Suche löschen"</span>,
+            list: <span class="s">"Emojis"</span>,
+            categories: <span class="s">"Emoji-Kategorien"</span>,
+            frequent: <span class="s">"Häufig verwendet"</span>,
+            search_results: <span class="s">"Suchergebnisse"</span>,
+            skin_tone: <span class="s">"Hautfarbe"</span>,
+            skin_tones: [<span class="s">"Standard"</span>, <span class="s">"Hell"</span>, <span class="s">"Mittelhell"</span>, <span class="s">"Mittel"</span>, <span class="s">"Mitteldunkel"</span>, <span class="s">"Dunkel"</span>],
+            empty: <span class="s">"Keine Emojis gefunden"</span>,
+            empty_hint: <span class="s">"Versuche ein anderes Wort"</span>,
+            loading: <span class="s">"Emojis werden geladen"</span>,
+            error: <span class="s">"Emojis konnten nicht geladen werden"</span>,
+            retry: <span class="s">"Erneut versuchen"</span>,
+            preview: <span class="s">"Wähle ein Emoji"</span>,
+            format_result_count: |count| {
+                <span class="k">if</span> count == <span class="n">1</span> { <span class="s">"1 Emoji gefunden"</span>.to_string() } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"{count} Emojis gefunden"</span>) }
+            },
+            format_selected: |label| <span class="k">format!</span>(<span class="s">"{label} ausgewählt"</span>),
+            ..<span class="t">DEFAULT_EMOJI_PICKER_LABELS</span>
+        },
+    },
+    <span class="t">Copy</span> {
+        locale: <span class="s">"fr"</span>,
+        name: <span class="s">"Français"</span>,
+        language: <span class="s">"Langue"</span>,
+        title: <span class="s">"Emoji de statut"</span>,
+        description: <span class="s">"Affiché à côté de votre nom."</span>,
+        labels: <span class="t">EmojiPickerLabels</span> {
+            search: <span class="s">"Rechercher un emoji"</span>,
+            clear_search: <span class="s">"Effacer la recherche"</span>,
+            list: <span class="s">"Emojis"</span>,
+            categories: <span class="s">"Catégories d'emojis"</span>,
+            frequent: <span class="s">"Fréquemment utilisés"</span>,
+            search_results: <span class="s">"Résultats"</span>,
+            skin_tone: <span class="s">"Teint"</span>,
+            skin_tones: [<span class="s">"Par défaut"</span>, <span class="s">"Clair"</span>, <span class="s">"Moyennement clair"</span>, <span class="s">"Moyen"</span>, <span class="s">"Moyennement foncé"</span>, <span class="s">"Foncé"</span>],
+            empty: <span class="s">"Aucun emoji trouvé"</span>,
+            empty_hint: <span class="s">"Essayez un autre mot"</span>,
+            loading: <span class="s">"Chargement des emojis"</span>,
+            error: <span class="s">"Impossible de charger les emojis"</span>,
+            retry: <span class="s">"Réessayer"</span>,
+            preview: <span class="s">"Choisissez un emoji"</span>,
+            <span class="c">// French plurals start at 2; 0 and 1 stay singular.</span>
+            format_result_count: |count| {
+                <span class="k">if</span> count &gt; <span class="n">1</span> { <span class="k">format!</span>(<span class="s">"{count} emojis trouvés"</span>) } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"{count} emoji trouvé"</span>) }
+            },
+            <span class="c">// "Sélection" agrees with any label, where "sélectionné" would need the emoji name's gender.</span>
+            format_selected: |label| <span class="k">format!</span>(<span class="s">"Sélection : {label}"</span>),
+            ..<span class="t">DEFAULT_EMOJI_PICKER_LABELS</span>
+        },
+    },
+    <span class="t">Copy</span> {
+        locale: <span class="s">"ja"</span>,
+        name: <span class="s">"日本語"</span>,
+        language: <span class="s">"言語"</span>,
+        title: <span class="s">"ステータスの絵文字"</span>,
+        description: <span class="s">"名前の横に表示されます。"</span>,
+        labels: <span class="t">EmojiPickerLabels</span> {
+            search: <span class="s">"絵文字を検索"</span>,
+            clear_search: <span class="s">"検索をクリア"</span>,
+            list: <span class="s">"絵文字"</span>,
+            categories: <span class="s">"絵文字のカテゴリ"</span>,
+            frequent: <span class="s">"よく使う絵文字"</span>,
+            search_results: <span class="s">"検索結果"</span>,
+            skin_tone: <span class="s">"肌の色"</span>,
+            skin_tones: [<span class="s">"標準"</span>, <span class="s">"明るい"</span>, <span class="s">"やや明るい"</span>, <span class="s">"中間"</span>, <span class="s">"やや暗い"</span>, <span class="s">"暗い"</span>],
+            empty: <span class="s">"絵文字が見つかりません"</span>,
+            empty_hint: <span class="s">"別の言葉で検索してください"</span>,
+            loading: <span class="s">"絵文字を読み込み中"</span>,
+            error: <span class="s">"絵文字を読み込めませんでした"</span>,
+            retry: <span class="s">"再試行"</span>,
+            preview: <span class="s">"絵文字を選択"</span>,
+            format_result_count: |count| <span class="k">format!</span>(<span class="s">"{count}件の絵文字"</span>),
+            format_selected: |label| <span class="k">format!</span>(<span class="s">"{label}を選択しました"</span>),
+            ..<span class="t">DEFAULT_EMOJI_PICKER_LABELS</span>
+        },
+    },
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmojiPicker8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// Boots in German: the localized state is the point, not English.</span>
+    <span class="k">let</span> chosen = <span class="t">RwSignal</span>::new(<span class="n">1_usize</span>);
+    <span class="k">let</span> copy = <span class="k">move</span> || &amp;<span class="t">LOCALES</span>[chosen.get()];
+    <span class="k">let</span> locale = <span class="t">Signal</span>::derive(<span class="k">move</span> || copy().locale.to_string());
+    <span class="c">// Controlled so a language switch can clear it: a French word searched against Japanese data finds nothing.</span>
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> choose = <span class="k">move</span> |ev| {
+        <span class="k">let</span> picked = event_target_value(&amp;ev);
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(at) = <span class="t">LOCALES</span>.iter().position(|copy| copy.locale == picked) {
+            chosen.set(at);
+            query.set(<span class="t">String</span>::new());
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="c">// `lang` switches the screen reader's voice and gives Japanese a Japanese font.</span>
+        <span class="t">&lt;Card</span> <span class="a">size</span>=<span class="t">CardSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm pb-0"</span> <span class="a">attr:lang</span>=locale<span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span> <span class="a">attr:id</span>=<span class="s">"c-emoji-picker-8-title"</span><span class="t">&gt;</span>{<span class="k">move</span> || copy().title}<span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>{<span class="k">move</span> || copy().description}<span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;NativeSelect</span> <span class="a">attr:aria-label</span>=<span class="k">move</span> || copy().language <span class="a">value</span>=locale <span class="a">on:change</span>=choose<span class="t">&gt;</span>
+                        {<span class="t">LOCALES</span>
+                            .iter()
+                            .map(|copy| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;NativeSelectOption</span> <span class="a">value</span>=copy.locale <span class="a">attr:lang</span>=copy.locale<span class="t">&gt;</span>
+                                        {copy.name}
+                                    <span class="t">&lt;/NativeSelectOption</span><span class="t">&gt;</span>
+                                }
+                            })
+                            .collect_view()}
+                    <span class="t">&lt;/NativeSelect</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="c">// Each language loads its own data once, shared by every picker on the page. `default_value` keeps the pick</span>
+            <span class="c">// across a switch, so the footer shows it under its name in the new language.</span>
+            <span class="t">&lt;EmojiPicker</span>
+                <span class="a">default_value</span>=<span class="s">""</span>
+                <span class="a">locale</span>=locale
+                <span class="a">auto_columns</span>=<span class="k">true</span>
+                <span class="a">labels</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || copy().labels)
+                <span class="a">query</span>=query
+                <span class="a">on_query_change</span>=<span class="k">move</span> |next| query.set(next)
+                <span class="a">labelled_by</span>=<span class="s">"c-emoji-picker-8-title"</span>
+            <span class="t">&gt;</span>
+                <span class="c">// The panel takes the card's inset, so the title, the search, the first column and the footer share one</span>
+                <span class="c">// edge in every style.</span>
+                <span class="t">&lt;EmojiPickerPanel</span> <span class="a">style</span>=<span class="s">"--emoji-picker-padding:var(--card-spacing);--emoji-picker-gutter:calc(var(--card-spacing) - (var(--emoji-picker-cell) - var(--emoji-picker-emoji)) / 2)"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"px-(--emoji-picker-padding) pb-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;EmojiPickerSearch</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmojiPickerCategories</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;EmojiPickerList</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;EmojiPickerFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;EmojiPickerPreview</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;EmojiPickerSkinTone</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/EmojiPickerFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/EmojiPickerPanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/EmojiPicker</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

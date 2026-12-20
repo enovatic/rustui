@@ -1,0 +1,102 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> input_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Input</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="s">"Q3 report.pdf"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-6"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"c-file-type-9-id-value"</span><span class="t">&gt;</span>
+                        <span class="s">"File name, path, URL or MIME type"</span>
+                    <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupAddon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || get_file_type(&amp;value.get())) <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Mini</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupInput</span> <span class="a">attr:id</span>=<span class="s">"c-file-type-9-id-value"</span> <span class="a">prop:value</span>=<span class="k">move</span> || value.get() <span class="a">attr:value</span>=<span class="k">move</span> || value.get() <span class="a">on:input</span>=<span class="k">move</span> |ev| value.set(event_target_value(&amp;ev)) <span class="a">attr:placeholder</span>=<span class="s">"invoice.docx or image/png"</span> <span class="a">attr:autocomplete</span>=<span class="s">"off"</span> <span class="a">attr:spellcheck</span>=<span class="s">"false"</span> {..} <span class="a">node_ref</span>=input_ref <span class="t">/&gt;</span>
+                        {<span class="k">move</span> || (!value.get().is_empty()).then(|| <span class="k">view!</span> {
+                                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;InputGroupButton</span> <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconXs</span> <span class="a">attr:aria-label</span>=<span class="s">"Clear"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                                            value.set(<span class="s">""</span>.to_string());
+                                            <span class="k">let</span> _ = input_ref.get_untracked().map(|el| el.focus());
+                                        }<span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                        })}
+                    <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">role</span>=<span class="s">"group"</span> <span class="a">aria-labelledby</span>=<span class="s">"c-file-type-9-id-samples"</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">id</span>=<span class="s">"c-file-type-9-id-samples"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground me-1 text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"Try"</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"max-w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| value.set(<span class="s">"Q3 report.pdf"</span>.to_string())<span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"Q3 report.pdf"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"max-w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| value.set(<span class="s">"photos/IMG_2041.HEIC"</span>.to_string())<span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"photos/IMG_2041.HEIC"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"max-w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| value.set(<span class="s">"video/quicktime"</span>.to_string())<span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"video/quicktime"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"max-w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| value.set(<span class="s">"assets/"</span>.to_string())<span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"assets/"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"max-w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| value.set(<span class="s">".env.local"</span>.to_string())<span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">".env.local"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"max-w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| value.set(<span class="s">"https://example.com/data.csv?v=2"</span>.to_string())<span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"https://example.com/data.csv?v=2"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-4 justify-items-center gap-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || get_file_type(&amp;value.get())) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Lg</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Outline"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || get_file_type(&amp;value.get())) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Lg</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Solid"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || get_file_type(&amp;value.get())) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Lg</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Light"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || get_file_type(&amp;value.get())) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Mono</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Lg</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Mono"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-wrap gap-x-6 gap-y-1"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Type"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"truncate font-mono"</span><span class="t">&gt;</span>{<span class="k">move</span> || get_file_type(&amp;value.get())}<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Family"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"font-mono"</span><span class="t">&gt;</span>
+                                    {<span class="k">move</span> || get_file_type_category(&amp;get_file_type(&amp;value.get())).as_str()}
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || (value.get().trim().to_string().is_empty() || (get_file_type(&amp;value.get()) == <span class="s">"empty"</span> || get_file_type_category(&amp;get_file_type(&amp;value.get())).as_str() == <span class="s">"file"</span>)).then(|| <span class="k">view!</span> {
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    {<span class="k">move</span> || <span class="k">if</span> value.get().trim().to_string().is_empty() { <span class="t">Some</span>(<span class="s">"Nothing to resolve yet, so it shows a blank page."</span>) } <span class="k">else</span> <span class="k">if</span> get_file_type(&amp;value.get()) == <span class="s">"empty"</span> { <span class="t">Some</span>(<span class="s">"No extension or known MIME type, so it shows a blank page."</span>) } <span class="k">else</span> <span class="k">if</span> get_file_type_category(&amp;get_file_type(&amp;value.get())).as_str() == <span class="s">"file"</span> { <span class="t">Some</span>(<span class="s">"Unknown extension, so it shows a neutral page with its label."</span>) } <span class="k">else</span> { <span class="t">None</span> }}
+                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        })}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

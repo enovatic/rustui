@@ -1,0 +1,342 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::atomic::{<span class="t">AtomicUsize</span>, <span class="t">Ordering</span>};
+
+<span class="c">// Logos des produits, d'après components/ui/svgs de ReUI (MIT). Ils portent leurs propres couleurs ;</span>
+<span class="c">// celui de GitHub, d'une seule teinte, existe en deux versions et `dark:` choisit au moment de peindre.</span>
+<span class="c">// Le dessin passe par `inner_html` : tachys 0.2.19 enveloppe d'un &lt;g&gt; en trop tout sous-arbre SVG statique</span>
+<span class="c">// placé sous un &lt;svg&gt; dynamique.</span>
+<span class="k">static</span> <span class="t">NEXT_ID</span>: <span class="t">AtomicUsize</span> = <span class="t">AtomicUsize</span>::new(<span class="n">0</span>);
+
+<span class="k">fn</span> slack(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;svg</span> <span class="a">class</span>=class <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">viewBox</span>=<span class="s">"0 0 2447.6 2452.5"</span> <span class="a">inner_html</span>=r##<span class="s">"&lt;g clip-rule="</span>evenodd<span class="s">" fill-rule="</span>evenodd<span class="s">"&gt;&lt;path d="</span>m897.<span class="n">4</span> <span class="n">0c</span>-<span class="n">135.3.1</span>-<span class="n">244.8</span> <span class="n">109.9</span>-<span class="n">244.7</span> <span class="n">245.2</span>-.<span class="n">1</span> <span class="n">135.3</span> <span class="n">109.5</span> <span class="n">245.1</span> <span class="n">244.8</span> <span class="n">245.2h244.8v</span>-<span class="n">245.1c.1</span>-<span class="n">135.3</span>-<span class="n">109.5</span>-<span class="n">245.1</span>-<span class="n">244.9</span>-<span class="n">245.3.1</span> <span class="n">0</span> .<span class="n">1</span> <span class="n">0</span> <span class="n">0</span> <span class="n">0m0</span> <span class="n">654h</span>-<span class="n">652.6c</span>-<span class="n">135.3.1</span>-<span class="n">244.9</span> <span class="n">109.9</span>-<span class="n">244.8</span> <span class="n">245.2</span>-.<span class="n">2</span> <span class="n">135.3</span> <span class="n">109.4</span> <span class="n">245.1</span> <span class="n">244.7</span> <span class="n">245.3h652.7c135.3</span>-.<span class="n">1</span> <span class="n">244.9</span>-<span class="n">109.9</span> <span class="n">244.8</span>-<span class="n">245.2.1</span>-<span class="n">135.4</span>-<span class="n">109.5</span>-<span class="n">245.2</span>-<span class="n">244.8</span>-<span class="n">245.3z</span><span class="s">" fill="</span>#<span class="n">36c5f0</span><span class="s">"&gt;&lt;/path&gt;&lt;path d="</span>m2447.<span class="n">6</span> <span class="n">899.2c.1</span>-<span class="n">135.3</span>-<span class="n">109.5</span>-<span class="n">245.1</span>-<span class="n">244.8</span>-<span class="n">245.2</span>-<span class="n">135.3.1</span>-<span class="n">244.9</span> <span class="n">109.9</span>-<span class="n">244.8</span> <span class="n">245.2v245.3h244.8c135.3</span>-.<span class="n">1</span> <span class="n">244.9</span>-<span class="n">109.9</span> <span class="n">244.8</span>-<span class="n">245.3zm</span>-<span class="n">652.7</span> <span class="n">0v</span>-<span class="n">654c.1</span>-<span class="n">135.2</span>-<span class="n">109.4</span>-<span class="n">245</span>-<span class="n">244.7</span>-<span class="n">245.2</span>-<span class="n">135.3.1</span>-<span class="n">244.9</span> <span class="n">109.9</span>-<span class="n">244.8</span> <span class="n">245.2v654c</span>-.<span class="n">2</span> <span class="n">135.3</span> <span class="n">109.4</span> <span class="n">245.1</span> <span class="n">244.7</span> <span class="n">245.3</span> <span class="n">135.3</span>-.<span class="n">1</span> <span class="n">244.9</span>-<span class="n">109.9</span> <span class="n">244.8</span>-<span class="n">245.3z</span><span class="s">" fill="</span>#<span class="n">2eb67d</span><span class="s">"&gt;&lt;/path&gt;&lt;path d="</span>m1550.<span class="n">1</span> <span class="n">2452.5c135.3</span>-.<span class="n">1</span> <span class="n">244.9</span>-<span class="n">109.9</span> <span class="n">244.8</span>-<span class="n">245.2.1</span>-<span class="n">135.3</span>-<span class="n">109.5</span>-<span class="n">245.1</span>-<span class="n">244.8</span>-<span class="n">245.2h</span>-<span class="n">244.8v245.2c</span>-.<span class="n">1</span> <span class="n">135.2</span> <span class="n">109.5</span> <span class="n">245</span> <span class="n">244.8</span> <span class="n">245.2zm0</span>-<span class="n">654.1h652.7c135.3</span>-.<span class="n">1</span> <span class="n">244.9</span>-<span class="n">109.9</span> <span class="n">244.8</span>-<span class="n">245.2.2</span>-<span class="n">135.3</span>-<span class="n">109.4</span>-<span class="n">245.1</span>-<span class="n">244.7</span>-<span class="n">245.3h</span>-<span class="n">652.7c</span>-<span class="n">135.3.1</span>-<span class="n">244.9</span> <span class="n">109.9</span>-<span class="n">244.8</span> <span class="n">245.2</span>-.<span class="n">1</span> <span class="n">135.4</span> <span class="n">109.4</span> <span class="n">245.2</span> <span class="n">244.7</span> <span class="n">245.3z</span><span class="s">" fill="</span>#ecb22e<span class="s">"&gt;&lt;/path&gt;&lt;path d="</span>m0 <span class="n">1553.2c</span>-.<span class="n">1</span> <span class="n">135.3</span> <span class="n">109.5</span> <span class="n">245.1</span> <span class="n">244.8</span> <span class="n">245.2</span> <span class="n">135.3</span>-.<span class="n">1</span> <span class="n">244.9</span>-<span class="n">109.9</span> <span class="n">244.8</span>-<span class="n">245.2v</span>-<span class="n">245.2h</span>-<span class="n">244.8c</span>-<span class="n">135.3.1</span>-<span class="n">244.9</span> <span class="n">109.9</span>-<span class="n">244.8</span> <span class="n">245.2zm652.7</span> <span class="n">0v654c</span>-.<span class="n">2</span> <span class="n">135.3</span> <span class="n">109.4</span> <span class="n">245.1</span> <span class="n">244.7</span> <span class="n">245.3</span> <span class="n">135.3</span>-.<span class="n">1</span> <span class="n">244.9</span>-<span class="n">109.9</span> <span class="n">244.8</span>-<span class="n">245.2v</span>-<span class="n">653.9c.2</span>-<span class="n">135.3</span>-<span class="n">109.4</span>-<span class="n">245.1</span>-<span class="n">244.7</span>-<span class="n">245.3</span>-<span class="n">135.4</span> <span class="n">0</span>-<span class="n">244.9</span> <span class="n">109.8</span>-<span class="n">244.8</span> <span class="n">245.1</span> <span class="n">0</span> <span class="n">0</span> <span class="n">0</span> .<span class="n">1</span> <span class="n">0</span> <span class="n">0</span><span class="s">" fill="</span>#e01e5a<span class="s">"&gt;&lt;/path&gt;&lt;/g&gt;"</span>##<span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> github_light(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;svg</span> <span class="a">class</span>=class <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">viewBox</span>=<span class="s">"0 0 1024 1024"</span> <span class="a">fill</span>=<span class="s">"none"</span> <span class="a">inner_html</span>=r##<span class="s">"&lt;path fill="</span>#<span class="n">1b1f23</span><span class="s">" fill-rule="</span>evenodd<span class="s">" d="</span><span class="t">M512</span> <span class="n">0C229.12</span> <span class="n">0</span> <span class="n">0</span> <span class="n">229.12</span> <span class="n">0</span> <span class="n">512c0</span> <span class="n">226.56</span> <span class="n">146.56</span> <span class="n">417.92</span> <span class="n">350.08</span> <span class="n">485.76</span> <span class="n">25.6</span> <span class="n">4.48</span> <span class="n">35.2</span>-<span class="n">10.88</span> <span class="n">35.2</span>-<span class="n">24.32</span> <span class="n">0</span>-<span class="n">12.16</span>-.<span class="n">64</span>-<span class="n">52.48</span>-.<span class="n">64</span>-<span class="n">95.36</span>-<span class="n">128.64</span> <span class="n">23.68</span>-<span class="n">161.92</span>-<span class="n">31.36</span>-<span class="n">172.16</span>-<span class="n">60.16</span>-<span class="n">5.76</span>-<span class="n">14.72</span>-<span class="n">30.72</span>-<span class="n">60.16</span>-<span class="n">52.48</span>-<span class="n">72.32</span>-<span class="n">17.92</span>-<span class="n">9.6</span>-<span class="n">43.52</span>-<span class="n">33.28</span>-.<span class="n">64</span>-<span class="n">33.92</span> <span class="n">40.32</span>-.<span class="n">64</span> <span class="n">69.12</span> <span class="n">37.12</span> <span class="n">78.72</span> <span class="n">52.48</span> <span class="n">46.08</span> <span class="n">77.44</span> <span class="n">119.68</span> <span class="n">55.68</span> <span class="n">149.12</span> <span class="n">42.24</span> <span class="n">4.48</span>-<span class="n">33.28</span> <span class="n">17.92</span>-<span class="n">55.68</span> <span class="n">32.64</span>-<span class="n">68.48</span>-<span class="n">113.92</span>-<span class="n">12.8</span>-<span class="n">232.96</span>-<span class="n">56.96</span>-<span class="n">232.96</span>-<span class="n">252.8</span> <span class="n">0</span>-<span class="n">55.68</span> <span class="n">19.84</span>-<span class="n">101.76</span> <span class="n">52.48</span>-<span class="n">137.6</span>-<span class="n">5.12</span>-<span class="n">12.8</span>-<span class="n">23.04</span>-<span class="n">65.28</span> <span class="n">5.12</span>-<span class="n">135.68</span> <span class="n">0</span> <span class="n">0</span> <span class="n">42.88</span>-<span class="n">13.44</span> <span class="n">140.8</span> <span class="n">52.48</span> <span class="n">40.96</span>-<span class="n">11.52</span> <span class="n">84.48</span>-<span class="n">17.28</span> <span class="n">128</span>-<span class="n">17.28s87.04</span> <span class="n">5.76</span> <span class="n">128</span> <span class="n">17.28c97.92</span>-<span class="n">66.56</span> <span class="n">140.8</span>-<span class="n">52.48</span> <span class="n">140.8</span>-<span class="n">52.48</span> <span class="n">28.16</span> <span class="n">70.4</span> <span class="n">10.24</span> <span class="n">122.88</span> <span class="n">5.12</span> <span class="n">135.68</span> <span class="n">32.64</span> <span class="n">35.84</span> <span class="n">52.48</span> <span class="n">81.28</span> <span class="n">52.48</span> <span class="n">137.6</span> <span class="n">0</span> <span class="n">196.48</span>-<span class="n">119.68</span> <span class="n">240</span>-<span class="n">233.6</span> <span class="n">252.8</span> <span class="n">18.56</span> <span class="n">16</span> <span class="n">34.56</span> <span class="n">46.72</span> <span class="n">34.56</span> <span class="n">94.72</span> <span class="n">0</span> <span class="n">68.48</span>-.<span class="n">64</span> <span class="n">123.52</span>-.<span class="n">64</span> <span class="n">140.8</span> <span class="n">0</span> <span class="n">13.44</span> <span class="n">9.6</span> <span class="n">29.44</span> <span class="n">35.2</span> <span class="n">24.32C877.44</span> <span class="n">929.92</span> <span class="n">1024</span> <span class="n">737.92</span> <span class="n">1024</span> <span class="n">512</span> <span class="n">1024</span> <span class="n">229.12</span> <span class="n">794.88</span> <span class="n">0</span> <span class="n">512</span> <span class="n">0</span><span class="s">" clip-rule="</span>evenodd<span class="s">"&gt;&lt;/path&gt;"</span>##<span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> github_dark(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;svg</span> <span class="a">class</span>=class <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">viewBox</span>=<span class="s">"0 0 1024 1024"</span> <span class="a">fill</span>=<span class="s">"none"</span> <span class="a">inner_html</span>=r##<span class="s">"&lt;path fill-rule="</span>evenodd<span class="s">" clip-rule="</span>evenodd<span class="s">" d="</span><span class="t">M8</span> <span class="n">0C3.58</span> <span class="n">0</span> <span class="n">0</span> <span class="n">3.58</span> <span class="n">0</span> <span class="n">8C0</span> <span class="n">11.54</span> <span class="n">2.29</span> <span class="n">14.53</span> <span class="n">5.47</span> <span class="n">15.59C5.87</span> <span class="n">15.66</span> <span class="n">6.02</span> <span class="n">15.42</span> <span class="n">6.02</span> <span class="n">15.21C6.02</span> <span class="n">15.02</span> <span class="n">6.01</span> <span class="n">14.39</span> <span class="n">6.01</span> <span class="n">13.72C4</span> <span class="n">14.09</span> <span class="n">3.48</span> <span class="n">13.23</span> <span class="n">3.32</span> <span class="n">12.78C3.23</span> <span class="n">12.55</span> <span class="n">2.84</span> <span class="n">11.84</span> <span class="n">2.5</span> <span class="n">11.65C2.22</span> <span class="n">11.5</span> <span class="n">1.82</span> <span class="n">11.13</span> <span class="n">2.49</span> <span class="n">11.12C3.12</span> <span class="n">11.11</span> <span class="n">3.57</span> <span class="n">11.7</span> <span class="n">3.72</span> <span class="n">11.94C4.44</span> <span class="n">13.15</span> <span class="n">5.59</span> <span class="n">12.81</span> <span class="n">6.05</span> <span class="n">12.6C6.12</span> <span class="n">12.08</span> <span class="n">6.33</span> <span class="n">11.73</span> <span class="n">6.56</span> <span class="n">11.53C4.78</span> <span class="n">11.33</span> <span class="n">2.92</span> <span class="n">10.64</span> <span class="n">2.92</span> <span class="n">7.58C2.92</span> <span class="n">6.71</span> <span class="n">3.23</span> <span class="n">5.99</span> <span class="n">3.74</span> <span class="n">5.43C3.66</span> <span class="n">5.23</span> <span class="n">3.38</span> <span class="n">4.41</span> <span class="n">3.82</span> <span class="n">3.31C3.82</span> <span class="n">3.31</span> <span class="n">4.49</span> <span class="n">3.1</span> <span class="n">6.02</span> <span class="n">4.13C6.66</span> <span class="n">3.95</span> <span class="n">7.34</span> <span class="n">3.86</span> <span class="n">8.02</span> <span class="n">3.86C8.7</span> <span class="n">3.86</span> <span class="n">9.38</span> <span class="n">3.95</span> <span class="n">10.02</span> <span class="n">4.13C11.55</span> <span class="n">3.09</span> <span class="n">12.22</span> <span class="n">3.31</span> <span class="n">12.22</span> <span class="n">3.31C12.66</span> <span class="n">4.41</span> <span class="n">12.38</span> <span class="n">5.23</span> <span class="n">12.3</span> <span class="n">5.43C12.81</span> <span class="n">5.99</span> <span class="n">13.12</span> <span class="n">6.7</span> <span class="n">13.12</span> <span class="n">7.58C13.12</span> <span class="n">10.65</span> <span class="n">11.25</span> <span class="n">11.33</span> <span class="n">9.47</span> <span class="n">11.53C9.76</span> <span class="n">11.78</span> <span class="n">10.01</span> <span class="n">12.26</span> <span class="n">10.01</span> <span class="n">13.01C10.01</span> <span class="n">14.08</span> <span class="n">10</span> <span class="n">14.94</span> <span class="n">10</span> <span class="n">15.21C10</span> <span class="n">15.42</span> <span class="n">10.15</span> <span class="n">15.67</span> <span class="n">10.55</span> <span class="n">15.59C13.71</span> <span class="n">14.53</span> <span class="n">16</span> <span class="n">11.53</span> <span class="n">16</span> <span class="n">8C16</span> <span class="n">3.58</span> <span class="n">12.42</span> <span class="n">0</span> <span class="n">8</span> <span class="n">0Z</span><span class="s">" transform="</span>scale(<span class="n">64</span>)<span class="s">" fill="</span>#ffff<span class="s">"&gt;&lt;/path&gt;"</span>##<span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> google_drive(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;svg</span> <span class="a">class</span>=class <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">viewBox</span>=<span class="s">"0 0 256 228"</span> <span class="a">inner_html</span>=r##<span class="s">"&lt;path fill="</span>#<span class="n">1E8E3E</span><span class="s">" d="</span><span class="t">M78</span>.<span class="n">8</span> <span class="n">0</span> <span class="n">0</span> <span class="n">136.4l39.4</span> <span class="n">68.2</span> <span class="n">78.8</span>-<span class="n">136.4L78.8</span> <span class="n">0Z</span><span class="s">"&gt;&lt;/path&gt;&lt;path fill="</span>#<span class="t">FABB05</span><span class="s">" d="</span><span class="t">M78</span>.<span class="n">8</span> <span class="n">0h98.4L256</span> <span class="n">136.4h</span>-<span class="n">78.8L98.4</span> <span class="n">0H78.8Z</span><span class="s">"&gt;&lt;/path&gt;&lt;path fill="</span>#<span class="n">4285F4</span><span class="s">" d="</span><span class="t">M39</span>.<span class="n">4</span> <span class="n">204.6h157.2L256</span> <span class="n">136.4H98.4L39.4</span> <span class="n">204.6Z</span><span class="s">"&gt;&lt;/path&gt;&lt;path fill="</span>#<span class="n">34A853</span><span class="s">" d="</span><span class="t">M0</span> <span class="n">136.4h98.4l</span>-<span class="n">59</span> <span class="n">68.2L0</span> <span class="n">136.4Z</span><span class="s">"&gt;&lt;/path&gt;&lt;path fill="</span>#<span class="n">1967D2</span><span class="s">" d="</span><span class="t">M177</span>.<span class="n">2</span> <span class="n">136.4H256l</span>-<span class="n">59.4</span> <span class="n">68.2</span>-<span class="n">19.4</span>-<span class="n">68.2Z</span><span class="s">"&gt;&lt;/path&gt;"</span>##<span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> dropbox(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;svg</span> <span class="a">class</span>=class <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">fill</span>=<span class="s">"none"</span> <span class="a">viewBox</span>=<span class="s">"0 0 128 128"</span> <span class="a">inner_html</span>=r##<span class="s">"&lt;path fill="</span>#<span class="n">0061FE</span><span class="s">" d="</span><span class="t">M0</span> <span class="n">0h128v128H0z</span><span class="s">"&gt;&lt;/path&gt;&lt;path fill="</span>#<span class="t">F7F5F2</span><span class="s">" d="</span><span class="t">M43</span>.<span class="n">7</span> <span class="n">32</span> <span class="n">23.404</span> <span class="n">44.75</span> <span class="n">43.701</span> <span class="n">57.5</span> <span class="n">64</span> <span class="n">44.75</span> <span class="n">84.3</span> <span class="n">57.5l20.298</span>-<span class="n">12.75L84.299</span> <span class="n">32</span> <span class="n">64.002</span> <span class="n">44.75</span> <span class="n">43.7</span> <span class="n">32Zm0</span> <span class="n">51L23.404</span> <span class="n">70.25</span> <span class="n">43.701</span> <span class="n">57.5</span> <span class="n">64</span> <span class="n">70.25</span> <span class="n">43.702</span> <span class="n">83Zm20.302</span>-<span class="n">12.75L84.299</span> <span class="n">57.5l20.298</span> <span class="n">12.75L84.299</span> <span class="n">83</span> <span class="n">64.002</span> <span class="n">70.25Zm0</span> <span class="n">29.75L43.7</span> <span class="n">87.25</span> <span class="n">64</span> <span class="n">74.5l20.3</span> <span class="n">12.75L64.002</span> <span class="n">100Z</span><span class="s">"&gt;&lt;/path&gt;"</span>##<span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> stripe(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;svg</span> <span class="a">class</span>=class <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">fill</span>=<span class="s">"none"</span> <span class="a">viewBox</span>=<span class="s">"100 100 312 312"</span> <span class="a">inner_html</span>=r##<span class="s">"&lt;path fill="</span>#<span class="n">533afd</span><span class="s">" fill-rule="</span>evenodd<span class="s">" d="</span>m120 <span class="n">392</span> <span class="n">272</span>-<span class="n">57.683V120l</span>-<span class="n">272</span> <span class="n">58.357z</span><span class="s">" clip-rule="</span>evenodd<span class="s">"&gt;&lt;/path&gt;"</span>##<span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> zoom(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> id = <span class="k">format!</span>(<span class="s">"reui-zoom-gradient-{}"</span>, <span class="t">NEXT_ID</span>.fetch_add(<span class="n">1</span>, <span class="t">Ordering</span>::<span class="t">Relaxed</span>));
+    <span class="k">view!</span> { <span class="t">&lt;svg</span> <span class="a">class</span>=class <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">preserveAspectRatio</span>=<span class="s">"xMidYMid"</span> <span class="a">viewBox</span>=<span class="s">"0 0 256 256"</span> <span class="a">inner_html</span>=<span class="k">format!</span>(r##<span class="s">"&lt;defs&gt;&lt;linearGradient id="</span>{id}<span class="s">" x1="</span><span class="n">23.666</span>%<span class="s">" x2="</span><span class="n">76.334</span>%<span class="s">" y1="</span><span class="n">95.6118</span>%<span class="s">" y2="</span><span class="n">4.3882</span>%<span class="s">" &gt;&lt;stop offset="</span>.<span class="n">00006</span>%<span class="s">" stop-color="</span>#<span class="n">0845BF</span><span class="s">"&gt;&lt;/stop&gt;&lt;stop offset="</span><span class="n">19.11</span>%<span class="s">" stop-color="</span>#<span class="n">0950DE</span><span class="s">"&gt;&lt;/stop&gt;&lt;stop offset="</span><span class="n">38.23</span>%<span class="s">" stop-color="</span>#<span class="n">0B59F6</span><span class="s">"&gt;&lt;/stop&gt;&lt;stop offset="</span><span class="n">50</span>%<span class="s">" stop-color="</span>#<span class="n">0B5CFF</span><span class="s">"&gt;&lt;/stop&gt;&lt;stop offset="</span><span class="n">67.32</span>%<span class="s">" stop-color="</span>#<span class="n">0E5EFE</span><span class="s">"&gt;&lt;/stop&gt;&lt;stop offset="</span><span class="n">77.74</span>%<span class="s">" stop-color="</span>#<span class="n">1665FC</span><span class="s">"&gt;&lt;/stop&gt;&lt;stop offset="</span><span class="n">86.33</span>%<span class="s">" stop-color="</span>#<span class="n">246FF9</span><span class="s">"&gt;&lt;/stop&gt;&lt;stop offset="</span><span class="n">93.88</span>%<span class="s">" stop-color="</span>#<span class="n">387FF4</span><span class="s">"&gt;&lt;/stop&gt;&lt;stop offset="</span><span class="n">100</span>%<span class="s">" stop-color="</span>#<span class="n">4F90EE</span><span class="s">"&gt;&lt;/stop&gt;&lt;/linearGradient&gt;&lt;/defs&gt;&lt;path fill="</span>url(#{id})<span class="s">" d="</span><span class="t">M256</span> <span class="n">128c0</span> <span class="n">13.568</span>-<span class="n">1.024</span> <span class="n">27.136</span>-<span class="n">3.328</span> <span class="n">40.192</span>-<span class="n">6.912</span> <span class="n">43.264</span>-<span class="n">41.216</span> <span class="n">77.568</span>-<span class="n">84.48</span> <span class="n">84.48C155.136</span> <span class="n">254.976</span> <span class="n">141.568</span> <span class="n">256</span> <span class="n">128</span> <span class="n">256c</span>-<span class="n">13.568</span> <span class="n">0</span>-<span class="n">27.136</span>-<span class="n">1.024</span>-<span class="n">40.192</span>-<span class="n">3.328</span>-<span class="n">43.264</span>-<span class="n">6.912</span>-<span class="n">77.568</span>-<span class="n">41.216</span>-<span class="n">84.48</span>-<span class="n">84.48C1.024</span> <span class="n">155.136</span> <span class="n">0</span> <span class="n">141.568</span> <span class="n">0</span> <span class="n">128c0</span>-<span class="n">13.568</span> <span class="n">1.024</span>-<span class="n">27.136</span> <span class="n">3.328</span>-<span class="n">40.192</span> <span class="n">6.912</span>-<span class="n">43.264</span> <span class="n">41.216</span>-<span class="n">77.568</span> <span class="n">84.48</span>-<span class="n">84.48C100.864</span> <span class="n">1.024</span> <span class="n">114.432</span> <span class="n">0</span> <span class="n">128</span> <span class="n">0c13.568</span> <span class="n">0</span> <span class="n">27.136</span> <span class="n">1.024</span> <span class="n">40.192</span> <span class="n">3.328</span> <span class="n">43.264</span> <span class="n">6.912</span> <span class="n">77.568</span> <span class="n">41.216</span> <span class="n">84.48</span> <span class="n">84.48C254.976</span> <span class="n">100.864</span> <span class="n">256</span> <span class="n">114.432</span> <span class="n">256</span> <span class="n">128Z</span><span class="s">"&gt;&lt;/path&gt;&lt;path fill="</span>#<span class="t">FFF</span><span class="s">" d="</span><span class="t">M204</span>.<span class="n">032</span> <span class="n">207.872H75.008c</span>-<span class="n">8.448</span> <span class="n">0</span>-<span class="n">16.64</span>-<span class="n">4.608</span>-<span class="n">20.48</span>-<span class="n">12.032</span>-<span class="n">4.608</span>-<span class="n">8.704</span>-<span class="n">2.816</span>-<span class="n">19.2</span> <span class="n">4.096</span>-<span class="n">26.112l89.856</span>-<span class="n">89.856H83.968c</span>-<span class="n">17.664</span> <span class="n">0</span>-<span class="n">32</span>-<span class="n">14.336</span>-<span class="n">32</span>-<span class="n">32h118.784c8.448</span> <span class="n">0</span> <span class="n">16.64</span> <span class="n">4.608</span> <span class="n">20.48</span> <span class="n">12.032</span> <span class="n">4.608</span> <span class="n">8.704</span> <span class="n">2.816</span> <span class="n">19.2</span>-<span class="n">4.096</span> <span class="n">26.112l</span>-<span class="n">89.6</span> <span class="n">90.112h74.496c17.664</span> <span class="n">0</span> <span class="n">32</span> <span class="n">14.08</span> <span class="n">32</span> <span class="n">31.744Z</span><span class="s">"&gt;&lt;/path&gt;"</span>##)<span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> loom(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;svg</span> <span class="a">class</span>=class <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">viewBox</span>=<span class="s">"0 0 256 256"</span> <span class="a">preserveAspectRatio</span>=<span class="s">"xMidYMid"</span> <span class="a">inner_html</span>=r##<span class="s">"&lt;path fill="</span>#<span class="n">625DF5</span><span class="s">" d="</span><span class="t">M256</span> <span class="n">113.765h</span>-<span class="n">74.858l64.83</span>-<span class="n">37.43</span>-<span class="n">14.237</span>-<span class="n">24.667</span>-<span class="n">64.83</span> <span class="n">37.43</span> <span class="n">37.421</span>-<span class="n">64.825</span>-<span class="n">24.667</span>-<span class="n">14.246</span>-<span class="n">37.421</span> <span class="n">64.826V0h</span>-<span class="n">28.476v74.86L76.326</span> <span class="n">10.027</span> <span class="n">51.667</span> <span class="n">24.266</span> <span class="n">89.096</span> <span class="n">89.09</span> <span class="n">24.265</span> <span class="n">51.668l</span>-<span class="n">14.238</span> <span class="n">24.66</span> <span class="n">64.83</span> <span class="n">37.43H0v28.477h74.85l</span>-<span class="n">64.823</span> <span class="n">37.43</span> <span class="n">14.238</span> <span class="n">24.667</span> <span class="n">64.824</span>-<span class="n">37.423</span>-<span class="n">37.43</span> <span class="n">64.825</span> <span class="n">24.667</span> <span class="n">14.239</span> <span class="n">37.429</span>-<span class="n">64.832V256h28.476v</span>-<span class="n">74.853l37.422</span> <span class="n">64.826</span> <span class="n">24.665</span>-<span class="n">14.239</span>-<span class="n">37.428</span>-<span class="n">64.832</span> <span class="n">64.83</span> <span class="n">37.43</span> <span class="n">14.24</span>-<span class="n">24.667</span>-<span class="n">64.825</span>-<span class="n">37.423h74.85v</span>-<span class="n">28.477H256ZM128</span> <span class="n">166.73c</span>-<span class="n">21.472</span> <span class="n">0</span>-<span class="n">38.876</span>-<span class="n">17.403</span>-<span class="n">38.876</span>-<span class="n">38.876</span> <span class="n">0</span>-<span class="n">21.472</span> <span class="n">17.404</span>-<span class="n">38.876</span> <span class="n">38.876</span>-<span class="n">38.876</span> <span class="n">21.472</span> <span class="n">0</span> <span class="n">38.875</span> <span class="n">17.404</span> <span class="n">38.875</span> <span class="n">38.876</span> <span class="n">0</span> <span class="n">21.473</span>-<span class="n">17.403</span> <span class="n">38.876</span>-<span class="n">38.875</span> <span class="n">38.876Z</span><span class="s">"&gt;&lt;/path&gt;"</span>##<span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> discord(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;svg</span> <span class="a">class</span>=class <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">viewBox</span>=<span class="s">"0 0 256 199"</span> <span class="a">preserveAspectRatio</span>=<span class="s">"xMidYMid"</span> <span class="a">inner_html</span>=r##<span class="s">"&lt;path d="</span><span class="t">M216</span>.<span class="n">856</span> <span class="n">16.597A208.502</span> <span class="n">208.502</span> <span class="n">0</span> <span class="n">0</span> <span class="n">0</span> <span class="n">164.042</span> <span class="n">0c</span>-<span class="n">2.275</span> <span class="n">4.113</span>-<span class="n">4.933</span> <span class="n">9.645</span>-<span class="n">6.766</span> <span class="n">14.046</span>-<span class="n">19.692</span>-<span class="n">2.961</span>-<span class="n">39.203</span>-<span class="n">2.961</span>-<span class="n">58.533</span> <span class="n">0</span>-<span class="n">1.832</span>-<span class="n">4.4</span>-<span class="n">4.55</span>-<span class="n">9.933</span>-<span class="n">6.846</span>-<span class="n">14.046a207.809</span> <span class="n">207.809</span> <span class="n">0</span> <span class="n">0</span> <span class="n">0</span>-<span class="n">52.855</span> <span class="n">16.638C5.618</span> <span class="n">67.147</span>-<span class="n">3.443</span> <span class="n">116.4</span> <span class="n">1.087</span> <span class="n">164.956c22.169</span> <span class="n">16.555</span> <span class="n">43.653</span> <span class="n">26.612</span> <span class="n">64.775</span> <span class="n">33.193A161.094</span> <span class="n">161.094</span> <span class="n">0</span> <span class="n">0</span> <span class="n">0</span> <span class="n">79.735</span> <span class="n">175.3a136.413</span> <span class="n">136.413</span> <span class="n">0</span> <span class="n">0</span> <span class="n">1</span>-<span class="n">21.846</span>-<span class="n">10.632</span> <span class="n">108.636</span> <span class="n">108.636</span> <span class="n">0</span> <span class="n">0</span> <span class="n">0</span> <span class="n">5.356</span>-<span class="n">4.237c42.122</span> <span class="n">19.702</span> <span class="n">87.89</span> <span class="n">19.702</span> <span class="n">129.51</span> <span class="n">0a131.66</span> <span class="n">131.66</span> <span class="n">0</span> <span class="n">0</span> <span class="n">0</span> <span class="n">5.355</span> <span class="n">4.237</span> <span class="n">136.07</span> <span class="n">136.07</span> <span class="n">0</span> <span class="n">0</span> <span class="n">1</span>-<span class="n">21.886</span> <span class="n">10.653c4.006</span> <span class="n">8.02</span> <span class="n">8.638</span> <span class="n">15.67</span> <span class="n">13.873</span> <span class="n">22.848</span> <span class="n">21.142</span>-<span class="n">6.58</span> <span class="n">42.646</span>-<span class="n">16.637</span> <span class="n">64.815</span>-<span class="n">33.213</span> <span class="n">5.316</span>-<span class="n">56.288</span>-<span class="n">9.08</span>-<span class="n">105.09</span>-<span class="n">38.056</span>-<span class="n">148.36ZM85.474</span> <span class="n">135.095c</span>-<span class="n">12.645</span> <span class="n">0</span>-<span class="n">23.015</span>-<span class="n">11.805</span>-<span class="n">23.015</span>-<span class="n">26.18s10.149</span>-<span class="n">26.2</span> <span class="n">23.015</span>-<span class="n">26.2c12.867</span> <span class="n">0</span> <span class="n">23.236</span> <span class="n">11.804</span> <span class="n">23.015</span> <span class="n">26.2.02</span> <span class="n">14.375</span>-<span class="n">10.148</span> <span class="n">26.18</span>-<span class="n">23.015</span> <span class="n">26.18Zm85.051</span> <span class="n">0c</span>-<span class="n">12.645</span> <span class="n">0</span>-<span class="n">23.014</span>-<span class="n">11.805</span>-<span class="n">23.014</span>-<span class="n">26.18s10.148</span>-<span class="n">26.2</span> <span class="n">23.014</span>-<span class="n">26.2c12.867</span> <span class="n">0</span> <span class="n">23.236</span> <span class="n">11.804</span> <span class="n">23.015</span> <span class="n">26.2</span> <span class="n">0</span> <span class="n">14.375</span>-<span class="n">10.148</span> <span class="n">26.18</span>-<span class="n">23.015</span> <span class="n">26.18Z</span><span class="s">" fill="</span>#<span class="n">5865F2</span><span class="s">"&gt;&lt;/path&gt;"</span>##<span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> slack_logo() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| slack(<span class="s">"size-4"</span>))
+}
+
+<span class="k">fn</span> github_logo() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { {github_light(<span class="s">"size-4 dark:hidden"</span>)} {github_dark(<span class="s">"hidden size-4 dark:block"</span>)} })
+}
+
+<span class="k">fn</span> drive_logo() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| google_drive(<span class="s">"size-4"</span>))
+}
+
+<span class="k">fn</span> dropbox_logo() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| dropbox(<span class="s">"size-4"</span>))
+}
+
+<span class="k">fn</span> stripe_logo() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| stripe(<span class="s">"size-4"</span>))
+}
+
+<span class="k">fn</span> zoom_logo() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| zoom(<span class="s">"size-4"</span>))
+}
+
+<span class="k">fn</span> loom_logo() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| loom(<span class="s">"size-4"</span>))
+}
+
+<span class="k">fn</span> discord_logo() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| discord(<span class="s">"size-4"</span>))
+}
+
+<span class="c">// Le niveau du milieu est une sorte de chose et non un produit : il garde des icônes génériques.</span>
+<span class="k">fn</span> channel_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">HASH_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> message_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MESSAGE_SQUARE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> folder_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FOLDER_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> pull_request_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GIT_PULL_REQUEST_ARROW_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> issue_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BUG_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> document_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> payment_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CREDIT_CARD_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> customer_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USERS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> invoice_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">RECEIPT_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> meeting_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CALENDAR_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> video_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">VIDEO_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> sources() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"slack"</span>, <span class="s">"Slack"</span>).icon(slack_logo()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"slack.channels"</span>, <span class="s">"Channels"</span>).icon(channel_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"slack.channels.product-launch"</span>, <span class="s">"#product-launch"</span>).icon(slack_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"slack.channels.design-review"</span>, <span class="s">"#design-review"</span>).icon(slack_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"slack.channels.incidents"</span>, <span class="s">"#incidents"</span>).icon(slack_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"slack.messages"</span>, <span class="s">"Direct messages"</span>).icon(message_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"slack.messages.mentions"</span>, <span class="s">"Mentions"</span>).icon(slack_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"slack.messages.saved"</span>, <span class="s">"Saved items"</span>).icon(slack_logo()),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"github"</span>, <span class="s">"GitHub"</span>).icon(github_logo()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"github.repositories"</span>, <span class="s">"Repositories"</span>).icon(folder_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"github.repositories.web"</span>, <span class="s">"reui/web"</span>).icon(github_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"github.repositories.registry"</span>, <span class="s">"reui/registry"</span>).icon(github_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"github.pull-requests"</span>, <span class="s">"Pull requests"</span>).icon(pull_request_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"github.pull-requests.review"</span>, <span class="s">"Awaiting review"</span>).icon(github_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"github.pull-requests.merge"</span>, <span class="s">"Ready to merge"</span>).icon(github_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"github.issues"</span>, <span class="s">"Issues"</span>).icon(issue_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"github.issues.assigned"</span>, <span class="s">"Assigned to me"</span>).icon(github_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"github.issues.triage"</span>, <span class="s">"Triage backlog"</span>).icon(github_logo()),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"drive"</span>, <span class="s">"Google Drive"</span>).icon(drive_logo()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"drive.shared"</span>, <span class="s">"Shared drives"</span>).icon(folder_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"drive.shared.design"</span>, <span class="s">"Design"</span>).icon(drive_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"drive.shared.marketing"</span>, <span class="s">"Marketing"</span>).icon(drive_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"drive.documents"</span>, <span class="s">"Documents"</span>).icon(document_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"drive.documents.checklist"</span>, <span class="s">"Launch checklist"</span>).icon(drive_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"drive.documents.guidelines"</span>, <span class="s">"Brand guidelines"</span>).icon(drive_logo()),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"dropbox"</span>, <span class="s">"Dropbox"</span>).icon(dropbox_logo()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"dropbox.folders"</span>, <span class="s">"Team folders"</span>).icon(folder_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"dropbox.folders.contracts"</span>, <span class="s">"Contracts"</span>).icon(dropbox_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"dropbox.folders.photography"</span>, <span class="s">"Photography"</span>).icon(dropbox_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"dropbox.paper"</span>, <span class="s">"Paper docs"</span>).icon(document_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"dropbox.paper.weekly"</span>, <span class="s">"Weekly notes"</span>).icon(dropbox_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"dropbox.paper.retro"</span>, <span class="s">"Retro board"</span>).icon(dropbox_logo()),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"stripe"</span>, <span class="s">"Stripe"</span>).icon(stripe_logo()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"stripe.payments"</span>, <span class="s">"Payments"</span>).icon(payment_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"stripe.payments.charges"</span>, <span class="s">"Recent charges"</span>).icon(stripe_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"stripe.payments.disputes"</span>, <span class="s">"Disputes"</span>).icon(stripe_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"stripe.customers"</span>, <span class="s">"Customers"</span>).icon(customer_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"stripe.customers.subscribers"</span>, <span class="s">"Subscribers"</span>).icon(stripe_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"stripe.customers.trials"</span>, <span class="s">"Trials"</span>).icon(stripe_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"stripe.invoices"</span>, <span class="s">"Invoices"</span>).icon(invoice_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"stripe.invoices.drafts"</span>, <span class="s">"Drafts"</span>).icon(stripe_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"stripe.invoices.overdue"</span>, <span class="s">"Past due"</span>).icon(stripe_logo()),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"zoom"</span>, <span class="s">"Zoom"</span>).icon(zoom_logo()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"zoom.meetings"</span>, <span class="s">"Meetings"</span>).icon(meeting_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"zoom.meetings.upcoming"</span>, <span class="s">"Upcoming"</span>).icon(zoom_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"zoom.meetings.recurring"</span>, <span class="s">"Recurring"</span>).icon(zoom_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"zoom.recordings"</span>, <span class="s">"Recordings"</span>).icon(video_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"zoom.recordings.cloud"</span>, <span class="s">"Cloud recordings"</span>).icon(zoom_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"zoom.recordings.transcripts"</span>, <span class="s">"Transcripts"</span>).icon(zoom_logo()),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"loom"</span>, <span class="s">"Loom"</span>).icon(loom_logo()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"loom.videos"</span>, <span class="s">"Videos"</span>).icon(video_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"loom.videos.recent"</span>, <span class="s">"Recent recordings"</span>).icon(loom_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"loom.videos.shared"</span>, <span class="s">"Shared with me"</span>).icon(loom_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"loom.spaces"</span>, <span class="s">"Spaces"</span>).icon(folder_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"loom.spaces.engineering"</span>, <span class="s">"Engineering"</span>).icon(loom_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"loom.spaces.sales"</span>, <span class="s">"Sales"</span>).icon(loom_logo()),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"discord"</span>, <span class="s">"Discord"</span>).icon(discord_logo()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"discord.channels"</span>, <span class="s">"Channels"</span>).icon(channel_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"discord.channels.announcements"</span>, <span class="s">"#announcements"</span>).icon(discord_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"discord.channels.help"</span>, <span class="s">"#help"</span>).icon(discord_logo()),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"discord.members"</span>, <span class="s">"Members"</span>).icon(customer_icon()).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"discord.members.moderators"</span>, <span class="s">"Moderators"</span>).icon(discord_logo()),
+                <span class="t">CascaderNode</span>::new(<span class="s">"discord.members.joiners"</span>, <span class="s">"New joiners"</span>).icon(discord_logo()),
+            ]),
+        ]),
+    ]
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Format</span> {
+    <span class="t">Collapsed</span>,
+    <span class="t">Full</span>,
+    <span class="t">Tail</span>,
+    <span class="t">Leaf</span>,
+    <span class="t">Custom</span>,
+}
+
+<span class="k">impl</span> <span class="t">Format</span> {
+    <span class="k">fn</span> parse(value: &amp;str) -&gt; <span class="t">Option</span><span class="t">&lt;Self</span><span class="t">&gt;</span> {
+        <span class="t">Some</span>(<span class="k">match</span> value {
+            <span class="s">"collapsed"</span> =&gt; <span class="t">Self</span>::<span class="t">Collapsed</span>,
+            <span class="s">"full"</span> =&gt; <span class="t">Self</span>::<span class="t">Full</span>,
+            <span class="s">"tail"</span> =&gt; <span class="t">Self</span>::<span class="t">Tail</span>,
+            <span class="s">"leaf"</span> =&gt; <span class="t">Self</span>::<span class="t">Leaf</span>,
+            <span class="s">"custom"</span> =&gt; <span class="t">Self</span>::<span class="t">Custom</span>,
+            _ =&gt; <span class="k">return</span> <span class="t">None</span>,
+        })
+    }
+
+    <span class="k">fn</span> as_str(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Collapsed</span> =&gt; <span class="s">"collapsed"</span>,
+            <span class="t">Self</span>::<span class="t">Full</span> =&gt; <span class="s">"full"</span>,
+            <span class="t">Self</span>::<span class="t">Tail</span> =&gt; <span class="s">"tail"</span>,
+            <span class="t">Self</span>::<span class="t">Leaf</span> =&gt; <span class="s">"leaf"</span>,
+            <span class="t">Self</span>::<span class="t">Custom</span> =&gt; <span class="s">"custom"</span>,
+        }
+    }
+}
+
+<span class="c">/// Affichage libre : le logo du produit, le nom de la ressource et son identifiant.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ResourceValue</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selection = use_cascader_selection();
+    <span class="k">move</span> || {
+        <span class="k">if</span> selection.is_empty() {
+            <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Select a resource"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any();
+        }
+        <span class="k">let</span> path = selection.first_path();
+        <span class="k">let</span> brand = path.first().and_then(|brand| brand.icon.clone());
+        <span class="k">let</span> leaf = path.last().cloned();
+        <span class="k">let</span> slug = leaf.as_ref().map(|leaf| leaf.value.split('.').collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(<span class="s">"/"</span>));
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex shrink-0 items-center"</span><span class="t">&gt;</span>{brand.map(|icon| icon.run())}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col items-start leading-tight"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span>{leaf.map(|leaf| leaf.label)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-[10px]"</span><span class="t">&gt;</span>{slug}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> format = <span class="t">RwSignal</span>::new(<span class="t">Format</span>::<span class="t">Collapsed</span>);
+    <span class="k">let</span> display = <span class="k">move</span> || <span class="k">match</span> format.get() {
+        <span class="t">Format</span>::<span class="t">Custom</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;ResourceValue</span> <span class="t">/&gt;</span> }.into_any(),
+        format =&gt; {
+            <span class="k">let</span> display = <span class="k">if</span> format == <span class="t">Format</span>::<span class="t">Leaf</span> { <span class="t">CascaderValueDisplay</span>::<span class="t">Leaf</span> } <span class="k">else</span> { <span class="t">CascaderValueDisplay</span>::<span class="t">Path</span> };
+            <span class="k">let</span> collapse = <span class="k">match</span> format {
+                <span class="t">Format</span>::<span class="t">Full</span> =&gt; <span class="t">CascaderCollapse</span>::<span class="t">None</span>,
+                <span class="t">Format</span>::<span class="t">Tail</span> =&gt; <span class="t">CascaderCollapse</span>::<span class="t">Start</span>,
+                _ =&gt; <span class="t">CascaderCollapse</span>::<span class="t">Middle</span>,
+            };
+            <span class="k">view!</span> { <span class="t">&lt;CascaderValue</span> <span class="a">placeholder</span>=<span class="s">"Select a resource"</span> <span class="a">display</span>=display <span class="a">collapse</span>=collapse <span class="a">max_segments</span>=<span class="n">2</span> <span class="t">/&gt;</span> }
+                .into_any()
+        }
+    };
+    <span class="k">let</span> on_format = <span class="k">move</span> |next: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span>| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(next) = next.first().and_then(|next| <span class="t">Format</span>::parse(next)) {
+            format.set(next);
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col items-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-sm flex-col gap-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-h-12 w-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Cascader</span> <span class="a">items</span>=sources() <span class="a">value</span>=value <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)<span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderTrigger</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Resource"</span>
+                            <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                                .with_class(<span class="s">"h-auto min-h-9 w-full justify-between gap-2 py-1.5 font-normal"</span>)
+                        <span class="t">&gt;</span>
+                            {display}
+                        <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-72"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;ToggleGroup</span>
+                    <span class="a">variant</span>=<span class="t">ToggleVariant</span>::<span class="t">Outline</span>
+                    <span class="a">size</span>=<span class="t">ToggleSize</span>::<span class="t">Sm</span>
+                    <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">vec!</span>[format.get().as_str().to_string()])
+                    <span class="a">on_value_change</span>=on_format
+                    <span class="a">class</span>=<span class="s">"self-center"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;ToggleGroupItem</span> <span class="a">value</span>=<span class="s">"collapsed"</span><span class="t">&gt;</span><span class="s">"Collapsed"</span><span class="t">&lt;/ToggleGroupItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ToggleGroupItem</span> <span class="a">value</span>=<span class="s">"full"</span><span class="t">&gt;</span><span class="s">"Full"</span><span class="t">&lt;/ToggleGroupItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ToggleGroupItem</span> <span class="a">value</span>=<span class="s">"tail"</span><span class="t">&gt;</span><span class="s">"Tail"</span><span class="t">&lt;/ToggleGroupItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ToggleGroupItem</span> <span class="a">value</span>=<span class="s">"leaf"</span><span class="t">&gt;</span><span class="s">"Leaf"</span><span class="t">&lt;/ToggleGroupItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ToggleGroupItem</span> <span class="a">value</span>=<span class="s">"custom"</span><span class="t">&gt;</span><span class="s">"Headless"</span><span class="t">&lt;/ToggleGroupItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ToggleGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

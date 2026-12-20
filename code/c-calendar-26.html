@@ -1,0 +1,177 @@
+<span class="k">use</span> leptos::html::<span class="t">Div</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::{<span class="t">ScrollIntoViewOptions</span>, <span class="t">ScrollLogicalPosition</span>};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCalendar26</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = <span class="t">Date</span>::today();
+    <span class="k">let</span> month = <span class="t">RwSignal</span>::new(today);
+    <span class="k">let</span> date = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(today));
+    <span class="k">let</span> is_year_view = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> classes = <span class="t">CalendarClasses</span> {
+        month_caption: <span class="t">Some</span>(<span class="s">"justify-start"</span>),
+        nav: <span class="t">Some</span>(
+            <span class="s">"flex items-center w-full absolute inset-x-0 justify-end pointer-events-none [&amp;&gt;button]:pointer-events-auto"</span>,
+        ),
+        ..<span class="t">Default</span>::default()
+    };
+    <span class="k">let</span> caption = <span class="k">move</span> |text: <span class="t">Signal</span><span class="t">&lt;String</span><span class="t">&gt;</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span>
+                <span class="a">class</span>=<span class="s">"data-[state=open]:text-muted-foreground/80 -ms-2 flex items-center gap-2 text-sm font-medium hover:bg-transparent [&amp;[data-state=open]&gt;svg]:rotate-180"</span>
+                <span class="a">attr:data-state</span>=<span class="k">move</span> || <span class="k">if</span> is_year_view.get() { <span class="s">"open"</span> } <span class="k">else</span> { <span class="s">"closed"</span> }
+                <span class="a">on:click</span>=<span class="k">move</span> |_| is_year_view.update(|open| *open = !*open)
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+            <span class="t">&gt;</span>
+                {text}
+                <span class="t">&lt;Icon</span>
+                    <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span>
+                    <span class="a">class</span>=<span class="s">"text-muted-foreground/80 shrink-0 transition-transform duration-200"</span>
+                <span class="t">/&gt;</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">let</span> grid = <span class="k">move</span> |grid: <span class="t">CalendarGrid</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative"</span><span class="t">&gt;</span>
+                <span class="t">&lt;table</span> <span class="a">class</span>=grid.class<span class="t">&gt;</span>{(grid.children)()}<span class="t">&lt;/table</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || is_year_view.get().then(|| <span class="k">view!</span> { <span class="t">&lt;MonthPicker</span> <span class="a">today</span>=today <span class="a">month</span>=month <span class="a">open</span>=is_year_view <span class="t">/&gt;</span> })}
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">class</span>=<span class="s">"group/pick-date w-60 justify-between"</span>
+                    <span class="a">attr:id</span>=<span class="s">"c-calendar-26-field"</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="c">// A button inside a button is split in two by the browser.</span>
+                    <span class="a">render</span>=<span class="t">As</span>::span()
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || {
+                        <span class="k">if</span> date.get().is_some() { <span class="s">"truncate text-muted-foreground"</span> } <span class="k">else</span> { <span class="s">"truncate"</span> }
+                    }<span class="t">&gt;</span>{<span class="k">move</span> || date.get().map_or(<span class="s">"Pick a date"</span>.to_string(), |date| date.format(<span class="s">"LLL dd, y"</span>))}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span>
+                        <span class="a">icon</span>=lucide::<span class="t">CALENDAR_ICON</span>
+                        <span class="a">class</span>=<span class="s">"text-muted-foreground/80 group-hover:text-foreground shrink-0 transition-colors"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-auto p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Calendar</span>
+                            <span class="a">selected</span>=date
+                            <span class="a">month</span>=month
+                            <span class="a">on_month_change</span>=<span class="k">move</span> |new| month.set(new)
+                            <span class="a">start_month</span>=today.add_years(-<span class="n">10</span>).start_of_year()
+                            <span class="a">end_month</span>=today.add_years(<span class="n">10</span>).end_of_year()
+                            <span class="a">classes</span>=classes
+                            <span class="a">caption</span>=caption
+                            <span class="a">month_grid</span>=grid
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Covers the days: pick a year, then one of its months.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">MonthPicker</span>(today: <span class="t">Date</span>, month: <span class="t">RwSignal</span><span class="t">&lt;Date</span><span class="t">&gt;</span>, open: <span class="t">RwSignal</span><span class="t">&lt;bool</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selected_year = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;i32</span><span class="t">&gt;</span>);
+    <span class="k">let</span> area = <span class="t">NodeRef</span>::<span class="t">&lt;Div</span><span class="t">&gt;</span>::new();
+    <span class="t">Effect</span>::new(<span class="k">move</span> || {
+        selected_year.track();
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(area) = area.get()
+            &amp;&amp; <span class="k">let</span> <span class="t">Ok</span>(<span class="t">Some</span>(active)) = area.query_selector(<span class="s">"[data-active='true']"</span>)
+        {
+            <span class="k">let</span> options = <span class="t">ScrollIntoViewOptions</span>::new();
+            options.set_block(<span class="t">ScrollLogicalPosition</span>::<span class="t">Center</span>);
+            active.scroll_into_view_with_scroll_into_view_options(&amp;options);
+        }
+    });
+    <span class="k">let</span> variant = |active: bool| <span class="k">if</span> active { <span class="t">ButtonVariant</span>::<span class="t">Default</span> } <span class="k">else</span> { <span class="t">ButtonVariant</span>::<span class="t">Outline</span> };
+    <span class="k">let</span> years = <span class="k">move</span> || {
+        (today.year() - <span class="n">10..</span>=today.year() + <span class="n">10</span>)
+            .map(|year| {
+                <span class="k">let</span> is_current = year == month.get().year();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=variant(is_current)
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">class</span>=<span class="s">"h-8"</span>
+                        <span class="a">attr:data-active</span>=is_current.to_string()
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| selected_year.set(<span class="t">Some</span>(year))
+                    <span class="t">&gt;</span>
+                        {year}
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                }
+            })
+            .collect_view()
+    };
+    <span class="k">let</span> months = <span class="k">move</span> |year: i32| {
+        (<span class="n">1..</span>=<span class="n">12</span>)
+            .filter_map(|number| <span class="t">Date</span>::new(year, number, <span class="n">1</span>))
+            .map(|first| {
+                <span class="k">let</span> is_current = first.is_same_month(month.get());
+                <span class="k">view!</span> {
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=variant(is_current)
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">class</span>=<span class="s">"h-8"</span>
+                        <span class="a">attr:data-active</span>=is_current.to_string()
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                            month.set(first);
+                            open.set(<span class="k">false</span>);
+                        }
+                    <span class="t">&gt;</span>
+                        {first.format(<span class="s">"MMM"</span>)}
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                }
+            })
+            .collect_view()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background absolute inset-0 z-20 -m-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"h-full"</span> <span class="a">node_ref</span>=area<span class="t">&gt;</span>
+                <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="s">"h-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"px-3 pt-1 pb-3"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">match</span> selected_year.get() {
+                            <span class="t">None</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-4 gap-2"</span><span class="t">&gt;</span>{years}<span class="t">&lt;/div</span><span class="t">&gt;</span> }.into_any(),
+                            <span class="t">Some</span>(year) =&gt; {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Button</span>
+                                                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                                                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                                                <span class="a">class</span>=<span class="s">"px-2"</span>
+                                                <span class="a">on:click</span>=<span class="k">move</span> |_| selected_year.set(<span class="t">None</span>)
+                                            <span class="t">&gt;</span>
+                                                <span class="t">&lt;Icon</span>
+                                                    <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span>
+                                                    <span class="a">class</span>=<span class="s">"mr-1 size-4 rotate-90"</span>
+                                                <span class="t">/&gt;</span>
+                                                {year}
+                                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-3 gap-2"</span><span class="t">&gt;</span>{<span class="k">move</span> || months(year)}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                }
+                                    .into_any()
+                            }
+                        }}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

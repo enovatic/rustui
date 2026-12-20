@@ -1,0 +1,89 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">PATCH</span>: &amp;str = <span class="s">r#"export const csp = {
+  frameSrc: ["'self'"],
+  frameSrc: ["'self'", "*.stripe.com"],
+  connectSrc: ["'self'", "*.stripe.com"],
+}"#</span>;
+
+<span class="k">const</span> <span class="t">TEST_OUTPUT</span>: &amp;str = <span class="s">"✓ middleware/csp.test.ts (12 tests)
+Tests  12 passed"</span>;
+
+<span class="k">const</span> <span class="t">LINT_OUTPUT</span>: &amp;str = <span class="s">"middleware/csp.ts
+  14:7  error  'nonce' is unused"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-md text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEARCH_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Searched the codebase for frameSrc"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"3 results"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PENCIL_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Edited middleware/csp.ts"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"+2 -1"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CodeBlock</span>
+                            <span class="a">code</span>=<span class="t">PATCH</span>
+                            <span class="a">language</span>=<span class="s">"typescript"</span>
+                            <span class="a">diff</span>=<span class="t">CodeBlockDiffSpec</span> { added: [<span class="n">3</span>, <span class="n">4</span>].into(), removed: [<span class="n">2</span>].into() }
+                            <span class="a">label</span>=<span class="s">"Patch for middleware/csp.ts"</span>
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TERMINAL_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Ran pnpm vitest run csp"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"12 passed"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CodeBlock</span> <span class="a">code</span>=<span class="t">TEST_OUTPUT</span> <span class="a">language</span>=<span class="s">"bash"</span> <span class="a">highlight</span>=<span class="k">false</span> <span class="a">label</span>=<span class="s">"Test output"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">TraceLineStatus</span>::<span class="t">Error</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TERMINAL_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"pnpm lint failed with 1 error"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CodeBlock</span>
+                            <span class="a">code</span>=<span class="t">LINT_OUTPUT</span>
+                            <span class="a">language</span>=<span class="s">"bash"</span>
+                            <span class="a">line_levels</span>=<span class="t">CodeBlockLevelSpec</span> { error: [<span class="n">2</span>].into(), ..<span class="t">Default</span>::default() }
+                            <span class="a">label</span>=<span class="s">"Lint output"</span>
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">TraceLineStatus</span>::<span class="t">Running</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PENCIL_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Removing the unused nonce"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

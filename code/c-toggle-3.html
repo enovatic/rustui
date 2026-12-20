@@ -1,0 +1,19 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CToggle3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center justify-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Toggle</span> <span class="a">variant</span>=<span class="t">ToggleVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ToggleSize</span>::<span class="t">Sm</span> <span class="a">attr:aria-label</span>=<span class="s">"Small toggle"</span><span class="t">&gt;</span>
+                <span class="s">"Small"</span>
+            <span class="t">&lt;/Toggle</span><span class="t">&gt;</span>
+            <span class="t">&lt;Toggle</span> <span class="a">variant</span>=<span class="t">ToggleVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ToggleSize</span>::<span class="t">Default</span> <span class="a">attr:aria-label</span>=<span class="s">"Default toggle"</span><span class="t">&gt;</span>
+                <span class="s">"Default"</span>
+            <span class="t">&lt;/Toggle</span><span class="t">&gt;</span>
+            <span class="t">&lt;Toggle</span> <span class="a">variant</span>=<span class="t">ToggleVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ToggleSize</span>::<span class="t">Lg</span> <span class="a">attr:aria-label</span>=<span class="s">"Large toggle"</span><span class="t">&gt;</span>
+                <span class="s">"Large"</span>
+            <span class="t">&lt;/Toggle</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

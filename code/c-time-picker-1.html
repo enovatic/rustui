@@ -1,0 +1,25 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimePicker1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// `HH:mm` in 24-hour time, or `None` once Clear empties it. Preselected so each column opens centered on its selected row.</span>
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"14:30"</span>.to_string()));
+    <span class="k">let</span> status = <span class="k">move</span> || <span class="k">match</span> value.get() {
+        <span class="t">Some</span>(value) =&gt; <span class="k">format!</span>(<span class="s">"Meeting at {value}"</span>),
+        <span class="t">None</span> =&gt; <span class="s">"No meeting time set"</span>.to_string(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-3"</span><span class="t">&gt;</span>
+            <span class="c">// `py-0` lets the panel sit flush, so it reads like the popover.</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-fit py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimePicker</span> <span class="a">value</span>=value <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next) <span class="a">label</span>=<span class="s">"Meeting time"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimePickerPanel</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimePicker</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                {status}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

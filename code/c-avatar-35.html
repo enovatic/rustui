@@ -1,0 +1,48 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAvatar35</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>).with_class(<span class="s">"rounded-full h-8 gap-1.5 pr-2.5 pl-1"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"border-background size-6 border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Liam Thompson"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"LT"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-xs font-medium"</span><span class="t">&gt;</span><span class="s">"Liam Thompson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRONS_UP_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3.5 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenuContent</span> <span class="a">class</span>=<span class="s">"w-44"</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Center</span> <span class="a">side_offset</span>=<span class="n">8.0</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Management"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Profile"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SETTINGS_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Settings"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Teams"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Invite"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOG_OUT_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Log out"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+    }
+}

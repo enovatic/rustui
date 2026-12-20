@@ -1,0 +1,55 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">UploadToast</span>(progress: i32) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> state = <span class="k">if</span> progress &gt;= <span class="n">100</span> { <span class="s">"Complete"</span>.to_string() } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"Uploading... {progress}%"</span>) };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-popover text-popover-foreground border-border rounded-md flex w-[350px] flex-col gap-3 border p-4 shadow-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted flex size-8 shrink-0 items-center justify-center"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-1 flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"report-q4-2025.pdf"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"2.4 MB · "</span> {state}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;Progress</span>
+                <span class="a">value</span>=f64::from(progress)
+                <span class="a">class</span>=<span class="s">"**:data-[slot=progress-indicator]:bg-success **:data-[slot=progress-track]:h-1.5"</span>
+            <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSonner10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> on_upload = <span class="k">move</span> |_| {
+        <span class="k">let</span> id = toast::custom(|_| <span class="k">view!</span> { <span class="t">&lt;UploadToast</span> <span class="a">progress</span>=<span class="n">0</span> <span class="t">/&gt;</span> }).persistent().show();
+        <span class="k">let</span> progress = <span class="t">StoredValue</span>::new(<span class="n">0</span>);
+        <span class="k">let</span> timer = <span class="t">StoredValue</span>::new(<span class="t">None</span>::<span class="t">&lt;IntervalHandle</span><span class="t">&gt;</span>);
+        <span class="k">let</span> advance = <span class="k">move</span> || {
+            <span class="k">let</span> step = (js_sys::<span class="t">Math</span>::random() * <span class="n">15.0</span>) <span class="k">as</span> i32 + <span class="n">5</span>;
+            <span class="k">let</span> now = (progress.get_value() + step).min(<span class="n">100</span>);
+            progress.set_value(now);
+            <span class="k">let</span> next = toast::custom(<span class="k">move</span> |_| <span class="k">view!</span> { <span class="t">&lt;UploadToast</span> <span class="a">progress</span>=now <span class="t">/&gt;</span> }).id(id.clone());
+            <span class="k">if</span> now &lt; <span class="n">100</span> {
+                next.persistent().show();
+            } <span class="k">else</span> {
+                next.duration(<span class="t">Duration</span>::from_secs(<span class="n">3</span>)).show();
+                timer.with_value(|timer| timer.iter().for_each(<span class="t">IntervalHandle</span>::clear));
+            }
+        };
+        timer.set_value(set_interval_with_handle(advance, <span class="t">Duration</span>::from_millis(<span class="n">500</span>)).ok());
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">on:click</span>=on_upload <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-fit"</span><span class="t">&gt;</span>
+                <span class="s">"Upload Toast"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

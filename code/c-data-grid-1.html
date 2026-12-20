@@ -1,0 +1,124 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">User</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    email: &amp;'<span class="k">static</span> str,
+    flag: &amp;'<span class="k">static</span> str,
+    location: &amp;'<span class="k">static</span> str,
+    balance: f64,
+}
+
+<span class="k">const</span> <span class="t">USERS</span>: [<span class="t">User</span>; <span class="n">10</span>] = [
+    <span class="t">User</span> {
+        id: <span class="s">"1"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        email: <span class="s">"alex@example.com"</span>,
+        flag: <span class="s">"us"</span>,
+        location: <span class="s">"United States"</span>,
+        balance: <span class="n">5143.03</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"2"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        email: <span class="s">"sarah@example.com"</span>,
+        flag: <span class="s">"gb"</span>,
+        location: <span class="s">"United Kingdom"</span>,
+        balance: <span class="n">5243.03</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"3"</span>,
+        name: <span class="s">"Michael Rodriguez"</span>,
+        email: <span class="s">"michael@example.com"</span>,
+        flag: <span class="s">"ca"</span>,
+        location: <span class="s">"Canada"</span>,
+        balance: <span class="n">5343.03</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"4"</span>,
+        name: <span class="s">"Emma Wilson"</span>,
+        email: <span class="s">"emma@example.com"</span>,
+        flag: <span class="s">"au"</span>,
+        location: <span class="s">"Australia"</span>,
+        balance: <span class="n">5443.03</span>,
+    },
+    <span class="t">User</span> { id: <span class="s">"5"</span>, name: <span class="s">"David Kim"</span>, email: <span class="s">"david@example.com"</span>, flag: <span class="s">"de"</span>, location: <span class="s">"Germany"</span>, balance: <span class="n">5543.03</span> },
+    <span class="t">User</span> {
+        id: <span class="s">"6"</span>,
+        name: <span class="s">"Aron Thompson"</span>,
+        email: <span class="s">"lisa@example.com"</span>,
+        flag: <span class="s">"my"</span>,
+        location: <span class="s">"Malaysia"</span>,
+        balance: <span class="n">5643.03</span>,
+    },
+    <span class="t">User</span> { id: <span class="s">"7"</span>, name: <span class="s">"James Brown"</span>, email: <span class="s">"james@example.com"</span>, flag: <span class="s">"es"</span>, location: <span class="s">"Spain"</span>, balance: <span class="n">5743.03</span> },
+    <span class="t">User</span> { id: <span class="s">"8"</span>, name: <span class="s">"Maria Garcia"</span>, email: <span class="s">"maria@example.com"</span>, flag: <span class="s">"jp"</span>, location: <span class="s">"Japan"</span>, balance: <span class="n">5843.03</span> },
+    <span class="t">User</span> { id: <span class="s">"9"</span>, name: <span class="s">"Nick Johnson"</span>, email: <span class="s">"nick@example.com"</span>, flag: <span class="s">"fr"</span>, location: <span class="s">"France"</span>, balance: <span class="n">5943.03</span> },
+    <span class="t">User</span> {
+        id: <span class="s">"10"</span>,
+        name: <span class="s">"Liam Thompson"</span>,
+        email: <span class="s">"liam@example.com"</span>,
+        flag: <span class="s">"it"</span>,
+        location: <span class="s">"Italy"</span>,
+        balance: <span class="n">6043.03</span>,
+    },
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |user: &amp;<span class="t">User</span>| user.name)
+            .header(<span class="s">"Name"</span>)
+            .size(<span class="n">150.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"email"</span>, |user: &amp;<span class="t">User</span>| user.email)
+            .header(<span class="s">"Email"</span>)
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;a</span> <span class="a">href</span>=<span class="k">format!</span>(<span class="s">"mailto:{}"</span>, user.email) <span class="a">class</span>=<span class="s">"hover:text-primary truncate hover:underline"</span><span class="t">&gt;</span>
+                            {user.email}
+                        <span class="t">&lt;/a</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">150.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"location"</span>, |user: &amp;<span class="t">User</span>| user.location)
+            .header(<span class="s">"Location"</span>)
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;img</span> <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://flagcdn.com/{}.svg"</span>, user.flag.to_lowercase()) <span class="a">alt</span>=user.flag <span class="a">class</span>=<span class="s">"size-4 rounded-full object-cover"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground"</span><span class="t">&gt;</span>{user.location}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">175.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"balance"</span>, |user: &amp;<span class="t">User</span>| user.balance)
+            .header(<span class="s">"Balance ($)"</span>)
+            .cell(|row| <span class="k">view!</span> { <span class="s">"$"</span> {<span class="k">format!</span>(<span class="s">"{:.2}"</span>, row.original().balance)} })
+            .size(<span class="n">100.0</span>)
+            .header_class(<span class="s">"text-right rtl:text-left"</span>)
+            .cell_class(<span class="s">"text-right rtl:text-left"</span>),
+    ];
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, <span class="t">USERS</span>.to_vec())
+        .row_id(|user| user.id.to_string())
+        .page_size(<span class="n">5</span>)
+        .sorted_by(<span class="t">ColumnSort</span>::desc(<span class="s">"name"</span>))
+        .build();
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span> <span class="a">table</span>=table <span class="a">record_count</span>=<span class="t">USERS</span>.len()<span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full space-y-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridContainer</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridPagination</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

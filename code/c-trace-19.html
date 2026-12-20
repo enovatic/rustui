@@ -1,0 +1,232 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Role</span> {
+    <span class="t">Viewer</span>,
+    <span class="t">Billing</span>,
+    <span class="t">Admin</span>,
+}
+
+<span class="k">impl</span> <span class="t">Role</span> {
+    <span class="k">const</span> <span class="k">fn</span> name(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Viewer</span> =&gt; <span class="s">"Viewer"</span>,
+            <span class="t">Self</span>::<span class="t">Billing</span> =&gt; <span class="s">"Billing admin"</span>,
+            <span class="t">Self</span>::<span class="t">Admin</span> =&gt; <span class="s">"Admin"</span>,
+        }
+    }
+}
+
+<span class="k">struct</span> <span class="t">Member</span> {
+    value: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    role: <span class="t">Role</span>,
+    has_mfa: bool,
+}
+
+<span class="k">struct</span> <span class="t">Resource</span> {
+    value: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    roles: &amp;'<span class="k">static</span> [<span class="t">Role</span>],
+    needs_mfa: bool,
+    shared_with: &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str],
+}
+
+<span class="k">static</span> <span class="t">MEMBERS</span>: [<span class="t">Member</span>; <span class="n">3</span>] = [
+    <span class="t">Member</span> { value: <span class="s">"maria"</span>, label: <span class="s">"Maria Lopez"</span>, role: <span class="t">Role</span>::<span class="t">Viewer</span>, has_mfa: <span class="k">true</span> },
+    <span class="t">Member</span> { value: <span class="s">"sam"</span>, label: <span class="s">"Sam Okafor"</span>, role: <span class="t">Role</span>::<span class="t">Billing</span>, has_mfa: <span class="k">false</span> },
+    <span class="t">Member</span> { value: <span class="s">"priya"</span>, label: <span class="s">"Priya Shah"</span>, role: <span class="t">Role</span>::<span class="t">Admin</span>, has_mfa: <span class="k">true</span> },
+];
+
+<span class="k">static</span> <span class="t">RESOURCES</span>: [<span class="t">Resource</span>; <span class="n">3</span>] = [
+    <span class="t">Resource</span> {
+        value: <span class="s">"billing"</span>,
+        label: <span class="s">"Billing settings"</span>,
+        roles: &amp;[<span class="t">Role</span>::<span class="t">Billing</span>, <span class="t">Role</span>::<span class="t">Admin</span>],
+        needs_mfa: <span class="k">false</span>,
+        shared_with: &amp;[],
+    },
+    <span class="t">Resource</span> { value: <span class="s">"keys"</span>, label: <span class="s">"API keys"</span>, roles: &amp;[<span class="t">Role</span>::<span class="t">Admin</span>], needs_mfa: <span class="k">true</span>, shared_with: &amp;[] },
+    <span class="t">Resource</span> {
+        value: <span class="s">"deck"</span>,
+        label: <span class="s">"Q3 board deck"</span>,
+        roles: &amp;[<span class="t">Role</span>::<span class="t">Admin</span>],
+        needs_mfa: <span class="k">false</span>,
+        shared_with: &amp;[<span class="s">"maria"</span>],
+    },
+];
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Verdict</span> {
+    <span class="t">Allow</span>,
+    <span class="t">Deny</span>,
+    <span class="t">Pass</span>,
+    <span class="t">Skipped</span>,
+}
+
+<span class="k">impl</span> <span class="t">Verdict</span> {
+    <span class="k">const</span> <span class="k">fn</span> icon(<span class="k">self</span>) -&gt; <span class="t">IconData</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Allow</span> =&gt; lucide::<span class="t">KEY_ROUND_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Deny</span> =&gt; lucide::<span class="t">BAN_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Pass</span> =&gt; lucide::<span class="t">CIRCLE_CHECK_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Skipped</span> =&gt; lucide::<span class="t">CIRCLE_DASHED_ICON</span>,
+        }
+    }
+
+    <span class="c">/// L'icône est masquée aux lecteurs d'écran : la règle qui décide le dit aussi en mots.</span>
+    <span class="k">const</span> <span class="k">fn</span> prefix(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Allow</span> =&gt; <span class="s">"Allowed: "</span>,
+            <span class="t">Self</span>::<span class="t">Deny</span> =&gt; <span class="s">"Denied: "</span>,
+            <span class="t">Self</span>::<span class="t">Pass</span> =&gt; <span class="s">""</span>,
+            <span class="t">Self</span>::<span class="t">Skipped</span> =&gt; <span class="s">"Not reached: "</span>,
+        }
+    }
+
+    <span class="k">const</span> <span class="k">fn</span> status(<span class="k">self</span>) -&gt; <span class="t">Option</span><span class="t">&lt;TraceLineStatus</span><span class="t">&gt;</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Deny</span> =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Error</span>),
+            <span class="t">Self</span>::<span class="t">Skipped</span> =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Pending</span>),
+            _ =&gt; <span class="t">None</span>,
+        }
+    }
+}
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Decision</span> {
+    rules: <span class="t">Vec</span>&lt;(<span class="t">String</span>, <span class="t">Verdict</span>)&gt;,
+    is_allowed: bool,
+    text: <span class="t">String</span>,
+}
+
+<span class="c">/// Les règles s'appliquent dans l'ordre et la première qui tranche décide ; les suivantes restent listées.</span>
+<span class="k">fn</span> evaluate(member: &amp;str, resource: &amp;str) -&gt; <span class="t">Decision</span> {
+    <span class="k">let</span> member = <span class="t">MEMBERS</span>.iter().find(|other| other.value == member).unwrap_or(&amp;<span class="t">MEMBERS</span>[<span class="n">0</span>]);
+    <span class="k">let</span> resource = <span class="t">RESOURCES</span>.iter().find(|other| other.value == resource).unwrap_or(&amp;<span class="t">RESOURCES</span>[<span class="n">0</span>]);
+    <span class="k">let</span> first = member.label.split(' ').next().unwrap_or_default();
+    <span class="k">let</span> role = member.role.name();
+    <span class="k">let</span> <span class="k">mut</span> rules = <span class="k">vec!</span>[(<span class="k">format!</span>(<span class="s">"{first} is a member of Northwind"</span>), <span class="t">Verdict</span>::<span class="t">Pass</span>)];
+    <span class="k">if</span> resource.needs_mfa {
+        rules.push(<span class="k">match</span> member.has_mfa {
+            <span class="k">true</span> =&gt; (<span class="k">format!</span>(<span class="s">"Needs 2FA, and {first} has it on"</span>), <span class="t">Verdict</span>::<span class="t">Pass</span>),
+            <span class="k">false</span> =&gt; (<span class="k">format!</span>(<span class="s">"Needs 2FA, and {first} has it off"</span>), <span class="t">Verdict</span>::<span class="t">Deny</span>),
+        });
+    }
+    rules.push(<span class="k">match</span> resource.shared_with.contains(&amp;member.value) {
+        <span class="k">true</span> =&gt; (<span class="k">format!</span>(<span class="s">"Shared with {first} directly"</span>), <span class="t">Verdict</span>::<span class="t">Allow</span>),
+        <span class="k">false</span> =&gt; (<span class="k">format!</span>(<span class="s">"Not shared with {first} directly"</span>), <span class="t">Verdict</span>::<span class="t">Pass</span>),
+    });
+    rules.push(<span class="k">match</span> resource.roles.contains(&amp;member.role) {
+        <span class="k">true</span> =&gt; (<span class="k">format!</span>(<span class="s">"The {role} role can open {}"</span>, resource.label), <span class="t">Verdict</span>::<span class="t">Allow</span>),
+        <span class="k">false</span> =&gt; {
+            <span class="k">let</span> wanted: <span class="t">Vec</span>&lt;_&gt; = resource.roles.iter().map(|role| role.name()).collect();
+            (<span class="k">format!</span>(<span class="s">"Needs {}, not {role}"</span>, wanted.join(<span class="s">" or "</span>)), <span class="t">Verdict</span>::<span class="t">Deny</span>)
+        }
+    });
+    <span class="k">let</span> decided_at = rules.iter().position(|(_, verdict)| *verdict != <span class="t">Verdict</span>::<span class="t">Pass</span>).unwrap_or(rules.len() - <span class="n">1</span>);
+    <span class="k">let</span> is_allowed = rules[decided_at].<span class="n">1</span> == <span class="t">Verdict</span>::<span class="t">Allow</span>;
+    <span class="k">for</span> (_, verdict) <span class="k">in</span> &amp;<span class="k">mut</span> rules[decided_at + <span class="n">1..</span>] {
+        *verdict = <span class="t">Verdict</span>::<span class="t">Skipped</span>;
+    }
+    <span class="k">let</span> outcome = <span class="k">if</span> is_allowed { <span class="s">"can open"</span> } <span class="k">else</span> { <span class="s">"cannot open"</span> };
+    <span class="t">Decision</span> { rules, is_allowed, text: <span class="k">format!</span>(<span class="s">"{first} {outcome} {}"</span>, resource.label) }
+}
+
+<span class="c">/// Texte d'une règle, précédé de son verdict quand elle en a un.</span>
+<span class="k">fn</span> rule_text(text: &amp;str, verdict: <span class="t">Verdict</span>) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> verdict.prefix() {
+        <span class="s">""</span> =&gt; text.to_string(),
+        prefix =&gt; <span class="k">format!</span>(<span class="s">"{prefix}{}{}"</span>, text[..<span class="n">1</span>].to_lowercase(), &amp;text[<span class="n">1..</span>]),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Choice</span>(
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    items: <span class="t">Vec</span>&lt;(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)&gt;,
+    value: <span class="t">RwSignal</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> options = items.clone();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=id<span class="t">&gt;</span>{label}<span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+            <span class="t">&lt;Select</span> <span class="a">items</span>=items <span class="a">value</span>=value <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)<span class="t">&gt;</span>
+                <span class="t">&lt;SelectTrigger</span> <span class="a">id</span>=id <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SelectValue</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;SelectContent</span><span class="t">&gt;</span>
+                    {options
+                        .iter()
+                        .copied()
+                        .map(|(value, label)| <span class="k">view!</span> { <span class="t">&lt;SelectItem</span> <span class="a">value</span>=value<span class="t">&gt;</span>{label}<span class="t">&lt;/SelectItem</span><span class="t">&gt;</span> })
+                        .collect_view()}
+                <span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace19</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> member = <span class="t">RwSignal</span>::new(<span class="s">"maria"</span>.to_string());
+    <span class="k">let</span> resource = <span class="t">RwSignal</span>::new(<span class="s">"billing"</span>.to_string());
+    <span class="k">let</span> decision = <span class="t">Memo</span>::new(<span class="k">move</span> |_| evaluate(&amp;member.read(), &amp;resource.read()));
+    <span class="k">let</span> is_allowed = <span class="k">move</span> || decision.read().is_allowed;
+    <span class="k">let</span> rules = <span class="k">move</span> || {
+        <span class="k">let</span> row = |(text, verdict): (<span class="t">String</span>, <span class="t">Verdict</span>)| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::stored(verdict.status())<span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=verdict.icon() <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{rule_text(&amp;text, verdict)}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            }
+        };
+        decision.get().rules.into_iter().map(row).collect_view()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-2 gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Choice</span>
+                    <span class="a">id</span>=<span class="s">"access-member"</span>
+                    <span class="a">label</span>=<span class="s">"Member"</span>
+                    <span class="a">items</span>=<span class="t">MEMBERS</span>.iter().map(|member| (member.value, member.label)).collect()
+                    <span class="a">value</span>=member
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;Choice</span>
+                    <span class="a">id</span>=<span class="s">"access-page"</span>
+                    <span class="a">label</span>=<span class="s">"Page"</span>
+                    <span class="a">items</span>=<span class="t">RESOURCES</span>.iter().map(|resource| (resource.value, resource.label)).collect()
+                    <span class="a">value</span>=resource
+                <span class="t">/&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || (!is_allowed()).then_some(<span class="t">TraceLineStatus</span>::<span class="t">Error</span>))<span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                                    <span class="k">if</span> is_allowed() { <span class="t">Verdict</span>::<span class="t">Allow</span>.icon() } <span class="k">else</span> { <span class="t">Verdict</span>::<span class="t">Deny</span>.icon() }
+                                }) <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{<span class="k">move</span> || decision.read().text.clone()}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{<span class="k">move</span> || decision.read().rules.len()} <span class="s">" rules"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{rules}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="c">// Seul le verdict est annoncé : relire chaque règle à chaque choix le noierait.</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || decision.read().text.clone()}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

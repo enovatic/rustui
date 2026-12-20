@@ -1,0 +1,196 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">PHOTO</span>: &amp;str = <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Role</span> {
+    <span class="t">User</span>,
+    <span class="t">Assistant</span>,
+}
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Turn</span> {
+    <span class="c">/// Stable across renders: what a row is addressed by later, and what keeps it under the reader when others arrive above.</span>
+    id: &amp;'<span class="k">static</span> str,
+    role: <span class="t">Role</span>,
+    text: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">HISTORY</span>: [<span class="t">Turn</span>; <span class="n">16</span>] = [
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_5p3w9k_1"</span>,
+        role: <span class="t">Role</span>::<span class="t">User</span>,
+        text: <span class="s">"Pulling up ticket 4821. The customer says their exports have been empty since Friday."</span>,
+    },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_5p3w9k_2"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Empty, not failing. Every job in that window finished with a zero row result."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_5p3w9k_3"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Same workspace every time?"</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_5p3w9k_4"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"One workspace, ws_3311. No other account shows the pattern."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_5p3w9k_5"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"What changed for them on Friday?"</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_5p3w9k_6"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"They moved their default view onto a saved filter whose date range ends last Thursday."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_5p3w9k_7"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"So the export is right and the filter is wrong."</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_5p3w9k_8"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Right for the filter, yes. The export inherits the active view, and that view now excludes everything recent."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_5p3w9k_9"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Does the interface show them that range anywhere?"</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_5p3w9k_10"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Only inside the filter chip, which is collapsed by default at their screen width."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_5p3w9k_11"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"That is the actual bug then."</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_5p3w9k_12"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"It is at least why nobody caught it. The export dialog does show a row count, but it renders after the request, so a zero reads as loading."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_5p3w9k_13"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Can we tell them what to change today?"</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_5p3w9k_14"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Clear the saved range on the view, or export from the unfiltered table. Either one gives them Friday onward straight away."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_5p3w9k_15"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Send that, then flag the dialog for the product review."</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_5p3w9k_16"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Sent, and the dialog is on the review list with a screenshot attached.\n\nI left a note on the ticket too, so the next person reads the filter before they open the worker logs."</span>,
+    },
+];
+
+<span class="c">/// `scroll_anchor` marks the row that starts an exchange, so it goes on the question, never on the answer.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Row</span>(<span class="a">#[prop(into)] id: String, role: Role, #[prop(into)] text: String) -&gt; impl IntoView {
+    let is_user = role == Role::User;
+    let align = if is_user { MessageAlign::End } else { MessageAlign::Start };
+    view! {
+        &lt;MessageScrollerItem message_id=id scroll_anchor=is_user&gt;
+            &lt;Message align=align&gt;
+                &lt;MessageAvatar class="size-8"&gt;
+                    {if is_user {
+                        view! {
+                            &lt;Avatar&gt;
+                                &lt;AvatarImage src=PHOTO alt="Jonas Weber" /&gt;
+                                &lt;AvatarFallback&gt;"JW"&lt;/AvatarFallback&gt;
+                            &lt;/Avatar&gt;
+                        }
+                        .into_any()
+                    } else {
+                        view! {
+                            &lt;Icon icon=lucide::SPARKLES_ICON class="text-muted-foreground size-4" /&gt;
+                            &lt;span class="sr-only"&gt;"Nimbus"&lt;/span&gt;
+                        }
+                        .into_any()
+                    }}
+                &lt;/MessageAvatar&gt;
+                &lt;MessageContent&gt;
+                    &lt;Bubble
+                        variant=if is_user { BubbleVariant::Muted } else { BubbleVariant::Ghost }
+                        align=if is_user { BubbleAlign::End } else { BubbleAlign::Start }
+                    &gt;
+                        &lt;BubbleContent class="space-y-2"&gt;
+                            {text
+                                .split("\n\n")
+                                .map(|paragraph| view! { &lt;p class="whitespace-pre-wrap"&gt;{paragraph.to_string()}&lt;/p&gt; })
+                                .collect_view()}
+                        &lt;/BubbleContent&gt;
+                    &lt;/Bubble&gt;
+                &lt;/MessageContent&gt;
+            &lt;/Message&gt;
+        &lt;/MessageScrollerItem&gt;
+    }
+}
+
+/// Outside the scroll frame but inside the provider, which is where the hooks read from.
+#[component]</span>
+<span class="k">fn</span> <span class="t">HistoryChip</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> scrollable = use_message_scrollable();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">InfoLight</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || <span class="k">if</span> scrollable.get().start { <span class="s">"Earlier messages above"</span> } <span class="k">else</span> { <span class="s">"Top of thread"</span> }}
+        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMessageScroller5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> count = <span class="t">RwSignal</span>::new(<span class="n">6_usize</span>);
+    <span class="k">let</span> loading = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> timer = <span class="t">StoredValue</span>::new(<span class="t">None</span>::<span class="t">&lt;TimeoutHandle</span><span class="t">&gt;</span>);
+    on_cleanup(<span class="k">move</span> || {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(timer) = timer.try_update_value(<span class="t">Option</span>::take).flatten() {
+            timer.clear();
+        }
+    });
+    <span class="k">let</span> all_loaded = <span class="k">move</span> || count.get() &gt;= <span class="t">HISTORY</span>.len();
+    <span class="c">// Loading earlier messages is only a longer slice: the rows already there stay the same.</span>
+    <span class="k">let</span> load = <span class="k">move</span> |_| {
+        loading.set(<span class="k">true</span>);
+        <span class="k">let</span> arrive = <span class="k">move</span> || {
+            count.update(|count| *count = (*count + <span class="n">5</span>).min(<span class="t">HISTORY</span>.len()));
+            loading.set(<span class="k">false</span>);
+        };
+        timer.set_value(set_timeout_with_handle(arrive, <span class="t">Duration</span>::from_millis(<span class="n">700</span>)).ok());
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"h-110 w-full max-w-2xl gap-0 overflow-hidden py-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;MessageScrollerProvider</span><span class="t">&gt;</span>
+                <span class="c">// The button stays in the header: as a first row it would hide that others arrived above.</span>
+                <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"shrink-0 border-b py-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Support escalation"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardDescription</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;HistoryChip</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span>{<span class="k">move</span> || count.get()}<span class="s">" of "</span>{<span class="t">HISTORY</span>.len()}<span class="s">" messages"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || loading.get() || all_loaded())
+                            <span class="a">on:click</span>=load
+                        <span class="t">&gt;</span>
+                            {<span class="k">move</span> || loading.get().then(|| <span class="k">view!</span> { <span class="t">&lt;Spinner</span> <span class="a">class</span>=<span class="s">"size-3"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span> })}
+                            {<span class="k">move</span> || <span class="k">if</span> all_loaded() { <span class="s">"All loaded"</span> } <span class="k">else</span> { <span class="s">"Load earlier"</span> }}
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"min-h-0 flex-1 p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageScroller</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerViewport</span> <span class="a">label</span>=<span class="s">"Support escalation transcript"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;MessageScrollerContent</span> <span class="a">class</span>=<span class="s">"gap-5 p-(--card-spacing)"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;For</span>
+                                    <span class="a">each</span>=<span class="k">move</span> || <span class="t">HISTORY</span>.into_iter().skip(<span class="t">HISTORY</span>.len() - count.get())
+                                    <span class="a">key</span>=|turn| turn.id
+                                    <span class="a">children</span>=|turn| <span class="k">view!</span> { <span class="t">&lt;Row</span> <span class="a">id</span>=turn.id <span class="a">role</span>=turn.role <span class="a">text</span>=turn.text <span class="t">/&gt;</span> }
+                                <span class="t">/&gt;</span>
+                                <span class="c">// Without an id, a row is only left out of the jumps and of the visible messages.</span>
+                                <span class="t">&lt;MessageScrollerItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Marker</span> <span class="a">variant</span>=<span class="t">MarkerVariant</span>::<span class="t">Separator</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Escalated to Sam Okafor"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/MessageScrollerItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/MessageScrollerContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/MessageScrollerViewport</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"rounded-full shadow-sm"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/MessageScroller</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/MessageScrollerProvider</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

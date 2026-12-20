@@ -1,0 +1,20 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInputGroup21</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupInput</span> <span class="a">attr:placeholder</span>=<span class="s">"Component name..."</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">STAR_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span> <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconXs</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast::success(<span class="s">"Copied to clipboard"</span>).show(); }<span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">COPY_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

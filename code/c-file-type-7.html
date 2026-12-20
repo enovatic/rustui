@@ -1,0 +1,115 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;ItemGroup</span> <span class="a">attr:aria-label</span>=<span class="s">"Attachments"</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"master-services-agreement-signed.pdf"</span>) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span> <span class="a">title</span>=<span class="s">"master-services-agreement-signed.pdf"</span><span class="t">&gt;</span>
+                            <span class="s">"master-services-agreement-signed.pdf"</span>
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                        <span class="s">"2.1 MB"</span>
+                        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;time</span> <span class="a">datetime</span>=<span class="s">"2026-10-06"</span><span class="t">&gt;</span><span class="s">"Oct 6"</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"button"</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span> <span class="a">attr:aria-label</span>=<span class="s">"Download master-services-agreement-signed.pdf"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"q3-board-deck.pptx"</span>) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span> <span class="a">title</span>=<span class="s">"q3-board-deck.pptx"</span><span class="t">&gt;</span><span class="s">"q3-board-deck.pptx"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                        <span class="s">"18.4 MB"</span>
+                        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;time</span> <span class="a">datetime</span>=<span class="s">"2026-10-02"</span><span class="t">&gt;</span><span class="s">"Oct 2"</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"button"</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span> <span class="a">attr:aria-label</span>=<span class="s">"Download q3-board-deck.pptx"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"revenue-forecast-2027.xlsx"</span>) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span> <span class="a">title</span>=<span class="s">"revenue-forecast-2027.xlsx"</span><span class="t">&gt;</span>
+                            <span class="s">"revenue-forecast-2027.xlsx"</span>
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                        <span class="s">"860 KB"</span>
+                        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;time</span> <span class="a">datetime</span>=<span class="s">"2026-09-29"</span><span class="t">&gt;</span><span class="s">"Sep 29"</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"button"</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span> <span class="a">attr:aria-label</span>=<span class="s">"Download revenue-forecast-2027.xlsx"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"launch-brief.docx"</span>) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span> <span class="a">title</span>=<span class="s">"launch-brief.docx"</span><span class="t">&gt;</span><span class="s">"launch-brief.docx"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                        <span class="s">"312 KB"</span>
+                        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;time</span> <span class="a">datetime</span>=<span class="s">"2026-09-24"</span><span class="t">&gt;</span><span class="s">"Sep 24"</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"button"</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span> <span class="a">attr:aria-label</span>=<span class="s">"Download launch-brief.docx"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"product-demo.mp4"</span>) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span> <span class="a">title</span>=<span class="s">"product-demo.mp4"</span><span class="t">&gt;</span><span class="s">"product-demo.mp4"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                        <span class="s">"64.2 MB"</span>
+                        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;time</span> <span class="a">datetime</span>=<span class="s">"2026-09-18"</span><span class="t">&gt;</span><span class="s">"Sep 18"</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"button"</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span> <span class="a">attr:aria-label</span>=<span class="s">"Download product-demo.mp4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ItemGroup</span><span class="t">&gt;</span>
+    }
+}

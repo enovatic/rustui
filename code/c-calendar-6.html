@@ -1,0 +1,24 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCalendar6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = <span class="t">Date</span>::today();
+    <span class="k">let</span> dates = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="t">DateRange</span>::new(today, today.add_days(<span class="n">5</span>))));
+    <span class="k">let</span> classes = <span class="t">CalendarClasses</span> {
+        day: <span class="t">Some</span>(
+            <span class="s">"relative before:absolute before:inset-y-px before:inset-x-0 [&amp;.range-start:not(.range-end):before]:bg-linear-to-r before:from-transparent before:from-50% before:to-accent before:to-50% [&amp;.range-end:not(.range-start):before]:bg-linear-to-l"</span>,
+        ),
+        day_button: <span class="t">Some</span>(
+            <span class="s">"!rounded-full group-[.range-start:not(.range-end)]:rounded-e-full group-[.range-end:not(.range-start)]:rounded-s-full"</span>,
+        ),
+        ..<span class="t">Default</span>::default()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Calendar</span> <span class="a">selected</span>=dates <span class="a">classes</span>=classes <span class="t">/&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

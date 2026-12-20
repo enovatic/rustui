@@ -1,0 +1,84 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-md flex-col gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"empty"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Xl</span> <span class="a">label</span>=<span class="s">"CA-1042"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col gap-0.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Supply agreement"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Northwind Foods"</span>
+                        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                        <span class="s">"4"</span>
+                        {<span class="s">" revisions"</span>}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;ItemGroup</span> <span class="a">attr:aria-label</span>=<span class="s">"Revisions"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"agreement-signed.pdf"</span>) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">label</span>=<span class="s">"SIGNED"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"agreement-signed.pdf"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                            <span class="s">"Countersigned"</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;time</span> <span class="a">datetime</span>=<span class="s">"2026-10-04"</span><span class="t">&gt;</span><span class="s">"Oct 4"</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"agreement-v3.docx"</span>) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">label</span>=<span class="s">"V3"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"agreement-v3.docx"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                            <span class="s">"Counsel review"</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;time</span> <span class="a">datetime</span>=<span class="s">"2026-09-28"</span><span class="t">&gt;</span><span class="s">"Sep 28"</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"agreement-v2.docx"</span>) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">label</span>=<span class="s">"V2"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"agreement-v2.docx"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                            <span class="s">"Pricing schedule added"</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;time</span> <span class="a">datetime</span>=<span class="s">"2026-09-19"</span><span class="t">&gt;</span><span class="s">"Sep 19"</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"agreement-v1.docx"</span>) <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="a">label</span>=<span class="s">"V1"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"agreement-v1.docx"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                            <span class="s">"First draft"</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;time</span> <span class="a">datetime</span>=<span class="s">"2026-09-12"</span><span class="t">&gt;</span><span class="s">"Sep 12"</span><span class="t">&lt;/time</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ItemGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

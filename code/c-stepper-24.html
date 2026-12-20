@@ -1,0 +1,180 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper24</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> current = <span class="t">RwSignal</span>::new(<span class="n">2</span>);
+    <span class="k">let</span> prev_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> next_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Stepper</span> <span class="a">value</span>=current <span class="a">on_value_change</span>=<span class="k">move</span> |next| current.set(next) <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span> <span class="a">indicators</span>=<span class="t">StepIndicators</span>::default().completed(|| <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"border-success bg-success/10 text-success flex size-4 items-center justify-center rounded-full border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Completed"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }).inactive(|| <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"relative block size-3.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"border-ring/50 absolute -inset-[0.8px] rounded-full border-[1.6px] mask-[repeating-conic-gradient(from_36deg,#000_0_calc(270deg/11),transparent_0_calc(360deg/11))]"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }).loading(|| <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"relative block size-3.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"border-ring/50 absolute -inset-[0.8px] rounded-full border-[1.6px] mask-[repeating-conic-gradient(from_36deg,#000_0_calc(270deg/11),transparent_0_calc(360deg/11))]"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"absolute -inset-[0.8px] rounded-full border-[1.6px] border-blue-500 mask-[conic-gradient(from_-28deg,#000_139deg,transparent_0)] motion-safe:animate-spin"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"In progress"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }) class=<span class="s">"max-w-115"</span> attr:aria-label=<span class="s">"Incident resolution"</span>&gt;
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-6"</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperNav</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Frame</span> <span class="a">variant</span>=<span class="t">FrameVariant</span>::<span class="t">Ghost</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Xs</span> <span class="a">stacked</span>=<span class="k">true</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"hover:bg-muted has-data-[state=active]:bg-muted has-focus-visible:ring-ring/50 has-focus-visible:ring-3 has-focus-visible:ring-inset"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">1</span> <span class="a">loading</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"w-full gap-2 text-start after:absolute after:inset-0 focus-visible:ring-0"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;IconTile</span> <span class="a">variant</span>=<span class="t">IconTileVariant</span>::<span class="t">Frame</span> <span class="a">size</span>=<span class="t">IconTileSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"bg-input/50 text-muted-foreground group-data-[state=active]/step:bg-input group-data-[state=completed]/step:bg-success/20 after:border-ring/30 after:bg-background group-data-[state=completed]/step:after:bg-success border-transparent [--icon-tile-icon-size:--spacing(3.5)] [--icon-tile-size:--spacing(8.5)] group-data-[state=active]/step:text-blue-500 group-data-[state=completed]/step:text-white after:shadow-sm group-data-[state=completed]/step:after:border-white/8"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LIST_CHECKS_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/IconTile</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;StepperTitle</span><span class="t">&gt;</span><span class="s">"Choose Resolution"</span><span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;StepperDescription</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span>
+                                            <span class="s">"Pick one of the resolution options"</span>
+                                        <span class="t">&lt;/StepperDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"size-3.5 overflow-visible bg-transparent data-[state=active]:bg-transparent data-[state=completed]:size-4 data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"hover:bg-muted has-data-[state=active]:bg-muted has-focus-visible:ring-ring/50 has-focus-visible:ring-3 has-focus-visible:ring-inset"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">2</span> <span class="a">loading</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"w-full gap-2 text-start after:absolute after:inset-0 focus-visible:ring-0"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;IconTile</span> <span class="a">variant</span>=<span class="t">IconTileVariant</span>::<span class="t">Frame</span> <span class="a">size</span>=<span class="t">IconTileSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"bg-input/50 text-muted-foreground group-data-[state=active]/step:bg-input group-data-[state=completed]/step:bg-success/20 after:border-ring/30 after:bg-background group-data-[state=completed]/step:after:bg-success border-transparent [--icon-tile-icon-size:--spacing(3.5)] [--icon-tile-size:--spacing(8.5)] group-data-[state=active]/step:text-blue-500 group-data-[state=completed]/step:text-white after:shadow-sm group-data-[state=completed]/step:after:border-white/8"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">WORKFLOW_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/IconTile</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;StepperTitle</span><span class="t">&gt;</span><span class="s">"Execute Resolution"</span><span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;StepperDescription</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span>
+                                            <span class="s">"Verify details and proceed"</span>
+                                        <span class="t">&lt;/StepperDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"size-3.5 overflow-visible bg-transparent data-[state=active]:bg-transparent data-[state=completed]:size-4 data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"hover:bg-muted has-data-[state=active]:bg-muted has-focus-visible:ring-ring/50 has-focus-visible:ring-3 has-focus-visible:ring-inset"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">3</span> <span class="a">loading</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"w-full gap-2 text-start after:absolute after:inset-0 focus-visible:ring-0"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;IconTile</span> <span class="a">variant</span>=<span class="t">IconTileVariant</span>::<span class="t">Frame</span> <span class="a">size</span>=<span class="t">IconTileSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"bg-input/50 text-muted-foreground group-data-[state=active]/step:bg-input group-data-[state=completed]/step:bg-success/20 after:border-ring/30 after:bg-background group-data-[state=completed]/step:after:bg-success border-transparent [--icon-tile-icon-size:--spacing(3.5)] [--icon-tile-size:--spacing(8.5)] group-data-[state=active]/step:text-blue-500 group-data-[state=completed]/step:text-white after:shadow-sm group-data-[state=completed]/step:after:border-white/8"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLIPBOARD_CHECK_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/IconTile</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;StepperTitle</span><span class="t">&gt;</span><span class="s">"Verify Outcome"</span><span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;StepperDescription</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span>
+                                            <span class="s">"Confirm the issue is resolved"</span>
+                                        <span class="t">&lt;/StepperDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"size-3.5 overflow-visible bg-transparent data-[state=active]:bg-transparent data-[state=completed]:size-4 data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"hover:bg-muted has-data-[state=active]:bg-muted has-focus-visible:ring-ring/50 has-focus-visible:ring-3 has-focus-visible:ring-inset"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">4</span> <span class="a">loading</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                <span class="t">&lt;StepperTrigger</span> <span class="a">tabindex</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> current.get() <span class="t">&gt;</span> <span class="n">4</span> { <span class="t">Some</span>(<span class="n">0</span>) } <span class="k">else</span> { <span class="t">None</span> }) class=<span class="s">"w-full gap-2 text-start after:absolute after:inset-0 focus-visible:ring-0"</span>&gt;
+                                    <span class="t">&lt;IconTile</span> <span class="a">variant</span>=<span class="t">IconTileVariant</span>::<span class="t">Frame</span> <span class="a">size</span>=<span class="t">IconTileSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"bg-input/50 text-muted-foreground group-data-[state=active]/step:bg-input group-data-[state=completed]/step:bg-success/20 after:border-ring/30 after:bg-background group-data-[state=completed]/step:after:bg-success border-transparent [--icon-tile-icon-size:--spacing(3.5)] [--icon-tile-size:--spacing(8.5)] group-data-[state=active]/step:text-blue-500 group-data-[state=completed]/step:text-white after:shadow-sm group-data-[state=completed]/step:after:border-white/8"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SCROLL_TEXT_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/IconTile</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;StepperTitle</span><span class="t">&gt;</span><span class="s">"Resolution Summary"</span><span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;StepperDescription</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span>
+                                            <span class="s">"View actions taken"</span>
+                                        <span class="t">&lt;/StepperDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"size-3.5 overflow-visible bg-transparent data-[state=active]:bg-transparent data-[state=completed]:size-4 data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperNav</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3 text-start"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">1</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                <span class="s">"Step "</span>
+                                {<span class="s">"1"</span>}
+                                {<span class="s">" of "</span>}
+                                {<span class="s">"4"</span>}
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Choose Resolution"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                                <span class="s">"Comparing 3 fixes by risk and time to recover."</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">2</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                <span class="s">"Step "</span>
+                                {<span class="s">"2"</span>}
+                                {<span class="s">" of "</span>}
+                                {<span class="s">"4"</span>}
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Execute Resolution"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                                <span class="s">"Rolling back api-gateway to v2.14.1 on 6 pods."</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">3</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                <span class="s">"Step "</span>
+                                {<span class="s">"3"</span>}
+                                {<span class="s">" of "</span>}
+                                {<span class="s">"4"</span>}
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Verify Outcome"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                                <span class="s">"Watching error rate and latency for 10 minutes."</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">4</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                <span class="s">"Step "</span>
+                                {<span class="s">"4"</span>}
+                                {<span class="s">" of "</span>}
+                                {<span class="s">"4"</span>}
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Resolution Summary"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                                <span class="s">"Writing up the timeline and every action taken."</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">5</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                <span class="s">"All "</span>
+                                {<span class="s">"4"</span>}
+                                {<span class="s">" steps done"</span>}
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Incident resolved"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                                <span class="s">"Every step is complete and the case can close."</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperPanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex justify-start gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() == <span class="n">1</span>) <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                                <span class="k">let</span> step = current.get() - <span class="n">1</span>;
+                                current.set(step);
+                                <span class="k">if</span> step == <span class="n">1</span> { <span class="k">let</span> _ = next_ref.get_untracked().map(|el| el.focus()); }
+                                <span class="k">if</span> step <span class="t">&gt;</span> <span class="n">4</span> { <span class="k">let</span> _ = prev_ref.get_untracked().map(|el| el.focus()); }
+                            } {..} node_ref=prev_ref&gt;
+                            <span class="s">"Previous"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() <span class="t">&gt;</span> <span class="n">4</span>) on:click=<span class="k">move</span> |_| {
+                                <span class="k">let</span> step = current.get() + <span class="n">1</span>;
+                                current.set(step);
+                                <span class="k">if</span> step == <span class="n">1</span> { <span class="k">let</span> _ = next_ref.get_untracked().map(|el| el.focus()); }
+                                <span class="k">if</span> step &gt; <span class="n">4</span> { <span class="k">let</span> _ = prev_ref.get_untracked().map(|el| el.focus()); }
+                            } {..} node_ref=next_ref&gt;
+                            <span class="s">"Next"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Stepper</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,149 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Label, icon, badge and whether this is the current page.</span>
+<span class="k">const</span> <span class="t">NAV</span>: [(&amp;str, <span class="t">IconData</span>, <span class="t">Option</span><span class="t">&lt;u32</span><span class="t">&gt;</span>, bool); <span class="n">7</span>] = [
+    (<span class="s">"Overview"</span>, lucide::<span class="t">LAYOUT_DASHBOARD_ICON</span>, <span class="t">None</span>, <span class="k">false</span>),
+    (<span class="s">"Inbox"</span>, lucide::<span class="t">INBOX_ICON</span>, <span class="t">Some</span>(<span class="n">12</span>), <span class="k">false</span>),
+    (<span class="s">"Deployments"</span>, lucide::<span class="t">ROCKET_ICON</span>, <span class="t">None</span>, <span class="k">true</span>),
+    (<span class="s">"Monitoring"</span>, lucide::<span class="t">ACTIVITY_ICON</span>, <span class="t">None</span>, <span class="k">false</span>),
+    (<span class="s">"Analytics"</span>, lucide::<span class="t">BAR_CHART3_ICON</span>, <span class="t">None</span>, <span class="k">false</span>),
+    (<span class="s">"Audit log"</span>, lucide::<span class="t">SHIELD_CHECK_ICON</span>, <span class="t">None</span>, <span class="k">false</span>),
+    (<span class="s">"Settings"</span>, lucide::<span class="t">SETTINGS_ICON</span>, <span class="t">None</span>, <span class="k">false</span>),
+];
+
+<span class="k">const</span> <span class="t">MONITORS</span>: [(&amp;str, &amp;str, <span class="t">IconData</span>); <span class="n">3</span>] = [
+    (<span class="s">"Edge network"</span>, <span class="s">"99.99%"</span>, lucide::<span class="t">GLOBE_ICON</span>),
+    (<span class="s">"Webhook delivery"</span>, <span class="s">"42ms p95"</span>, lucide::<span class="t">ZAP_ICON</span>),
+    (<span class="s">"Background jobs"</span>, <span class="s">"12 queued"</span>, lucide::<span class="t">DATABASE_ICON</span>),
+];
+
+<span class="k">const</span> <span class="t">MARK</span>: &amp;str = <span class="s">r#"&lt;circle cx="70.634" cy="29.8334" r="4.69799" fill="currentColor"&gt;&lt;/circle&gt;&lt;path fill-rule="evenodd" clip-rule="evenodd" d="M25.668 57.0144V29.8332C25.668 27.2386 27.7713 25.1352 30.366 25.1352C32.9606 25.1352 35.0639 27.2386 35.0639 29.8332V57.0144C35.0639 61.833 38.9702 65.7392 43.7888 65.7392H57.2116C62.0302 65.7392 65.9364 61.833 65.9364 57.0144V43.7258C65.9364 41.1312 68.0398 39.0278 70.6344 39.0278C73.229 39.0278 75.3324 41.1312 75.3324 43.7258V57.0144C75.3324 67.0222 67.2194 75.1352 57.2116 75.1352H43.7888C33.7809 75.1352 25.668 67.0222 25.668 57.0144Z" fill="currentColor"&gt;&lt;/path&gt;"#</span>;
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">BrandMark</span>(<span class="a">#[prop(optional)] class: &amp;'static str) -&gt; impl IntoView {
+    let tile = "bg-sidebar-primary text-sidebar-primary-foreground flex size-6 shrink-0 items-center justify-center rounded-md";
+    view! {
+        &lt;span aria-hidden="true" class=cn!(tile, class).to_string()&gt;
+            &lt;svg
+                viewBox="25.5002 25.1352 50 50"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                class="size-3"
+                inner_html=MARK
+            &gt;&lt;/svg&gt;
+        &lt;/span&gt;
+    }
+}
+
+/// The tooltip only shows once the rail is collapsed, when it is the only name a mouse user can see.
+#[component]</span>
+<span class="k">fn</span> <span class="t">RailNav</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroupLabel</span><span class="t">&gt;</span><span class="s">"Platform"</span><span class="t">&lt;/SidebarGroupLabel</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroupContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+                    {<span class="t">NAV</span>
+                        .map(|(label, icon, badge, current)| {
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SidebarMenuButton</span>
+                                        <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)
+                                        <span class="a">is_active</span>=current
+                                        <span class="a">tooltip</span>=label
+                                    <span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+                                    {badge.map(|count| <span class="k">view!</span> { <span class="t">&lt;SidebarMenuBadge</span><span class="t">&gt;</span>{count}<span class="t">&lt;/SidebarMenuBadge</span><span class="t">&gt;</span> })}
+                                <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+                            }
+                        })
+                        .collect_view()}
+                <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarGroupContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarGroup</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// A large row keeps no padding once collapsed, so a 32px tile fills it exactly.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">LargeRow</span>(name: &amp;'<span class="k">static</span> str, detail: &amp;'<span class="k">static</span> str, children: <span class="t">Children</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarMenuButton</span>
+                    <span class="a">size</span>=<span class="t">SidebarMenuButtonSize</span>::<span class="t">Lg</span>
+                    <span class="a">tooltip</span>=name
+                    <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)
+                <span class="t">&gt;</span>
+                    {children()}
+                    <span class="c">// Out of the line once collapsed, but still read out as the name of the link.</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:sr-only"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sidebar-foreground/70 truncate text-xs"</span><span class="t">&gt;</span>{detail}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSidebar2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarProvider</span> <span class="a">class</span>=<span class="s">"relative h-dvh min-h-0 w-full overflow-hidden"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Sidebar</span> <span class="a">collapsible</span>=<span class="t">SidebarCollapsible</span>::<span class="t">Icon</span> <span class="a">class</span>=<span class="s">"absolute h-full"</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;LargeRow</span> <span class="a">name</span>=<span class="s">"ReUI Labs"</span> <span class="a">detail</span>=<span class="s">"Production"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BrandMark</span> <span class="a">class</span>=<span class="s">"size-8 rounded-lg [&amp;&gt;svg]:size-4"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/LargeRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SidebarHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarContent</span> <span class="a">attr:role</span>=<span class="s">"navigation"</span> <span class="a">attr:aria-label</span>=<span class="s">"Primary"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;RailNav</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/SidebarContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;LargeRow</span> <span class="a">name</span>=<span class="s">"Nadia Rahman"</span> <span class="a">detail</span>=<span class="s">"Owner"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/shadcn.png"</span> <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"NR"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/LargeRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SidebarFooter</span><span class="t">&gt;</span>
+                <span class="c">// For the mouse only: the trigger in the header is the keyboard path.</span>
+                <span class="t">&lt;SidebarRail</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/Sidebar</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarInset</span> <span class="a">class</span>=<span class="s">"min-w-0 overflow-hidden"</span><span class="t">&gt;</span>
+                <span class="t">&lt;header</span> <span class="a">class</span>=<span class="s">"flex h-12 shrink-0 items-center gap-2 border-b px-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarTrigger</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Deployments"</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"ml-auto"</span><span class="t">&gt;</span>
+                        <span class="s">"New deploy"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/header</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 overflow-auto p-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground max-w-prose text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Every deploy runs against the edge network first. Collapse the rail with the panel button or the strip on its edge, and the labels give way to tooltips."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"mt-4 flex flex-col gap-3"</span><span class="t">&gt;</span>
+                        {<span class="t">MONITORS</span>
+                            .map(|(label, value, icon)| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 text-sm"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center gap-2"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=<span class="s">"text-muted-foreground size-4 shrink-0"</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"shrink-0 tabular-nums"</span><span class="t">&gt;</span>{value}<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                }
+                            })
+                            .collect_view()}
+                    <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarInset</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarProvider</span><span class="t">&gt;</span>
+    }
+}

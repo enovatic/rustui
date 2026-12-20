@@ -1,0 +1,238 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">PINNED</span>: [&amp;str; <span class="n">3</span>] = [<span class="s">"Checkout API"</span>, <span class="s">"Design system"</span>, <span class="s">"Status page"</span>];
+
+<span class="c">/// Name, open issues and icon.</span>
+<span class="k">const</span> <span class="t">PROJECTS</span>: [(&amp;str, u32, <span class="t">IconData</span>); <span class="n">8</span>] = [
+    (<span class="s">"Checkout API"</span>, <span class="n">8</span>, lucide::<span class="t">PACKAGE_ICON</span>),
+    (<span class="s">"Design system"</span>, <span class="n">3</span>, lucide::<span class="t">PALETTE_ICON</span>),
+    (<span class="s">"Edge cache"</span>, <span class="n">2</span>, lucide::<span class="t">GLOBE_ICON</span>),
+    (<span class="s">"Growth experiments"</span>, <span class="n">11</span>, lucide::<span class="t">BAR_CHART3_ICON</span>),
+    (<span class="s">"Marketing site"</span>, <span class="n">4</span>, lucide::<span class="t">FILE_TEXT_ICON</span>),
+    (<span class="s">"Mobile client"</span>, <span class="n">6</span>, lucide::<span class="t">SMARTPHONE_ICON</span>),
+    (<span class="s">"Payments ledger"</span>, <span class="n">1</span>, lucide::<span class="t">DATABASE_ICON</span>),
+    (<span class="s">"Search index"</span>, <span class="n">5</span>, lucide::<span class="t">TERMINAL_ICON</span>),
+];
+
+<span class="c">/// Label, time and whether it failed.</span>
+<span class="k">const</span> <span class="t">RUNS</span>: [(&amp;str, &amp;str, bool); <span class="n">4</span>] = [
+    (<span class="s">"Nightly contract tests"</span>, <span class="s">"08:12"</span>, <span class="k">false</span>),
+    (<span class="s">"Payment webhook replay"</span>, <span class="s">"07:40"</span>, <span class="k">true</span>),
+    (<span class="s">"Index rebuild"</span>, <span class="s">"06:55"</span>, <span class="k">false</span>),
+    (<span class="s">"Locale export"</span>, <span class="s">"06:02"</span>, <span class="k">false</span>),
+];
+
+<span class="c">/// Out of the filter's reach on purpose: a query that matches nothing still leaves a usable panel.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">PinnedProjects</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroupLabel</span><span class="t">&gt;</span><span class="s">"Pinned"</span><span class="t">&lt;/SidebarGroupLabel</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroupContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+                    {<span class="t">PINNED</span>
+                        .map(|name| {
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SidebarMenuButton</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOOKMARK_ICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+                            }
+                        })
+                        .collect_view()}
+                <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarGroupContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarGroup</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">RunRow</span>(label: &amp;'<span class="k">static</span> str, time: &amp;'<span class="k">static</span> str, failed: bool) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (icon, tone, outcome) = <span class="k">if</span> failed {
+        (lucide::<span class="t">ALERT_CIRCLE_ICON</span>, <span class="s">"text-destructive size-3.5 shrink-0"</span>, <span class="s">"Failed"</span>)
+    } <span class="k">else</span> {
+        (lucide::<span class="t">CIRCLE_CHECK_ICON</span>, <span class="s">"text-success size-3.5 shrink-0"</span>, <span class="s">"Succeeded"</span>)
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=tone <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>{outcome}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs tabular-nums"</span><span class="t">&gt;</span>{time}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ProjectFilter</span>(query: <span class="t">RwSignal</span><span class="t">&lt;String</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> clear = <span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupButton</span>
+                    <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconXs</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Clear filter"</span>
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| query.set(<span class="t">String</span>::new())
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> typed = <span class="t">Memo</span>::new(<span class="k">move</span> |_| !query.read().is_empty());
+    <span class="k">view!</span> {
+        <span class="c">// A form, so that Enter in the field does not submit the page.</span>
+        <span class="t">&lt;form</span> <span class="a">on:submit</span>=<span class="k">move</span> |ev| ev.prevent_default()<span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroup</span> <span class="a">class</span>=<span class="s">"py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarGroupContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupAddon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEARCH_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupInput</span>
+                            <span class="a">attr:placeholder</span>=<span class="s">"Filter projects"</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Filter projects"</span>
+                            <span class="a">attr:value</span>=<span class="k">move</span> || query.get()
+                            <span class="a">prop:value</span>=<span class="k">move</span> || query.get()
+                            <span class="a">on:input</span>=<span class="k">move</span> |ev| query.set(event_target_value(&amp;ev))
+                        <span class="t">/&gt;</span>
+                        {<span class="k">move</span> || typed.get().then(clear)}
+                    <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SidebarGroupContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/form</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Loaded, loading or empty.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ProjectList</span>(
+    query: <span class="t">RwSignal</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+    <span class="a">#[prop(into)] loading: Signal&lt;bool&gt;,
+    on_refresh: Callback&lt;()&gt;,
+) -&gt; impl IntoView {
+    let found = move || {
+        let needle = query.read().trim().to_lowercase();
+        PROJECTS.into_iter().filter(move |(name, ..)| name.to_lowercase().contains(&amp;needle))
+    };
+    let turning = move || if loading.get() { "size-4 animate-spin" } else { "size-4" };
+    let skeletons =
+        || (0..6).map(|_| view! { &lt;SidebarMenuItem&gt;&lt;SidebarMenuSkeleton show_icon=true /&gt;&lt;/SidebarMenuItem&gt; });
+    let projects = move || {
+        view! {
+            &lt;For
+                each=found
+                key=|(name, ..)| *name
+                children=|(name, open, icon)| {
+                    view! {
+                        &lt;SidebarMenuItem&gt;
+                            &lt;SidebarMenuButton render=As::a().attr("href", "#")&gt;
+                                &lt;Icon icon=icon /&gt;
+                                &lt;span&gt;{name}&lt;/span&gt;
+                            &lt;/SidebarMenuButton&gt;
+                            &lt;SidebarMenuBadge&gt;{open}&lt;/SidebarMenuBadge&gt;
+                        &lt;/SidebarMenuItem&gt;
+                    }
+                }
+            /&gt;
+        }
+    };
+    view! {
+        &lt;SidebarGroup&gt;
+            &lt;SidebarGroupLabel&gt;"All projects"&lt;/SidebarGroupLabel&gt;
+            &lt;SidebarGroupAction attr:r#type="button" on:click=move |_| on_refresh.run(())&gt;
+                &lt;Icon icon=lucide::LOADER_CIRCLE_ICON class=Signal::derive(move || turning().to_string()) /&gt;
+                &lt;span class="sr-only"&gt;"Refresh projects"&lt;/span&gt;
+            &lt;/SidebarGroupAction&gt;
+            &lt;SidebarGroupContent&gt;
+                &lt;SidebarMenu attr:aria-busy=move || loading.get().to_string()&gt;
+                    {move || {
+                        if loading.get() { skeletons().collect_view().into_any() } else { projects().into_any() }
+                    }}
+                &lt;/SidebarMenu&gt;
+                // Outside the menu: a paragraph is not allowed in a list.
+                {move || {
+                    (!loading.get() &amp;&amp; found().next().is_none())
+                        .then(|| {
+                            view! {
+                                &lt;p class="text-sidebar-foreground/70 px-2 py-6 text-center text-xs"&gt;
+                                    "No projects match" " " &lt;span class="text-sidebar-foreground"&gt;{query.get()}&lt;/span&gt; "."
+                                &lt;/p&gt;
+                            }
+                        })
+                }}
+            &lt;/SidebarGroupContent&gt;
+        &lt;/SidebarGroup&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">ProjectOverview</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarInset</span> <span class="a">class</span>=<span class="s">"min-w-0 overflow-hidden"</span><span class="t">&gt;</span>
+            <span class="t">&lt;header</span> <span class="a">class</span>=<span class="s">"flex h-12 shrink-0 items-center gap-2 border-b px-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarTrigger</span> <span class="a">class</span>=<span class="s">"-ms-1"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Checkout API"</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ml-auto shrink-0 text-xs"</span><span class="t">&gt;</span><span class="s">"Updated 4m ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/header</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 overflow-auto p-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span> <span class="a">size</span>=<span class="t">CardSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Recent runs"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5"</span><span class="t">&gt;</span>
+                            {<span class="t">RUNS</span>
+                                .map(|(label, time, failed)| <span class="k">view!</span> { <span class="t">&lt;RunRow</span> <span class="a">label</span>=label <span class="a">time</span>=time <span class="a">failed</span>=failed <span class="t">/&gt;</span> })
+                                .collect_view()}
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarInset</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSidebar5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> loading = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> timer = <span class="t">StoredValue</span>::new(<span class="t">None</span>::<span class="t">&lt;TimeoutHandle</span><span class="t">&gt;</span>);
+    <span class="k">let</span> stop = <span class="k">move</span> || {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(timer) = timer.try_update_value(<span class="t">Option</span>::take).flatten() {
+            timer.clear();
+        }
+    };
+    on_cleanup(stop);
+    <span class="k">let</span> refresh = <span class="t">Callback</span>::new(<span class="k">move</span> |()| {
+        stop();
+        loading.set(<span class="k">true</span>);
+        timer.set_value(set_timeout_with_handle(<span class="k">move</span> || loading.set(<span class="k">false</span>), <span class="t">Duration</span>::from_millis(<span class="n">900</span>)).ok());
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarProvider</span> <span class="a">class</span>=<span class="s">"relative h-dvh min-h-0 w-full overflow-hidden"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Sidebar</span> <span class="a">class</span>=<span class="s">"absolute h-full"</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ProjectFilter</span> <span class="a">query</span>=query <span class="t">/&gt;</span>
+                <span class="t">&lt;/SidebarHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarContent</span> <span class="a">attr:role</span>=<span class="s">"navigation"</span> <span class="a">attr:aria-label</span>=<span class="s">"Projects"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PinnedProjects</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;SidebarSeparator</span> <span class="a">class</span>=<span class="s">"mx-0"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ProjectList</span> <span class="a">query</span>=query <span class="a">loading</span>=loading <span class="a">on_refresh</span>=refresh <span class="t">/&gt;</span>
+                <span class="t">&lt;/SidebarContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarSeparator</span> <span class="a">class</span>=<span class="s">"mx-0"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sidebar-foreground/70 px-2 text-xs"</span><span class="t">&gt;</span><span class="s">"Free plan, 8 of 10 projects"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                        <span class="s">"Upgrade plan"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SidebarFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sidebar</span><span class="t">&gt;</span>
+            <span class="t">&lt;ProjectOverview</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/SidebarProvider</span><span class="t">&gt;</span>
+    }
+}

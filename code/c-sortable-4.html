@@ -1,0 +1,137 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Track</span> {
+    id: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    artist: &amp;'<span class="k">static</span> str,
+    album: &amp;'<span class="k">static</span> str,
+    duration: &amp;'<span class="k">static</span> str,
+    plays: &amp;'<span class="k">static</span> str,
+    active: bool,
+}
+
+<span class="k">const</span> <span class="t">TRACKS</span>: [<span class="t">Track</span>; <span class="n">5</span>] = [
+    <span class="t">Track</span> {
+        id: <span class="s">"1"</span>,
+        title: <span class="s">"Midnight City"</span>,
+        artist: <span class="s">"M83"</span>,
+        album: <span class="s">"Hurry Up, We're Dreaming"</span>,
+        duration: <span class="s">"4:03"</span>,
+        plays: <span class="s">"1.2B"</span>,
+        active: <span class="k">true</span>,
+    },
+    <span class="t">Track</span> {
+        id: <span class="s">"2"</span>,
+        title: <span class="s">"Digital Love"</span>,
+        artist: <span class="s">"Daft Punk"</span>,
+        album: <span class="s">"Discovery"</span>,
+        duration: <span class="s">"4:58"</span>,
+        plays: <span class="s">"845M"</span>,
+        active: <span class="k">false</span>,
+    },
+    <span class="t">Track</span> {
+        id: <span class="s">"3"</span>,
+        title: <span class="s">"Starlight"</span>,
+        artist: <span class="s">"Muse"</span>,
+        album: <span class="s">"Black Holes"</span>,
+        duration: <span class="s">"3:59"</span>,
+        plays: <span class="s">"720M"</span>,
+        active: <span class="k">false</span>,
+    },
+    <span class="t">Track</span> {
+        id: <span class="s">"4"</span>,
+        title: <span class="s">"Take On Me"</span>,
+        artist: <span class="s">"a-ha"</span>,
+        album: <span class="s">"Hunting High and Low"</span>,
+        duration: <span class="s">"3:48"</span>,
+        plays: <span class="s">"1.8B"</span>,
+        active: <span class="k">false</span>,
+    },
+    <span class="t">Track</span> {
+        id: <span class="s">"5"</span>,
+        title: <span class="s">"Blue Monday"</span>,
+        artist: <span class="s">"New Order"</span>,
+        album: <span class="s">"Power, Corruption"</span>,
+        duration: <span class="s">"7:29"</span>,
+        plays: <span class="s">"530M"</span>,
+        active: <span class="k">false</span>,
+    },
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSortable4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> tracks = <span class="t">RwSignal</span>::new(<span class="t">TRACKS</span>.to_vec());
+    <span class="k">let</span> count = <span class="k">move</span> || tracks.read().len();
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FrameTitle</span><span class="t">&gt;</span><span class="s">"Queue"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FrameDescription</span><span class="t">&gt;</span>{count} <span class="s">" tracks"</span><span class="t">&lt;/FrameDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LIST_MUSIC_ICON</span> <span class="a">class</span>=<span class="s">"size-3"</span> <span class="t">/&gt;</span>
+                            <span class="s">"Playlist"</span>
+                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;Sortable</span>
+                    <span class="a">value</span>=tracks
+                    <span class="a">on_value_change</span>=<span class="k">move</span> |next| tracks.set(next)
+                    <span class="a">get_item_value</span>=|track: &amp;<span class="t">Track</span>| track.id.to_string()
+                    <span class="a">class</span>=<span class="s">"space-y-0.5"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || tracks.get() <span class="a">key</span>=|track| track.id <span class="k">let</span>:track<span class="t">&gt;</span>
+                        <span class="t">&lt;SortableItem</span> <span class="a">value</span>=track.id<span class="t">&gt;</span>
+                            <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-0!"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"group flex items-center gap-3 px-3 py-2.5"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SortableItemHandle</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hover:text-foreground"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GRIP_VERTICAL_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/SortableItemHandle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted flex size-9 shrink-0 items-center justify-center rounded-md"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MUSIC_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="k">cn!</span>(
+                                            <span class="s">"truncate text-sm font-medium"</span>,
+                                            <span class="k">if</span> track.active { <span class="s">"text-primary"</span> } <span class="k">else</span> { <span class="s">""</span> }
+                                        )<span class="t">&gt;</span>
+                                            {track.title}
+                                            {track
+                                                .active
+                                                .then(|| {
+                                                    <span class="k">view!</span> {
+                                                        <span class="t">&lt;Badge</span>
+                                                            <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span>
+                                                            <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span>
+                                                            <span class="a">class</span>=<span class="s">"ms-1.5 align-middle"</span>
+                                                        <span class="t">&gt;</span>
+                                                            <span class="s">"Playing"</span>
+                                                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                                    }
+                                                })}
+                                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate text-xs"</span><span class="t">&gt;</span>
+                                            {track.artist} <span class="s">" · "</span> {track.album}
+                                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hidden text-xs tabular-nums sm:inline"</span><span class="t">&gt;</span>
+                                            {track.plays}
+                                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{track.duration}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/SortableItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Sortable</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

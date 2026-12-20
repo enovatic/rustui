@@ -1,0 +1,30 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSignaturePad1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> saved = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;SignaturePadStroke</span><span class="t">&gt;</span>::new());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-lg flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;SignaturePad</span><span class="t">&gt;</span>
+                <span class="t">&lt;SignaturePadArea</span> <span class="a">variant</span>=<span class="t">SignaturePadAreaVariant</span>::<span class="t">Muted</span> <span class="a">class</span>=<span class="s">"h-60"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SignaturePadPlaceholder</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;SignaturePadControls</span> <span class="a">position</span>=<span class="t">SignaturePadControlsPosition</span>::<span class="t">BottomEnd</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SignaturePadClear</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;SignaturePadSave</span>
+                            <span class="a">format</span>=<span class="t">SignaturePadFormat</span>::<span class="t">Json</span>
+                            <span class="a">on_save</span>=<span class="k">move</span> |(_, strokes)| saved.set(strokes)
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/SignaturePadControls</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SignaturePadArea</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SignaturePad</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">role</span>=<span class="s">"status"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || !saved.read().is_empty()<span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex items-center gap-3 text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Saved"</span> <span class="t">&lt;SignaturePadPreview</span> <span class="a">strokes</span>=saved <span class="a">class</span>=<span class="s">"h-8 w-auto"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

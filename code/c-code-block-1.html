@@ -1,0 +1,25 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">"export function useTotals(items: Item[]) {
+  return useMemo(() =&gt; {
+    const subtotal = items.reduce((sum, item) =&gt; sum + item.price, 0)
+    const tax = Math.round(subtotal * 0.2)
+    return { subtotal, tax, total: subtotal + tax }
+  }, [items])
+}"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span> <span class="a">code</span>=<span class="t">CODE</span> <span class="a">language</span>=<span class="s">"typescript"</span> <span class="a">show_line_numbers</span>=<span class="k">true</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"use-totals.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockLanguage</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;CodeBlockCopyButton</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

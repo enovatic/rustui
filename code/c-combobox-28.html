@@ -1,0 +1,141 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="k">struct</span> <span class="t">Member</span> {
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+    is_current_user: bool,
+}
+
+<span class="k">const</span> <span class="t">NOBODY</span>: &amp;str = <span class="s">"none"</span>;
+<span class="k">const</span> <span class="t">INVITE</span>: &amp;str = <span class="s">"invite"</span>;
+
+<span class="k">static</span> <span class="t">MEMBERS</span>: [<span class="t">Member</span>; <span class="n">5</span>] = [
+    <span class="t">Member</span> {
+        id: <span class="s">"alex-morgan"</span>,
+        label: <span class="s">"Alex Morgan"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"AM"</span>,
+        is_current_user: <span class="k">true</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"emma-carter"</span>,
+        label: <span class="s">"Emma Carter"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"EC"</span>,
+        is_current_user: <span class="k">false</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"ryan-mitchell"</span>,
+        label: <span class="s">"Ryan Mitchell"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"RM"</span>,
+        is_current_user: <span class="k">false</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"olivia-bennett"</span>,
+        label: <span class="s">"Olivia Bennett"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1517841905240-472988babdf9?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"OB"</span>,
+        is_current_user: <span class="k">false</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"ethan-brooks"</span>,
+        label: <span class="s">"Ethan Brooks"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1504593811423-6dd665756598?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"EB"</span>,
+        is_current_user: <span class="k">false</span>,
+    },
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCombobox28</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> assignee = <span class="t">RwSignal</span>::new(<span class="t">NOBODY</span>.to_string());
+    <span class="k">let</span> choose = <span class="k">move</span> |next: <span class="t">String</span>| {
+        <span class="c">// Inviting someone is an action, not a choice.</span>
+        <span class="k">if</span> !next.is_empty() &amp;&amp; next != <span class="t">INVITE</span> {
+            assignee.set(next);
+        }
+    };
+    <span class="k">let</span> members = <span class="t">MEMBERS</span>.iter().map(|member| (member.id, member.label));
+    <span class="k">let</span> items: <span class="t">Vec</span>&lt;_&gt; = [(<span class="t">NOBODY</span>, <span class="s">"No assignee"</span>)].into_iter().chain(members).chain([(<span class="t">INVITE</span>, <span class="s">"Invite..."</span>)]).collect();
+    <span class="k">let</span> option = |member: &amp;'<span class="k">static</span> <span class="t">Member</span>| {
+        <span class="k">view!</span> { <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=member.id<span class="t">&gt;</span>{member_row(member)}<span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span> }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Combobox</span> <span class="a">items</span>=items <span class="a">value</span>=assignee <span class="a">on_value_change</span>=choose <span class="a">auto_highlight</span>=<span class="k">true</span><span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full justify-between font-normal"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxValue</span> <span class="a">view</span>=chosen <span class="t">/&gt;</span>
+                <span class="t">&lt;/ComboboxTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxContent</span> <span class="a">class</span>=<span class="s">"max-w-(--anchor-width) min-w-(--anchor-width)"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxInput</span> <span class="a">show_trigger</span>=<span class="k">false</span> <span class="a">attr:placeholder</span>=<span class="s">"Select assignee"</span> <span class="a">class</span>=<span class="s">"mb-1"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ComboboxEmpty</span><span class="t">&gt;</span><span class="s">"No assignees found."</span><span class="t">&lt;/ComboboxEmpty</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="t">NOBODY</span><span class="t">&gt;</span>{entry(lucide::<span class="t">USER_ICON</span>, <span class="s">"No assignee"</span>)}<span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxSeparator</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;ComboboxGroup</span> <span class="a">items</span>=<span class="t">MEMBERS</span>.each_ref().map(|member| member.id)<span class="t">&gt;</span>
+                            <span class="t">&lt;ComboboxLabel</span><span class="t">&gt;</span><span class="s">"Team members"</span><span class="t">&lt;/ComboboxLabel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ComboboxCollection</span><span class="t">&gt;</span>{<span class="t">MEMBERS</span>.iter().map(option).collect_view()}<span class="t">&lt;/ComboboxCollection</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxSeparator</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;ComboboxGroup</span> <span class="a">items</span>=[<span class="t">INVITE</span>]<span class="t">&gt;</span>
+                            <span class="t">&lt;ComboboxLabel</span><span class="t">&gt;</span><span class="s">"New user"</span><span class="t">&lt;/ComboboxLabel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ComboboxCollection</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="t">INVITE</span><span class="t">&gt;</span>{entry(lucide::<span class="t">SEND_ICON</span>, <span class="s">"Invite..."</span>)}<span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/ComboboxCollection</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ComboboxList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ComboboxContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Combobox</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> chosen(assignee: <span class="t">Values</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> <span class="t">Some</span>(member) = <span class="t">MEMBERS</span>.iter().find(|member| member.id == assignee.first()) <span class="k">else</span> {
+        <span class="k">return</span> entry(lucide::<span class="t">USER_ICON</span>, <span class="s">"No assignee"</span>).into_any();
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+            {avatar(member)}
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{member.label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="k">fn</span> entry(icon: <span class="t">IconData</span>, label: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=<span class="s">"size-4 shrink-0 text-muted-foreground"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> avatar(member: &amp;'<span class="k">static</span> <span class="t">Member</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=member.avatar <span class="a">alt</span>=member.label <span class="t">/&gt;</span>
+            <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[9px]"</span><span class="t">&gt;</span>{member.initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> member_row(member: &amp;'<span class="k">static</span> <span class="t">Member</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>{avatar(member)}<span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+            <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"gap-1 whitespace-nowrap"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span><span class="t">&gt;</span>{member.label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    {member.is_current_user.then(|| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground font-normal"</span><span class="t">&gt;</span><span class="s">"(You)"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> })}
+                <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+    }
+}

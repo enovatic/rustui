@@ -1,0 +1,61 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDateSelector1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;DateSelectorValue</span><span class="t">&gt;</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col items-center gap-5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DateSelector</span>
+                        <span class="a">value</span>=value
+                        <span class="a">on_change</span>=<span class="k">move</span> |next| value.set(<span class="t">Some</span>(next))
+                        <span class="a">label</span>=<span class="s">"Due date"</span>
+                        <span class="a">input_hint</span>=<span class="s">"Try: 2025, Q4, 05/10/2025"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || <span class="k">match</span> value.get() {
+                <span class="t">Some</span>(value) =&gt; {
+                    <span class="k">view!</span> {
+                        <span class="t">&lt;pre</span> <span class="a">class</span>=<span class="s">"bg-muted w-full overflow-auto rounded-md p-3 font-mono text-xs md:w-[500px]"</span><span class="t">&gt;</span>
+                            {to_json(&amp;value)}
+                        <span class="t">&lt;/pre</span><span class="t">&gt;</span>
+                    }
+                        .into_any()
+                }
+                <span class="t">None</span> =&gt; {
+                    <span class="k">view!</span> {
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                            <span class="s">"No value selected. Select a date to see the debug information."</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    }
+                        .into_any()
+                }
+            }}
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Only the fields that are set, one per line.</span>
+<span class="k">fn</span> to_json(value: &amp;<span class="t">DateSelectorValue</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> date = |date: <span class="t">Date</span>| <span class="k">format!</span>(<span class="s">"\"{}\""</span>, date.format(<span class="s">"MM/dd/yyyy"</span>));
+    <span class="k">let</span> bound =
+        |bound: <span class="t">DateSelectorBound</span>| <span class="k">format!</span>(<span class="s">"{{\n    \"year\": {},\n    \"value\": {}\n  }}"</span>, bound.year, bound.value);
+    <span class="k">let</span> fields = [
+        (<span class="s">"period"</span>, <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"\"{}\""</span>, value.period.as_str()))),
+        (<span class="s">"operator"</span>, <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"\"{}\""</span>, value.operator.as_str()))),
+        (<span class="s">"startDate"</span>, value.start_date.map(date)),
+        (<span class="s">"endDate"</span>, value.end_date.map(date)),
+        (<span class="s">"year"</span>, value.year.map(|year| year.to_string())),
+        (<span class="s">"month"</span>, value.month.map(|month| month.to_string())),
+        (<span class="s">"quarter"</span>, value.quarter.map(|quarter| quarter.to_string())),
+        (<span class="s">"halfYear"</span>, value.half_year.map(|half| half.to_string())),
+        (<span class="s">"rangeStart"</span>, value.range_start.map(bound)),
+        (<span class="s">"rangeEnd"</span>, value.range_end.map(bound)),
+    ];
+    <span class="k">let</span> lines: <span class="t">Vec</span>&lt;_&gt; =
+        fields.into_iter().filter_map(|(name, value)| <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"  \"{name}\": {}"</span>, value?))).collect();
+    <span class="k">format!</span>(<span class="s">"{{\n{}\n}}"</span>, lines.join(<span class="s">",\n"</span>))
+}

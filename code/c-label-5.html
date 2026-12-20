@@ -1,0 +1,15 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CLabel5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Label</span> <span class="a">html_for</span>=<span class="s">"label-required"</span><span class="t">&gt;</span>
+                <span class="s">"Email address"</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-destructive"</span><span class="t">&gt;</span><span class="s">"*"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+            <span class="t">&lt;Input</span> <span class="a">attr:id</span>=<span class="s">"label-required"</span> <span class="a">r#type</span>=<span class="s">"email"</span> <span class="a">attr:placeholder</span>=<span class="s">"you@example.com"</span> <span class="a">attr:required</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

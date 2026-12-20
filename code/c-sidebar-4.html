@@ -1,0 +1,184 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Name, initials and picture.</span>
+<span class="k">const</span> <span class="t">ASSIGNEES</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">3</span>] = [
+    (<span class="s">"Mara Ellison"</span>, <span class="s">"ME"</span>, <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>),
+    (<span class="s">"Tobias Reiner"</span>, <span class="s">"TR"</span>, <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>),
+    (<span class="s">"Priya Raman"</span>, <span class="s">"PR"</span>, <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>),
+];
+
+<span class="k">const</span> <span class="t">LINKED</span>: [(&amp;str, u32, <span class="t">IconData</span>); <span class="n">4</span>] = [
+    (<span class="s">"Sub-tasks"</span>, <span class="n">6</span>, lucide::<span class="t">LIST_CHECKS_ICON</span>),
+    (<span class="s">"Pull requests"</span>, <span class="n">2</span>, lucide::<span class="t">GIT_PULL_REQUEST_ARROW_ICON</span>),
+    (<span class="s">"Incidents"</span>, <span class="n">1</span>, lucide::<span class="t">BUG_ICON</span>),
+    (<span class="s">"Docs"</span>, <span class="n">3</span>, lucide::<span class="t">BOOK_OPEN_ICON</span>),
+];
+
+<span class="k">const</span> <span class="t">ACTIVITY</span>: [(&amp;str, &amp;str, <span class="t">IconData</span>); <span class="n">3</span>] = [
+    (<span class="s">"Priya requested changes"</span>, <span class="s">"2h"</span>, lucide::<span class="t">MESSAGE_SQUARE_ICON</span>),
+    (<span class="s">"Deployed to staging"</span>, <span class="s">"5h"</span>, lucide::<span class="t">ROCKET_ICON</span>),
+    (<span class="s">"Mara took ownership"</span>, <span class="s">"Yesterday"</span>, lucide::<span class="t">USER_PLUS_ICON</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">AssigneeRow</span>(name: &amp;'<span class="k">static</span> str, initials: &amp;'<span class="k">static</span> str, avatar: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> actions = sidebar_menu_action_as(<span class="k">true</span>).attr(<span class="s">"aria-label"</span>, <span class="k">format!</span>(<span class="s">"Actions for {name}"</span>));
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarMenuButton</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=avatar <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=actions<span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                <span class="c">// To the left: the panel already touches the right edge.</span>
+                <span class="t">&lt;DropdownMenuContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Left</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Make owner"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Notify"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span><span class="s">"Remove"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Inspector</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Sidebar</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Right</span> <span class="a">variant</span>=<span class="t">SidebarVariant</span>::<span class="t">Floating</span> <span class="a">class</span>=<span class="s">"absolute h-full"</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Details"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">class</span>=<span class="s">"ml-auto shrink-0"</span><span class="t">&gt;</span>
+                        <span class="s">"In review"</span>
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarContent</span> <span class="a">attr:role</span>=<span class="s">"complementary"</span> <span class="a">attr:aria-label</span>=<span class="s">"Issue details"</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarGroupLabel</span><span class="t">&gt;</span><span class="s">"Assignees"</span><span class="t">&lt;/SidebarGroupLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarGroupAction</span> <span class="a">attr:r#type</span>=<span class="s">"button"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_PLUS_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Add assignee"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SidebarGroupAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarGroupContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+                            {<span class="t">ASSIGNEES</span>
+                                .map(|(name, initials, avatar)| {
+                                    <span class="k">view!</span> { <span class="t">&lt;AssigneeRow</span> <span class="a">name</span>=name <span class="a">initials</span>=initials <span class="a">avatar</span>=avatar <span class="t">/&gt;</span> }
+                                })
+                                .collect_view()}
+                        <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SidebarGroupContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SidebarGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarGroupLabel</span><span class="t">&gt;</span><span class="s">"Linked work"</span><span class="t">&lt;/SidebarGroupLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarGroupContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+                            {<span class="t">LINKED</span>
+                                .map(|(label, count, icon)| {
+                                    <span class="k">view!</span> {
+                                        <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;SidebarMenuButton</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                                                <span class="t">&lt;span</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;SidebarMenuBadge</span><span class="t">&gt;</span>{count}<span class="t">&lt;/SidebarMenuBadge</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+                                    }
+                                })
+                                .collect_view()}
+                        <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SidebarGroupContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SidebarGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarGroupLabel</span><span class="t">&gt;</span><span class="s">"Activity"</span><span class="t">&lt;/SidebarGroupLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarGroupContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+                            {<span class="t">ACTIVITY</span>
+                                .map(|(label, time, icon)| {
+                                    <span class="k">view!</span> {
+                                        <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;SidebarMenuButton</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                                                <span class="c">// The button truncates its last span: here the first one must shrink.</span>
+                                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sidebar-foreground/60 shrink-0 text-xs"</span><span class="t">&gt;</span>{time}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+                                    }
+                                })
+                                .collect_view()}
+                        <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SidebarGroupContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SidebarGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                    <span class="s">"Open in board"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Sidebar</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">IssueView</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarInset</span> <span class="a">class</span>=<span class="s">"min-w-0 overflow-hidden"</span><span class="t">&gt;</span>
+            <span class="t">&lt;header</span> <span class="a">class</span>=<span class="s">"flex h-12 shrink-0 items-center gap-2 border-b px-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs font-medium tabular-nums"</span><span class="t">&gt;</span><span class="s">"ENG-2481"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"ml-auto"</span><span class="t">&gt;</span>
+                    <span class="s">"Share"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarTrigger</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/header</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 overflow-auto px-4 py-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;h1</span> <span class="a">class</span>=<span class="s">"text-base font-medium"</span><span class="t">&gt;</span><span class="s">"Retry failed webhook deliveries"</span><span class="t">&lt;/h1</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground mt-2 max-w-prose text-sm"</span><span class="t">&gt;</span>
+                    <span class="s">"Deliveries that fail on a 5xx are dropped after the first attempt, so a customer whose endpoint restarts during a deploy never sees the event again."</span>
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground mt-2 max-w-prose text-sm"</span><span class="t">&gt;</span>
+                    <span class="s">"Queue the failures and retry them with a backoff, then surface the attempt count on the delivery record."</span>
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-4 flex flex-wrap gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MESSAGE_SQUARE_ICON</span> <span class="t">/&gt;</span>
+                        <span class="s">"Comment"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PAPERCLIP_ICON</span> <span class="t">/&gt;</span>
+                        <span class="s">"Attach"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">EYE_ICON</span> <span class="t">/&gt;</span>
+                        <span class="s">"Watch"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarInset</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSidebar4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarProvider</span> <span class="a">class</span>=<span class="s">"relative h-dvh min-h-0 w-full overflow-hidden"</span><span class="t">&gt;</span>
+            <span class="c">// The page first: the room a sidebar takes follows its place in the row, not its `side`.</span>
+            <span class="t">&lt;IssueView</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;Inspector</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/SidebarProvider</span><span class="t">&gt;</span>
+    }
+}

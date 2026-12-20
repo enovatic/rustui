@@ -1,0 +1,62 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimeline2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Timeline</span> <span class="a">default_value</span>=<span class="n">2.0</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">1.0</span> <span class="a">class</span>=<span class="s">"sm:group-data-[orientation=vertical]/timeline:ms-32"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span> <span class="a">class</span>=<span class="s">"sm:group-data-[orientation=vertical]/timeline:absolute sm:group-data-[orientation=vertical]/timeline:-left-32 sm:group-data-[orientation=vertical]/timeline:w-20 sm:group-data-[orientation=vertical]/timeline:text-right"</span><span class="t">&gt;</span>
+                        <span class="s">"Jan 2025"</span>
+                    <span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span> <span class="a">class</span>=<span class="s">"sm:-mt-0.5"</span><span class="t">&gt;</span><span class="s">"AI Engine Integration"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span>
+                    <span class="s">"Deep integration of advanced LLMs for real-time code generation and context-aware suggestions."</span>
+                <span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">2.0</span> <span class="a">class</span>=<span class="s">"sm:group-data-[orientation=vertical]/timeline:ms-32"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span> <span class="a">class</span>=<span class="s">"sm:group-data-[orientation=vertical]/timeline:absolute sm:group-data-[orientation=vertical]/timeline:-left-32 sm:group-data-[orientation=vertical]/timeline:w-20 sm:group-data-[orientation=vertical]/timeline:text-right"</span><span class="t">&gt;</span>
+                        <span class="s">"Feb 2025"</span>
+                    <span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span> <span class="a">class</span>=<span class="s">"sm:-mt-0.5"</span><span class="t">&gt;</span><span class="s">"Collaborative Editing"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span>
+                    <span class="s">"Multi-user real-time collaboration with shared cursors and instant synchronization across workspaces."</span>
+                <span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">3.0</span> <span class="a">class</span>=<span class="s">"sm:group-data-[orientation=vertical]/timeline:ms-32"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span> <span class="a">class</span>=<span class="s">"sm:group-data-[orientation=vertical]/timeline:absolute sm:group-data-[orientation=vertical]/timeline:-left-32 sm:group-data-[orientation=vertical]/timeline:w-20 sm:group-data-[orientation=vertical]/timeline:text-right"</span><span class="t">&gt;</span>
+                        <span class="s">"Mar 2025"</span>
+                    <span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span> <span class="a">class</span>=<span class="s">"sm:-mt-0.5"</span><span class="t">&gt;</span><span class="s">"Visual Theme Builder"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span>
+                    <span class="s">"Interactive interface for creating and managing custom design systems with automated CSS variable generation."</span>
+                <span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">4.0</span> <span class="a">class</span>=<span class="s">"sm:group-data-[orientation=vertical]/timeline:ms-32"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span> <span class="a">class</span>=<span class="s">"sm:group-data-[orientation=vertical]/timeline:absolute sm:group-data-[orientation=vertical]/timeline:-left-32 sm:group-data-[orientation=vertical]/timeline:w-20 sm:group-data-[orientation=vertical]/timeline:text-right"</span><span class="t">&gt;</span>
+                        <span class="s">"Apr 2025"</span>
+                    <span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span> <span class="a">class</span>=<span class="s">"sm:-mt-0.5"</span><span class="t">&gt;</span><span class="s">"Enterprise Security"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span>
+                    <span class="s">"Role-based access control, SOC2 compliance audit, and enhanced data encryption protocols."</span>
+                <span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Timeline</span><span class="t">&gt;</span>
+    }
+}

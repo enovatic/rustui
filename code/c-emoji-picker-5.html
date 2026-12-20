@@ -1,0 +1,305 @@
+<span class="k">use</span> leptos::ev::<span class="t">KeyboardEvent</span>;
+<span class="k">use</span> leptos::html::<span class="t">Input</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::tachys::html::node_ref::node_ref;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Author</span> {
+    name: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+}
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Post</span> {
+    author: <span class="t">Author</span>,
+    time: &amp;'<span class="k">static</span> str,
+    text: <span class="t">String</span>,
+}
+
+<span class="k">const</span> <span class="t">AMARA</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Amara Okafor"</span>,
+    initials: <span class="s">"AO"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+<span class="k">const</span> <span class="t">MICHAEL</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Michael Rodriguez"</span>,
+    initials: <span class="s">"MR"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+<span class="k">const</span> <span class="t">DANIEL</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Daniel Kim"</span>,
+    initials: <span class="s">"DK"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+<span class="k">const</span> <span class="t">PRIYA</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Priya Shah"</span>,
+    initials: <span class="s">"PS"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+<span class="k">const</span> <span class="t">ME</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Mira Stone"</span>,
+    initials: <span class="s">"MS"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+
+<span class="k">const</span> <span class="t">NO_VALUE</span>: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span> = <span class="t">None</span>;
+<span class="k">const</span> <span class="t">WORKSPACE</span>: &amp;str = <span class="s">"northwind"</span>;
+
+<span class="c">/// Inline SVG so the example ships no image files. In an app these are the workspace's uploads, and any image URL works as</span>
+<span class="c">/// `src`. Labels of 4 letters are fitted to 44 of the 64 units, so a wider system font cannot push them into the corners.</span>
+<span class="k">fn</span> glyph(text: &amp;str, color: &amp;str, size: f64) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> fitted = <span class="k">if</span> text.len() &gt;= <span class="n">4</span> { <span class="s">r#" textLength="44" lengthAdjust="spacingAndGlyphs""#</span> } <span class="k">else</span> { <span class="s">""</span> };
+    <span class="k">let</span> y = <span class="n">32.0</span> + size * <span class="n">0.35</span>;
+    <span class="k">let</span> svg = <span class="k">format!</span>(
+        r##<span class="s">"&lt;svg xmlns="</span>http:<span class="c">//www.w3.org/2000/svg" viewBox="0 0 64 64"&gt;&lt;rect width="64" height="64" rx="16" fill="{color}"/&gt;&lt;text x="32" y="{y}" font-family="system-ui,sans-serif" font-size="{size}" font-weight="800" letter-spacing="-0.5" fill="#fff" text-anchor="middle"{fitted}&gt;{text}&lt;/text&gt;&lt;/svg&gt;"##</span>
+    );
+    <span class="k">let</span> encoded = svg.bytes().fold(<span class="t">String</span>::new(), |encoded, byte| <span class="k">match</span> byte {
+        b'<span class="t">A</span>'..=b'<span class="t">Z</span>' | b'a'..=b'z' | b'<span class="n">0</span>'..=b'<span class="n">9</span>' | b'-' | b'_' | b'.' | b'!' | b'~' | b'*' | b'\'' | b'(' | b')' =&gt; {
+            encoded + char::from(byte).encode_utf8(&amp;<span class="k">mut</span> [<span class="n">0</span>; <span class="n">4</span>])
+        }
+        _ =&gt; encoded + &amp;<span class="k">format!</span>(<span class="s">"%{byte:02X}"</span>),
+    });
+    <span class="k">format!</span>(<span class="s">"data:image/svg+xml,{encoded}"</span>)
+}
+
+<span class="c">/// The workspace logo replaces the default sparkle, the way Discord marks each server's set.</span>
+<span class="k">fn</span> workspace() -&gt; <span class="t">EmojiPickerCustomCategory</span> {
+    <span class="k">let</span> logo = || <span class="k">view!</span> { <span class="t">&lt;img</span> <span class="a">src</span>=glyph(<span class="s">"N"</span>, <span class="s">"#4f46e5"</span>, <span class="n">40.0</span>) <span class="a">alt</span>=<span class="s">""</span> <span class="a">width</span>=<span class="s">"16"</span> <span class="a">height</span>=<span class="s">"16"</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> };
+    <span class="t">EmojiPickerCustomCategory</span> {
+        id: <span class="t">WORKSPACE</span>.to_string(),
+        label: <span class="s">"Northwind Labs"</span>.to_string(),
+        icon: <span class="t">Some</span>(logo.into()),
+    }
+}
+
+<span class="c">/// Two full rows of the default 8 columns. The id doubles as the shortcode: `:lgtm:`. Where the tile prints another word,</span>
+<span class="c">/// that word is a second shortcode; a tag ranks below a name match.</span>
+<span class="k">fn</span> team_emoji() -&gt; <span class="t">Vec</span><span class="t">&lt;EmojiPickerCustomEmoji</span><span class="t">&gt;</span> {
+    <span class="k">let</span> emoji = |id: &amp;str, label: &amp;str, text: &amp;str, color: &amp;str, word: &amp;str, tags: &amp;[&amp;str]| <span class="t">EmojiPickerCustomEmoji</span> {
+        id: id.to_string(),
+        label: label.to_string(),
+        src: glyph(text, color, <span class="n">18.0</span>),
+        tags: tags.iter().map(<span class="t">ToString</span>::to_string).collect(),
+        shortcodes: [id, word].iter().filter(|code| !code.is_empty()).map(<span class="t">ToString</span>::to_string).collect(),
+        category: <span class="t">Some</span>(<span class="t">WORKSPACE</span>.to_string()),
+    };
+    <span class="k">vec!</span>[
+        emoji(<span class="s">"lgtm"</span>, <span class="s">"Looks good to me"</span>, <span class="s">"LGTM"</span>, <span class="s">"#16a34a"</span>, <span class="s">""</span>, &amp;[]),
+        emoji(<span class="s">"shipit"</span>, <span class="s">"Ship it"</span>, <span class="s">"SHIP"</span>, <span class="s">"#7c3aed"</span>, <span class="s">"ship"</span>, &amp;[]),
+        emoji(<span class="s">"plusone"</span>, <span class="s">"Plus one"</span>, <span class="s">"+1"</span>, <span class="s">"#2563eb"</span>, <span class="s">""</span>, &amp;[<span class="s">"+1"</span>, <span class="s">"agree"</span>, <span class="s">"yes"</span>]),
+        emoji(<span class="s">"wip"</span>, <span class="s">"Work in progress"</span>, <span class="s">"WIP"</span>, <span class="s">"#d97706"</span>, <span class="s">""</span>, &amp;[]),
+        emoji(<span class="s">"blocked"</span>, <span class="s">"Blocked"</span>, <span class="s">"STOP"</span>, <span class="s">"#dc2626"</span>, <span class="s">"stop"</span>, &amp;[]),
+        emoji(<span class="s">"ty"</span>, <span class="s">"Thank you"</span>, <span class="s">"TY"</span>, <span class="s">"#db2777"</span>, <span class="s">""</span>, &amp;[<span class="s">"thanks"</span>]),
+        emoji(<span class="s">"ack"</span>, <span class="s">"Acknowledged"</span>, <span class="s">"ACK"</span>, <span class="s">"#475569"</span>, <span class="s">""</span>, &amp;[]),
+        emoji(<span class="s">"hotfix"</span>, <span class="s">"Hotfix"</span>, <span class="s">"FIX"</span>, <span class="s">"#ea580c"</span>, <span class="s">"fix"</span>, &amp;[]),
+        emoji(<span class="s">"nit"</span>, <span class="s">"Nitpick"</span>, <span class="s">"NIT"</span>, <span class="s">"#0891b2"</span>, <span class="s">""</span>, &amp;[]),
+        emoji(<span class="s">"sync"</span>, <span class="s">"Let's sync"</span>, <span class="s">"SYNC"</span>, <span class="s">"#65a30d"</span>, <span class="s">""</span>, &amp;[]),
+        emoji(<span class="s">"revert"</span>, <span class="s">"Revert"</span>, <span class="s">"UNDO"</span>, <span class="s">"#c026d3"</span>, <span class="s">"undo"</span>, &amp;[]),
+        emoji(<span class="s">"live"</span>, <span class="s">"Live in production"</span>, <span class="s">"LIVE"</span>, <span class="s">"#0284c7"</span>, <span class="s">""</span>, &amp;[<span class="s">"deployed"</span>]),
+        emoji(<span class="s">"brb"</span>, <span class="s">"Be right back"</span>, <span class="s">"BRB"</span>, <span class="s">"#ca8a04"</span>, <span class="s">""</span>, &amp;[]),
+        emoji(<span class="s">"looking"</span>, <span class="s">"Taking a look"</span>, <span class="s">"LOOK"</span>, <span class="s">"#0d9488"</span>, <span class="s">"look"</span>, &amp;[<span class="s">"eyes"</span>]),
+        emoji(<span class="s">"help"</span>, <span class="s">"Need a hand"</span>, <span class="s">"HELP"</span>, <span class="s">"#e11d48"</span>, <span class="s">""</span>, &amp;[]),
+        emoji(<span class="s">"qa"</span>, <span class="s">"Ready for QA"</span>, <span class="s">"QA"</span>, <span class="s">"#9333ea"</span>, <span class="s">""</span>, &amp;[]),
+    ]
+}
+
+<span class="c">/// Custom emoji travel as `:shortcode:` in the stored text and become images on render, the way Slack and Discord keep</span>
+<span class="c">/// them. `h-lh` fills the line box each style sets, so the line keeps its height.</span>
+<span class="k">fn</span> render_text(text: &amp;str, team: &amp;[<span class="t">EmojiPickerCustomEmoji</span>]) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> <span class="k">mut</span> parts = <span class="t">Vec</span>::new();
+    <span class="k">let</span> <span class="k">mut</span> rest = text;
+    <span class="k">let</span> found = |rest: &amp;str| {
+        <span class="k">let</span> codes = team.iter().filter_map(|emoji| {
+            <span class="k">let</span> code = <span class="k">format!</span>(<span class="s">":{}:"</span>, emoji.id);
+            <span class="t">Some</span>((rest.find(&amp;code)?, code, emoji.clone()))
+        });
+        codes.min_by_key(|(at, ..)| *at)
+    };
+    <span class="k">while</span> <span class="k">let</span> <span class="t">Some</span>((at, code, emoji)) = found(rest) {
+        <span class="k">let</span> end = at + code.len();
+        parts.push(rest[..at].to_string().into_any());
+        parts.push(
+            <span class="k">view!</span> {
+                <span class="t">&lt;img</span>
+                    <span class="a">src</span>=emoji.src
+                    <span class="a">alt</span>=emoji.label
+                    <span class="a">title</span>=code
+                    <span class="a">width</span>=<span class="s">"20"</span>
+                    <span class="a">height</span>=<span class="s">"20"</span>
+                    <span class="a">class</span>=<span class="s">"inline-block h-lh w-auto align-top"</span>
+                <span class="t">/&gt;</span>
+            }
+            .into_any(),
+        );
+        rest = &amp;rest[end..];
+    }
+    <span class="k">if</span> !rest.is_empty() {
+        parts.push(rest.to_string().into_any());
+    }
+    parts.into_any()
+}
+
+<span class="k">fn</span> replies() -&gt; <span class="t">Vec</span><span class="t">&lt;Post</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">Post</span> { author: <span class="t">MICHAEL</span>, time: <span class="s">"9:48 AM"</span>, text: <span class="s">"Pinned the payment mock :hotfix:"</span>.to_string() },
+        <span class="t">Post</span> { author: <span class="t">DANIEL</span>, time: <span class="s">"9:52 AM"</span>, text: <span class="s">"Green on all three browsers :lgtm:"</span>.to_string() },
+        <span class="t">Post</span> { author: <span class="t">PRIYA</span>, time: <span class="s">"9:55 AM"</span>, text: <span class="s">"Release notes are merged :ty: :plusone:"</span>.to_string() },
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">PostItem</span>(post: <span class="t">Post</span>, <span class="a">#[prop(optional)] variant: ItemVariant) -&gt; impl IntoView {
+    let team = expect_context::&lt;StoredValue&lt;Vec&lt;EmojiPickerCustomEmoji&gt;&gt;&gt;();
+    let text = team.with_value(|team| render_text(&amp;post.text, team));
+    view! {
+        &lt;Item variant=variant&gt;
+            &lt;ItemMedia class="self-start"&gt;
+                &lt;Avatar&gt;
+                    &lt;AvatarImage src=post.author.avatar alt="" /&gt;
+                    &lt;AvatarFallback&gt;{post.author.initials}&lt;/AvatarFallback&gt;
+                &lt;/Avatar&gt;
+            &lt;/ItemMedia&gt;
+            &lt;ItemContent&gt;
+                &lt;ItemTitle&gt;
+                    {post.author.name}
+                    &lt;span aria-hidden="true" class="bg-muted-foreground/40 size-1 shrink-0 rounded-full"&gt;&lt;/span&gt;
+                    &lt;span class="text-muted-foreground font-normal"&gt;{post.time}&lt;/span&gt;
+                &lt;/ItemTitle&gt;
+                // Not ItemDescription, which clamps to two lines: a thread shows every message whole.
+                &lt;p class="text-pretty wrap-break-word"&gt;{text}&lt;/p&gt;
+            &lt;/ItemContent&gt;
+        &lt;/Item&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmojiPicker5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> team = <span class="t">StoredValue</span>::new(team_emoji());
+    provide_context(team);
+    <span class="k">let</span> posts = <span class="t">RwSignal</span>::new(replies());
+    <span class="k">let</span> text = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> input = <span class="t">NodeRef</span>::<span class="t">&lt;Input</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> empty = <span class="t">Memo</span>::new(<span class="k">move</span> |_| text.read().trim().is_empty());
+
+    <span class="c">// A blurred input keeps its selection, so the shortcode replaces it and the caret lands after it. Padding it with</span>
+    <span class="c">// spaces keeps it a token of its own: in `at 10:30:ty:` the time would swallow the opening colon.</span>
+    <span class="k">let</span> insert = <span class="k">move</span> |picked: <span class="t">EmojiPickerSelection</span>| {
+        <span class="k">let</span> <span class="t">Some</span>(field) = input.get_untracked() <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> value: <span class="t">Vec</span><span class="t">&lt;u16</span><span class="t">&gt;</span> = field.value().encode_utf16().collect();
+        <span class="k">let</span> start = field.selection_start().ok().flatten().map_or(value.len(), |at| at <span class="k">as</span> usize);
+        <span class="k">let</span> end = field.selection_end().ok().flatten().map_or(start, |at| at <span class="k">as</span> usize);
+        <span class="k">let</span> before = <span class="t">String</span>::from_utf16_lossy(&amp;value[..start]);
+        <span class="k">let</span> after = <span class="t">String</span>::from_utf16_lossy(&amp;value[end..]);
+        <span class="k">let</span> lead = <span class="k">if</span> before.is_empty() || before.ends_with(' ') { <span class="s">""</span> } <span class="k">else</span> { <span class="s">" "</span> };
+        <span class="k">let</span> (trail, skip) = <span class="k">if</span> after.starts_with(' ') { (<span class="s">""</span>, <span class="n">1</span>) } <span class="k">else</span> { (<span class="s">" "</span>, <span class="n">0</span>) };
+        <span class="k">let</span> chunk = <span class="k">format!</span>(<span class="s">"{lead}{}{trail}"</span>, picked.value);
+        <span class="k">let</span> caret = u32::try_from(start + chunk.encode_utf16().count() + skip).unwrap_or(u32::<span class="t">MAX</span>);
+        <span class="k">let</span> next = <span class="k">format!</span>(<span class="s">"{before}{chunk}{after}"</span>);
+        field.set_value(&amp;next);
+        <span class="k">let</span> _ = field.set_selection_range(caret, caret);
+        text.set(next);
+    };
+
+    <span class="k">let</span> send = <span class="k">move</span> || {
+        <span class="k">if</span> empty.get_untracked() {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> reply = <span class="t">Post</span> { author: <span class="t">ME</span>, time: <span class="s">"Just now"</span>, text: text.get_untracked().trim().to_string() };
+        posts.update(|posts| posts.push(reply));
+        text.set(<span class="t">String</span>::new());
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(input) = input.get_untracked() {
+            <span class="k">let</span> _ = input.focus();
+        }
+    };
+
+    <span class="k">let</span> root = <span class="t">Post</span> {
+        author: <span class="t">AMARA</span>,
+        time: <span class="s">"9:36 AM"</span>,
+        text: <span class="s">"Release candidate is on staging :shipit: and one flaky checkout spec is left :wip:"</span>.to_string(),
+    };
+    <span class="k">let</span> count = <span class="k">move</span> || posts.read().len();
+    <span class="k">let</span> categories: <span class="t">Vec</span>&lt;&amp;str&gt; = [<span class="t">WORKSPACE</span>, <span class="s">"recent"</span>].into_iter().chain(<span class="t">EMOJI_PICKER_CATEGORIES</span>).collect();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Release 4.2"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"#release-train"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PostItem</span> <span class="a">post</span>=root <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Muted</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs"</span><span class="t">&gt;</span>
+                                {count} <span class="s">" "</span> {<span class="k">move</span> || <span class="k">if</span> count() == <span class="n">1</span> { <span class="s">"reply"</span> } <span class="k">else</span> { <span class="s">"replies"</span> }}
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="c">// Separator is shrink-0 at full width, so a wrapper gives it the room the label leaves.</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="c">// A log announces each reply as it lands, so a send needs no separate status region.</span>
+                        <span class="t">&lt;div</span> <span class="a">role</span>=<span class="s">"log"</span> <span class="a">aria-label</span>=<span class="s">"Replies"</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;For</span>
+                                <span class="a">each</span>=<span class="k">move</span> || posts.get().into_iter().enumerate()
+                                <span class="a">key</span>=|(at, _)| *at
+                                <span class="a">children</span>=|(_, post)| <span class="k">view!</span> { <span class="t">&lt;PostItem</span> <span class="a">post</span>=post <span class="t">/&gt;</span> }
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupInput</span>
+                        {..node_ref::<span class="t">&lt;Input</span>, _<span class="t">&gt;</span>(input)}
+                        attr:value=<span class="k">move</span> || text.get()
+                        prop:value=<span class="k">move</span> || text.get()
+                        on:input=<span class="k">move</span> |ev| text.set(event_target_value(&amp;ev))
+                        on:keydown=<span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| {
+                            <span class="k">if</span> ev.key() == <span class="s">"Enter"</span> &amp;&amp; !ev.is_composing() {
+                                send();
+                            }
+                        }
+                        attr:placeholder=<span class="s">"Reply"</span>
+                        attr:aria-label=<span class="s">"Reply to thread"</span>
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                        <span class="c">// Recent picks are kept per workspace: another workspace's `:shortcode:` means nothing here.</span>
+                        <span class="t">&lt;EmojiPicker</span>
+                            <span class="a">value</span>=<span class="t">NO_VALUE</span>
+                            <span class="a">label</span>=<span class="s">"Add emoji"</span>
+                            <span class="a">custom_emojis</span>=team.get_value()
+                            <span class="a">custom_categories</span>=<span class="k">vec!</span>[workspace()]
+                            <span class="a">categories</span>=categories
+                            <span class="a">recent_storage_key</span>=<span class="s">"northwind-emoji-recent"</span>
+                            <span class="a">on_emoji_select</span>=insert
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;EmojiPickerTrigger</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;EmojiPickerContent</span>
+                                <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Top</span>
+                                <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span>
+                                <span class="a">return_focus</span>=<span class="k">move</span> |()| input.get_untracked().map(<span class="t">Into</span>::into)
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/EmojiPicker</span><span class="t">&gt;</span>
+                        <span class="c">// Never `disabled`: inside an InputGroup that greys out the whole field.</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                                <span class="k">if</span> empty.get() { <span class="t">ButtonVariant</span>::<span class="t">Ghost</span> } <span class="k">else</span> { <span class="t">ButtonVariant</span>::<span class="t">Default</span> }
+                            })
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Send reply"</span>
+                            <span class="a">attr:aria-disabled</span>=<span class="k">move</span> || empty.get().to_string()
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| send()
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEND_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

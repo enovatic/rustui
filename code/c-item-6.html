@@ -1,0 +1,50 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CItem6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-md flex-col gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Quarterly Report.pdf"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"2.4 MB · Updated 2 hours ago"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Final"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"ml-2"</span><span class="t">&gt;</span><span class="s">"Open"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_SPREADSHEET_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Budget 2025.xlsx"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"856 KB · Updated yesterday"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Draft"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"ml-2"</span><span class="t">&gt;</span><span class="s">"Open"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">IMAGE_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Hero Banner.png"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"4.1 MB · Updated 3 days ago"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">InfoLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Review"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"ml-2"</span><span class="t">&gt;</span><span class="s">"Open"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

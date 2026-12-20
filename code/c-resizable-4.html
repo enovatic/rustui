@@ -1,0 +1,33 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CResizable4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;ResizablePanelGroup</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span> <span class="a">class</span>=<span class="s">"rounded-2xl min-h-[300px] border"</span><span class="t">&gt;</span>
+                <span class="t">&lt;ResizablePanel</span> <span class="a">default_size</span>=<span class="s">"50%"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-[200px] items-center justify-center p-6"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-semibold"</span><span class="t">&gt;</span><span class="s">"One"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ResizablePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;ResizableHandle</span> <span class="a">with_handle</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;ResizablePanel</span> <span class="a">default_size</span>=<span class="s">"50%"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ResizablePanelGroup</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ResizablePanel</span> <span class="a">default_size</span>=<span class="s">"25%"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-full items-center justify-center p-6"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-semibold"</span><span class="t">&gt;</span><span class="s">"Two"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ResizablePanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ResizableHandle</span> <span class="a">with_handle</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;ResizablePanel</span> <span class="a">default_size</span>=<span class="s">"75%"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-full items-center justify-center p-6"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-semibold"</span><span class="t">&gt;</span><span class="s">"Three"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ResizablePanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ResizablePanelGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ResizablePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ResizablePanelGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

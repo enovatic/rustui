@@ -1,0 +1,175 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">PHOTO</span>: &amp;str = <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Role</span> {
+    <span class="t">User</span>,
+    <span class="t">Assistant</span>,
+}
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Turn</span> {
+    <span class="c">/// Stable across renders: what a row is addressed by later, and what keeps it under the reader when others arrive above.</span>
+    id: &amp;'<span class="k">static</span> str,
+    role: <span class="t">Role</span>,
+    text: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">TURNS</span>: [<span class="t">Turn</span>; <span class="n">12</span>] = [
+    <span class="t">Turn</span> { id: <span class="s">"th_8n4d7s_q1"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Walk me through the export incident from Friday."</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_8n4d7s_2"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"It ran from 09:42 to 11:06. One workspace saw empty exports and nobody saw an error.\n\nThe trigger was a saved view whose date range excluded everything recent, and an export inherits the active view."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_8n4d7s_3"</span>, role: <span class="t">Role</span>::<span class="t">Assistant</span>, text: <span class="s">"No data was lost, and no other workspace was affected."</span> },
+    <span class="t">Turn</span> { id: <span class="s">"th_8n4d7s_q2"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Why did it take 84 minutes to find?"</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_8n4d7s_5"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Because every signal read healthy. The jobs completed, the queue drained, and the error rate never moved.\n\nWe found it when support tied the ticket to the view change, not from an alert."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_8n4d7s_q3"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"What would have caught it sooner?"</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_8n4d7s_7"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"A zero row export from a workspace that exported thousands the day before. That is the signal we do not have yet.\n\nIt is cheap to add, because the job already records the row count it wrote."</span>,
+    },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_8n4d7s_8"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"I drafted the threshold as a ratio rather than an absolute, so a genuinely small workspace never pages anyone."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_8n4d7s_q4"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Is the dialog change still the right fix?"</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_8n4d7s_10"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Yes, and it stands on its own next to the alert. The dialog renders its row count after the request, so a zero currently reads as loading.\n\nShowing the active filter with a settled count turns a silent wrong answer into an obvious one."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_8n4d7s_q5"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Write it up for the review on Thursday."</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_8n4d7s_12"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Written. Timeline, contributing factors, and the two actions with owners and dates.\n\nI kept the blameless framing and moved the raw timeline into an appendix, so the meeting can stay on the actions."</span>,
+    },
+];
+
+<span class="c">/// `scroll_anchor` marks the row that starts an exchange, so it goes on the question, never on the answer.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Row</span>(<span class="a">#[prop(into)] id: String, role: Role, #[prop(into)] text: String) -&gt; impl IntoView {
+    let is_user = role == Role::User;
+    let align = if is_user { MessageAlign::End } else { MessageAlign::Start };
+    view! {
+        &lt;MessageScrollerItem message_id=id scroll_anchor=is_user&gt;
+            &lt;Message align=align&gt;
+                &lt;MessageAvatar class="size-8"&gt;
+                    {if is_user {
+                        view! {
+                            &lt;Avatar&gt;
+                                &lt;AvatarImage src=PHOTO alt="Jonas Weber" /&gt;
+                                &lt;AvatarFallback&gt;"JW"&lt;/AvatarFallback&gt;
+                            &lt;/Avatar&gt;
+                        }
+                        .into_any()
+                    } else {
+                        view! {
+                            &lt;Icon icon=lucide::SPARKLES_ICON class="text-muted-foreground size-4" /&gt;
+                            &lt;span class="sr-only"&gt;"Nimbus"&lt;/span&gt;
+                        }
+                        .into_any()
+                    }}
+                &lt;/MessageAvatar&gt;
+                &lt;MessageContent&gt;
+                    &lt;Bubble
+                        variant=if is_user { BubbleVariant::Muted } else { BubbleVariant::Ghost }
+                        align=if is_user { BubbleAlign::End } else { BubbleAlign::Start }
+                    &gt;
+                        &lt;BubbleContent class="space-y-2"&gt;
+                            {text
+                                .split("\n\n")
+                                .map(|paragraph| view! { &lt;p class="whitespace-pre-wrap"&gt;{paragraph.to_string()}&lt;/p&gt; })
+                                .collect_view()}
+                        &lt;/BubbleContent&gt;
+                    &lt;/Bubble&gt;
+                &lt;/MessageContent&gt;
+            &lt;/Message&gt;
+        &lt;/MessageScrollerItem&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">TurnNavigator</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> scroller = use_message_scroller();
+    <span class="k">let</span> visibility = use_message_visibility();
+    <span class="k">let</span> questions = <span class="t">StoredValue</span>::new(<span class="t">TURNS</span>.into_iter().filter(|turn| turn.role == <span class="t">Role</span>::<span class="t">User</span>).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;());
+    <span class="k">let</span> count = questions.with_value(<span class="t">Vec</span>::len);
+    <span class="k">let</span> index = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> current = visibility.get().current_anchor;
+        <span class="k">let</span> at = |all: &amp;<span class="t">Vec</span><span class="t">&lt;Turn</span><span class="t">&gt;</span>| all.iter().position(|turn| <span class="t">Some</span>(turn.id) == current.as_deref());
+        questions.with_value(at).unwrap_or(<span class="n">0</span>)
+    });
+    <span class="c">// The question lands at the top of the viewport, with its answer under it.</span>
+    <span class="k">let</span> go_to = <span class="k">move</span> |next: <span class="t">Option</span><span class="t">&lt;usize</span><span class="t">&gt;</span>| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(turn) = next.and_then(|next| questions.with_value(|all| all.get(next).copied())) {
+            scroller.scroll_to_message(turn.id, <span class="t">MessageScrollOptions</span>::smooth());
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || index.get() == <span class="n">0</span>)
+                <span class="a">attr:aria-label</span>=<span class="s">"Previous turn"</span>
+                <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(index.get_untracked().checked_sub(<span class="n">1</span>))
+            <span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_UP_ICON</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground min-w-0 flex-1 truncate text-center text-sm"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"Turn "</span>{<span class="k">move</span> || index.get() + <span class="n">1</span>}<span class="s">" of "</span>{count}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="s">" "</span>
+                {<span class="k">move</span> || questions.with_value(|all| all[index.get()].text)}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || index.get() + <span class="n">1</span> <span class="t">&gt;</span>= count)
+                attr:aria-label=<span class="s">"Next turn"</span>
+                on:click=<span class="k">move</span> |_| go_to(<span class="t">Some</span>(index.get_untracked() + <span class="n">1</span>))
+            &gt;
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMessageScroller6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"h-115 w-full max-w-2xl gap-0 overflow-hidden py-0"</span><span class="t">&gt;</span>
+            <span class="c">// The provider wraps the whole card: the footer reads and drives the transcript from outside the scroll region.</span>
+            <span class="t">&lt;MessageScrollerProvider</span> <span class="a">scroll_margin</span>=<span class="n">12.0</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"shrink-0 border-b py-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Export incident review"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"5 questions, 12 messages"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"min-h-0 flex-1 p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageScroller</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerViewport</span> <span class="a">label</span>=<span class="s">"Incident review transcript"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;MessageScrollerContent</span> <span class="a">class</span>=<span class="s">"gap-5 p-(--card-spacing)"</span><span class="t">&gt;</span>
+                                {<span class="t">TURNS</span>.map(|turn| <span class="k">view!</span> { <span class="t">&lt;Row</span> <span class="a">id</span>=turn.id <span class="a">role</span>=turn.role <span class="a">text</span>=turn.text <span class="t">/&gt;</span> }).collect_view()}
+                            <span class="t">&lt;/MessageScrollerContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/MessageScrollerViewport</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"rounded-full shadow-sm"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/MessageScroller</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"shrink-0 border-t py-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TurnNavigator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/MessageScrollerProvider</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

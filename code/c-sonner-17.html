@@ -1,0 +1,55 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSonner17</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast::custom(|_| <span class="k">view!</span> {
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-invert text-invert-foreground rounded-md flex w-[356px] flex-col gap-3 border border-transparent p-4 shadow-lg"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"Pull Request #284"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-invert-foreground/40 text-xs"</span><span class="t">&gt;</span><span class="s">"2m ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-invert-foreground/70 text-sm"</span><span class="t">&gt;</span>
+                                <span class="s">"All reviewers approved. Ready to merge into"</span>
+                                {<span class="s">" "</span>}
+                                <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"bg-background/10 rounded px-1 py-0.5 font-mono text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"main"</span>
+                                <span class="t">&lt;/code</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Separator</span> <span class="a">class</span>=<span class="s">"bg-border/10"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex -space-x-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"border-invert size-6 border-2"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Alex Johnson"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span><span class="s">"AJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"border-invert size-6 border-2"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sarah Chen"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span><span class="s">"SC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"border-invert size-6 border-2"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"David Kim"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span><span class="s">"DK"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"bg-background/10 border-border/10 text-invert-foreground"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| toast::dismiss()<span class="t">&gt;</span>
+                                        <span class="s">"View"</span>
+                                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"border-green-800 bg-green-500 text-white hover:border-green-900 hover:bg-green-600"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                                            toast::dismiss();
+                                            toast::success(<span class="s">"Merged successfully"</span>).show();
+                                        }<span class="t">&gt;</span>
+                                        <span class="s">"Merge"</span>
+                                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }).show(); } variant=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> class=<span class="s">"w-fit"</span>&gt;
+                <span class="s">"PR Merge Toast"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

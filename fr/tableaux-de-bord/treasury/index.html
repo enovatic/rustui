@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trésorerie · RustUI</title>
+<meta name="description" content="Les soldes des comptes et une prévision à huit semaines qui dépend des factures validées.">
+<meta name="theme-color" content="rgb(12 47 76)">
+<link rel="icon" href="/rustui/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="/rustui/dashboards/treasury/">
+<link rel="alternate" hreflang="fr" href="/rustui/fr/tableaux-de-bord/treasury/">
+<link rel="preload" href="/rustui/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const g=k=>{try{return localStorage.getItem(k)}catch{}};let s=g("rustui-style"),t=g("rustui-theme");{try{localStorage.setItem("rustui-lang","fr")}catch{}}if(!["nova","vega","maia","lyra","mira","luma","sera","rhea"].includes(s))s="nova";const c=document.documentElement.classList;c.add("style-"+s);if(t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)c.add("dark");document.write('<link rel="stylesheet" href="/rustui/css/'+s+'.css">')})();var __RESOLVED_RESOURCES=[],__SERIALIZED_ERRORS=[],__INCOMPLETE_CHUNKS=[];</script>
+<noscript><link rel="stylesheet" href="/rustui/css/nova.css"><style>[data-js]{display:none!important}</style></noscript>
+<script type="module">import start from "/rustui/wasm/rustui_site.js"; start();</script>
+</head>
+<body><a href="#main" class="bg-background sr-only z-50 rounded-md border px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Aller au contenu<!></a><header class="dark bg-champ text-foreground sticky top-0 z-40"><div class="mx-auto flex h-15 w-full max-w-[92rem] items-center gap-2 px-4 sm:px-6 lg:px-8"><a href="/rustui/fr/" aria-label="RustUI, accueil" class="flex items-center gap-2.5 text-xl font-bold tracking-tight"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6"><path fill="#e2a83b" d="M0 0h10v24H0z"/><path fill="#e2a83b" d="M13 0h11v11H13z"/><path fill="#c4512d" d="M13 14h11v10H13z"/></svg>RustUI<!><!></a><nav aria-label="Site" class="ml-5 flex items-center gap-1 max-lg:hidden"><a href="/rustui/fr/tableaux-de-bord/" aria-current="page" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Tableaux de bord<!></a><a href="/rustui/fr/composants/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Composants<!></a><a href="/rustui/fr/installation/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Installation<!></a><a href="/rustui/fr/mcp/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Serveur MCP<!></a><!><!></nav><div class="ml-auto flex items-center gap-1"><div data-js><div data-island="toolbar" data-arg="" class=""><div class="flex items-center gap-1.5"><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-outline cn-button-size-sm text-foreground/80 min-w-44 justify-start font-normal max-lg:hidden"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-search"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>Chercher<kbd data-slot="kbd" class="cn-kbd pointer-events-none inline-flex items-center justify-center select-none text-foreground/80 ml-auto bg-white/12!">Ctrl K<!></kbd><!><!></button><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm lg:hidden" aria-label="Chercher"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-search"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><!></button><div data-slot="dialog-header" class="cn-dialog-header flex flex-col sr-only"><h2 data-slot="dialog-title" class="cn-dialog-title cn-font-heading">Chercher dans le site<!></h2><p data-slot="dialog-description" class="cn-dialog-description">Pages, composants et exemples<!></p><!><!></div><!><!><!><div data-slot="native-select-wrapper" data-size="sm" class="cn-native-select-wrapper group/native-select relative has-[select:disabled]:opacity-50 w-24 max-sm:hidden"><select data-slot="native-select" data-size="sm" aria-label="Style visuel du site" class="cn-native-select outline-none disabled:pointer-events-none disabled:cursor-not-allowed"><option data-slot="native-select-option" value="nova" selected class="bg-[Canvas] text-[CanvasText]">Nova<!></option><option data-slot="native-select-option" value="vega" class="bg-[Canvas] text-[CanvasText]">Vega<!></option><option data-slot="native-select-option" value="maia" class="bg-[Canvas] text-[CanvasText]">Maia<!></option><option data-slot="native-select-option" value="lyra" class="bg-[Canvas] text-[CanvasText]">Lyra<!></option><option data-slot="native-select-option" value="mira" class="bg-[Canvas] text-[CanvasText]">Mira<!></option><option data-slot="native-select-option" value="luma" class="bg-[Canvas] text-[CanvasText]">Luma<!></option><option data-slot="native-select-option" value="sera" class="bg-[Canvas] text-[CanvasText]">Sera<!></option><option data-slot="native-select-option" value="rhea" class="bg-[Canvas] text-[CanvasText]">Rhea<!></option><!><!></select><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-slot="native-select-icon" class="lucide lucide-chevron-down cn-native-select-icon pointer-events-none absolute select-none"><path d="m6 9 6 6 6-6"></path></svg><!><!></div><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm" aria-label="Passer au thème sombre"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-moon"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><!></button><!><!></div><!></div><!></div><a href="/rustui/dashboards/treasury/" hreflang="en" lang="en" class="text-foreground/80 hover:text-foreground rounded-sm px-2 py-2 text-sm underline-offset-4 hover:underline"><span class="max-sm:sr-only">English<!></span><span aria-hidden="true" class="uppercase sm:hidden">en<!></span><!><!></a><div data-js><div data-island="menu" data-arg="" class=""><button data-slot="sheet-trigger" type="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" data-base-ui-click-trigger="" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm lg:hidden" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-menu"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><!></button><!><!><!></div><!></div><!><!></div><!><!></div><!></header><main id="main" tabindex="-1" class="outline-none"><div class="cadre flex flex-col gap-12 py-10 lg:py-12"><div class="flex flex-col gap-6"><nav aria-label="breadcrumb" data-slot="breadcrumb" class="cn-breadcrumb"><ol data-slot="breadcrumb-list" class="cn-breadcrumb-list flex flex-wrap items-center wrap-break-word"><li data-slot="breadcrumb-item" class="cn-breadcrumb-item inline-flex items-center"><a data-slot="breadcrumb-link" href="/rustui/fr/tableaux-de-bord/" class="cn-breadcrumb-link">Tableaux de bord<!></a><!></li><li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" class="cn-breadcrumb-separator"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-chevron-right cn-rtl-flip"><path d="m9 18 6-6-6-6"></path></svg><!></li><li data-slot="breadcrumb-item" class="cn-breadcrumb-item inline-flex items-center"><span data-slot="breadcrumb-page" role="link" aria-disabled="true" aria-current="page" class="cn-breadcrumb-page">Trésorerie<!></span><!></li><!><!></ol><!></nav><header class="flex flex-col gap-3"><h1 class="titre">Trésorerie<!></h1><p class="text-muted-foreground max-w-[62ch] text-lg leading-relaxed">Les soldes des comptes et une prévision à huit semaines qui dépend des factures validées.<!></p><!><!></header><!><!></div><div data-island="preview" data-arg="treasury" class=""><div class="flex flex-col gap-3"><div class="flex flex-wrap items-center justify-between gap-3"><div role="group" data-slot="toggle-group" data-variant="outline" data-spacing="2" data-orientation="horizontal" aria-orientation="horizontal" aria-label="Largeur de l'aperçu" class="cn-toggle-group group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] data-vertical:flex-col data-vertical:items-stretch max-md:hidden" style="--gap:2;"><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="true" aria-disabled="false" data-pressed="" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-monitor"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>Ordinateur<!><!></button><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="false" aria-disabled="false" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-tablet"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"></rect><line x1="12" x2="12.01" y1="18" y2="18"></line></svg>Tablette<!><!></button><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="false" aria-disabled="false" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-smartphone"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>Téléphone<!><!></button><!><!></div><a href="/rustui/preview/fr/treasury/" target="_blank" class="lien font-medium">Ouvrir en plein écran<!></a><!><!></div><div class="bg-muted rounded-xl border max-md:hidden"><iframe src="/rustui/preview/fr/treasury/" title="Trésorerie" loading="lazy" class="bg-background mx-auto block h-[min(54rem,84dvh)] min-h-136 w-full max-w-full rounded-[calc(var(--radius-xl)-1px)] transition-[width] duration-300 ease-out motion-reduce:transition-none"></iframe><!></div><a href="/rustui/preview/fr/treasury/" class="block overflow-hidden rounded-xl border md:hidden"><img src="/rustui/shots/fr-treasury-phone-light.webp" alt="Trésorerie" width="780" height="1360" loading="lazy" class="h-auto w-full dark:hidden"><img src="/rustui/shots/fr-treasury-phone-dark.webp" alt="Trésorerie" width="780" height="1360" loading="lazy" class="h-auto w-full hidden dark:block"><!><!></a><!><!></div><!></div><section class="grid gap-x-12 gap-y-8 lg:grid-cols-12"><div class="flex min-w-0 flex-col gap-8 lg:col-span-4"><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">Ce qu'il permet<!></h2><ul class="text-muted-foreground flex list-disc flex-col gap-1.5 pl-5 leading-relaxed"><li>Valider ou reporter plusieurs factures d'un coup<!></li><li>Voir aussitôt si la trésorerie reste au-dessus du seuil<!></li><li>Exporter les factures en CSV<!></li><!><!></ul><!><!></div><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">Composants employés<!></h2><ul class="flex flex-wrap gap-x-4 gap-y-1.5"><li><a href="/rustui/fr/composants/button/" class="lien">Button<!></a><!></li><li><a href="/rustui/fr/composants/badge/" class="lien">Badge<!></a><!></li><li><a href="/rustui/fr/composants/card/" class="lien">Card<!></a><!></li><li><a href="/rustui/fr/composants/data-grid/" class="lien">Data Grid<!></a><!></li><li><a href="/rustui/fr/composants/chart/" class="lien">Chart<!></a><!></li><li><a href="/rustui/fr/composants/sonner/" class="lien">Sonner<!></a><!></li><li><a href="/rustui/fr/composants/progress/" class="lien">Progress<!></a><!></li><!><!></ul><!><!></div><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">L'ajouter à votre projet<!></h2><p class="text-muted-foreground max-w-[52ch] leading-relaxed">Une fois la bibliothèque <a href="/rustui/fr/installation/" class="lien">installée<!></a>, enregistrez ce fichier dans <code class="font-mono text-[0.875em]">src/treasury.rs<!></code> et affichez son composant public. Rien d'autre n'est nécessaire.<!><!></p><div data-slot="frame" data-spacing="sm" id="usage" class="relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius) style-vega:[--frame-radius:var(--radius-xl)] style-nova:[--frame-radius:var(--radius-xl)] style-lyra:[--frame-radius:0px] style-maia:[--frame-radius:var(--radius-2xl)] style-mira:[--frame-radius:var(--radius-lg)] style-luma:[--frame-radius:var(--radius-4xl)] style-sera:[--frame-radius:0px] style-rhea:[--frame-radius:min(var(--radius-4xl),24px)] [--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)] [--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px] [--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))] style-luma:[--frame-gap:--spacing(1)] style-luma:[--frame-px:--spacing(1)] style-luma:[--frame-py:--spacing(1.25)] style-luma:[--frame-panel-header-gap:--spacing(1.5)] style-luma:[--frame-panel-footer-gap:--spacing(1.5)] style-luma:[--frame-panel-py-adjust:--spacing(0.5)] style-luma:[--frame-panel-header-py-adjust:--spacing(1)] style-luma:[--frame-panel-footer-py-adjust:--spacing(1)] [--frame-panel-bg:var(--color-card)] [--frame-panel-border-color:var(--color-border)] [--frame-border-color:var(--color-border)] [--frame-panel-radius:calc(var(--frame-radius)-var(--frame-px)-1px)] border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-px-base:--spacing(3)] [--frame-panel-py-base:--spacing(3.5)] [--frame-panel-header-px-base:--spacing(3)] [--frame-panel-header-py-base:--spacing(1.5)] [--frame-panel-footer-px-base:--spacing(3)] [--frame-panel-footer-py-base:--spacing(1.5)] data-[spacing=sm]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-0.5 data-[spacing=default]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-1 data-[spacing=lg]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-2"><header data-slot="frame-panel-header" class="flex px-(--frame-panel-header-px) py-(--frame-panel-header-py) flex-row items-center justify-between gap-3"><div data-slot="frame-panel-title" class="text-sm font-medium">src/main.rs<!></div><div data-js class="-my-1"><div data-island="copy" data-arg="usage" class=""><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span aria-live="polite">Copier<!></span><span class="sr-only"> ce code<!></span><!><!></button><!></div><!></div><!><!></header><div data-slot="frame-panel" class="relative overflow-hidden rounded-(--frame-panel-radius) border border-(--frame-panel-border-color) bg-(--frame-panel-bg) bg-clip-padding shadow-xs grow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--frame-panel-radius)-1px)] before:shadow-black/5 dark:bg-clip-border dark:before:shadow-white/5 px-(--frame-panel-px) py-(--frame-panel-py) p-0!"><pre tabindex="0" role="region" aria-label="Code : src/main.rs" class="code scrollbar overflow-x-auto bg-transparent!"><code><span class="k">mod</span> treasury;
+
+<span class="k">fn</span> main() {
+    leptos::mount::mount_to_body(treasury::<span class="t">Treasury</span>);
+}</code><!></pre><!></div><!><!></div><!><!></div><!><!></div><div class="min-w-0 lg:col-span-8"><div data-slot="frame" data-spacing="sm" id="code-treasury" class="relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius) style-vega:[--frame-radius:var(--radius-xl)] style-nova:[--frame-radius:var(--radius-xl)] style-lyra:[--frame-radius:0px] style-maia:[--frame-radius:var(--radius-2xl)] style-mira:[--frame-radius:var(--radius-lg)] style-luma:[--frame-radius:var(--radius-4xl)] style-sera:[--frame-radius:0px] style-rhea:[--frame-radius:min(var(--radius-4xl),24px)] [--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)] [--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px] [--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))] style-luma:[--frame-gap:--spacing(1)] style-luma:[--frame-px:--spacing(1)] style-luma:[--frame-py:--spacing(1.25)] style-luma:[--frame-panel-header-gap:--spacing(1.5)] style-luma:[--frame-panel-footer-gap:--spacing(1.5)] style-luma:[--frame-panel-py-adjust:--spacing(0.5)] style-luma:[--frame-panel-header-py-adjust:--spacing(1)] style-luma:[--frame-panel-footer-py-adjust:--spacing(1)] [--frame-panel-bg:var(--color-card)] [--frame-panel-border-color:var(--color-border)] [--frame-border-color:var(--color-border)] [--frame-panel-radius:calc(var(--frame-radius)-var(--frame-px)-1px)] border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-px-base:--spacing(3)] [--frame-panel-py-base:--spacing(3.5)] [--frame-panel-header-px-base:--spacing(3)] [--frame-panel-header-py-base:--spacing(1.5)] [--frame-panel-footer-px-base:--spacing(3)] [--frame-panel-footer-py-base:--spacing(1.5)] data-[spacing=sm]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-0.5 data-[spacing=default]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-1 data-[spacing=lg]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-2"><header data-slot="frame-panel-header" class="flex px-(--frame-panel-header-px) py-(--frame-panel-header-py) flex-row items-center justify-between gap-3"><div data-slot="frame-panel-title" class="text-sm font-medium">treasury.rs<span class="text-muted-foreground ml-2 font-normal">454 lignes<!></span><!><!></div><div data-js class="-my-1"><div data-island="copy" data-arg="code-treasury" class=""><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span aria-live="polite">Copier<!></span><span class="sr-only"> ce code<!></span><!><!></button><!></div><!></div><!><!></header><div data-slot="frame-panel" class="relative overflow-hidden rounded-(--frame-panel-radius) border border-(--frame-panel-border-color) bg-(--frame-panel-bg) bg-clip-padding shadow-xs grow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--frame-panel-radius)-1px)] before:shadow-black/5 dark:bg-clip-border dark:before:shadow-white/5 px-(--frame-panel-px) py-(--frame-panel-py) p-0!"><pre tabindex="0" role="region" aria-label="Code du tableau de bord" class="code scrollbar max-h-160 overflow-auto bg-transparent!"><code><span class="c">//! Company cash: balances, an eight-week forecast that follows the invoices to pay, and spending against budget.</span>
+
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">Date</span>, <span class="t">DateLocale</span>, locale, use_today};
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">LOCALE</span>: &amp;str = <span class="s">"fr-FR"</span>;
+<span class="k">static</span> <span class="t">DATES</span>: &amp;<span class="t">DateLocale</span> = &amp;locale::<span class="t">FR</span>;
+<span class="c">/// 1 for Monday.</span>
+<span class="k">const</span> <span class="t">WEEK_START</span>: u32 = <span class="n">1</span>;
+
+<span class="c">/// The balance must not go below this amount.</span>
+<span class="k">const</span> <span class="t">FLOOR</span>: f64 = <span class="n">35_000.0</span>;
+<span class="c">/// How long a payment can be pushed back.</span>
+<span class="k">const</span> <span class="t">DELAY</span>: i64 = <span class="n">14</span>;
+
+<span class="k">static</span> <span class="t">GRID</span>: <span class="t">DataGridI18n</span> = <span class="t">DataGridI18n</span> {
+    select_row: <span class="s">"Choisir la facture"</span>,
+    select_all: <span class="s">"Choisir toutes les factures"</span>,
+    sort_ascending: <span class="s">"Croissant"</span>,
+    sort_descending: <span class="s">"Décroissant"</span>,
+    empty: <span class="s">"Aucune facture à payer"</span>,
+    ..<span class="t">DEFAULT_DATA_GRID_I18N</span>
+};
+
+<span class="c">/// Name, bank, icon and balance.</span>
+<span class="k">const</span> <span class="t">ACCOUNTS</span>: [(&amp;str, &amp;str, <span class="t">IconData</span>, f64); <span class="n">3</span>] = [
+    (<span class="s">"Compte courant"</span>, <span class="s">"KBC, finit par 4471"</span>, lucide::<span class="t">LANDMARK_ICON</span>, <span class="n">48_320.40</span>),
+    (<span class="s">"Épargne"</span>, <span class="s">"KBC, finit par 9028"</span>, lucide::<span class="t">PIGGY_BANK_ICON</span>, <span class="n">30_000.0</span>),
+    (<span class="s">"Caisses"</span>, <span class="s">"Comptées hier soir, 4 magasins"</span>, lucide::<span class="t">COINS_ICON</span>, <span class="n">6_214.80</span>),
+];
+
+<span class="c">/// Balance on each of the last eight Mondays, oldest first.</span>
+<span class="k">const</span> <span class="t">PAST</span>: [f64; <span class="n">8</span>] = [<span class="n">71_400.0</span>, <span class="n">84_900.0</span>, <span class="n">52_300.0</span>, <span class="n">61_750.0</span>, <span class="n">74_200.0</span>, <span class="n">88_100.0</span>, <span class="n">57_900.0</span>, <span class="n">72_650.0</span>];
+
+<span class="c">/// Sales expected for each of the next eight weeks.</span>
+<span class="k">const</span> <span class="t">INCOME</span>: [f64; <span class="n">8</span>] = [<span class="n">33_000.0</span>, <span class="n">29_000.0</span>, <span class="n">31_000.0</span>, <span class="n">35_000.0</span>, <span class="n">36_000.0</span>, <span class="n">37_000.0</span>, <span class="n">36_000.0</span>, <span class="n">37_000.0</span>];
+<span class="c">/// Flour on contract, energy and card fees, every week.</span>
+<span class="k">const</span> <span class="t">WEEKLY_COSTS</span>: f64 = <span class="n">9_800.0</span>;
+<span class="c">/// Week, amount: wages twice and the quarterly VAT.</span>
+<span class="k">const</span> <span class="t">LARGE_COSTS</span>: [(usize, f64); <span class="n">3</span>] = [(<span class="n">1</span>, <span class="n">58_000.0</span>), (<span class="n">3</span>, <span class="n">41_500.0</span>), (<span class="n">5</span>, <span class="n">58_000.0</span>)];
+
+<span class="a">#[derive(Clone, Copy, PartialEq, Eq)]</span>
+<span class="k">enum</span> <span class="t">Status</span> {
+    <span class="t">ToApprove</span>,
+    <span class="t">Approved</span>,
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Invoice</span> {
+    number: &amp;'<span class="k">static</span> str,
+    supplier: &amp;'<span class="k">static</span> str,
+    purpose: &amp;'<span class="k">static</span> str,
+    due: <span class="t">Date</span>,
+    postponed: bool,
+    amount: f64,
+    status: <span class="t">Status</span>,
+}
+
+<span class="c">/// Number, supplier, purpose, days until it is due and amount.</span>
+<span class="k">const</span> <span class="t">INVOICES</span>: [(&amp;str, &amp;str, &amp;str, i64, f64); <span class="n">8</span>] = [
+    (<span class="s">"F-2291"</span>, <span class="s">"Boucquéau Froid"</span>, <span class="s">"Réparation chambre froide, Ixelles"</span>, -<span class="n">3</span>, <span class="n">1_840.00</span>),
+    (<span class="s">"26/1187"</span>, <span class="s">"Moulins de Statte"</span>, <span class="s">"Farine, décembre"</span>, <span class="n">4</span>, <span class="n">8_420.50</span>),
+    (<span class="s">"INV-8834"</span>, <span class="s">"Beurrerie Olivier"</span>, <span class="s">"Beurre et crème"</span>, <span class="n">9</span>, <span class="n">5_316.20</span>),
+    (<span class="s">"2026-441"</span>, <span class="s">"Garage Simonis"</span>, <span class="s">"Camionnette, entretien"</span>, <span class="n">11</span>, <span class="n">1_275.00</span>),
+    (<span class="s">"A-50912"</span>, <span class="s">"Debic Emballage"</span>, <span class="s">"Boîtes et sachets"</span>, <span class="n">17</span>, <span class="n">2_960.75</span>),
+    (<span class="s">"26/1203"</span>, <span class="s">"Moulins de Statte"</span>, <span class="s">"Farine, janvier"</span>, <span class="n">18</span>, <span class="n">8_190.00</span>),
+    (<span class="s">"R-077"</span>, <span class="s">"Studio Papier"</span>, <span class="s">"Nouvelle enseigne, Uccle"</span>, <span class="n">25</span>, <span class="n">4_650.00</span>),
+    (<span class="s">"INV-8901"</span>, <span class="s">"Beurrerie Olivier"</span>, <span class="s">"Beurre et crème"</span>, <span class="n">33</span>, <span class="n">6_120.40</span>),
+];
+
+<span class="c">/// Category, spent this month and monthly budget.</span>
+<span class="k">const</span> <span class="t">SPENDING</span>: [(&amp;str, f64, f64); <span class="n">5</span>] = [
+    (<span class="s">"Salaires"</span>, <span class="n">58_000.0</span>, <span class="n">59_000.0</span>),
+    (<span class="s">"Ingrédients"</span>, <span class="n">24_870.0</span>, <span class="n">22_000.0</span>),
+    (<span class="s">"Loyers"</span>, <span class="n">11_200.0</span>, <span class="n">11_200.0</span>),
+    (<span class="s">"Énergie"</span>, <span class="n">6_940.0</span>, <span class="n">8_500.0</span>),
+    (<span class="s">"Camionnettes et matériel"</span>, <span class="n">3_115.0</span>, <span class="n">5_000.0</span>),
+];
+
+<span class="k">fn</span> invoices(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;Invoice</span><span class="t">&gt;</span> {
+    <span class="k">let</span> invoice = |(number, supplier, purpose, days, amount)| <span class="t">Invoice</span> {
+        number,
+        supplier,
+        purpose,
+        due: today.add_days(days),
+        postponed: <span class="k">false</span>,
+        amount,
+        status: <span class="t">Status</span>::<span class="t">ToApprove</span>,
+    };
+    <span class="t">INVOICES</span>.map(invoice).to_vec()
+}
+
+<span class="k">fn</span> available() -&gt; f64 {
+    <span class="t">ACCOUNTS</span>.iter().map(|(.., balance)| balance).sum()
+}
+
+<span class="c">/// Balance at the end of each of the next eight weeks, invoices paid on their due date.</span>
+<span class="k">fn</span> forecast(today: <span class="t">Date</span>, invoices: &amp;[<span class="t">Invoice</span>]) -&gt; [f64; <span class="n">8</span>] {
+    <span class="k">let</span> <span class="k">mut</span> balance = available();
+    std::array::from_fn(|week| {
+        <span class="k">let</span> (from, to) = (today.add_days(week <span class="k">as</span> i64 * <span class="n">7</span>), today.add_days(week <span class="k">as</span> i64 * <span class="n">7</span> + <span class="n">7</span>));
+        <span class="k">let</span> large: f64 = <span class="t">LARGE_COSTS</span>.iter().filter(|(at, _)| *at == week).map(|(_, amount)| amount).sum();
+        <span class="c">// An overdue invoice is paid this week.</span>
+        <span class="k">let</span> is_paid = |invoice: &amp;&amp;<span class="t">Invoice</span>| invoice.due &lt; to &amp;&amp; (invoice.due &gt;= from || week == <span class="n">0</span>);
+        <span class="k">let</span> paid: f64 = invoices.iter().filter(is_paid).map(|invoice| invoice.amount).sum();
+        balance += <span class="t">INCOME</span>[week] - <span class="t">WEEKLY_COSTS</span> - large - paid;
+        balance
+    })
+}
+
+<span class="k">fn</span> euros(value: f64, digits: u8) -&gt; <span class="t">String</span> {
+    <span class="t">NumberFormat</span> {
+        minimum_fraction_digits: <span class="t">Some</span>(digits),
+        maximum_fraction_digits: <span class="t">Some</span>(digits),
+        ..<span class="t">NumberFormat</span>::currency(<span class="s">"EUR"</span>)
+    }
+    .format(value, <span class="t">LOCALE</span>)
+}
+
+<span class="k">fn</span> short(date: <span class="t">Date</span>) -&gt; <span class="t">String</span> {
+    date.format_in(<span class="s">"d MMM"</span>, <span class="t">DATES</span>)
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Balances</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> account = |(name, bank, icon, balance): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, <span class="t">IconData</span>, f64)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 py-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=<span class="s">"text-muted-foreground size-5 shrink-0"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate text-xs"</span><span class="t">&gt;</span>{bank}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm tabular-nums"</span><span class="t">&gt;</span>{euros(balance, <span class="n">2</span>)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;section</span> <span class="a">aria-label</span>=<span class="s">"Soldes"</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Disponible aujourd'hui"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"cn-font-heading mt-1 text-4xl font-semibold tracking-tight tabular-nums"</span><span class="t">&gt;</span>{euros(available(), <span class="n">2</span>)}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"mt-5 divide-y border-y"</span><span class="t">&gt;</span>{<span class="t">ACCOUNTS</span>.map(account).collect_view()}<span class="t">&lt;/ul</span><span class="t">&gt;</span>
+        <span class="t">&lt;/section</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> chart_config() -&gt; <span class="t">ChartConfig</span> {
+    <span class="t">ChartConfig</span>::new()
+        .entry(<span class="s">"past"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Solde"</span>).theme(<span class="s">"#1d4e89"</span>, <span class="s">"#7aa7d9"</span>))
+        .entry(<span class="s">"forecast"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Prévision"</span>).theme(<span class="s">"#5b87ba"</span>, <span class="s">"#5580ad"</span>))
+        .entry(<span class="s">"floor"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Minimum à garder"</span>).color(<span class="s">"var(--muted-foreground)"</span>))
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Forecast</span>(today: <span class="t">Signal</span><span class="t">&lt;Date</span><span class="t">&gt;</span>, invoices: <span class="t">RwSignal</span><span class="t">&lt;Vec</span><span class="t">&lt;Invoice</span><span class="t">&gt;</span>&gt;) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> weeks = <span class="t">Memo</span>::new(<span class="k">move</span> |_| forecast(today.get(), &amp;invoices.read()));
+    <span class="k">let</span> lowest = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> weeks = weeks.get();
+        <span class="k">let</span> (week, amount) = weeks.into_iter().enumerate().min_by(|a, b| a.<span class="n">1.total_cmp</span>(&amp;b.<span class="n">1</span>)).unwrap_or_default();
+        (today.get().add_days(week <span class="k">as</span> i64 * <span class="n">7</span> + <span class="n">7</span>), amount)
+    });
+    <span class="k">let</span> short_of_cash = <span class="t">Memo</span>::new(<span class="k">move</span> |_| lowest.get().<span class="n">1</span> &lt; <span class="t">FLOOR</span>);
+    <span class="k">let</span> rows = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">let</span> (today, monday) = (today.get(), today.get().start_of_week(<span class="t">WEEK_START</span>));
+        <span class="k">let</span> row = |date: <span class="t">Date</span>, past: <span class="t">Option</span><span class="t">&lt;f64</span><span class="t">&gt;</span>, forecast: <span class="t">Option</span><span class="t">&lt;f64</span><span class="t">&gt;</span>| {
+            <span class="t">ChartRow</span>::new([
+                (<span class="s">"week"</span>, <span class="t">ChartValue</span>::from(short(date))),
+                (<span class="s">"past"</span>, past.into()),
+                (<span class="s">"forecast"</span>, forecast.into()),
+                (<span class="s">"floor"</span>, <span class="t">FLOOR</span>.into()),
+            ])
+        };
+        <span class="k">let</span> past = <span class="t">PAST</span>.into_iter().enumerate();
+        <span class="k">let</span> past = past.map(|(index, amount)| row(monday.add_days(index <span class="k">as</span> i64 * <span class="n">7</span> - <span class="n">49</span>), <span class="t">Some</span>(amount), <span class="t">None</span>));
+        <span class="c">// Today belongs to both lines, so that they meet.</span>
+        <span class="k">let</span> now = row(today, <span class="t">Some</span>(available()), <span class="t">Some</span>(available()));
+        <span class="k">let</span> next = weeks.get().into_iter().enumerate();
+        <span class="k">let</span> next = next.map(|(index, amount)| row(today.add_days(index <span class="k">as</span> i64 * <span class="n">7</span> + <span class="n">7</span>), <span class="t">None</span>, <span class="t">Some</span>(amount)));
+        past.chain([now]).chain(next).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+    });
+    <span class="k">let</span> amount = |item: <span class="t">ChartTooltipItem</span>| {
+        <span class="k">let</span> label = chart_config().label(&amp;item.name).unwrap_or_default().to_string();
+        <span class="k">let</span> color = <span class="k">format!</span>(<span class="s">"background:var(--color-{})"</span>, item.name);
+        <span class="k">let</span> value = item.value.number().map(|value| euros(value, <span class="n">0</span>));
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"my-auto h-0.5 w-3 shrink-0 rounded-full"</span> <span class="a">style</span>=color <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex-1"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground ms-3 font-medium tabular-nums"</span><span class="t">&gt;</span>{value}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="c">// The file holds what the chart shows, for a spreadsheet.</span>
+    <span class="k">let</span> csv = <span class="k">move</span> || {
+        <span class="k">let</span> lines = weeks.get().into_iter().enumerate();
+        <span class="k">let</span> lines = lines.map(|(week, amount)| <span class="k">format!</span>(<span class="s">"{},{amount:.2}"</span>, today.get().add_days(week <span class="k">as</span> i64 * <span class="n">7</span> + <span class="n">7</span>)));
+        <span class="k">let</span> lines = lines.collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(<span class="s">"%0A"</span>);
+        <span class="k">format!</span>(<span class="s">"data:text/csv;charset=utf-8,date,balance%0A{lines}"</span>)
+    };
+    <span class="k">let</span> export = button_variants(<span class="t">Some</span>(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>), <span class="t">Some</span>(<span class="t">ButtonSize</span>::<span class="t">Sm</span>));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Huit prochaines semaines"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || <span class="k">if</span> short_of_cash.get() { <span class="s">"text-destructive font-medium"</span> } <span class="k">else</span> { <span class="s">""</span> }<span class="t">&gt;</span>
+                        {<span class="k">move</span> || {
+                            <span class="k">let</span> (date, amount) = lowest.get();
+                            <span class="k">format!</span>(<span class="s">"Point le plus bas : {} le {}"</span>, euros(amount, <span class="n">0</span>), short(date))
+                        }}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || {
+                        <span class="k">if</span> short_of_cash.get() {
+                            <span class="k">format!</span>(<span class="s">", sous les {} à garder. Reportez des factures à payer d'ici là."</span>, euros(<span class="t">FLOOR</span>, <span class="n">0</span>))
+                        } <span class="k">else</span> {
+                            <span class="k">format!</span>(<span class="s">", au-dessus des {} à garder."</span>, euros(<span class="t">FLOOR</span>, <span class="n">0</span>))
+                        }
+                    }}
+                <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;a</span> <span class="a">href</span>=csv <span class="a">download</span>=<span class="s">"prevision.csv"</span> <span class="a">class</span>=export<span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="t">/&gt;</span>
+                        <span class="s">"CSV"</span>
+                    <span class="t">&lt;/a</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ChartContainer</span> <span class="a">config</span>=chart_config() <span class="a">class</span>=<span class="s">"aspect-auto h-64 w-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComposedChart</span> <span class="a">data</span>=rows <span class="a">margin</span>=<span class="t">ChartMargin</span>::new(<span class="n">8.0</span>, <span class="n">8.0</span>, <span class="n">0.0</span>, <span class="n">0.0</span>)<span class="t">&gt;</span>
+                        <span class="t">&lt;CartesianGrid</span> <span class="a">vertical</span>=<span class="k">false</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;XAxis</span> <span class="a">data_key</span>=<span class="s">"week"</span> <span class="a">tick_line</span>=<span class="k">false</span> <span class="a">axis_line</span>=<span class="k">false</span> <span class="a">tick_margin</span>=<span class="n">8.0</span> <span class="a">min_tick_gap</span>=<span class="n">28.0</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;YAxis</span>
+                            <span class="a">tick_line</span>=<span class="k">false</span>
+                            <span class="a">axis_line</span>=<span class="k">false</span>
+                            <span class="a">width</span>=<span class="n">64.0</span>
+                            <span class="a">tick_count</span>=<span class="n">5</span>
+                            <span class="a">tick_formatter</span>=|value: <span class="t">ChartValue</span>| euros(value.number().unwrap_or_default(), <span class="n">0</span>)
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;ChartTooltip</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartTooltipContent</span> <span class="a">class</span>=<span class="s">"min-w-48"</span> <span class="a">formatter</span>=amount <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartTooltip</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Area</span>
+                            <span class="a">data_key</span>=<span class="s">"past"</span>
+                            <span class="a">fill</span>=<span class="s">"var(--color-past)"</span>
+                            <span class="a">fill_opacity</span>=<span class="n">0.1</span>
+                            <span class="a">stroke</span>=<span class="s">"var(--color-past)"</span>
+                            <span class="a">stroke_width</span>=<span class="n">2.0</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;Line</span>
+                            <span class="a">data_key</span>=<span class="s">"forecast"</span>
+                            <span class="a">stroke</span>=<span class="s">"var(--color-forecast)"</span>
+                            <span class="a">stroke_width</span>=<span class="n">2.0</span>
+                            <span class="a">stroke_dasharray</span>=<span class="s">"2 5"</span>
+                            <span class="a">dot</span>=<span class="t">ChartPaint</span>::new().fill(<span class="s">"var(--color-forecast)"</span>).stroke_dasharray(<span class="s">"0"</span>)
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;Line</span>
+                            <span class="a">data_key</span>=<span class="s">"floor"</span>
+                            <span class="a">stroke</span>=<span class="s">"var(--color-floor)"</span>
+                            <span class="a">stroke_width</span>=<span class="n">1.5</span>
+                            <span class="a">stroke_dasharray</span>=<span class="s">"6 4"</span>
+                            <span class="a">dot</span>=<span class="k">false</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;ChartLegend</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartLegendContent</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartLegend</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ComposedChart</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ChartContainer</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> invoice_columns(today: <span class="t">Signal</span><span class="t">&lt;Date</span><span class="t">&gt;</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;DataColumn</span><span class="t">&lt;Invoice</span><span class="t">&gt;</span>&gt; {
+    <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"select"</span>, |invoice: &amp;<span class="t">Invoice</span>| invoice.number)
+            .header_view(|_| <span class="k">view!</span> { <span class="t">&lt;DataGridTableRowSelectAll</span> <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">view!</span> { <span class="t">&lt;DataGridTableRowSelect</span> <span class="a">row</span>=row <span class="t">/&gt;</span> })
+            .size(<span class="n">40.0</span>)
+            .sortable(<span class="k">false</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"supplier"</span>, |invoice: &amp;<span class="t">Invoice</span>| invoice.supplier)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Fournisseur"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> invoice = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"truncate font-medium"</span><span class="t">&gt;</span>{invoice.supplier}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate text-xs"</span><span class="t">&gt;</span>
+                            {<span class="k">format!</span>(<span class="s">"{}, {}"</span>, invoice.purpose, invoice.number)}
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">260.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"due"</span>, <span class="k">move</span> |invoice: &amp;<span class="t">Invoice</span>| invoice.due.days_since(today.get_untracked()) <span class="k">as</span> f64)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Échéance"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(<span class="k">move</span> |row| {
+                <span class="k">let</span> invoice = *row.original();
+                <span class="k">let</span> late = invoice.due &lt; today.get_untracked();
+                <span class="k">let</span> note = <span class="k">match</span> (late, invoice.postponed) {
+                    (<span class="k">true</span>, _) =&gt; <span class="t">Some</span>(<span class="s">"En retard"</span>),
+                    (_, <span class="k">true</span>) =&gt; <span class="t">Some</span>(<span class="s">"Reportée"</span>),
+                    _ =&gt; <span class="t">None</span>,
+                };
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">if</span> late { <span class="s">"text-destructive"</span> } <span class="k">else</span> { <span class="s">""</span> }<span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span>{short(invoice.due)}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        {note.map(|note| <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-xs opacity-80"</span><span class="t">&gt;</span>{note}<span class="t">&lt;/div</span><span class="t">&gt;</span> })}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">100.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"amount"</span>, |invoice: &amp;<span class="t">Invoice</span>| invoice.amount)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Montant"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium tabular-nums"</span><span class="t">&gt;</span>{euros(row.original().amount, <span class="n">2</span>)}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+            .size(<span class="n">110.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, |invoice: &amp;<span class="t">Invoice</span>| invoice.status == <span class="t">Status</span>::<span class="t">Approved</span>)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Statut"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">match</span> row.original().status {
+                <span class="t">Status</span>::<span class="t">ToApprove</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span><span class="t">&gt;</span><span class="s">"À valider"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span> },
+                <span class="t">Status</span>::<span class="t">Approved</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span><span class="t">&gt;</span><span class="s">"Validée"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span> },
+            })
+            .size(<span class="n">120.0</span>),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Invoices</span>(today: <span class="t">Signal</span><span class="t">&lt;Date</span><span class="t">&gt;</span>, invoices: <span class="t">RwSignal</span><span class="t">&lt;Vec</span><span class="t">&lt;Invoice</span><span class="t">&gt;</span>&gt;) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(invoice_columns(today), invoices)
+        .row_id(|invoice| invoice.number.to_string())
+        .sorted_by(<span class="t">ColumnSort</span>::asc(<span class="s">"due"</span>))
+        .page_size(<span class="n">20</span>)
+        .build();
+    <span class="k">let</span> chosen = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> rows = table.selected_rows();
+        (rows.len(), rows.iter().map(|row| row.original::<span class="t">&lt;Invoice</span><span class="t">&gt;</span>().amount).sum::<span class="t">&lt;f64</span><span class="t">&gt;</span>())
+    });
+    <span class="k">let</span> change = <span class="k">move</span> |change: <span class="k">fn</span>(&amp;<span class="k">mut</span> <span class="t">Invoice</span>)| {
+        <span class="k">let</span> selection = table.row_selection().get_untracked();
+        invoices.update(|invoices| {
+            invoices.iter_mut().filter(|invoice| selection.contains(invoice.number)).for_each(change);
+        });
+        table.row_selection().update(|selection| selection.clear());
+    };
+    <span class="k">let</span> approve = <span class="k">move</span> |_| {
+        <span class="k">let</span> (count, amount) = chosen.get_untracked();
+        <span class="k">let</span> before = invoices.get_untracked();
+        change(|invoice| invoice.status = <span class="t">Status</span>::<span class="t">Approved</span>);
+        <span class="k">let</span> text = <span class="k">if</span> count == <span class="n">1</span> { <span class="s">"1 facture validée"</span>.to_string() } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"{count} factures validées"</span>) };
+        toast::success(text)
+            .description(<span class="k">format!</span>(<span class="s">"{} quitteront le compte courant aux échéances."</span>, euros(amount, <span class="n">2</span>)))
+            .action(<span class="s">"Annuler"</span>, <span class="k">move</span> |_| invoices.set(before.clone()))
+            .show();
+    };
+    <span class="k">let</span> postpone = <span class="k">move</span> |_| {
+        change(|invoice| {
+            invoice.due = invoice.due.add_days(<span class="t">DELAY</span>);
+            invoice.postponed = <span class="k">true</span>;
+        });
+    };
+    <span class="k">let</span> none = <span class="t">Signal</span>::derive(<span class="k">move</span> || chosen.read().<span class="n">0</span> == <span class="n">0</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"gap-0 overflow-hidden py-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b py-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"cn-font-heading me-auto text-base font-medium"</span><span class="t">&gt;</span><span class="s">"Factures à payer"</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm tabular-nums"</span> <span class="a">aria-live</span>=<span class="s">"polite"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || {
+                        <span class="k">let</span> (count, amount) = chosen.get();
+                        <span class="k">if</span> count == <span class="n">0</span> {
+                            <span class="k">let</span> total: f64 = invoices.read().iter().map(|invoice| invoice.amount).sum();
+                            <span class="k">format!</span>(<span class="s">"{} au total"</span>, euros(total, <span class="n">2</span>))
+                        } <span class="k">else</span> {
+                            <span class="k">format!</span>(<span class="s">"{count} choisies, {}"</span>, euros(amount, <span class="n">2</span>))
+                        }
+                    }}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">disabled</span>=none <span class="a">on:click</span>=postpone<span class="t">&gt;</span>
+                        {<span class="k">format!</span>(<span class="s">"Payer {DELAY} jours plus tard"</span>)}
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=none <span class="a">on:click</span>=approve<span class="t">&gt;</span>
+                        <span class="s">"Valider"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;DataGrid</span> <span class="a">table</span>=table <span class="a">record_count</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || invoices.read().len()) <span class="a">i18n</span>=&amp;<span class="t">GRID</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Spending</span>(today: <span class="t">Signal</span><span class="t">&lt;Date</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> category = |(category, spent, budget): (&amp;'<span class="k">static</span> str, f64, f64)| {
+        <span class="k">let</span> over = spent &gt; budget;
+        <span class="k">let</span> bar = <span class="k">if</span> over { <span class="s">"[&amp;_[data-slot=progress-indicator]]:bg-destructive gap-1.5"</span> } <span class="k">else</span> { <span class="s">"gap-1.5"</span> };
+        <span class="k">let</span> note = <span class="k">if</span> over {
+            <span class="k">format!</span>(<span class="s">"{} de trop"</span>, euros(spent - budget, <span class="n">0</span>))
+        } <span class="k">else</span> <span class="k">if</span> spent &lt; budget {
+            <span class="k">format!</span>(<span class="s">"Reste {}"</span>, euros(budget - spent, <span class="n">0</span>))
+        } <span class="k">else</span> {
+            <span class="s">"Budget atteint"</span>.to_string()
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span><span class="t">&gt;</span>
+                <span class="t">&lt;Progress</span> <span class="a">value</span>=(spent / budget * <span class="n">100.0</span>).min(<span class="n">100.0</span>) <span class="a">class</span>=bar<span class="t">&gt;</span>
+                    <span class="t">&lt;ProgressLabel</span> <span class="a">class</span>=<span class="s">"font-normal"</span><span class="t">&gt;</span>{category}<span class="t">&lt;/ProgressLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"ms-auto text-sm font-medium tabular-nums"</span><span class="t">&gt;</span>{euros(spent, <span class="n">0</span>)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Progress</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="k">if</span> over {
+                    <span class="s">"text-destructive mt-1.5 text-xs"</span>
+                } <span class="k">else</span> {
+                    <span class="s">"text-muted-foreground mt-1.5 text-xs"</span>
+                }<span class="t">&gt;</span>{note}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Dépenses et budget"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>{<span class="k">move</span> || today.get().format_in(<span class="s">"MMMM yyyy"</span>, <span class="t">DATES</span>)}<span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"space-y-4"</span><span class="t">&gt;</span>{<span class="t">SPENDING</span>.map(category).collect_view()}<span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">Treasury</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> invoices = <span class="t">RwSignal</span>::new(invoices(today.get_untracked()));
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/30 min-h-svh"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto max-w-7xl space-y-6 px-4 py-6 lg:px-8 lg:py-8"</span><span class="t">&gt;</span>
+                <span class="t">&lt;header</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-baseline justify-between gap-x-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;h1</span> <span class="a">class</span>=<span class="s">"cn-font-heading text-base font-semibold"</span><span class="t">&gt;</span><span class="s">"Maison Lemaire, trésorerie"</span><span class="t">&lt;/h1</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>{<span class="k">move</span> || today.get().format_in(<span class="s">"EEEE d MMMM"</span>, <span class="t">DATES</span>)}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/header</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-1 items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-8"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Balances</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;Forecast</span> <span class="a">today</span>=today <span class="a">invoices</span>=invoices <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Invoices</span> <span class="a">today</span>=today <span class="a">invoices</span>=invoices <span class="t">/&gt;</span>
+                    <span class="t">&lt;Spending</span> <span class="a">today</span>=today <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;Toaster</span> <span class="a">position</span>=<span class="t">ToastPosition</span>::<span class="t">BottomRight</span> <span class="t">/&gt;</span>
+    }
+}</code><!></pre><!></div><!><!></div><!></div><!><!></section><nav aria-label="Autres tableaux de bord" class="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t pt-6"><span class="font-medium">Autres tableaux de bord<!></span><a href="/rustui/fr/tableaux-de-bord/sales/" class="lien">Ventes d'une boutique<!></a><a href="/rustui/fr/tableaux-de-bord/clinic/" class="lien">Planning d'un cabinet<!></a><a href="/rustui/fr/tableaux-de-bord/project/" class="lien">Planning de projet<!></a><a href="/rustui/fr/tableaux-de-bord/support/" class="lien">Support client<!></a><a href="/rustui/fr/tableaux-de-bord/operations/" class="lien">Suivi des services<!></a><!><!><!></nav><!><!></div><!></main><footer class="dark bg-champ text-foreground"><div class="mx-auto flex w-full max-w-[92rem] flex-wrap items-start justify-between gap-x-12 gap-y-6 px-4 py-12 sm:px-6 lg:px-8"><p class="text-foreground/80 max-w-[68ch] text-sm leading-relaxed">Portage indépendant en Rust des composants MIT de ReUI et shadcn/ui. Les tableaux de bord sont originaux. Sans lien avec Keenthemes ; les blocks Pro de ReUI n'en font pas partie.<!></p><nav aria-label="Pied de page" class="flex flex-wrap gap-x-5 gap-y-2 text-sm"><a href="/rustui/fr/tableaux-de-bord/" class="underline-offset-4 hover:underline">Tableaux de bord<!></a><a href="/rustui/fr/composants/" class="underline-offset-4 hover:underline">Composants<!></a><a href="/rustui/fr/installation/" class="underline-offset-4 hover:underline">Installation<!></a><a href="/rustui/fr/mcp/" class="underline-offset-4 hover:underline">Serveur MCP<!></a><a href="/rustui/fr/licences/" class="underline-offset-4 hover:underline">Licences<!></a><a href="https://github.com/enovatic/rustui" class="underline-offset-4 hover:underline">Code source<!></a><!><!></nav><!><!></div><!></footer><!></body>
+</html>

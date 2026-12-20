@@ -1,0 +1,145 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">FILE</span>: &amp;str = <span class="s">"use-mobile.ts"</span>;
+<span class="k">const</span> <span class="t">PATH</span>: &amp;str = <span class="s">"src/hooks/use-mobile.ts"</span>;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">r#"import { useEffect, useState } from "react"
+
+const MOBILE_BREAKPOINT = 768
+
+export function useIsMobile() {
+  const [isMobile, setIsMobile] = useState&lt;boolean&gt;()
+
+  useEffect(() =&gt; {
+    const mql = window.matchMedia("(max-width: 767px)")
+    const onChange = () =&gt; {
+      setIsMobile(window.innerWidth &lt; MOBILE_BREAKPOINT)
+    }
+    mql.addEventListener("change", onChange)
+    setIsMobile(window.innerWidth &lt; MOBILE_BREAKPOINT)
+    return () =&gt; mql.removeEventListener("change", onChange)
+  }, [])
+
+  return !!isMobile
+}"#</span>;
+
+<span class="c">/// Cite la ligne, ou toutes celles qui sont choisies.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">AddToChat</span>(line: usize, <span class="a">#[prop(into)] on_add: Callback&lt;Vec&lt;usize&gt;&gt;) -&gt; impl IntoView {
+    let selection = use_code_block_selection();
+    let batch = Memo::new(move |_| {
+        let lines = selection.selected_lines.get();
+        if lines.is_empty() { vec![line] } else { lines }
+    });
+    let label = move || match batch.read().len() {
+        1 =&gt; format!("Reference line {line} in the chat"),
+        count =&gt; format!("Reference {count} selected lines in the chat"),
+    };
+    let title = move || match batch.read().len() {
+        1 =&gt; format!("Reference line {line}"),
+        count =&gt; format!("Reference {count} lines"),
+    };
+    view! {
+        &lt;Button
+            size=ButtonSize::IconXs
+            attr:aria-label=label
+            attr:title=title
+            on:click=move |_| {
+                on_add.run(batch.get_untracked());
+                selection.clear();
+            }
+            class="size-5"
+        &gt;
+            &lt;Icon icon=lucide::PLUS_ICON /&gt;
+        &lt;/Button&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock25</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> refs = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;usize</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> highlighted = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;usize</span><span class="t">&gt;</span>);
+    <span class="k">let</span> is_empty = <span class="t">Memo</span>::new(<span class="k">move</span> |_| refs.read().is_empty());
+    <span class="k">let</span> add_lines = <span class="k">move</span> |lines: <span class="t">Vec</span><span class="t">&lt;usize</span><span class="t">&gt;</span>| {
+        refs.update(|refs| {
+            refs.extend(lines);
+            refs.sort_unstable();
+            refs.dedup();
+        });
+    };
+    <span class="k">let</span> chip = <span class="k">move</span> |line: usize| {
+        <span class="k">let</span> is_highlighted = <span class="k">move</span> || highlighted.get() == <span class="t">Some</span>(line);
+        <span class="k">let</span> variant =
+            <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> is_highlighted() { <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span> } <span class="k">else</span> { <span class="t">BadgeVariant</span>::<span class="t">Outline</span> });
+        <span class="k">view!</span> {
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant <span class="a">attr:title</span>=<span class="k">format!</span>(<span class="s">"{PATH}:{line}"</span>) <span class="a">class</span>=<span class="s">"gap-0.5 font-mono"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span>
+                    <span class="a">attr:aria-pressed</span>=<span class="k">move</span> || is_highlighted().to_string()
+                    <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"Highlight line {line} in the code"</span>)
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| highlighted.update(|at| *at = (*at != <span class="t">Some</span>(line)).then_some(line))
+                    <span class="a">class</span>=<span class="s">"h-auto p-0 font-mono hover:bg-transparent"</span>
+                <span class="t">&gt;</span>
+                    {<span class="t">FILE</span>}
+                    <span class="s">":"</span>
+                    {line}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                    <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"Remove the reference to line {line}"</span>)
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                        refs.update(|refs| refs.retain(|other| *other != line));
+                        highlighted.update(|at| *at = at.filter(|at| *at != line));
+                    }
+                    <span class="a">class</span>=<span class="s">"size-4 hover:bg-transparent [&amp;_svg]:size-2.5"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> chips = <span class="k">move</span> || {
+        <span class="k">if</span> is_empty.get() {
+            <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground px-1 text-sm"</span><span class="t">&gt;</span><span class="s">"Ask about "</span> {<span class="t">FILE</span>} <span class="s">"..."</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }
+                .into_any();
+        }
+        <span class="k">view!</span> { <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || refs.get() <span class="a">key</span>=|line| *line <span class="a">children</span>=chip <span class="t">/&gt;</span> }.into_any()
+    };
+    <span class="k">let</span> context = <span class="k">move</span> || <span class="k">match</span> refs.read().len() {
+        <span class="n">0</span> =&gt; <span class="s">"No context yet"</span>.to_string(),
+        <span class="n">1</span> =&gt; <span class="s">"1 line in context"</span>.to_string(),
+        count =&gt; <span class="k">format!</span>(<span class="s">"{count} lines in context"</span>),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-2xl flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span>
+                <span class="a">code</span>=<span class="t">CODE</span>
+                <span class="a">language</span>=<span class="s">"typescript"</span>
+                <span class="a">show_line_numbers</span>=<span class="k">true</span>
+                <span class="a">selectable</span>=<span class="k">true</span>
+                <span class="a">highlighted_lines</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || highlighted.get().into_iter().collect::<span class="t">&lt;CodeBlockLineSpec</span><span class="t">&gt;</span>())
+            &gt;
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span>{<span class="t">FILE</span>}<span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ml-auto text-xs"</span><span class="t">&gt;</span><span class="s">"Press + on a line to reference it"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockLineActions</span> <span class="a">side</span>=<span class="t">CodeBlockLineActionsSide</span>::<span class="t">Gutter</span> <span class="k">let</span>:active<span class="t">&gt;</span>
+                    <span class="t">&lt;AddToChat</span> <span class="a">line</span>=active.line <span class="a">on_add</span>=add_lines <span class="t">/&gt;</span>
+                <span class="t">&lt;/CodeBlockLineActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">size</span>=<span class="t">CardSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"gap-2 p-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-1.5"</span><span class="t">&gt;</span>{chips}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>{context}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="a">disabled</span>=is_empty<span class="t">&gt;</span>
+                        <span class="s">"Ask AI"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

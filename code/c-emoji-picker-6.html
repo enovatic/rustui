@@ -1,0 +1,411 @@
+<span class="k">use</span> leptos::ev::{<span class="t">KeyboardEvent</span>, <span class="t">SubmitEvent</span>};
+<span class="k">use</span> leptos::html::<span class="t">Input</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::tachys::html::node_ref::node_ref;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Author</span> {
+    name: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+}
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">Comment</span> {
+    author: <span class="t">Author</span>,
+    time: &amp;'<span class="k">static</span> str,
+    text: <span class="t">String</span>,
+}
+
+<span class="k">const</span> <span class="t">PRIYA</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Priya Shah"</span>,
+    initials: <span class="s">"PS"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+<span class="k">const</span> <span class="t">LUCAS</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Lucas Martin"</span>,
+    initials: <span class="s">"LM"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+<span class="k">const</span> <span class="t">ME</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Mira Stone"</span>,
+    initials: <span class="s">"MS"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+
+<span class="c">/// Ends mid-shortcode so the suggestions already show on load.</span>
+<span class="k">const</span> <span class="t">DRAFT</span>: &amp;str = <span class="s">"So much cleaner now :fire"</span>;
+<span class="k">const</span> <span class="t">ID</span>: &amp;str = <span class="s">"c-emoji-picker-6"</span>;
+<span class="k">const</span> <span class="t">NO_VALUE</span>: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span> = <span class="t">None</span>;
+
+<span class="k">fn</span> thread() -&gt; <span class="t">Vec</span><span class="t">&lt;Comment</span><span class="t">&gt;</span> {
+    <span class="k">let</span> comment = |author, time, text: &amp;str| <span class="t">Comment</span> { author, time, text: text.to_string() };
+    <span class="k">vec!</span>[
+        comment(
+            <span class="t">PRIYA</span>,
+            <span class="s">"10:12 AM"</span>,
+            <span class="s">"Moved the promo code field under the total and tightened the order summary. Ready for another look."</span>,
+        ),
+        comment(<span class="t">LUCAS</span>, <span class="s">"10:20 AM"</span>, <span class="s">"Pay button stays above the fold on the smallest phones now."</span>),
+    ]
+}
+
+<span class="c">/// The DOM counts a caret in UTF-16 units, so the text is cut the same way.</span>
+<span class="k">fn</span> cut(text: &amp;str, at: usize) -&gt; (<span class="t">String</span>, <span class="t">String</span>) {
+    <span class="k">let</span> units: <span class="t">Vec</span><span class="t">&lt;u16</span><span class="t">&gt;</span> = text.encode_utf16().collect();
+    <span class="k">let</span> (before, after) = units.split_at(at.min(units.len()));
+    (<span class="t">String</span>::from_utf16_lossy(before), <span class="t">String</span>::from_utf16_lossy(after))
+}
+
+<span class="k">fn</span> length(text: &amp;str) -&gt; usize {
+    text.encode_utf16().count()
+}
+
+<span class="k">fn</span> in_word(c: char) -&gt; bool {
+    c.is_alphanumeric() || <span class="k">matches!</span>(c, '_' | '+' | '-')
+}
+
+<span class="c">/// `:` then two or more letters, right before the caret.</span>
+<span class="k">fn</span> token_of(before: &amp;str) -&gt; <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span> {
+    <span class="k">let</span> head = before.trim_end_matches(in_word);
+    <span class="k">let</span> word = &amp;before[head.len()..];
+    <span class="k">let</span> ahead = head.strip_suffix(':')?;
+    <span class="k">let</span> starts = ahead.chars().next_back().is_none_or(char::is_whitespace);
+    (starts &amp;&amp; word.chars().count() &gt;= <span class="n">2</span>).then(|| word.to_string())
+}
+
+<span class="c">/// A finished `:shortcode:`, converted as soon as the closing colon lands.</span>
+<span class="k">fn</span> finished_code(before: &amp;str) -&gt; <span class="t">Option</span>&lt;&amp;str&gt; {
+    <span class="k">let</span> open = before.strip_suffix(':')?;
+    <span class="k">let</span> code = &amp;open[open.rfind(':')? + <span class="n">1..</span>];
+    <span class="k">let</span> plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || <span class="k">matches!</span>(c, '_' | '+' | '-');
+    (!code.is_empty() &amp;&amp; code.chars().all(plain)).then_some(code)
+}
+
+<span class="k">fn</span> shortcode_of(emoji: &amp;<span class="t">EmojiPickerEmoji</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> words = || emoji.label.split_whitespace().collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(<span class="s">"_"</span>);
+    <span class="k">format!</span>(<span class="s">":{}:"</span>, emoji.shortcodes.first().cloned().unwrap_or_else(words))
+}
+
+<span class="k">fn</span> sentence_case(text: &amp;str) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> <span class="k">mut</span> letters = text.chars();
+    letters.next().map_or_else(<span class="t">String</span>::new, |first| first.to_uppercase().chain(letters).collect())
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">CommentRow</span>(comment: <span class="t">Comment</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+            <span class="c">// An empty alt: the name sits beside the photo.</span>
+            <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=comment.author.avatar <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{comment.author.initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 font-medium"</span><span class="t">&gt;</span>
+                    {comment.author.name}
+                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 size-1 shrink-0 rounded-full"</span><span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground font-normal"</span><span class="t">&gt;</span>{comment.time}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-pretty wrap-break-word"</span><span class="t">&gt;</span>{comment.text}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmojiPicker6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// The same shared data the picker loads, fetched once for both.</span>
+    <span class="k">let</span> data = use_emoji_picker_data(<span class="t">EmojiPickerDataOptions</span>::default()).data;
+    <span class="k">let</span> comments = <span class="t">RwSignal</span>::new(thread());
+    <span class="k">let</span> text = <span class="t">RwSignal</span>::new(<span class="t">DRAFT</span>.to_string());
+    <span class="k">let</span> caret = <span class="t">RwSignal</span>::new(length(<span class="t">DRAFT</span>));
+    <span class="k">let</span> highlight = <span class="t">RwSignal</span>::new(<span class="n">0_usize</span>);
+    <span class="c">// Escape hides the list for this exact token only; the next keystroke makes a new token and the list comes back.</span>
+    <span class="k">let</span> dismissed = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> field = <span class="t">NodeRef</span>::<span class="t">&lt;Input</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> empty = <span class="t">Memo</span>::new(<span class="k">move</span> |_| text.read().trim().is_empty());
+
+    <span class="k">let</span> select = <span class="k">move</span> |at: usize| {
+        <span class="k">let</span> at = u32::try_from(at).unwrap_or(u32::<span class="t">MAX</span>);
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(field) = field.get_untracked() {
+            <span class="k">let</span> _ = field.set_selection_range(at, at);
+        }
+    };
+    <span class="k">let</span> focus = <span class="k">move</span> || {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(field) = field.get_untracked() {
+            <span class="k">let</span> _ = field.focus();
+        }
+    };
+    <span class="c">// The DOM caret starts at 0 while `caret` starts at the end; matching them makes a click into the field resume where</span>
+    <span class="c">// the draft stops.</span>
+    field.on_load(<span class="k">move</span> |_| select(length(<span class="t">DRAFT</span>)));
+
+    <span class="k">let</span> token = <span class="t">Memo</span>::new(<span class="k">move</span> |_| token_of(&amp;cut(&amp;text.read(), caret.get()).<span class="n">0</span>));
+    <span class="k">let</span> suggestions = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">let</span> token = token.get().filter(|token| dismissed.read().as_ref() != <span class="t">Some</span>(token));
+        <span class="k">let</span> found = token.zip(data.get()).map(|(token, data)| search_emojis(&amp;data.emojis, &amp;token));
+        found.unwrap_or_default().into_iter().take(<span class="n">5</span>).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+    });
+    <span class="k">let</span> active = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> suggestions = suggestions.get();
+        <span class="k">let</span> last = suggestions.len().checked_sub(<span class="n">1</span>)?;
+        <span class="t">Some</span>(suggestions[highlight.get().min(last)].id.clone())
+    });
+    <span class="k">let</span> open = <span class="t">Memo</span>::new(<span class="k">move</span> |_| active.read().is_some());
+
+    <span class="k">let</span> place = <span class="k">move</span> |next: <span class="t">String</span>, position: usize| {
+        text.set(next);
+        caret.set(position);
+        highlight.set(<span class="n">0</span>);
+        <span class="c">// Focus now, the caret once the value is written, or the browser parks it at the end of the text.</span>
+        focus();
+        request_animation_frame(<span class="k">move</span> || select(position));
+    };
+
+    <span class="k">let</span> accept = <span class="k">move</span> |emoji: &amp;<span class="t">EmojiPickerEmoji</span>| {
+        <span class="k">let</span> <span class="t">Some</span>(token) = token.get_untracked() <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> (before, after) = cut(&amp;text.get_untracked(), caret.get_untracked());
+        <span class="k">let</span> head = &amp;before[..before.len() - token.len() - <span class="n">1</span>];
+        <span class="c">// The rest of the word after the caret goes with the token.</span>
+        <span class="k">let</span> rest = after.trim_start_matches(in_word);
+        <span class="k">let</span> value = emoji.value(<span class="n">0</span>);
+        <span class="c">// Reuse a space that already follows the word instead of doubling it; either way the caret lands after the space,</span>
+        <span class="c">// ready for the next word.</span>
+        <span class="k">let</span> space = <span class="k">if</span> rest.starts_with(char::is_whitespace) { <span class="s">""</span> } <span class="k">else</span> { <span class="s">" "</span> };
+        place(<span class="k">format!</span>(<span class="s">"{head}{value}{space}{rest}"</span>), length(head) + length(&amp;value) + <span class="n">1</span>);
+    };
+
+    <span class="c">// A pick from the picker lands at the caret. The field is blurred while the popover is open, so this writes the value</span>
+    <span class="c">// and the selection by hand; `return_focus` brings focus back with the caret already placed.</span>
+    <span class="k">let</span> insert = <span class="k">move</span> |picked: <span class="t">EmojiPickerSelection</span>| {
+        <span class="k">let</span> <span class="t">Some</span>(input) = field.get_untracked() <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> value = text.get_untracked();
+        <span class="k">let</span> start = input.selection_start().ok().flatten().map_or(length(&amp;value), |at| at <span class="k">as</span> usize);
+        <span class="k">let</span> end = input.selection_end().ok().flatten().map_or(start, |at| at <span class="k">as</span> usize);
+        <span class="k">let</span> next = cut(&amp;value, start).<span class="n">0</span> + &amp;picked.value + &amp;cut(&amp;value, end).<span class="n">1</span>;
+        <span class="k">let</span> position = start + length(&amp;picked.value);
+        input.set_value(&amp;next);
+        select(position);
+        text.set(next);
+        caret.set(position);
+    };
+
+    <span class="k">let</span> post = <span class="k">move</span> || {
+        <span class="c">// An empty submit sends the user back to the field.</span>
+        <span class="k">if</span> empty.get_untracked() {
+            focus();
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> comment = <span class="t">Comment</span> { author: <span class="t">ME</span>, time: <span class="s">"Just now"</span>, text: text.get_untracked().trim().to_string() };
+        comments.update(|comments| comments.push(comment));
+        dismissed.set(<span class="t">None</span>);
+        place(<span class="t">String</span>::new(), <span class="n">0</span>);
+    };
+
+    <span class="k">let</span> on_input = <span class="k">move</span> |ev| {
+        <span class="k">let</span> value = event_target_value(&amp;ev);
+        <span class="k">let</span> input = field.get_untracked();
+        <span class="k">let</span> position = input.and_then(|input| input.selection_start().ok().flatten());
+        <span class="k">let</span> position = position.map_or(length(&amp;value), |at| at <span class="k">as</span> usize);
+        text.set(value.clone());
+        caret.set(position);
+        highlight.set(<span class="n">0</span>);
+        dismissed.set(<span class="t">None</span>);
+        <span class="k">let</span> (before, after) = cut(&amp;value, position);
+        <span class="k">let</span> <span class="t">Some</span>(code) = finished_code(&amp;before) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> <span class="t">Some</span>(data) = data.get_untracked() <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(emoji) = data.emojis.iter().find(|emoji| emoji.shortcodes.iter().any(|known| known == code)) {
+            <span class="k">let</span> head = before[..before.len() - code.len() - <span class="n">2</span>].to_string();
+            <span class="k">let</span> head = head + &amp;emoji.value(<span class="n">0</span>);
+            <span class="k">let</span> position = length(&amp;head);
+            place(head + &amp;after, position);
+        }
+    };
+    <span class="c">// The selection end, so a select-all on focus keeps the token under the caret.</span>
+    <span class="k">let</span> follow_caret = <span class="k">move</span> || {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(field) = field.get_untracked() {
+            caret.set(field.selection_end().ok().flatten().map_or(<span class="n">0</span>, |at| at <span class="k">as</span> usize));
+        }
+    };
+    <span class="k">let</span> on_keydown = <span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| {
+        <span class="c">// Enter also confirms an IME composition; that one belongs to the input method.</span>
+        <span class="k">if</span> ev.is_composing() {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> key = ev.key();
+        <span class="c">// Cmd/Ctrl+Enter posts the draft as typed, list or not.</span>
+        <span class="k">if</span> key == <span class="s">"Enter"</span> &amp;&amp; (ev.meta_key() || ev.ctrl_key()) {
+            ev.prevent_default();
+            post();
+            <span class="k">return</span>;
+        }
+        <span class="c">// With no list open, Enter submits and Tab leaves.</span>
+        <span class="k">let</span> suggestions = suggestions.get_untracked();
+        <span class="k">let</span> active = active.get_untracked();
+        <span class="k">let</span> <span class="t">Some</span>(at) = suggestions.iter().position(|emoji| <span class="t">Some</span>(&amp;emoji.id) == active.as_ref()) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">match</span> key.as_str() {
+            <span class="s">"ArrowDown"</span> =&gt; highlight.set((at + <span class="n">1</span>) % suggestions.len()),
+            <span class="s">"ArrowUp"</span> =&gt; highlight.set((at + suggestions.len() - <span class="n">1</span>) % suggestions.len()),
+            <span class="s">"Enter"</span> =&gt; accept(&amp;suggestions[at]),
+            <span class="s">"Tab"</span> <span class="k">if</span> !ev.shift_key() =&gt; accept(&amp;suggestions[at]),
+            <span class="s">"Escape"</span> =&gt; dismissed.set(token.get_untracked()),
+            _ =&gt; <span class="k">return</span>,
+        }
+        ev.prevent_default();
+    };
+
+    <span class="k">let</span> part = |name: &amp;str| <span class="k">format!</span>(<span class="s">"{ID}-{name}"</span>);
+    <span class="k">let</span> row = <span class="k">move</span> |emoji: <span class="t">Arc</span><span class="t">&lt;EmojiPickerEmoji</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> own = <span class="t">StoredValue</span>::new(emoji.id.clone());
+        <span class="k">let</span> is_active = <span class="t">Memo</span>::new(<span class="k">move</span> |_| own.with_value(|own| active.read().as_ref() == <span class="t">Some</span>(own)));
+        <span class="k">let</span> hover = <span class="k">move</span> |_| {
+            <span class="k">let</span> at = suggestions.get_untracked().iter().position(|emoji| own.with_value(|own| emoji.id == *own));
+            highlight.set(at.unwrap_or_default());
+        };
+        <span class="k">let</span> (label, shortcode, face) = (sentence_case(&amp;emoji.label), shortcode_of(&amp;emoji), emoji.emoji.clone());
+        <span class="k">view!</span> {
+            <span class="t">&lt;Item</span>
+                <span class="a">attr:id</span>=part(&amp;emoji.id)
+                <span class="a">attr:role</span>=<span class="s">"option"</span>
+                <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span>
+                <span class="c">// Outline, not muted: bg-muted/50 all but vanishes on a tinted footer, a border reads in every style.</span>
+                <span class="a">variant</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                    <span class="k">if</span> is_active.get() { <span class="t">ItemVariant</span>::<span class="t">Outline</span> } <span class="k">else</span> { <span class="t">ItemVariant</span>::<span class="t">Default</span> }
+                })
+                <span class="a">attr:aria-selected</span>=<span class="k">move</span> || is_active.get().to_string()
+                <span class="a">on:pointermove</span>=hover
+                <span class="a">on:click</span>=<span class="k">move</span> |_| accept(&amp;emoji)
+            <span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-xl leading-none"</span><span class="t">&gt;</span>{face}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                    <span class="c">// One row on a shared baseline: the 12px shortcode centred beside the 14px name sits visibly high.</span>
+                    <span class="c">// Both ellipsize, and the shortcode, which repeats the name, gives way first.</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-baseline justify-between gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemDescription</span> <span class="a">class</span>=<span class="s">"shrink-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"block truncate"</span><span class="t">&gt;</span>{shortcode}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> status = <span class="k">move</span> || {
+        <span class="k">let</span> count = suggestions.read().len();
+        (count &gt; <span class="n">0</span>).then(|| <span class="k">format!</span>(<span class="s">"{count} emoji suggestion{}"</span>, <span class="k">if</span> count == <span class="n">1</span> { <span class="s">""</span> } <span class="k">else</span> { <span class="s">"s"</span> }))
+    };
+    <span class="k">let</span> expanded = <span class="k">move</span> |name: <span class="t">String</span>| open.get().then_some(name);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Mobile checkout"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Design review"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="c">// Plain rows, not Items: an Item pads its media in from the edge the title and the composer share. A log</span>
+                <span class="c">// announces each comment as it lands, so a post needs no separate status region.</span>
+                <span class="t">&lt;div</span> <span class="a">role</span>=<span class="s">"log"</span> <span class="a">aria-label</span>=<span class="s">"Comments"</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;For</span>
+                        <span class="a">each</span>=<span class="k">move</span> || comments.get().into_iter().enumerate()
+                        <span class="a">key</span>=|(at, _)| *at
+                        <span class="a">children</span>=|(_, comment)| <span class="k">view!</span> { <span class="t">&lt;CommentRow</span> <span class="a">comment</span>=comment <span class="t">/&gt;</span> }
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;form</span>
+                    <span class="a">on:submit</span>=<span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+                        ev.prevent_default();
+                        post();
+                    }
+                    <span class="a">class</span>=<span class="s">"flex w-full flex-col gap-2"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                        {status}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupInput</span>
+                            {..node_ref::<span class="t">&lt;Input</span>, _<span class="t">&gt;</span>(field)}
+                            attr:value=<span class="k">move</span> || text.get()
+                            prop:value=<span class="k">move</span> || text.get()
+                            attr:role=<span class="s">"combobox"</span>
+                            attr:aria-expanded=<span class="k">move</span> || open.get().to_string()
+                            attr:aria-controls=<span class="k">move</span> || expanded(part(<span class="s">"list"</span>))
+                            attr:aria-activedescendant=<span class="k">move</span> || active.get().map(|active| part(&amp;active))
+                            attr:aria-autocomplete=<span class="s">"list"</span>
+                            attr:aria-label=<span class="s">"Add a comment"</span>
+                            attr:placeholder=<span class="s">"Add a comment"</span>
+                            on:input=on_input
+                            on:select=<span class="k">move</span> |_| follow_caret()
+                            on:keyup=<span class="k">move</span> |_| follow_caret()
+                            on:click=<span class="k">move</span> |_| follow_caret()
+                            <span class="c">// A list left open after focus moves on reads as stuck. Coming back to an unfinished token</span>
+                            <span class="c">// shows it again.</span>
+                            on:blur=<span class="k">move</span> |_| dismissed.set(token.get_untracked())
+                            on:focus=<span class="k">move</span> |_| dismissed.set(<span class="t">None</span>)
+                            on:keydown=on_keydown
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                            <span class="c">// Held at no value so the trigger keeps its smiley: this button inserts. Opening it hides the</span>
+                            <span class="c">// suggestions, which would sit under the popover.</span>
+                            <span class="t">&lt;EmojiPicker</span>
+                                <span class="a">value</span>=<span class="t">NO_VALUE</span>
+                                <span class="a">label</span>=<span class="s">"Add emoji"</span>
+                                <span class="a">on_open_change</span>=<span class="k">move</span> |open: bool| {
+                                    <span class="k">if</span> open {
+                                        dismissed.set(token.get_untracked());
+                                    }
+                                }
+                                <span class="a">on_emoji_select</span>=insert
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;EmojiPickerTrigger</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span> <span class="t">/&gt;</span>
+                                <span class="c">// Above the field so the thread stays in view; it flips below when the page leaves no</span>
+                                <span class="c">// room.</span>
+                                <span class="t">&lt;EmojiPickerContent</span>
+                                    <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Top</span>
+                                    <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span>
+                                    <span class="a">return_focus</span>=<span class="k">move</span> |()| field.get_untracked().map(<span class="t">Into</span>::into)
+                                <span class="t">/&gt;</span>
+                            <span class="t">&lt;/EmojiPicker</span><span class="t">&gt;</span>
+                            <span class="c">// Never `disabled`: inside an InputGroup that greys out the whole field. The button fills once</span>
+                            <span class="c">// there is a draft.</span>
+                            <span class="t">&lt;Button</span>
+                                <span class="a">r#type</span>=<span class="s">"submit"</span>
+                                <span class="a">variant</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                                    <span class="k">if</span> empty.get() { <span class="t">ButtonVariant</span>::<span class="t">Ghost</span> } <span class="k">else</span> { <span class="t">ButtonVariant</span>::<span class="t">Default</span> }
+                                })
+                                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                                <span class="a">attr:aria-label</span>=<span class="s">"Post comment"</span>
+                                <span class="a">attr:aria-disabled</span>=<span class="k">move</span> || empty.get().to_string()
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEND_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+                    <span class="c">// Under the field, so the line being typed never moves when it opens. Rows are not focusable: the field</span>
+                    <span class="c">// keeps focus and aria-activedescendant points at one. A press would blur the field, closing the list</span>
+                    <span class="c">// before the click lands.</span>
+                    <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || open.get()<span class="t">&gt;</span>
+                        <span class="t">&lt;div</span>
+                            <span class="a">id</span>=part(<span class="s">"list"</span>)
+                            <span class="a">role</span>=<span class="s">"listbox"</span>
+                            <span class="a">aria-label</span>=<span class="s">"Emoji suggestions"</span>
+                            <span class="a">class</span>=<span class="s">"flex flex-col"</span>
+                            <span class="a">on:pointerdown</span>=|ev| ev.prevent_default()
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || suggestions.get() <span class="a">key</span>=|emoji| emoji.id.clone() <span class="a">children</span>=row <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                <span class="t">&lt;/form</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

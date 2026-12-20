@@ -1,0 +1,215 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> billing_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CREDIT_CARD_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> view_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">EYE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> subscription_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">REPEAT_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> refund_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BANKNOTE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> edit_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PENCIL_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> members_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USERS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> invite_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> remove_member_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_MINUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> role_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ROUND_COG_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> projects_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FOLDER_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> transfer_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_LEFT_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> delete_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRASH2_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> deployments_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROCKET_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> promote_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOUD_UPLOAD_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> rollback_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROTATE_CCW_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> domains_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GLOBE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> attach_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LINK_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> certificate_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SHIELD_CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> secrets_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">KEY_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> rotate_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">REFRESH_CW_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> audit_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLIPBOARD_LIST_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> export_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> support_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LIFE_BUOY_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> reply_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CORNER_UP_LEFT_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> permissions() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"billing"</span>, <span class="s">"Billing"</span>).icon(billing_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"billing.read"</span>, <span class="s">"View invoices"</span>).icon(view_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"billing.write"</span>, <span class="s">"Manage subscription"</span>).icon(subscription_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"billing.refund"</span>, <span class="s">"Issue refunds"</span>).icon(refund_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"billing.tax"</span>, <span class="s">"Edit tax details"</span>).icon(edit_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"members"</span>, <span class="s">"Members"</span>).icon(members_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"members.read"</span>, <span class="s">"View members"</span>).icon(view_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"members.invite"</span>, <span class="s">"Invite members"</span>).icon(invite_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"members.remove"</span>, <span class="s">"Remove members"</span>).icon(remove_member_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"members.roles"</span>, <span class="s">"Assign roles"</span>).icon(role_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"projects"</span>, <span class="s">"Projects"</span>).icon(projects_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"projects.read"</span>, <span class="s">"View projects"</span>).icon(view_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"projects.write"</span>, <span class="s">"Edit projects"</span>).icon(edit_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"projects.transfer"</span>, <span class="s">"Transfer projects"</span>).icon(transfer_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"projects.delete"</span>, <span class="s">"Delete projects"</span>).icon(delete_icon()).disabled(<span class="k">true</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"deployments"</span>, <span class="s">"Deployments"</span>).icon(deployments_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"deployments.read"</span>, <span class="s">"View deployments"</span>).icon(view_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"deployments.ship"</span>, <span class="s">"Promote to production"</span>).icon(promote_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"deployments.rollback"</span>, <span class="s">"Roll back"</span>).icon(rollback_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"domains"</span>, <span class="s">"Domains"</span>).icon(domains_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"domains.read"</span>, <span class="s">"View domains"</span>).icon(view_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"domains.attach"</span>, <span class="s">"Attach a domain"</span>).icon(attach_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"domains.certs"</span>, <span class="s">"Manage certificates"</span>).icon(certificate_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"secrets"</span>, <span class="s">"Secrets"</span>).icon(secrets_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"secrets.read"</span>, <span class="s">"Read secrets"</span>).icon(view_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"secrets.write"</span>, <span class="s">"Rotate secrets"</span>).icon(rotate_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"audit"</span>, <span class="s">"Audit log"</span>).icon(audit_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"audit.read"</span>, <span class="s">"Read the audit log"</span>).icon(view_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"audit.export"</span>, <span class="s">"Export the audit log"</span>).icon(export_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"support"</span>, <span class="s">"Support"</span>).icon(support_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"support.read"</span>, <span class="s">"View tickets"</span>).icon(view_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"support.reply"</span>, <span class="s">"Reply to tickets"</span>).icon(reply_icon()),
+        ]),
+    ]
+}
+
+<span class="c">// Le cercle barré dit « effacer », comme le bouton du champ : une seule commande, offerte deux fois.</span>
+<span class="k">fn</span> clear_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_XICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ClearAction</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selection = use_cascader_selection();
+    <span class="k">view!</span> {
+        <span class="t">&lt;CascaderAction</span>
+            <span class="a">icon</span>=clear_icon()
+            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || selection.is_empty())
+            <span class="a">on_select</span>=<span class="k">move</span> |()| selection.clear()
+        <span class="t">&gt;</span>
+            <span class="s">"Clear selection"</span>
+        <span class="t">&lt;/CascaderAction</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> has_selection = <span class="k">move</span> || value.with(|value| !value.is_empty());
+    <span class="c">// `transition-colors` et non `transition-all` : la marge `pe-8` ne doit pas glisser quand on efface.</span>
+    <span class="k">let</span> trigger_class = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">cn!</span>(<span class="s">"w-full justify-between gap-2 font-normal transition-colors"</span>, <span class="k">if</span> has_selection() { <span class="s">"pe-8"</span> } <span class="k">else</span> { <span class="s">""</span> })
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span> <span class="a">multiple</span>=<span class="k">true</span> <span class="a">max</span>=<span class="n">5usize</span> <span class="a">items</span>=permissions() <span class="a">values</span>=value <span class="a">on_values_change</span>=<span class="k">move</span> |next| value.set(next)<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative w-72"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderTrigger</span>
+                        <span class="a">attr:aria-label</span>=<span class="s">"Permissions"</span>
+                        <span class="a">show_icon</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || !has_selection())
+                        <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(trigger_class)
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderValue</span> <span class="a">placeholder</span>=<span class="s">"Select permissions"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Show</span> <span class="a">when</span>=has_selection<span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Clear all permissions"</span>
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| value.set(<span class="t">Vec</span>::new())
+                            <span class="a">class</span>=<span class="s">"absolute end-1 top-1/2 -translate-y-1/2 transition-none"</span>
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-80"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderFooter</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ClearAction</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

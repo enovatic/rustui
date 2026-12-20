@@ -1,0 +1,135 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::{<span class="t">FormData</span>, <span class="t">SubmitEvent</span>};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">struct</span> <span class="t">Question</span> {
+    name: &amp;'<span class="k">static</span> str,
+    step: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    <span class="c">/// Value and label.</span>
+    choices: [(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str); <span class="n">3</span>],
+}
+
+<span class="c">/// Four questions of three choices each, without descriptions, so every step is the same height.</span>
+<span class="k">const</span> <span class="t">QUESTIONS</span>: [<span class="t">Question</span>; <span class="n">4</span>] = [
+    <span class="t">Question</span> {
+        name: <span class="s">"source"</span>,
+        step: <span class="s">"Source"</span>,
+        title: <span class="s">"Where does the data come from?"</span>,
+        choices: [
+            (<span class="s">"warehouse"</span>, <span class="s">"A warehouse table"</span>),
+            (<span class="s">"stream"</span>, <span class="s">"An event stream"</span>),
+            (<span class="s">"uploads"</span>, <span class="s">"Files uploaded by hand"</span>),
+        ],
+    },
+    <span class="t">Question</span> {
+        name: <span class="s">"volume"</span>,
+        step: <span class="s">"Volume"</span>,
+        title: <span class="s">"How much arrives in a day?"</span>,
+        choices: [(<span class="s">"small"</span>, <span class="s">"Under 1M rows"</span>), (<span class="s">"medium"</span>, <span class="s">"1M to 50M rows"</span>), (<span class="s">"large"</span>, <span class="s">"More than 50M rows"</span>)],
+    },
+    <span class="t">Question</span> {
+        name: <span class="s">"alerting"</span>,
+        step: <span class="s">"Alerting"</span>,
+        title: <span class="s">"Who should be alerted when it stalls?"</span>,
+        choices: [(<span class="s">"oncall"</span>, <span class="s">"The on-call rota"</span>), (<span class="s">"data"</span>, <span class="s">"The data team channel"</span>), (<span class="s">"none"</span>, <span class="s">"Nobody yet"</span>)],
+    },
+    <span class="t">Question</span> {
+        name: <span class="s">"owner"</span>,
+        step: <span class="s">"Owner"</span>,
+        title: <span class="s">"Who owns the pipeline?"</span>,
+        choices: [(<span class="s">"me"</span>, <span class="s">"Me"</span>), (<span class="s">"teammate"</span>, <span class="s">"A teammate"</span>), (<span class="s">"undecided"</span>, <span class="s">"Still deciding"</span>)],
+    },
+];
+
+<span class="k">fn</span> items() -&gt; <span class="t">Vec</span><span class="t">&lt;QuestionnaireEntry</span><span class="t">&gt;</span> {
+    <span class="t">QUESTIONS</span>.iter().map(|question| <span class="t">QuestionnaireEntry</span>::new(question.name).required()).collect()
+}
+
+<span class="c">/// One string for both readings: on screen, and announced by the progress bar.</span>
+<span class="k">fn</span> step_label(state: <span class="t">QuestionnaireProgressState</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> step = <span class="t">QUESTIONS</span>.get(state.current.wrapping_sub(<span class="n">1</span>)).map_or(<span class="s">""</span>, |question| question.step);
+    <span class="k">format!</span>(<span class="s">"Step {} of {} - {step}"</span>, state.current, state.total)
+}
+
+<span class="c">/// The segments stay hidden from assistive technology, which already reads the position on the progress bar.</span>
+<span class="k">fn</span> segments(state: <span class="t">Signal</span><span class="t">&lt;QuestionnaireProgressState</span><span class="t">&gt;</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> segment = <span class="k">move</span> |index: usize| {
+        <span class="k">let</span> filled = <span class="k">move</span> || <span class="k">if</span> index &lt; state.get().current { <span class="s">"bg-primary"</span> } <span class="k">else</span> { <span class="s">"bg-muted"</span> };
+        <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"h-1.5 flex-1 rounded-full"</span>, filled())<span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"mb-2 flex gap-1.5"</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || (<span class="n">0..state.get</span>().total).map(segment).collect_view()}
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;span</span><span class="t">&gt;</span>{<span class="k">move</span> || step_label(state.get())}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CQuestionnaire4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> created = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> on_submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">let</span> <span class="t">Ok</span>(data) = <span class="t">FormData</span>::new_with_form(&amp;event_target(&amp;ev)) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> value = data.get(<span class="s">"source"</span>).as_string();
+        <span class="k">let</span> source = <span class="t">QUESTIONS</span>[<span class="n">0</span>].choices.iter().find(|(own, _)| <span class="t">Some</span>(*own) == value.as_deref());
+        created.set(<span class="t">Some</span>(source.map_or(<span class="s">"the chosen source"</span>.to_string(), |(_, label)| label.to_lowercase())));
+    };
+    <span class="k">move</span> || <span class="k">match</span> created.get() {
+        <span class="c">// Empty, not a Card, for the ending: the flow itself runs without a frame.</span>
+        <span class="t">Some</span>(source) =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;Empty</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span><span class="t">&gt;</span>
+                <span class="t">&lt;EmptyHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyMedia</span> <span class="a">variant</span>=<span class="t">EmptyMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_CHECK_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/EmptyMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyTitle</span><span class="t">&gt;</span><span class="s">"Pipeline queued"</span><span class="t">&lt;/EmptyTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyDescription</span><span class="t">&gt;</span>
+                        <span class="s">"We are provisioning a pipeline from "</span>{source}
+                        <span class="s">". The first run starts as soon as the connection is verified."</span>
+                    <span class="t">&lt;/EmptyDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/EmptyHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;EmptyContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=<span class="k">move</span> |_| created.set(<span class="t">None</span>)<span class="t">&gt;</span>
+                        <span class="s">"Set up another"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/EmptyContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Empty</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        <span class="t">None</span> =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;Questionnaire</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span> <span class="a">default_item</span>=<span class="s">"source"</span> <span class="a">items</span>=items() <span class="a">on_submit</span>=on_submit<span class="t">&gt;</span>
+                <span class="c">// `w-full` is needed: the bar is sized for "Question N of M" and would stop short of the questions.</span>
+                <span class="t">&lt;QuestionnaireProgress</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">label</span>=step_label <span class="a">render</span>=segments <span class="t">/&gt;</span>
+                {<span class="t">QUESTIONS</span>
+                    .iter()
+                    .map(|question| {
+                        <span class="k">view!</span> {
+                            <span class="t">&lt;QuestionnaireItem</span> <span class="a">name</span>=question.name <span class="a">required</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                <span class="t">&lt;QuestionnaireTitle</span><span class="t">&gt;</span>{question.title}<span class="t">&lt;/QuestionnaireTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;QuestionnaireChoices</span><span class="t">&gt;</span>
+                                    {question
+                                        .choices
+                                        .map(|(value, label)| {
+                                            <span class="k">view!</span> { <span class="t">&lt;QuestionnaireChoice</span> <span class="a">value</span>=value<span class="t">&gt;</span>{label}<span class="t">&lt;/QuestionnaireChoice</span><span class="t">&gt;</span> }
+                                        })
+                                        .collect_view()}
+                                <span class="t">&lt;/QuestionnaireChoices</span><span class="t">&gt;</span>
+                                <span class="t">&lt;QuestionnaireError</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/QuestionnaireItem</span><span class="t">&gt;</span>
+                        }
+                    })
+                    .collect_view()}
+                <span class="t">&lt;QuestionnaireActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnairePrevious</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;QuestionnaireNext</span><span class="t">&gt;</span><span class="s">"Next"</span><span class="t">&lt;/QuestionnaireNext</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireSubmit</span><span class="t">&gt;</span><span class="s">"Create the pipeline"</span><span class="t">&lt;/QuestionnaireSubmit</span><span class="t">&gt;</span>
+                <span class="t">&lt;/QuestionnaireActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Questionnaire</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    }
+}

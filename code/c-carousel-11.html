@@ -1,0 +1,57 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCarousel11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> api = <span class="t">CarouselApi</span>::new();
+    <span class="k">let</span> count = <span class="t">Memo</span>::new(<span class="k">move</span> |_| api.scroll_snap_list().len());
+    <span class="k">let</span> slides = (<span class="n">0..5</span>).map(|index| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;CarouselItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"p-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"group/card relative aspect-square overflow-hidden border-0 p-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;img</span>
+                            <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://picsum.photos/800/800?grayscale&amp;random={}"</span>, index + <span class="n">45</span>)
+                            <span class="a">alt</span>=<span class="k">format!</span>(<span class="s">"Slide {}"</span>, index + <span class="n">1</span>)
+                            <span class="a">width</span>=<span class="s">"800"</span>
+                            <span class="a">height</span>=<span class="s">"800"</span>
+                            <span class="a">class</span>=<span class="s">"absolute inset-0 size-full scale-100 object-cover transition-transform duration-500 ease-in-out group-hover/card:scale-105"</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/80 to-transparent"</span><span class="t">&gt;</span><span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"absolute inset-0 top-auto flex flex-col justify-end bg-black/20 p-4"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;h3</span> <span class="a">class</span>=<span class="s">"text-xl font-bold text-white"</span><span class="t">&gt;</span><span class="s">"Slide "</span> {index + <span class="n">1</span>}<span class="t">&lt;/h3</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm text-white/90"</span><span class="t">&gt;</span>
+                                <span class="s">"Feature description for slide "</span> {index + <span class="n">1</span>} <span class="s">"."</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CarouselItem</span><span class="t">&gt;</span>
+        }
+    });
+    <span class="k">let</span> dot = <span class="k">move</span> |index: usize| {
+        <span class="k">let</span> class = <span class="k">move</span> || {
+            <span class="k">cn!</span>(
+                <span class="s">"h-2 cursor-pointer rounded-full transition-all duration-500 ease-in-out"</span>,
+                <span class="k">if</span> index == api.selected_scroll_snap() {
+                    <span class="s">"bg-primary w-4 opacity-100"</span>
+                } <span class="k">else</span> {
+                    <span class="s">"bg-muted-foreground w-2 opacity-30 hover:opacity-50"</span>
+                }
+            )
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;button</span>
+                <span class="a">class</span>=class
+                <span class="a">on:click</span>=<span class="k">move</span> |_| api.scroll_to(index)
+                <span class="a">aria-label</span>=<span class="k">format!</span>(<span class="s">"Go to slide {}"</span>, index + <span class="n">1</span>)
+            <span class="t">&gt;</span><span class="t">&lt;/button</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Carousel</span> api <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CarouselContent</span><span class="t">&gt;</span>{slides.collect_view()}<span class="t">&lt;/CarouselContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex justify-center gap-2 py-3"</span><span class="t">&gt;</span>{<span class="k">move</span> || (<span class="n">0..count.get</span>()).map(dot).collect_view()}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Carousel</span><span class="t">&gt;</span>
+    }
+}

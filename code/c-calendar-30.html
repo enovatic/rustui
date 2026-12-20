@@ -1,0 +1,55 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCalendar30</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> date = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="t">Date</span>::today().start_of_month().add_days(<span class="n">11</span>)));
+    <span class="k">let</span> time = |id: &amp;'<span class="k">static</span> str, label: &amp;'<span class="k">static</span> str, value: &amp;'<span class="k">static</span> str| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=id<span class="t">&gt;</span>{label}<span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupInput</span>
+                        <span class="a">attr:id</span>=id
+                        <span class="a">r#type</span>=<span class="s">"time"</span>
+                        <span class="a">attr:step</span>=<span class="s">"1"</span>
+                        <span class="a">attr:value</span>=value
+                        <span class="a">class</span>=<span class="s">"appearance-none [&amp;::-webkit-calendar-picker-indicator]:hidden [&amp;::-webkit-calendar-picker-indicator]:appearance-none"</span>
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputGroupAddon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOCK_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">class</span>=<span class="s">"group/pick-date w-60 justify-between"</span>
+                    <span class="a">attr:id</span>=<span class="s">"c-calendar-30-field"</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="c">// A button inside a button is split in two by the browser.</span>
+                    <span class="a">render</span>=<span class="t">As</span>::span()
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || {
+                        <span class="k">if</span> date.get().is_some() { <span class="s">"truncate text-muted-foreground"</span> } <span class="k">else</span> { <span class="s">"truncate"</span> }
+                    }<span class="t">&gt;</span>{<span class="k">move</span> || date.get().map_or(<span class="s">"Pick a date and time"</span>.to_string(), |date| date.format(<span class="s">"PPP"</span>))}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span>
+                        <span class="a">icon</span>=lucide::<span class="t">CALENDAR_ICON</span>
+                        <span class="a">class</span>=<span class="s">"text-muted-foreground/80 group-hover:text-foreground shrink-0 transition-colors"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-auto"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Calendar</span> <span class="a">selected</span>=date <span class="a">class</span>=<span class="s">"p-0"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;FieldGroup</span> <span class="a">class</span>=<span class="s">"grid grid-cols-2 gap-2.5"</span><span class="t">&gt;</span>
+                    {time(<span class="s">"time-from"</span>, <span class="s">"Start Time"</span>, <span class="s">"10:30:00"</span>)} {time(<span class="s">"time-to"</span>, <span class="s">"End Time"</span>, <span class="s">"12:30:00"</span>)}
+                <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,96 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> data() -&gt; <span class="t">Vec</span><span class="t">&lt;ChartRow</span><span class="t">&gt;</span> {
+    <span class="k">chart_rows!</span> {
+        name, score, fill;
+        <span class="s">"mobile"</span>, <span class="n">58</span>, <span class="s">"url(#chart28-mobile)"</span>;
+        <span class="s">"desktop"</span>, <span class="n">76</span>, <span class="s">"url(#chart28-desktop)"</span>;
+        <span class="s">"api"</span>, <span class="n">92</span>, <span class="s">"url(#chart28-api)"</span>;
+    }
+}
+
+<span class="k">fn</span> config() -&gt; <span class="t">ChartConfig</span> {
+    <span class="t">ChartConfig</span>::new()
+        .entry(<span class="s">"score"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Score"</span>))
+        .entry(<span class="s">"mobile"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Mobile"</span>).color(<span class="s">"var(--chart-4)"</span>))
+        .entry(<span class="s">"desktop"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Desktop"</span>).color(<span class="s">"var(--chart-2)"</span>))
+        .entry(<span class="s">"api"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"API"</span>).color(<span class="s">"var(--chart-1)"</span>))
+}
+
+<span class="k">fn</span> tooltip_row(item: <span class="t">ChartTooltipItem</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> label = config().label(&amp;item.name).unwrap_or(&amp;item.name).to_string();
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-between gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"h-2.5 w-2.5 shrink-0 rounded-xs bg-(--color-bg)"</span> <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"--color-bg:var(--color-{})"</span>, item.name) <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold tabular-nums"</span><span class="t">&gt;</span>
+                {item.value.to_string()}
+                <span class="s">"/100"</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CChart25</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"items-center pb-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Lighthouse Scores"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Performance audit by platform"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"flex-1 pb-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;ChartContainer</span> <span class="a">config</span>=config() <span class="a">class</span>=<span class="s">"mx-auto aspect-square max-h-[300px]"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;RadialBarChart</span> <span class="a">data</span>=data() <span class="a">inner_radius</span>=<span class="n">35</span> <span class="a">outer_radius</span>=<span class="n">110</span> <span class="a">bar_size</span>=<span class="n">22</span><span class="t">&gt;</span>
+                        <span class="t">&lt;defs</span><span class="t">&gt;</span>
+                            {[<span class="s">"mobile"</span>, <span class="s">"desktop"</span>, <span class="s">"api"</span>]
+                                .map(|key| {
+                                    <span class="k">view!</span> {
+                                        <span class="t">&lt;linearGradient</span> <span class="a">id</span>=<span class="k">format!</span>(<span class="s">"chart28-{key}"</span>) <span class="a">x1</span>=<span class="s">"0"</span> <span class="a">y1</span>=<span class="s">"0"</span> <span class="a">x2</span>=<span class="s">"1"</span> <span class="a">y2</span>=<span class="s">"0"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;stop</span>
+                                                <span class="a">offset</span>=<span class="s">"0%"</span>
+                                                <span class="a">stop-color</span>=<span class="k">format!</span>(<span class="s">"var(--color-{key})"</span>)
+                                                <span class="a">stop-opacity</span>=<span class="s">"0.5"</span>
+                                            <span class="t">/&gt;</span>
+                                            <span class="t">&lt;stop</span>
+                                                <span class="a">offset</span>=<span class="s">"100%"</span>
+                                                <span class="a">stop-color</span>=<span class="k">format!</span>(<span class="s">"var(--color-{key})"</span>)
+                                                <span class="a">stop-opacity</span>=<span class="s">"1"</span>
+                                            <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/linearGradient</span><span class="t">&gt;</span>
+                                    }
+                                })
+                                .into_iter()
+                                .collect_view()}
+                            <span class="t">&lt;filter</span> <span class="a">id</span>=<span class="s">"chart28-glow"</span> <span class="a">x</span>=<span class="s">"-15%"</span> <span class="a">y</span>=<span class="s">"-15%"</span> <span class="a">width</span>=<span class="s">"130%"</span> <span class="a">height</span>=<span class="s">"130%"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;feGaussianBlur</span> <span class="a">stdDeviation</span>=<span class="s">"3"</span> <span class="a">result</span>=<span class="s">"blur"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;feComposite</span> <span class="a">in</span>=<span class="s">"SourceGraphic"</span> <span class="a">in2</span>=<span class="s">"blur"</span> <span class="a">operator</span>=<span class="s">"over"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/filter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/defs</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ChartTooltip</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartTooltipContent</span> <span class="a">class</span>=<span class="s">"min-w-40 gap-2.5"</span> <span class="a">name_key</span>=<span class="s">"name"</span> <span class="a">formatter</span>=tooltip_row <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartTooltip</span><span class="t">&gt;</span>
+                        <span class="t">&lt;PolarAngleAxis</span>
+                            <span class="a">axis_type</span>=<span class="t">AxisType</span>::<span class="t">Number</span>
+                            <span class="a">domain</span>=[<span class="t">AxisBound</span>::<span class="t">Value</span>(<span class="n">0.0</span>), <span class="t">AxisBound</span>::<span class="t">Value</span>(<span class="n">100.0</span>)]
+                            <span class="a">tick</span>=<span class="k">false</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;RadialBar</span>
+                            <span class="a">data_key</span>=<span class="s">"score"</span>
+                            <span class="a">background</span>=<span class="k">true</span>
+                            <span class="a">corner_radius</span>=<span class="n">10</span>
+                            <span class="a">label</span>=<span class="t">ChartPaint</span>::new().fill(<span class="s">"#fff"</span>).font_size(<span class="n">11</span>).font_weight(<span class="n">600</span>)
+                            <span class="a">paint</span>=<span class="t">ChartPaint</span>::new().filter(<span class="s">"url(#chart28-glow)"</span>)
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;ChartLegend</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartLegendContent</span> <span class="a">name_key</span>=<span class="s">"name"</span> <span class="a">class</span>=<span class="s">"-translate-y-2"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartLegend</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/RadialBarChart</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ChartContainer</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,48 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CButtonGroup28</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> volume = <span class="t">RwSignal</span>::new(<span class="n">50</span>);
+    <span class="k">let</span> is_muted = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> on_decrease = <span class="k">move</span> |_| {
+        volume.update(|volume| *volume = (*volume - <span class="n">5</span>).max(<span class="n">0</span>));
+        <span class="k">if</span> volume.get_untracked() == <span class="n">0</span> {
+            is_muted.set(<span class="k">true</span>);
+        }
+    };
+    <span class="k">let</span> on_increase = <span class="k">move</span> |_| {
+        volume.update(|volume| *volume = (*volume + <span class="n">5</span>).min(<span class="n">100</span>));
+        is_muted.set(<span class="k">false</span>);
+    };
+    <span class="k">let</span> label = <span class="k">move</span> || <span class="k">if</span> is_muted.get() { <span class="s">"Muted"</span>.to_string() } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"{}%"</span>, volume.get()) };
+    <span class="k">view!</span> {
+        <span class="t">&lt;ButtonGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span>
+                <span class="a">on:click</span>=on_decrease
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="a">attr:aria-label</span>=<span class="s">"Decrease Volume"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MINUS_ICON</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span>
+                <span class="a">on:click</span>=<span class="k">move</span> |_| is_muted.update(|is_muted| *is_muted = !*is_muted)
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="a">class</span>=<span class="s">"min-w-20"</span>
+            <span class="t">&gt;</span>
+                {label}
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span>
+                <span class="a">on:click</span>=on_increase
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="a">attr:aria-label</span>=<span class="s">"Increase Volume"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ButtonGroup</span><span class="t">&gt;</span>
+    }
+}

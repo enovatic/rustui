@@ -1,0 +1,113 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">TimeZone</span>, use_today};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Workstreams and their initiatives. The backlog rows start empty.</span>
+<span class="k">fn</span> roadmap() -&gt; <span class="t">Vec</span><span class="t">&lt;GanttResource</span><span class="t">&gt;</span> {
+    <span class="k">let</span> row = <span class="t">GanttResource</span>::new;
+    <span class="k">vec!</span>[
+        <span class="t">GanttResource</span>::group(<span class="s">"platform"</span>, <span class="s">"Platform"</span>, [row(<span class="s">"auth-revamp"</span>, <span class="s">"Auth Revamp"</span>), row(<span class="s">"api-v2"</span>, <span class="s">"API v2"</span>)]),
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"growth"</span>,
+            <span class="s">"Growth"</span>,
+            [row(<span class="s">"onboarding"</span>, <span class="s">"Onboarding Flow"</span>), row(<span class="s">"referrals"</span>, <span class="s">"Referral Program"</span>)],
+        ),
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"design-system"</span>,
+            <span class="s">"Design System"</span>,
+            [row(<span class="s">"tokens"</span>, <span class="s">"Design Tokens"</span>), row(<span class="s">"components"</span>, <span class="s">"Component Library"</span>)],
+        ),
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"backlog"</span>,
+            <span class="s">"Backlog"</span>,
+            [row(<span class="s">"search"</span>, <span class="s">"Search Revamp"</span>), row(<span class="s">"billing"</span>, <span class="s">"Billing v2"</span>), row(<span class="s">"mobile"</span>, <span class="s">"Mobile App"</span>)],
+        ),
+    ]
+}
+
+<span class="c">/// Backlog initiatives: id, title and color. Each click schedules the next one.</span>
+<span class="k">const</span> <span class="t">BACKLOG</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">3</span>] =
+    [(<span class="s">"search"</span>, <span class="s">"Search Revamp"</span>, <span class="s">"rose"</span>), (<span class="s">"billing"</span>, <span class="s">"Billing v2"</span>, <span class="s">"amber"</span>), (<span class="s">"mobile"</span>, <span class="s">"Mobile App"</span>, <span class="s">"cyan"</span>)];
+
+<span class="c">/// A bar whose `start` counts days from the Sunday of the current week.</span>
+<span class="k">fn</span> bar(
+    today: <span class="t">Date</span>,
+    row: &amp;str,
+    title: &amp;str,
+    start: i64,
+    days: i64,
+    color: &amp;str,
+    progress: <span class="t">Option</span><span class="t">&lt;f64</span><span class="t">&gt;</span>,
+) -&gt; <span class="t">ScheduleEvent</span> {
+    <span class="k">let</span> day = |offset: i64| <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(today.start_of_week(<span class="n">0</span>).add_days(offset));
+    <span class="t">ScheduleEvent</span> {
+        all_day: <span class="k">true</span>,
+        color: <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"var(--color-{color}-500)"</span>)),
+        resource_id: <span class="t">Some</span>(row.to_string()),
+        progress,
+        ..<span class="t">ScheduleEvent</span>::new(<span class="k">format!</span>(<span class="s">"bar-{row}"</span>), title, day(start), day(start + days))
+    }
+}
+
+<span class="c">/// Initiatives last for months, some already under way and others still to come.</span>
+<span class="k">fn</span> initiatives(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        bar(today, <span class="s">"auth-revamp"</span>, <span class="s">"Auth Revamp"</span>, -<span class="n">30</span>, <span class="n">60</span>, <span class="s">"blue"</span>, <span class="t">Some</span>(<span class="n">100.0</span>)),
+        bar(today, <span class="s">"api-v2"</span>, <span class="s">"API v2"</span>, <span class="n">20</span>, <span class="n">90</span>, <span class="s">"sky"</span>, <span class="t">Some</span>(<span class="n">30.0</span>)),
+        bar(today, <span class="s">"onboarding"</span>, <span class="s">"Onboarding Flow"</span>, -<span class="n">20</span>, <span class="n">60</span>, <span class="s">"emerald"</span>, <span class="t">Some</span>(<span class="n">80.0</span>)),
+        bar(today, <span class="s">"referrals"</span>, <span class="s">"Referral Program"</span>, <span class="n">50</span>, <span class="n">90</span>, <span class="s">"teal"</span>, <span class="t">Some</span>(<span class="n">0.0</span>)),
+        bar(today, <span class="s">"tokens"</span>, <span class="s">"Design Tokens"</span>, -<span class="n">60</span>, <span class="n">70</span>, <span class="s">"violet"</span>, <span class="t">Some</span>(<span class="n">100.0</span>)),
+        bar(today, <span class="s">"components"</span>, <span class="s">"Component Library"</span>, <span class="n">0</span>, <span class="n">120</span>, <span class="s">"purple"</span>, <span class="t">Some</span>(<span class="n">45.0</span>)),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CGantt3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> gantt = <span class="t">GanttApi</span>::new();
+    <span class="c">// First backlog initiative that is not on the timeline yet.</span>
+    <span class="k">let</span> next = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> events = gantt.events();
+        <span class="t">BACKLOG</span>.iter().position(|(id, ..)| !events.iter().any(|event| event.id == <span class="k">format!</span>(<span class="s">"bar-{id}"</span>)))
+    });
+    <span class="k">let</span> add_initiative = <span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(index) = next.get_untracked() {
+            <span class="k">let</span> (id, title, color) = <span class="t">BACKLOG</span>[index];
+            gantt.add_event(bar(today.get_untracked(), id, title, <span class="n">12</span> + index <span class="k">as</span> i64 * <span class="n">20</span>, <span class="n">24</span>, color, <span class="t">None</span>));
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Gantt</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || initiatives(today.get()))
+                        <span class="a">resources</span>=roadmap()
+                        <span class="a">default_scale</span>=<span class="t">GanttScale</span>::<span class="t">Quarter</span>
+                        <span class="a">api</span>=gantt
+                        <span class="a">tree_panel</span>=<span class="t">GanttTreePanel</span> { width: <span class="n">200.0</span>, ..<span class="t">GanttTreePanel</span>::default() }
+                        <span class="a">class</span>=<span class="s">"h-[480px] w-full"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 border-b pe-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;GanttNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 border-b-0"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;GanttToolbar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span>
+                                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                                    <span class="a">on:click</span>=add_initiative
+                                    <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || next.get().is_none())
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Add to roadmap"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/GanttToolbar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="c">// Workstream rows have no bar of their own: a summary spans those of their initiatives.</span>
+                        <span class="t">&lt;GanttView</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Gantt</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

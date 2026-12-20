@@ -1,0 +1,23 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CHoverCard1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-h-[100px] items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;HoverCard</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardTrigger</span> <span class="a">delay</span>=<span class="n">100.0</span> <span class="a">close_delay</span>=<span class="n">100.0</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                    <span class="s">"Hover Me"</span>
+                <span class="t">&lt;/HoverCardTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"leading-none font-medium"</span><span class="t">&gt;</span><span class="s">"Hover Card"</span><span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                            <span class="s">"A basic hover card that appears when you hover over the trigger."</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/HoverCardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/HoverCard</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,206 @@
+<span class="k">use</span> leptos::html::<span class="t">Div</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::wasm_bindgen::<span class="t">JsCast</span>;
+<span class="k">use</span> leptos::wasm_bindgen::closure::<span class="t">Closure</span>;
+<span class="k">use</span> leptos::web_sys::{<span class="t">HtmlDivElement</span>, <span class="t">HtmlElement</span>, <span class="t">ResizeObserver</span>};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Objects, places, food and nature make page icons. Faces read as a mood, symbols as a status and flags render as letters</span>
+<span class="c">/// on Windows.</span>
+<span class="k">const</span> <span class="t">RANDOM_CATEGORIES</span>: [&amp;str; <span class="n">5</span>] = [<span class="s">"nature"</span>, <span class="s">"food"</span>, <span class="s">"travel"</span>, <span class="s">"activities"</span>, <span class="s">"objects"</span>];
+
+<span class="c">/// Rendered inside the picker for its loaded emoji and its `select`, so Random commits and closes the popover exactly like</span>
+<span class="c">/// a click on a cell.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">IconMenuTitle</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> picker = use_emoji_picker();
+    <span class="k">let</span> random = <span class="k">move</span> |_| {
+        <span class="k">let</span> <span class="k">mut</span> pool = picker.emojis();
+        pool.retain(|emoji| <span class="t">RANDOM_CATEGORIES</span>.contains(&amp;emoji.category.as_str()));
+        <span class="a">#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]</span>
+        <span class="k">let</span> at = (js_sys::<span class="t">Math</span>::random() * pool.len() <span class="k">as</span> f64) <span class="k">as</span> usize;
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(emoji) = pool.get(at) {
+            picker.select(emoji);
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-2 px-(--emoji-picker-padding) pt-(--emoji-picker-padding)"</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverTitle</span> <span class="a">attr:id</span>=<span class="s">"c-emoji-picker-4-title"</span><span class="t">&gt;</span><span class="s">"Icon"</span><span class="t">&lt;/PopoverTitle</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || picker.emojis().is_empty())
+                    <span class="a">on:click</span>=random
+                <span class="t">&gt;</span>
+                    <span class="s">"Random"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || picker.value().is_none())
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                        picker.clear();
+                        picker.set_open(<span class="k">false</span>);
+                    }
+                <span class="t">&gt;</span>
+                    <span class="s">"Remove"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Every style pads a ghost button differently, so the pull is read off the button: it puts the glyph, not the box, on the</span>
+<span class="c">/// title's edge.</span>
+<span class="k">fn</span> align_glyph(slot: &amp;<span class="t">HtmlDivElement</span>) {
+    <span class="k">let</span> <span class="t">Some</span>(button) = slot.first_element_child() <span class="k">else</span> { <span class="k">return</span> };
+    <span class="k">let</span> <span class="t">Ok</span>(<span class="t">Some</span>(mark)) = button.query_selector(<span class="s">"svg, [data-slot=emoji-picker-value]"</span>) <span class="k">else</span> { <span class="k">return</span> };
+    <span class="k">let</span> (outer, glyph) = (button.get_bounding_client_rect(), mark.get_bounding_client_rect());
+    <span class="k">let</span> style = window().get_computed_style(slot).ok().flatten();
+    <span class="k">let</span> direction = style.and_then(|style| style.get_property_value(<span class="s">"direction"</span>).ok());
+    <span class="k">let</span> inset =
+        <span class="k">if</span> direction.as_deref() == <span class="t">Some</span>(<span class="s">"rtl"</span>) { outer.right() - glyph.right() } <span class="k">else</span> { glyph.left() - outer.left() };
+    <span class="k">let</span> _ = <span class="t">HtmlElement</span>::style(slot).set_property(<span class="s">"margin-inline-start"</span>, &amp;<span class="k">format!</span>(<span class="s">"{}px"</span>, -inset));
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmojiPicker4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// Preselected: the page already has a stored icon, kept as the emoji itself so it fits a plain text column.</span>
+    <span class="k">let</span> icon = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"🎯"</span>.to_string()));
+    <span class="k">let</span> has_icon = <span class="t">Memo</span>::new(<span class="k">move</span> |_| icon.read().is_some());
+    <span class="k">let</span> slot = <span class="t">NodeRef</span>::<span class="t">&lt;Div</span><span class="t">&gt;</span>::new();
+
+    <span class="c">// The trigger stays one node across both states, and each swap resizes it.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> <span class="t">Some</span>(slot) = slot.get() <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> <span class="t">Some</span>(button) = slot.first_element_child() <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> align = <span class="t">Closure</span>::<span class="t">&lt;dyn</span> <span class="t">Fn</span>()<span class="t">&gt;</span>::new(<span class="k">move</span> || align_glyph(&amp;slot));
+        <span class="k">let</span> <span class="t">Ok</span>(observer) = <span class="t">ResizeObserver</span>::new(align.as_ref().unchecked_ref()) <span class="k">else</span> { <span class="k">return</span> };
+        observer.observe(&amp;button);
+        <span class="k">let</span> watch = <span class="t">StoredValue</span>::new_local((observer, align));
+        on_cleanup(<span class="k">move</span> || watch.with_value(|(observer, _)| observer.disconnect()));
+    });
+
+    <span class="k">let</span> trigger_class = <span class="k">move</span> || has_icon.get().then(|| <span class="s">"size-18"</span>.to_string());
+    <span class="k">let</span> dot = || {
+        <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 size-1 shrink-0 rounded-full"</span><span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;EmojiPicker</span> <span class="a">value</span>=icon <span class="a">on_value_change</span>=<span class="k">move</span> |next| icon.set(next) <span class="a">label</span>=<span class="s">"Page icon"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-xl"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Breadcrumb</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BreadcrumbList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;BreadcrumbLink</span> <span class="a">attr:href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"Workspace"</span><span class="t">&lt;/BreadcrumbLink</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;BreadcrumbSeparator</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;BreadcrumbLink</span> <span class="a">attr:href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"Projects"</span><span class="t">&lt;/BreadcrumbLink</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;BreadcrumbSeparator</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;BreadcrumbPage</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                                        <span class="c">// A fixed box, so the name stays put when the icon is removed.</span>
+                                        <span class="t">&lt;span</span>
+                                            <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                                            <span class="a">class</span>=<span class="s">"flex size-4 shrink-0 items-center justify-center text-base"</span>
+                                        <span class="t">&gt;</span>
+                                            <span class="t">&lt;Show</span>
+                                                <span class="a">when</span>=<span class="k">move</span> || has_icon.get()
+                                                <span class="a">fallback</span>=|| {
+                                                    <span class="k">view!</span> {
+                                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                                    }
+                                                }
+                                            &gt;
+                                                <span class="t">&lt;EmojiPickerValue</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="s">"Q4 planning"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/BreadcrumbPage</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/BreadcrumbList</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Breadcrumb</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                            <span class="c">// One 72px row for both states, so the title never moves.</span>
+                            <span class="t">&lt;div</span> <span class="a">node_ref</span>=slot <span class="a">class</span>=<span class="s">"-ms-1.5 flex h-18 items-end"</span><span class="t">&gt;</span>
+                                <span class="c">// One trigger for both states, so the popover keeps its anchor and focus its target.</span>
+                                <span class="t">&lt;EmojiPickerTrigger</span>
+                                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                                    <span class="a">size</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                                        <span class="k">if</span> has_icon.get() { <span class="t">ButtonSize</span>::<span class="t">Icon</span> } <span class="k">else</span> { <span class="t">ButtonSize</span>::<span class="t">Sm</span> }
+                                    })
+                                    <span class="a">class</span>=<span class="t">Signal</span>::derive(trigger_class)
+                                    <span class="a">label</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || (!has_icon.get()).then(|| <span class="s">"Add icon"</span>.to_string()))
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;Show</span>
+                                        <span class="a">when</span>=<span class="k">move</span> || has_icon.get()
+                                        <span class="a">fallback</span>=|| {
+                                            <span class="k">view!</span> {
+                                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SMILE_PLUS_ICON</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                                                <span class="s">"Add icon"</span>
+                                            }
+                                        }
+                                    &gt;
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-6xl"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;EmojiPickerValue</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/EmojiPickerTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"text-3xl font-semibold tracking-tight"</span><span class="t">&gt;</span><span class="s">"Q4 planning"</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Goals, owners and launch dates for the quarter."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="c">// Each item leads with its dot and the row is pulled out by dot plus gap, so the clip hides only</span>
+                        <span class="c">// the dot that starts a line.</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"overflow-x-clip"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground -ms-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                                    {dot()} <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;AvatarImage</span>
+                                                <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>
+                                                <span class="a">alt</span>=<span class="s">""</span>
+                                            <span class="t">/&gt;</span>
+                                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"AO"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"Amara Okafor"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                                    {dot()} <span class="t">&lt;ShadcnBadge</span> <span class="a">variant</span>=<span class="t">ShadcnBadgeVariant</span>::<span class="t">Secondary</span><span class="t">&gt;</span><span class="s">"On track"</span><span class="t">&lt;/ShadcnBadge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                                    {dot()} <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Edited 2 days ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;EmojiPickerContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">labelled_by</span>=<span class="s">"c-emoji-picker-4-title"</span><span class="t">&gt;</span>
+                <span class="t">&lt;IconMenuTitle</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;EmojiPickerHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmojiPickerSearch</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/EmojiPickerHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;EmojiPickerCategories</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;EmojiPickerList</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;EmojiPickerFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmojiPickerPreview</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;EmojiPickerSkinTone</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/EmojiPickerFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/EmojiPickerContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/EmojiPicker</span><span class="t">&gt;</span>
+    }
+}

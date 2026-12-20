@@ -1,0 +1,54 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CField8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldSet</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLegend</span> <span class="a">variant</span>=<span class="t">FieldLegendVariant</span>::<span class="t">Label</span><span class="t">&gt;</span><span class="s">"Access Permissions"</span><span class="t">&lt;/FieldLegend</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"Configure what this role can access."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldGroup</span> <span class="a">class</span>=<span class="s">"gap-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Checkbox</span> <span class="a">id</span>=<span class="s">"perm-read"</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"Read"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"View resources and data. Cannot make changes."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Checkbox</span> <span class="a">id</span>=<span class="s">"perm-write"</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"Write"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"Create and edit resources. Requires read access."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Checkbox</span> <span class="a">id</span>=<span class="s">"perm-delete"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"Delete"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"Permanently remove resources. This action is irreversible."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Checkbox</span> <span class="a">id</span>=<span class="s">"perm-admin"</span> <span class="a">disabled</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"Admin"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"Full access to all settings. Only available to owners."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FieldSet</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,28 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CItem1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-md flex-col gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Default Item"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"A simple item with title and description."</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Outline Item"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"An outlined item with visible border."</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Muted Item"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"A muted item with subtle background."</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

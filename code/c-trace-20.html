@@ -1,0 +1,101 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace20</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> is_screened = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> is_requested = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> address_ref = <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(<span class="k">move</span> || is_screened.set(<span class="k">true</span>), <span class="t">Duration</span>::from_millis(<span class="n">2400</span>)) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">let</span> on_request = <span class="k">move</span> |_| {
+        is_requested.set(<span class="k">true</span>);
+        <span class="c">// Le bouton est dans le panneau qu'il remplace : le focus revient à la ligne.</span>
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(trigger) = address_ref.get_untracked() {
+            <span class="k">let</span> _ = trigger.focus();
+        }
+    };
+    <span class="k">let</span> detail = <span class="k">move</span> || <span class="k">match</span> is_requested.get() {
+        <span class="k">true</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-pretty"</span><span class="t">&gt;</span><span class="s">"Jordan was emailed a link to upload a recent one."</span><span class="t">&lt;/p</span><span class="t">&gt;</span> }.into_any(),
+        <span class="k">false</span> =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-pretty"</span><span class="t">&gt;</span>
+                <span class="s">"The utility bill is from June 2, and policy needs one from the last 90 days."</span>
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=on_request<span class="t">&gt;</span>
+                <span class="s">"Request a new document"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    };
+    <span class="k">let</span> address_status = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="t">Some</span>(<span class="k">if</span> is_requested.get() { <span class="t">TraceLineStatus</span>::<span class="t">Pending</span> } <span class="k">else</span> { <span class="t">TraceLineStatus</span>::<span class="t">Error</span> })
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BADGE_CHECK_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Verified the passport"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"chip and MRZ match"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_CHECK_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Matched the selfie to the photo"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"97% similar"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || (!is_screened.get()).then_some(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>))<span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SHIELD_CHECK_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">match</span> is_screened.get() {
+                            <span class="k">true</span> =&gt; <span class="s">"Screened sanctions and PEP lists"</span>,
+                            <span class="k">false</span> =&gt; <span class="s">"Screening sanctions and PEP lists"</span>,
+                        }}
+                    <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || is_screened.get()<span class="t">&gt;</span>
+                        <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"no matches"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span> {..} <span class="a">node_ref</span>=address_ref<span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=address_status<span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MAP_PIN_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || <span class="k">match</span> is_requested.get() {
+                                    <span class="k">true</span> =&gt; <span class="s">"Waiting for a new proof of address"</span>,
+                                    <span class="k">false</span> =&gt; <span class="s">"Rejected the proof of address"</span>,
+                                }}
+                            <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || <span class="k">if</span> is_requested.get() { <span class="s">"requested just now"</span> } <span class="k">else</span> { <span class="s">"too old"</span> }}
+                            <span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-start gap-3"</span><span class="t">&gt;</span>{detail}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || <span class="k">match</span> (is_requested.get(), is_screened.get()) {
+                    (<span class="k">true</span>, _) =&gt; <span class="t">Some</span>(<span class="s">"New proof of address requested"</span>),
+                    (_, <span class="k">true</span>) =&gt; <span class="t">Some</span>(<span class="s">"Screening finished, no matches"</span>),
+                    _ =&gt; <span class="t">None</span>,
+                }}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

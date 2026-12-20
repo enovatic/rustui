@@ -1,0 +1,41 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">ID</span>: &amp;str = <span class="s">"c-time-picker-10-field"</span>;
+<span class="k">const</span> <span class="t">LABEL</span>: &amp;str = <span class="s">"c-time-picker-10-label"</span>;
+<span class="k">const</span> <span class="t">HINT</span>: &amp;str = <span class="s">"c-time-picker-10-hint"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimePicker10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// Only a committed value reaches this state. Column picks, Now and Clear stay a draft in the popover until OK, and closing</span>
+    <span class="c">// it discards them, so the roster never sees a half-made change.</span>
+    <span class="k">let</span> shift_start = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"08:00"</span>.to_string()));
+    <span class="k">let</span> status = <span class="k">move</span> || <span class="k">match</span> shift_start.get() {
+        <span class="t">Some</span>(start) =&gt; <span class="k">format!</span>(<span class="s">"Shift starts at {start}"</span>),
+        <span class="t">None</span> =&gt; <span class="s">"No shift start set"</span>.to_string(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-xs flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="t">LABEL</span> <span class="a">html_for</span>=<span class="t">ID</span><span class="t">&gt;</span>
+                    <span class="s">"Shift start"</span>
+                <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="c">// `require_confirm` also draws OK as the primary button.</span>
+                <span class="t">&lt;TimePicker</span>
+                    <span class="a">id</span>=<span class="t">ID</span>
+                    <span class="a">labelled_by</span>=<span class="t">LABEL</span>
+                    <span class="a">described_by</span>=<span class="t">HINT</span>
+                    <span class="a">value</span>=shift_start
+                    <span class="a">on_value_change</span>=<span class="k">move</span> |next| shift_start.set(next)
+                    <span class="a">minute_step</span>=<span class="n">15</span>
+                    <span class="a">require_confirm</span>=<span class="k">true</span>
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;FieldDescription</span> <span class="a">attr:id</span>=<span class="t">HINT</span><span class="t">&gt;</span><span class="s">"Changes apply when you press OK."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="c">// Announced once per applied change, not on every pick in the columns.</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                {status}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

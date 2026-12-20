@@ -1,0 +1,107 @@
+<span class="k">use</span> leptos::html::<span class="t">P</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">RECIPIENT</span>: &amp;str = <span class="s">"c-signature-pad-11-recipient"</span>;
+<span class="k">const</span> <span class="t">SIGNATURE</span>: &amp;str = <span class="s">"c-signature-pad-11-signature"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSignaturePad11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> recipient = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> strokes = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;SignaturePadStroke</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> confirmed = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+
+    <span class="k">let</span> done = <span class="t">NodeRef</span>::<span class="t">&lt;P</span><span class="t">&gt;</span>::new();
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(done) = done.get() {
+            <span class="k">let</span> _ = done.focus();
+        }
+    });
+
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Proof of delivery"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="s">"Order #48213"</span>
+                        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 size-1 shrink-0 rounded-full"</span> <span class="t">/&gt;</span>
+                        <span class="s">"3 parcels"</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || confirmed.get()<span class="t">&gt;</span>
+                    <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span><span class="t">&gt;</span><span class="s">"Delivered"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="t">RECIPIENT</span><span class="t">&gt;</span><span class="s">"Received by"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Input</span>
+                            <span class="a">attr:id</span>=<span class="t">RECIPIENT</span>
+                            <span class="a">attr:value</span>=recipient.get_untracked()
+                            <span class="a">prop:value</span>=recipient
+                            <span class="a">disabled</span>=confirmed
+                            <span class="a">on:input</span>=<span class="k">move</span> |ev| recipient.set(event_target_value(&amp;ev))
+                            <span class="a">attr:placeholder</span>=<span class="s">"Recipient name"</span>
+                            <span class="a">attr:autocomplete</span>=<span class="s">"off"</span>
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="t">SIGNATURE</span><span class="t">&gt;</span><span class="s">"Recipient signature"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                        <span class="c">// The area blocks page scroll under a finger, so the recipient can sign on a phone.</span>
+                        <span class="t">&lt;SignaturePad</span>
+                            <span class="a">value</span>=strokes
+                            <span class="a">on_value_change</span>=<span class="k">move</span> |next| strokes.set(next)
+                            <span class="a">read_only</span>=confirmed
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;SignaturePadArea</span> <span class="a">labelled_by</span>=<span class="t">SIGNATURE</span> <span class="a">class</span>=<span class="s">"h-44"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SignaturePadGuide</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;SignaturePadPlaceholder</span><span class="t">&gt;</span><span class="s">"Hand the device to the recipient"</span><span class="t">&lt;/SignaturePadPlaceholder</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || !confirmed.get()<span class="t">&gt;</span>
+                                    <span class="t">&lt;SignaturePadControls</span> <span class="a">position</span>=<span class="t">SignaturePadControlsPosition</span>::<span class="t">TopEnd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;SignaturePadUndo</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;SignaturePadClear</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/SignaturePadControls</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/SignaturePadArea</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/SignaturePad</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || {
+                    <span class="k">if</span> confirmed.get() {
+                        <span class="k">view!</span> {
+                            <span class="t">&lt;p</span>
+                                <span class="a">node_ref</span>=done
+                                <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                                <span class="a">role</span>=<span class="s">"status"</span>
+                                <span class="a">class</span>=<span class="s">"w-full text-center text-sm font-medium outline-none"</span>
+                            <span class="t">&gt;</span>
+                                <span class="s">"Delivered to "</span> {<span class="k">move</span> || recipient.read().trim().to_string()}
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        }
+                            .into_any()
+                    } <span class="k">else</span> {
+                        <span class="k">view!</span> {
+                            <span class="t">&lt;Button</span>
+                                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Lg</span>
+                                <span class="a">class</span>=<span class="s">"w-full"</span>
+                                <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                                    recipient.read().trim().is_empty() || strokes.read().is_empty()
+                                })
+                                <span class="a">on:click</span>=<span class="k">move</span> |_| confirmed.set(<span class="k">true</span>)
+                            <span class="t">&gt;</span>
+                                <span class="s">"Confirm delivery"</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        }
+                            .into_any()
+                    }
+                }}
+            <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

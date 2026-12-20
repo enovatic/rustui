@@ -1,0 +1,323 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+
+<span class="k">const</span> <span class="t">REGIONS</span>: &amp;[(&amp;str, &amp;str, usize, &amp;[(&amp;str, &amp;str, &amp;str)])] = &amp;[
+    (
+        <span class="s">"europe"</span>,
+        <span class="s">"Europe"</span>,
+        <span class="n">612</span>,
+        &amp;[
+            (<span class="s">"DE"</span>, <span class="s">"Germany"</span>, <span class="s">"Berlin,Munich,Hamburg,Cologne"</span>),
+            (<span class="s">"FR"</span>, <span class="s">"France"</span>, <span class="s">"Paris,Lyon,Marseille,Toulouse"</span>),
+            (<span class="s">"GB"</span>, <span class="s">"United Kingdom"</span>, <span class="s">"London,Manchester,Birmingham,Glasgow"</span>),
+            (<span class="s">"IT"</span>, <span class="s">"Italy"</span>, <span class="s">"Rome,Milan,Naples,Turin"</span>),
+            (<span class="s">"ES"</span>, <span class="s">"Spain"</span>, <span class="s">"Madrid,Barcelona,Valencia,Seville"</span>),
+            (<span class="s">"PL"</span>, <span class="s">"Poland"</span>, <span class="s">"Warsaw,Krakow,Gdansk,Wroclaw"</span>),
+            (<span class="s">"NL"</span>, <span class="s">"Netherlands"</span>, <span class="s">"Amsterdam,Rotterdam,Utrecht,Eindhoven"</span>),
+            (<span class="s">"BE"</span>, <span class="s">"Belgium"</span>, <span class="s">"Brussels,Antwerp,Ghent,Liege"</span>),
+            (<span class="s">"SE"</span>, <span class="s">"Sweden"</span>, <span class="s">"Stockholm,Gothenburg,Malmo,Uppsala"</span>),
+            (<span class="s">"PT"</span>, <span class="s">"Portugal"</span>, <span class="s">"Lisbon,Porto,Braga,Coimbra"</span>),
+        ],
+    ),
+    (
+        <span class="s">"americas"</span>,
+        <span class="s">"Americas"</span>,
+        <span class="n">528</span>,
+        &amp;[
+            (<span class="s">"US"</span>, <span class="s">"United States"</span>, <span class="s">"New York,Chicago,Los Angeles,Miami"</span>),
+            (<span class="s">"BR"</span>, <span class="s">"Brazil"</span>, <span class="s">"Sao Paulo,Rio de Janeiro,Belo Horizonte,Recife"</span>),
+            (<span class="s">"MX"</span>, <span class="s">"Mexico"</span>, <span class="s">"Mexico City,Guadalajara,Monterrey,Puebla"</span>),
+            (<span class="s">"CO"</span>, <span class="s">"Colombia"</span>, <span class="s">"Bogota,Medellin,Cali,Barranquilla"</span>),
+            (<span class="s">"AR"</span>, <span class="s">"Argentina"</span>, <span class="s">"Buenos Aires,Cordoba,Rosario,Mendoza"</span>),
+            (<span class="s">"CA"</span>, <span class="s">"Canada"</span>, <span class="s">"Toronto,Montreal,Vancouver,Calgary"</span>),
+            (<span class="s">"PE"</span>, <span class="s">"Peru"</span>, <span class="s">"Lima,Arequipa,Trujillo,Cusco"</span>),
+            (<span class="s">"VE"</span>, <span class="s">"Venezuela"</span>, <span class="s">"Caracas,Maracaibo,Valencia,Barquisimeto"</span>),
+            (<span class="s">"CL"</span>, <span class="s">"Chile"</span>, <span class="s">"Santiago,Valparaiso,Concepcion,Antofagasta"</span>),
+            (<span class="s">"EC"</span>, <span class="s">"Ecuador"</span>, <span class="s">"Quito,Guayaquil,Cuenca,Ambato"</span>),
+        ],
+    ),
+    (
+        <span class="s">"apac"</span>,
+        <span class="s">"Asia Pacific"</span>,
+        <span class="n">674</span>,
+        &amp;[
+            (<span class="s">"IN"</span>, <span class="s">"India"</span>, <span class="s">"Mumbai,Delhi,Bengaluru,Chennai"</span>),
+            (<span class="s">"CN"</span>, <span class="s">"China"</span>, <span class="s">"Shanghai,Beijing,Shenzhen,Chengdu"</span>),
+            (<span class="s">"ID"</span>, <span class="s">"Indonesia"</span>, <span class="s">"Jakarta,Surabaya,Bandung,Medan"</span>),
+            (<span class="s">"PK"</span>, <span class="s">"Pakistan"</span>, <span class="s">"Karachi,Lahore,Islamabad,Faisalabad"</span>),
+            (<span class="s">"JP"</span>, <span class="s">"Japan"</span>, <span class="s">"Tokyo,Osaka,Nagoya,Fukuoka"</span>),
+            (<span class="s">"PH"</span>, <span class="s">"Philippines"</span>, <span class="s">"Manila,Cebu,Davao,Quezon City"</span>),
+            (<span class="s">"VN"</span>, <span class="s">"Vietnam"</span>, <span class="s">"Hanoi,Ho Chi Minh City,Da Nang,Can Tho"</span>),
+            (<span class="s">"TH"</span>, <span class="s">"Thailand"</span>, <span class="s">"Bangkok,Chiang Mai,Phuket,Khon Kaen"</span>),
+            (<span class="s">"KR"</span>, <span class="s">"South Korea"</span>, <span class="s">"Seoul,Busan,Incheon,Daegu"</span>),
+            (<span class="s">"MY"</span>, <span class="s">"Malaysia"</span>, <span class="s">"Kuala Lumpur,Penang,Johor Bahru,Ipoh"</span>),
+        ],
+    ),
+    (
+        <span class="s">"africa"</span>,
+        <span class="s">"Africa"</span>,
+        <span class="n">431</span>,
+        &amp;[
+            (<span class="s">"NG"</span>, <span class="s">"Nigeria"</span>, <span class="s">"Lagos,Abuja,Kano,Port Harcourt"</span>),
+            (<span class="s">"ET"</span>, <span class="s">"Ethiopia"</span>, <span class="s">"Addis Ababa,Dire Dawa,Mekelle,Hawassa"</span>),
+            (<span class="s">"EG"</span>, <span class="s">"Egypt"</span>, <span class="s">"Cairo,Alexandria,Giza,Luxor"</span>),
+            (<span class="s">"CD"</span>, <span class="s">"DR Congo"</span>, <span class="s">"Kinshasa,Lubumbashi,Goma,Kisangani"</span>),
+            (<span class="s">"TZ"</span>, <span class="s">"Tanzania"</span>, <span class="s">"Dar es Salaam,Dodoma,Mwanza,Arusha"</span>),
+            (<span class="s">"ZA"</span>, <span class="s">"South Africa"</span>, <span class="s">"Johannesburg,Cape Town,Durban,Pretoria"</span>),
+            (<span class="s">"KE"</span>, <span class="s">"Kenya"</span>, <span class="s">"Nairobi,Mombasa,Kisumu,Nakuru"</span>),
+            (<span class="s">"SD"</span>, <span class="s">"Sudan"</span>, <span class="s">"Khartoum,Omdurman,Port Sudan,Nyala"</span>),
+            (<span class="s">"MA"</span>, <span class="s">"Morocco"</span>, <span class="s">"Casablanca,Rabat,Marrakesh,Tangier"</span>),
+            (<span class="s">"GH"</span>, <span class="s">"Ghana"</span>, <span class="s">"Accra,Kumasi,Tamale,Takoradi"</span>),
+        ],
+    ),
+    (
+        <span class="s">"mideast"</span>,
+        <span class="s">"Middle East"</span>,
+        <span class="n">386</span>,
+        &amp;[
+            (<span class="s">"TR"</span>, <span class="s">"Turkiye"</span>, <span class="s">"Istanbul,Ankara,Izmir,Bursa"</span>),
+            (<span class="s">"IR"</span>, <span class="s">"Iran"</span>, <span class="s">"Tehran,Mashhad,Isfahan,Shiraz"</span>),
+            (<span class="s">"IQ"</span>, <span class="s">"Iraq"</span>, <span class="s">"Baghdad,Basra,Mosul,Erbil"</span>),
+            (<span class="s">"SA"</span>, <span class="s">"Saudi Arabia"</span>, <span class="s">"Riyadh,Jeddah,Dammam,Mecca"</span>),
+            (<span class="s">"YE"</span>, <span class="s">"Yemen"</span>, <span class="s">"Sanaa,Aden,Taiz,Hodeidah"</span>),
+            (<span class="s">"SY"</span>, <span class="s">"Syria"</span>, <span class="s">"Damascus,Aleppo,Homs,Latakia"</span>),
+            (<span class="s">"JO"</span>, <span class="s">"Jordan"</span>, <span class="s">"Amman,Zarqa,Irbid,Aqaba"</span>),
+            (<span class="s">"IL"</span>, <span class="s">"Israel"</span>, <span class="s">"Tel Aviv,Jerusalem,Haifa,Beersheba"</span>),
+            (<span class="s">"AE"</span>, <span class="s">"United Arab Emirates"</span>, <span class="s">"Dubai,Abu Dhabi,Sharjah,Al Ain"</span>),
+            (<span class="s">"OM"</span>, <span class="s">"Oman"</span>, <span class="s">"Muscat,Salalah,Sohar,Nizwa"</span>),
+        ],
+    ),
+    (
+        <span class="s">"oceania"</span>,
+        <span class="s">"Oceania"</span>,
+        <span class="n">317</span>,
+        &amp;[
+            (<span class="s">"AU"</span>, <span class="s">"Australia"</span>, <span class="s">"Sydney,Melbourne,Brisbane,Perth"</span>),
+            (<span class="s">"NZ"</span>, <span class="s">"New Zealand"</span>, <span class="s">"Auckland,Wellington,Christchurch,Hamilton"</span>),
+            (<span class="s">"PG"</span>, <span class="s">"Papua New Guinea"</span>, <span class="s">"Port Moresby,Lae,Mount Hagen,Madang"</span>),
+            (<span class="s">"FJ"</span>, <span class="s">"Fiji"</span>, <span class="s">"Suva,Nadi,Lautoka,Labasa"</span>),
+            (<span class="s">"SB"</span>, <span class="s">"Solomon Islands"</span>, <span class="s">"Honiara,Auki,Gizo,Munda"</span>),
+            (<span class="s">"NC"</span>, <span class="s">"New Caledonia"</span>, <span class="s">"Noumea,Mont-Dore,Dumbea,Paita"</span>),
+            (<span class="s">"PF"</span>, <span class="s">"French Polynesia"</span>, <span class="s">"Papeete,Faaa,Punaauia,Pirae"</span>),
+            (<span class="s">"VU"</span>, <span class="s">"Vanuatu"</span>, <span class="s">"Port Vila,Luganville,Isangel,Lakatoro"</span>),
+            (<span class="s">"WS"</span>, <span class="s">"Samoa"</span>, <span class="s">"Apia,Vaitele,Faleasiu,Salelologa"</span>),
+            (<span class="s">"TO"</span>, <span class="s">"Tonga"</span>, <span class="s">"Nuku'alofa,Neiafu,Haveluloto,Vaini"</span>),
+        ],
+    ),
+];
+
+<span class="c">/// Découpage d'un pays en marchés, dans l'ordre où un annuaire commercial les ajoute.</span>
+<span class="k">const</span> <span class="t">MARKET_ZONES</span>: [&amp;str; <span class="n">18</span>] = [
+    <span class="s">""</span>,
+    <span class="s">"Metro"</span>,
+    <span class="s">"North"</span>,
+    <span class="s">"South"</span>,
+    <span class="s">"East"</span>,
+    <span class="s">"West"</span>,
+    <span class="s">"Central"</span>,
+    <span class="s">"Northeast"</span>,
+    <span class="s">"Northwest"</span>,
+    <span class="s">"Southeast"</span>,
+    <span class="s">"Southwest"</span>,
+    <span class="s">"Ring"</span>,
+    <span class="s">"Corridor"</span>,
+    <span class="s">"Inner Ring"</span>,
+    <span class="s">"Outer Ring"</span>,
+    <span class="s">"North Ring"</span>,
+    <span class="s">"South Ring"</span>,
+    <span class="s">"Outskirts"</span>,
+];
+
+<span class="k">struct</span> <span class="t">Market</span> {
+    <span class="c">/// Territoire dans le pays, jamais le nom d'une région.</span>
+    area: <span class="t">String</span>,
+    <span class="c">/// Abonnés joignables, en milliers.</span>
+    subscribers: u32,
+}
+
+<span class="c">/// La teinte dit ce que vaut le chiffre ; `pin` la garde quand la ligne est en surbrillance.</span>
+<span class="k">const</span> <span class="t">REACH_TIERS</span>: [(u32, <span class="t">BadgeVariant</span>, &amp;str); <span class="n">4</span>] = [
+    (<span class="n">750</span>, <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>, <span class="s">"text-success-foreground! dark:text-success!"</span>),
+    (<span class="n">500</span>, <span class="t">BadgeVariant</span>::<span class="t">InfoLight</span>, <span class="s">"text-info-foreground! dark:text-info!"</span>),
+    (<span class="n">250</span>, <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span>, <span class="s">"text-primary! dark:text-primary!"</span>),
+    (<span class="n">0</span>, <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>, <span class="s">"text-warning-foreground! dark:text-warning!"</span>),
+];
+
+<span class="k">fn</span> reach_tier(subscribers: u32) -&gt; (<span class="t">BadgeVariant</span>, &amp;'<span class="k">static</span> str) {
+    <span class="k">let</span> tier = <span class="t">REACH_TIERS</span>.iter().find(|tier| subscribers &gt;= tier.<span class="n">0</span>).unwrap_or(&amp;<span class="t">REACH_TIERS</span>[<span class="n">3</span>]);
+    (tier.<span class="n">1</span>, tier.<span class="n">2</span>)
+}
+
+<span class="c">/// Mélange déterministe sur 32 bits : une ligne qui sort de la fenêtre et y revient garde son chiffre.</span>
+<span class="k">fn</span> mix(n: u32) -&gt; u32 {
+    <span class="k">let</span> <span class="k">mut</span> h = n ^ <span class="n">0x9e37_79b9</span>;
+    h = (h ^ (h &gt;&gt; <span class="n">15</span>)).wrapping_mul(<span class="n">0x85eb_ca6b</span>);
+    h = (h ^ (h &gt;&gt; <span class="n">13</span>)).wrapping_mul(<span class="n">0xc2b2_ae35</span>);
+    h ^ (h &gt;&gt; <span class="n">16</span>)
+}
+
+<span class="c">/// Drapeau tiré du code ISO : chaque lettre devient son indicateur régional.</span>
+<span class="k">fn</span> flag_of(iso2: &amp;str) -&gt; <span class="t">String</span> {
+    iso2.chars().filter_map(|letter| char::from_u32(letter <span class="k">as</span> u32 + <span class="n">127_397</span>)).collect()
+}
+
+<span class="k">fn</span> thousands(n: usize) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> digits = n.to_string();
+    <span class="k">let</span> <span class="k">mut</span> out = <span class="t">String</span>::new();
+    <span class="k">for</span> (i, digit) <span class="k">in</span> digits.chars().enumerate() {
+        <span class="k">if</span> i &gt; <span class="n">0</span> &amp;&amp; (digits.len() - i) % <span class="n">3</span> == <span class="n">0</span> {
+            out.push(',');
+        }
+        out.push(digit);
+    }
+    out
+}
+
+<span class="k">fn</span> total_markets() -&gt; usize {
+    <span class="t">REGIONS</span>.iter().map(|region| region.<span class="n">2</span>).sum()
+}
+
+<span class="k">fn</span> build_directory() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="t">REGIONS</span>
+        .iter()
+        .enumerate()
+        .map(|(r, &amp;(region_id, region_label, markets, countries))| {
+            <span class="k">let</span> cities: <span class="t">Vec</span><span class="t">&lt;Vec</span>&lt;&amp;str<span class="t">&gt;</span>&gt; = countries.iter().map(|country| country.<span class="n">2.split</span>(',').collect()).collect();
+            <span class="k">let</span> children = (<span class="n">0..markets</span>).map(|i| {
+                <span class="c">// Les pays alternent : un écran de lignes montre dix drapeaux plutôt qu'un seul répété.</span>
+                <span class="k">let</span> c = i % countries.len();
+                <span class="k">let</span> (iso2, country, _) = countries[c];
+                <span class="k">let</span> list = &amp;cities[c];
+                <span class="k">let</span> k = i / countries.len();
+                <span class="k">let</span> zone = <span class="t">MARKET_ZONES</span>[(k / list.len()) % <span class="t">MARKET_ZONES</span>.len()];
+                <span class="k">let</span> city = list[k % list.len()];
+                <span class="k">let</span> area = <span class="k">if</span> zone.is_empty() { city.to_string() } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"{city} {zone}"</span>) };
+                <span class="k">let</span> seed = r <span class="k">as</span> u32 * <span class="n">7919</span> + i <span class="k">as</span> u32 * <span class="n">31</span> + iso2.as_bytes()[<span class="n">0</span>] <span class="k">as</span> u32;
+                <span class="k">let</span> flag = flag_of(iso2);
+                <span class="t">CascaderNode</span>::new(<span class="k">format!</span>(<span class="s">"{region_id}.{}.{k}"</span>, iso2.to_lowercase()), country)
+                    .icon(<span class="t">ViewFn</span>::from(<span class="k">move</span> || {
+                        <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-base leading-none"</span><span class="t">&gt;</span>{flag.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+                    }))
+                    <span class="c">// « Munich » ou « DE » trouvent la ligne sans être son libellé.</span>
+                    .keywords([area.clone(), iso2.to_string()])
+                    .data(<span class="t">Market</span> { area, subscribers: <span class="n">40</span> + mix(seed) % <span class="n">960</span> })
+            });
+            <span class="t">CascaderNode</span>::new(region_id, region_label)
+                .icon(<span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GLOBE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> }))
+                .children(children.collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;())
+        })
+        .collect()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader16</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> items = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;CascaderNode</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> loaded = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="c">// Construit hors du premier rendu : près de 3 000 éléments ne doivent pas retarder l'affichage.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        request_animation_frame(<span class="k">move</span> || {
+            items.try_set(build_directory());
+            loaded.try_set(<span class="k">true</span>);
+        });
+    });
+    <span class="k">let</span> total = thousands(total_markets());
+    <span class="k">let</span> sizes: <span class="t">Vec</span><span class="t">&lt;usize</span><span class="t">&gt;</span> = <span class="t">REGIONS</span>.iter().map(|region| region.<span class="n">2</span>).collect();
+    <span class="k">let</span> smallest = thousands(sizes.iter().copied().min().unwrap_or(<span class="n">0</span>));
+    <span class="k">let</span> largest = thousands(sizes.iter().copied().max().unwrap_or(<span class="n">0</span>));
+    <span class="k">let</span> country_count: usize = <span class="t">REGIONS</span>.iter().map(|region| region.<span class="n">3.len</span>()).sum();
+    <span class="k">let</span> render_label: <span class="t">CascaderItemView</span> = <span class="t">Arc</span>::new(|node, state| {
+        <span class="k">if</span> state.branch {
+            <span class="k">return</span> <span class="t">Some</span>(
+                <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"w-full truncate text-start font-medium"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+            );
+        }
+        <span class="k">let</span> market = node.data_as::<span class="t">&lt;Market</span><span class="t">&gt;</span>();
+        <span class="k">let</span> subscribers = market.map_or(<span class="n">0</span>, |market| market.subscribers);
+        <span class="k">let</span> area = market.map(|market| market.area.clone());
+        <span class="k">let</span> (variant, pin) = reach_tier(subscribers);
+        <span class="t">Some</span>(
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-full min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate text-start"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground min-w-0 truncate text-xs"</span><span class="t">&gt;</span>{area}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant <span class="a">class</span>=<span class="k">format!</span>(<span class="s">"shrink-0 tabular-nums {pin}"</span>)<span class="t">&gt;</span>
+                        {subscribers}
+                        <span class="s">"k"</span>
+                        <span class="c">// Un « 612k » seul, lu après un nom de pays, ne veut rien dire.</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">" subscribers"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any(),
+        )
+    });
+    <span class="c">// Le pays d'abord, puis le territoire : le chemin complet répéterait la région.</span>
+    <span class="k">let</span> selected_view: <span class="t">CascaderValueView</span> = <span class="t">Arc</span>::new(|selected, _path| {
+        <span class="k">let</span> <span class="t">Some</span>(node) = selected.into_iter().next() <span class="k">else</span> {
+            <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate"</span><span class="t">&gt;</span><span class="s">"Select a market"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any();
+        };
+        <span class="k">let</span> area = node.data_as::<span class="t">&lt;Market</span><span class="t">&gt;</span>().map(|market| market.area.clone());
+        <span class="k">view!</span> {
+            {node.icon.as_ref().map(|icon| icon.run())}
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 truncate"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground min-w-0 truncate text-xs"</span><span class="t">&gt;</span>{area}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    });
+    <span class="k">let</span> loading = total.clone();
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col items-center gap-2 p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span>
+                <span class="a">items</span>=items
+                <span class="a">value</span>=value
+                <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)
+                <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || !loaded.get())
+                <span class="a">estimate_row_size</span>=<span class="n">36.0</span>
+                <span class="a">render_label</span>=render_label
+            <span class="t">&gt;</span>
+                <span class="t">&lt;CascaderTrigger</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Market"</span>
+                    <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                        .with_class(<span class="s">"w-80 justify-between gap-2 font-normal"</span>)
+                <span class="t">&gt;</span>
+                    {<span class="k">move</span> || {
+                        <span class="k">if</span> loaded.get() {
+                            <span class="k">view!</span> { <span class="t">&lt;CascaderValue</span> <span class="a">class</span>=<span class="s">"gap-2"</span> <span class="a">view</span>=selected_view.clone() <span class="t">/&gt;</span> }.into_any()
+                        } <span class="k">else</span> {
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Spinner</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Loading "</span>
+                                    {loading.clone()}
+                                    <span class="s">" markets..."</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }
+                            .into_any()
+                        }
+                    }}
+                <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-80"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="c">// La fenêtre a besoin d'une zone défilante de hauteur connue.</span>
+                        <span class="t">&lt;CascaderList</span> <span class="a">max_height</span>=<span class="s">"288px"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderVirtualItems</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                {total.clone()} <span class="s">" markets in "</span> {country_count} <span class="s">" countries,"</span> <span class="s">" "</span> {smallest} <span class="s">" to "</span> {largest} <span class="s">" "</span>
+                <span class="s">"per region across "</span> {<span class="t">REGIONS</span>.len()} <span class="s">" regions."</span>
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

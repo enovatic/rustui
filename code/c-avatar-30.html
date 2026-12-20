@@ -1,0 +1,27 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAvatar30</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> loading = <span class="t">RwSignal</span>::new(<span class="k">true</span>);
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> toggle = <span class="k">move</span> || loading.update(|loading| *loading = !*loading);
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_interval_with_handle(toggle, <span class="t">Duration</span>::from_secs(<span class="n">2</span>)) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/shadcn.png"</span> <span class="a">alt</span>=<span class="s">"@shadcn"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CN"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || loading.get()<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background/60 absolute inset-0 flex items-center justify-center rounded-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Spinner</span> <span class="a">class</span>=<span class="s">"text-primary"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

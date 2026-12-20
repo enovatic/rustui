@@ -1,0 +1,195 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">User</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    email: &amp;'<span class="k">static</span> str,
+    company: &amp;'<span class="k">static</span> str,
+    role: &amp;'<span class="k">static</span> str,
+    balance: f64,
+}
+
+<span class="k">const</span> <span class="t">USERS</span>: [<span class="t">User</span>; <span class="n">12</span>] = [
+    <span class="t">User</span> {
+        id: <span class="s">"1"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"alex@apple.com"</span>,
+        company: <span class="s">"Apple"</span>,
+        role: <span class="s">"CEO"</span>,
+        balance: <span class="n">5143.03</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"2"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"sarah@openai.com"</span>,
+        company: <span class="s">"OpenAI"</span>,
+        role: <span class="s">"CTO"</span>,
+        balance: <span class="n">4321.87</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"3"</span>,
+        name: <span class="s">"Michael Rodriguez"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"michael@meta.com"</span>,
+        company: <span class="s">"Meta"</span>,
+        role: <span class="s">"Designer"</span>,
+        balance: <span class="n">7654.98</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"4"</span>,
+        name: <span class="s">"Emma Wilson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"emma@tesla.com"</span>,
+        company: <span class="s">"Tesla"</span>,
+        role: <span class="s">"Developer"</span>,
+        balance: <span class="n">3456.45</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"5"</span>,
+        name: <span class="s">"David Kim"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"david@sap.com"</span>,
+        company: <span class="s">"SAP"</span>,
+        role: <span class="s">"Lawyer"</span>,
+        balance: <span class="n">9876.54</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"6"</span>,
+        name: <span class="s">"Aron Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"aron@keenthemes.com"</span>,
+        company: <span class="s">"Keenthemes"</span>,
+        role: <span class="s">"Director"</span>,
+        balance: <span class="n">6214.22</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"7"</span>,
+        name: <span class="s">"James Brown"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"james@bbva.es"</span>,
+        company: <span class="s">"BBVA"</span>,
+        role: <span class="s">"Product Manager"</span>,
+        balance: <span class="n">5321.77</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"8"</span>,
+        name: <span class="s">"Maria Garcia"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"maria@sony.jp"</span>,
+        company: <span class="s">"Sony"</span>,
+        role: <span class="s">"Marketing Lead"</span>,
+        balance: <span class="n">8452.39</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"9"</span>,
+        name: <span class="s">"Nick Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"nick@lvmh.fr"</span>,
+        company: <span class="s">"LVMH"</span>,
+        role: <span class="s">"Data Scientist"</span>,
+        balance: <span class="n">7345.1</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"10"</span>,
+        name: <span class="s">"Liam Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"liam@eni.it"</span>,
+        company: <span class="s">"ENI"</span>,
+        role: <span class="s">"Engineer"</span>,
+        balance: <span class="n">5214.88</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"11"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"alex@vale.br"</span>,
+        company: <span class="s">"Vale"</span>,
+        role: <span class="s">"Software Engineer"</span>,
+        balance: <span class="n">9421.5</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"12"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        email: <span class="s">"sarah@tata.in"</span>,
+        company: <span class="s">"Tata"</span>,
+        role: <span class="s">"Sales Manager"</span>,
+        balance: <span class="n">4521.67</span>,
+    },
+];
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |user: &amp;<span class="t">User</span>| user.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Staff"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-8"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=user.avatar <span class="a">alt</span>=user.name <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(user.name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-px"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{user.name}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{user.email}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">200.0</span>)
+            .hideable(<span class="k">false</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"company"</span>, |user: &amp;<span class="t">User</span>| user.company)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Company"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;span</span><span class="t">&gt;</span>{user.company}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">100.0</span>)
+            .hideable(<span class="k">false</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"role"</span>, |user: &amp;<span class="t">User</span>| user.role)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Occupation"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;span</span><span class="t">&gt;</span>{user.role}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">150.0</span>)
+            .hideable(<span class="k">false</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"balance"</span>, |user: &amp;<span class="t">User</span>| user.balance)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Dividend"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"$"</span>{<span class="k">format!</span>(<span class="s">"{:.2}"</span>, user.balance)}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">120.0</span>)
+            .hideable(<span class="k">false</span>)
+            .cell_class(<span class="s">"font-semibold"</span>),
+    ];
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, <span class="t">USERS</span>.to_vec())
+        .row_id(|user| user.id.to_string())
+        .page_size(<span class="n">5</span>)
+        .sorted_by(<span class="t">ColumnSort</span>::desc(<span class="s">"name"</span>))
+        .build();
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span> <span class="a">table</span>=table <span class="a">record_count</span>=<span class="t">USERS</span>.len()<span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full space-y-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridContainer</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridPagination</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

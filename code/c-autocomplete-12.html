@@ -1,0 +1,137 @@
+<span class="k">use</span> leptos::ev::<span class="t">SubmitEvent</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">ITEMS</span>: [&amp;str; <span class="n">41</span>] = [
+    <span class="s">"feature"</span>,
+    <span class="s">"fix"</span>,
+    <span class="s">"bug"</span>,
+    <span class="s">"docs"</span>,
+    <span class="s">"internal"</span>,
+    <span class="s">"mobile"</span>,
+    <span class="s">"component: accordion"</span>,
+    <span class="s">"component: alert dialog"</span>,
+    <span class="s">"component: autocomplete"</span>,
+    <span class="s">"component: avatar"</span>,
+    <span class="s">"component: checkbox"</span>,
+    <span class="s">"component: checkbox group"</span>,
+    <span class="s">"component: collapsible"</span>,
+    <span class="s">"component: combobox"</span>,
+    <span class="s">"component: context menu"</span>,
+    <span class="s">"component: dialog"</span>,
+    <span class="s">"component: field"</span>,
+    <span class="s">"component: fieldset"</span>,
+    <span class="s">"component: filterable menu"</span>,
+    <span class="s">"component: form"</span>,
+    <span class="s">"component: input"</span>,
+    <span class="s">"component: menu"</span>,
+    <span class="s">"component: menubar"</span>,
+    <span class="s">"component: meter"</span>,
+    <span class="s">"component: navigation menu"</span>,
+    <span class="s">"component: number field"</span>,
+    <span class="s">"component: popover"</span>,
+    <span class="s">"component: preview card"</span>,
+    <span class="s">"component: progress"</span>,
+    <span class="s">"component: radio"</span>,
+    <span class="s">"component: scroll area"</span>,
+    <span class="s">"component: select"</span>,
+    <span class="s">"component: separator"</span>,
+    <span class="s">"component: slider"</span>,
+    <span class="s">"component: switch"</span>,
+    <span class="s">"component: tabs"</span>,
+    <span class="s">"component: toast"</span>,
+    <span class="s">"component: toggle"</span>,
+    <span class="s">"component: toggle group"</span>,
+    <span class="s">"component: toolbar"</span>,
+    <span class="s">"component: tooltip"</span>,
+];
+
+<span class="c">/// Raison du refus, s'il y en a une.</span>
+<span class="k">fn</span> refusal(feature: &amp;str) -&gt; <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt; {
+    <span class="k">match</span> feature {
+        <span class="s">""</span> =&gt; <span class="t">Some</span>(<span class="s">"Please select an item."</span>),
+        _ <span class="k">if</span> !<span class="t">ITEMS</span>.contains(&amp;feature) =&gt; <span class="t">Some</span>(<span class="s">"Please select a valid item."</span>),
+        _ =&gt; <span class="t">None</span>,
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAutocomplete12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (feature, error) = (<span class="t">RwSignal</span>::new(<span class="t">String</span>::new()), <span class="t">RwSignal</span>::new(<span class="t">None</span>::&lt;&amp;'<span class="k">static</span> str&gt;));
+    <span class="k">let</span> reset = <span class="k">move</span> || {
+        feature.set(<span class="t">String</span>::new());
+        error.set(<span class="t">None</span>);
+    };
+    <span class="k">let</span> on_submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">let</span> chosen = feature.get_untracked();
+        <span class="k">let</span> reason = refusal(&amp;chosen);
+        error.set(reason);
+        <span class="k">if</span> reason.is_some() {
+            <span class="k">return</span>;
+        }
+        toast::success(<span class="s">"Form submitted"</span>)
+            .description_view(<span class="k">move</span> || {
+                <span class="k">let</span> chosen = chosen.clone();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;ShadcnAlert</span> <span class="a">variant</span>=<span class="t">ShadcnAlertVariant</span>::<span class="t">Default</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_ALERT_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;ShadcnAlertDescription</span><span class="t">&gt;</span>
+                            <span class="s">"Your form has successfully submitted with feature: "</span> {chosen}
+                        <span class="t">&lt;/ShadcnAlertDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ShadcnAlert</span><span class="t">&gt;</span>
+                }
+            })
+            .show();
+        reset();
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;form</span> <span class="a">on:submit</span>=on_submit<span class="t">&gt;</span>
+                <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldSet</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Field</span> <span class="a">attr:data-invalid</span>=<span class="k">move</span> || error.get().map(|_| <span class="s">"true"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"autocomplete-feature"</span><span class="t">&gt;</span><span class="s">"Select Feature"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Autocomplete</span>
+                                    <span class="a">items</span>=<span class="t">ITEMS</span>
+                                    <span class="a">value</span>=feature
+                                    <span class="a">on_value_change</span>=<span class="k">move</span> |text| feature.set(text)
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;AutocompleteInput</span>
+                                        <span class="a">id</span>=<span class="s">"autocomplete-feature"</span>
+                                        <span class="a">attr:placeholder</span>=<span class="s">"e.g. feature"</span>
+                                        <span class="a">attr:aria-invalid</span>=<span class="k">move</span> || error.get().is_some().to_string()
+                                    <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AutocompleteContent</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AutocompleteEmpty</span><span class="t">&gt;</span><span class="s">"No items found."</span><span class="t">&lt;/AutocompleteEmpty</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AutocompleteList</span><span class="t">&gt;</span>
+                                            {<span class="t">ITEMS</span>
+                                                .into_iter()
+                                                .map(|item| <span class="k">view!</span> { <span class="t">&lt;AutocompleteItem</span> <span class="a">value</span>=item<span class="t">&gt;</span>{item}<span class="t">&lt;/AutocompleteItem</span><span class="t">&gt;</span> })
+                                                .collect_view()}
+                                        <span class="t">&lt;/AutocompleteList</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/AutocompleteContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Autocomplete</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"Search and select a component feature."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || error.get().map(|reason| <span class="k">view!</span> { <span class="t">&lt;FieldError</span><span class="t">&gt;</span>{reason}<span class="t">&lt;/FieldError</span><span class="t">&gt;</span> })}
+                            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldSet</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">r#type</span>=<span class="s">"button"</span>
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| reset()
+                            <span class="a">class</span>=<span class="s">"flex-1"</span>
+                        <span class="t">&gt;</span>
+                            <span class="s">"Cancel"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"submit"</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span><span class="s">"Submit"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/form</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

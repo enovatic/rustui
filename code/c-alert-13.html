@@ -1,0 +1,34 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAlert13</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto mb-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span> <span class="a">stacked</span>=<span class="k">true</span><span class="t">&gt;</span>
+                <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-0!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Alert</span> <span class="a">variant</span>=<span class="t">AlertVariant</span>::<span class="t">Success</span> <span class="a">class</span>=<span class="s">"rounded-none border-0 shadow-none"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_CHECK_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AlertTitle</span><span class="t">&gt;</span><span class="s">"Deployment Successful"</span><span class="t">&lt;/AlertTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertDescription</span><span class="t">&gt;</span>
+                            <span class="s">"Your application has been successfully deployed to the production environment."</span>
+                        <span class="t">&lt;/AlertDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Alert</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-0!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Alert</span> <span class="a">variant</span>=<span class="t">AlertVariant</span>::<span class="t">Warning</span> <span class="a">class</span>=<span class="s">"rounded-none border-0 shadow-none"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ALERT_TRIANGLE_ICON</span> <span class="a">class</span>=<span class="s">"text-yellow-500"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AlertTitle</span><span class="t">&gt;</span><span class="s">"Resource Limit Reached"</span><span class="t">&lt;/AlertTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertAction</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span><span class="t">&gt;</span><span class="s">"Verify"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/AlertAction</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertDescription</span><span class="t">&gt;</span>
+                            <span class="s">"Your current plan has reached its resource limits. Consider upgrading to a higher tier."</span>
+                        <span class="t">&lt;/AlertDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Alert</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

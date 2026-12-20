@@ -1,0 +1,30 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCarousel7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> slides = (<span class="n">0..5</span>).map(|index| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;CarouselItem</span> <span class="a">class</span>=<span class="s">"basis-1/2 pl-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"p-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"relative aspect-square overflow-hidden border-0 p-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;img</span>
+                            <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://picsum.photos/600/600?grayscale&amp;random={}"</span>, index + <span class="n">35</span>)
+                            <span class="a">alt</span>=<span class="k">format!</span>(<span class="s">"Slide {}"</span>, index + <span class="n">1</span>)
+                            <span class="a">width</span>=<span class="s">"600"</span>
+                            <span class="a">height</span>=<span class="s">"600"</span>
+                            <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span>
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CarouselItem</span><span class="t">&gt;</span>
+        }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;Carousel</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CarouselContent</span> <span class="a">class</span>=<span class="s">"-ml-1"</span><span class="t">&gt;</span>{slides.collect_view()}<span class="t">&lt;/CarouselContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CarouselPrevious</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;CarouselNext</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/Carousel</span><span class="t">&gt;</span>
+    }
+}

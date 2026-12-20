@@ -1,0 +1,26 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAlert14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto mb-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span><span class="t">&gt;</span>
+                <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"overflow-hidden p-0!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Alert</span> <span class="a">class</span>=<span class="s">"border-0 shadow-none"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SHIELD_CHECK_ICON</span> <span class="a">class</span>=<span class="s">"text-emerald-500"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AlertTitle</span><span class="t">&gt;</span><span class="s">"Security Update"</span><span class="t">&lt;/AlertTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertAction</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span><span class="t">&gt;</span><span class="s">"Dismiss"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span><span class="t">&gt;</span><span class="s">"Update"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/AlertAction</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertDescription</span><span class="t">&gt;</span>
+                            <span class="s">"Update your password and enable 2FA to improve your account security."</span>
+                        <span class="t">&lt;/AlertDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Alert</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,251 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::cmp::<span class="t">Ordering</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Entry</span> {
+    <span class="t">Folder</span> {
+        items: u32,
+    },
+    <span class="c">/// Size in bytes.</span>
+    <span class="t">File</span> {
+        size: u32,
+    },
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">FileItem</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    entry: <span class="t">Entry</span>,
+    <span class="c">/// ISO date.</span>
+    modified: &amp;'<span class="k">static</span> str,
+    owner: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">FILES</span>: [<span class="t">FileItem</span>; <span class="n">15</span>] = [
+    <span class="t">FileItem</span> {
+        id: <span class="s">"1"</span>,
+        name: <span class="s">"Brand assets"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">Folder</span> { items: <span class="n">24</span> },
+        modified: <span class="s">"2026-10-02"</span>,
+        owner: <span class="s">"Ava Patel"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"2"</span>,
+        name: <span class="s">"Legal"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">Folder</span> { items: <span class="n">6</span> },
+        modified: <span class="s">"2026-09-21"</span>,
+        owner: <span class="s">"Marco Silva"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"3"</span>,
+        name: <span class="s">"Q3 financial report.pdf"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">2_516_582</span> },
+        modified: <span class="s">"2026-10-05"</span>,
+        owner: <span class="s">"Marco Silva"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"4"</span>,
+        name: <span class="s">"Customer interviews - synthesis and next steps.docx"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">190_464</span> },
+        modified: <span class="s">"2026-10-06"</span>,
+        owner: <span class="s">"You"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"5"</span>,
+        name: <span class="s">"Revenue forecast 2027.xlsx"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">933_888</span> },
+        modified: <span class="s">"2026-10-01"</span>,
+        owner: <span class="s">"Lena Fischer"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"6"</span>,
+        name: <span class="s">"Waitlist export.csv"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">5_033_165</span> },
+        modified: <span class="s">"2026-09-29"</span>,
+        owner: <span class="s">"You"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"7"</span>,
+        name: <span class="s">"Launch keynote.pptx"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">19_503_513</span> },
+        modified: <span class="s">"2026-10-04"</span>,
+        owner: <span class="s">"Ava Patel"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"8"</span>,
+        name: <span class="s">"Homepage hero.png"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">1_363_149</span> },
+        modified: <span class="s">"2026-09-30"</span>,
+        owner: <span class="s">"Ava Patel"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"9"</span>,
+        name: <span class="s">"Team offsite.jpg"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">3_250_586</span> },
+        modified: <span class="s">"2026-09-12"</span>,
+        owner: <span class="s">"Lena Fischer"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"10"</span>,
+        name: <span class="s">"Product walkthrough.mp4"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">149_631_795</span> },
+        modified: <span class="s">"2026-10-03"</span>,
+        owner: <span class="s">"Noah Kim"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"11"</span>,
+        name: <span class="s">"Podcast episode 12.mp3"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">40_055_603</span> },
+        modified: <span class="s">"2026-09-24"</span>,
+        owner: <span class="s">"Noah Kim"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"12"</span>,
+        name: <span class="s">"Press kit.zip"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">59_139_686</span> },
+        modified: <span class="s">"2026-10-02"</span>,
+        owner: <span class="s">"Ava Patel"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"13"</span>,
+        name: <span class="s">"Design system.fig"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">24_012_390</span> },
+        modified: <span class="s">"2026-10-06"</span>,
+        owner: <span class="s">"Ava Patel"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"14"</span>,
+        name: <span class="s">"app.config.json"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">4_301</span> },
+        modified: <span class="s">"2026-10-06"</span>,
+        owner: <span class="s">"Noah Kim"</span>,
+    },
+    <span class="t">FileItem</span> {
+        id: <span class="s">"15"</span>,
+        name: <span class="s">"Office floor plan.dwg"</span>,
+        entry: <span class="t">Entry</span>::<span class="t">File</span> { size: <span class="n">7_864_320</span> },
+        modified: <span class="s">"2026-08-27"</span>,
+        owner: <span class="s">"Lena Fischer"</span>,
+    },
+];
+
+<span class="k">impl</span> <span class="t">FileItem</span> {
+    <span class="k">fn</span> is_folder(&amp;<span class="k">self</span>) -&gt; bool {
+        <span class="k">matches!</span>(<span class="k">self</span>.entry, <span class="t">Entry</span>::<span class="t">Folder</span> { .. })
+    }
+
+    <span class="c">/// A folder name is not a file name: "v2.1 exports" would resolve to a "1 exports" extension.</span>
+    <span class="k">fn</span> file_type(&amp;<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">if</span> <span class="k">self</span>.is_folder() { <span class="s">"folder"</span>.to_string() } <span class="k">else</span> { get_file_type(<span class="k">self</span>.name) }
+    }
+
+    <span class="k">fn</span> kind(&amp;<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">let</span> file_type = <span class="k">self</span>.file_type();
+        <span class="k">let</span> label = <span class="k">match</span> get_file_type_category(&amp;file_type) {
+            <span class="t">FileTypeCategory</span>::<span class="t">Archive</span> =&gt; <span class="s">"Archive"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Audio</span> =&gt; <span class="s">"Audio"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Code</span> =&gt; <span class="s">"Code"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Design</span> =&gt; <span class="s">"Design"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Document</span> =&gt; <span class="s">"Document"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Empty</span> =&gt; <span class="s">"File"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Executable</span> =&gt; <span class="s">"Application"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Folder</span> =&gt; <span class="s">"Folder"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Font</span> =&gt; <span class="s">"Font"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Image</span> =&gt; <span class="s">"Image"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Presentation</span> =&gt; <span class="s">"Presentation"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Spreadsheet</span> =&gt; <span class="s">"Spreadsheet"</span>,
+            <span class="t">FileTypeCategory</span>::<span class="t">Video</span> =&gt; <span class="s">"Video"</span>,
+            <span class="c">// An unknown extension has no family to name, so it names the kind itself.</span>
+            <span class="t">FileTypeCategory</span>::<span class="t">File</span> =&gt; <span class="k">return</span> <span class="k">format!</span>(<span class="s">"{} file"</span>, file_type.to_uppercase()),
+        };
+        label.to_string()
+    }
+
+    <span class="c">/// Folders have no byte size.</span>
+    <span class="k">fn</span> size(&amp;<span class="k">self</span>) -&gt; <span class="t">Option</span><span class="t">&lt;u32</span><span class="t">&gt;</span> {
+        <span class="k">match</span> <span class="k">self</span>.entry {
+            <span class="t">Entry</span>::<span class="t">File</span> { size } =&gt; <span class="t">Some</span>(size),
+            <span class="t">Entry</span>::<span class="t">Folder</span> { .. } =&gt; <span class="t">None</span>,
+        }
+    }
+}
+
+<span class="c">/// Folders group ahead of files, as in a file manager. A descending sort moves them to the end.</span>
+<span class="k">fn</span> compare_by_name(a: &amp;<span class="t">FileItem</span>, b: &amp;<span class="t">FileItem</span>) -&gt; <span class="t">Ordering</span> {
+    <span class="k">let</span> key = |file: &amp;<span class="t">FileItem</span>| (!file.is_folder(), file.name.to_lowercase());
+    key(a).cmp(&amp;key(b))
+}
+
+<span class="k">fn</span> file_size(bytes: u32) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> (<span class="k">mut</span> value, <span class="k">mut</span> unit) = (f64::from(bytes), <span class="n">0</span>);
+    <span class="k">while</span> value &gt;= <span class="n">1024.0</span> {
+        value /= <span class="n">1024.0</span>;
+        unit += <span class="n">1</span>;
+    }
+    <span class="c">// Drops the trailing zero: 7.5 MB, but 186 KB.</span>
+    <span class="k">format!</span>(<span class="s">"{} {}"</span>, (value * <span class="n">10.0</span>).round() / <span class="n">10.0</span>, [<span class="s">"B"</span>, <span class="s">"KB"</span>, <span class="s">"MB"</span>, <span class="s">"GB"</span>][unit])
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |file: &amp;<span class="t">FileItem</span>| file.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Name"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> file = *row.original();
+                <span class="c">// A file name already reads its extension, so only the folder icon keeps its name.</span>
+                <span class="k">let</span> hidden = (!file.is_folder()).then_some(<span class="s">"true"</span>);
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FileType</span> <span class="a">r#type</span>=file.file_type() <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Mini</span> <span class="a">attr:aria-hidden</span>=hidden <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate font-medium"</span> <span class="a">title</span>=file.name<span class="t">&gt;</span>
+                            {file.name}
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .sort_with(compare_by_name)
+            .size(<span class="n">300.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"type"</span>, <span class="t">FileItem</span>::kind)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Type"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .size(<span class="n">130.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"size"</span>, <span class="t">FileItem</span>::size)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Size"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">match</span> row.original().entry {
+                <span class="t">Entry</span>::<span class="t">Folder</span> { items } =&gt; {
+                    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{items} <span class="s">" items"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any()
+                }
+                <span class="t">Entry</span>::<span class="t">File</span> { size } =&gt; file_size(size).into_any(),
+            })
+            .sort_empty_last()
+            .size(<span class="n">100.0</span>)
+            <span class="c">// The header is a padded button in a flex row: these classes line its arrow up with the figures.</span>
+            .header_class(<span class="s">"text-end [&amp;&gt;div]:-me-2 [&amp;&gt;div]:justify-end"</span>)
+            .cell_class(<span class="s">"text-end tabular-nums"</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"modified"</span>, |file: &amp;<span class="t">FileItem</span>| file.modified)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Modified"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="t">Date</span>::parse(row.original().modified, <span class="s">"yyyy-MM-dd"</span>).map(|date| date.format(<span class="s">"MMM d, yyyy"</span>)))
+            <span class="c">// ISO dates sort chronologically as plain text.</span>
+            .sort_by(<span class="t">SortBy</span>::<span class="t">Text</span>)
+            .size(<span class="n">130.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"owner"</span>, |file: &amp;<span class="t">FileItem</span>| file.owner)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Owner"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .size(<span class="n">140.0</span>),
+    ];
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, <span class="t">FILES</span>.to_vec())
+        .row_id(|file| file.id.to_string())
+        .manual_pagination()
+        .sorted_by(<span class="t">ColumnSort</span>::asc(<span class="s">"name"</span>))
+        .build();
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span> <span class="a">table</span>=table <span class="a">record_count</span>=<span class="t">FILES</span>.len()<span class="t">&gt;</span>
+            <span class="t">&lt;DataGridContainer</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

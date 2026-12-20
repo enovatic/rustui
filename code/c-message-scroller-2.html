@@ -1,0 +1,171 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">PHOTO</span>: &amp;str = <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Role</span> {
+    <span class="t">User</span>,
+    <span class="t">Assistant</span>,
+}
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Turn</span> {
+    <span class="c">/// Stable across renders: what a row is addressed by later, and what keeps it under the reader when others arrive above.</span>
+    id: &amp;'<span class="k">static</span> str,
+    role: <span class="t">Role</span>,
+    text: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">SETTLED</span>: [<span class="t">Turn</span>; <span class="n">7</span>] = [
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_7c1x8p_1"</span>,
+        role: <span class="t">Role</span>::<span class="t">User</span>,
+        text: <span class="s">"I want to reproduce the refund 500 locally before we patch anything."</span>,
+    },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_7c1x8p_2"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Point the Stripe CLI at your local endpoint and trigger charge.refunded.\n\nA dashboard style refund arrives with no payment_intent, which is the exact shape production is failing on."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_7c1x8p_3"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"The CLI payload has a payment_intent on it though."</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_7c1x8p_4"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"That is the default fixture. Override the field to null and the handler takes the branch you care about.\n\nThe rest of the fixture can stay as it is, the failing helper reads that one field and nothing else."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_7c1x8p_5"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Reproduced it, the 500 is right there in the log."</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_7c1x8p_6"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"That log line is the lookup helper throwing, three frames above the response."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_7c1x8p_7"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"So what does the smallest safe fix look like?"</span> },
+];
+
+<span class="c">/// The reply is sliced out of one string. A real client appends decoded chunks: the row grows the same way.</span>
+<span class="k">const</span> <span class="t">REPLY</span>: &amp;str = <span class="s">"Move the acknowledgement above the work. Verify the signature, return 200, then hand the event to a queue.\n\nAfter that a null payment_intent is a job that retries on your own backoff, and Stripe sees a healthy endpoint the whole time. It also means one slow refund lookup can no longer time the webhook out."</span>;
+
+<span class="c">/// `scroll_anchor` marks the row that starts an exchange, so it goes on the question, never on the answer.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Row</span>(
+    <span class="a">#[prop(into)] id: String,
+    role: Role,
+    #[prop(into)] text: Signal&lt;String&gt;,
+    #[prop(into, optional)] streaming: Signal&lt;bool&gt;,
+) -&gt; impl IntoView {
+    let is_user = role == Role::User;
+    let align = if is_user { MessageAlign::End } else { MessageAlign::Start };
+    view! {
+        &lt;MessageScrollerItem message_id=id scroll_anchor=is_user&gt;
+            &lt;Message align=align&gt;
+                &lt;MessageAvatar class="size-8"&gt;
+                    {if is_user {
+                        view! {
+                            &lt;Avatar&gt;
+                                &lt;AvatarImage src=PHOTO alt="Jonas Weber" /&gt;
+                                &lt;AvatarFallback&gt;"JW"&lt;/AvatarFallback&gt;
+                            &lt;/Avatar&gt;
+                        }
+                        .into_any()
+                    } else {
+                        view! {
+                            &lt;Icon icon=lucide::SPARKLES_ICON class="text-muted-foreground size-4" /&gt;
+                            &lt;span class="sr-only"&gt;"Nimbus"&lt;/span&gt;
+                        }
+                        .into_any()
+                    }}
+                &lt;/MessageAvatar&gt;
+                &lt;MessageContent&gt;
+                    &lt;Bubble
+                        variant=if is_user { BubbleVariant::Muted } else { BubbleVariant::Ghost }
+                        align=if is_user { BubbleAlign::End } else { BubbleAlign::Start }
+                    &gt;
+                        &lt;BubbleContent class="space-y-2"&gt;
+                            &lt;For
+                                each=move || 0..text.get().split("\n\n").count()
+                                key=|index| *index
+                                children=move |index| {
+                                    let paragraph = move || {
+                                        text.read().split("\n\n").nth(index).filter(|text| !text.is_empty()).map(str::to_string)
+                                    };
+                                    view! { &lt;p class="whitespace-pre-wrap"&gt;{paragraph}&lt;/p&gt; }
+                                }
+                            /&gt;
+                            {move || {
+                                streaming.get().then(|| view! { &lt;Spinner class="size-3" attr:aria-hidden="true" /&gt; })
+                            }}
+                        &lt;/BubbleContent&gt;
+                    &lt;/Bubble&gt;
+                &lt;/MessageContent&gt;
+            &lt;/Message&gt;
+        &lt;/MessageScrollerItem&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMessageScroller2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> length = <span class="t">RwSignal</span>::new(<span class="n">0_usize</span>);
+    <span class="k">let</span> done = <span class="t">Memo</span>::new(<span class="k">move</span> |_| length.get() &gt;= <span class="t">REPLY</span>.len());
+    <span class="c">// One timeout per slice rather than an interval: a tab in the background resumes where it stopped.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> length.get() &gt;= <span class="t">REPLY</span>.len() {
+            <span class="k">return</span>;
+        }
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) =
+            set_timeout_with_handle(<span class="k">move</span> || length.update(|length| *length += <span class="n">4</span>), <span class="t">Duration</span>::from_millis(<span class="n">28</span>))
+        {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">let</span> reply = <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="t">REPLY</span>[..length.get().min(<span class="t">REPLY</span>.len())].to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"h-115 w-full max-w-2xl gap-0 overflow-hidden py-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"shrink-0 border-b py-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Reproduce webhook failure"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                        <span class="k">if</span> done.get() { <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> } <span class="k">else</span> { <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span> }
+                    })<span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">if</span> done.get() { <span class="s">"Answered"</span> } <span class="k">else</span> { <span class="s">"Working"</span> }}<span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"min-h-0 flex-1 p-0"</span><span class="t">&gt;</span>
+                <span class="c">// Follows the output only while the reader is at the end. The button takes the follow-up again.</span>
+                <span class="t">&lt;MessageScrollerProvider</span> <span class="a">auto_scroll</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageScroller</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerViewport</span> <span class="a">label</span>=<span class="s">"Live agent run transcript"</span><span class="t">&gt;</span>
+                            <span class="c">// Busy while the text lands: the finished row is announced once instead of at every slice.</span>
+                            <span class="t">&lt;MessageScrollerContent</span>
+                                <span class="a">class</span>=<span class="s">"gap-5 p-(--card-spacing)"</span>
+                                <span class="a">attr:aria-busy</span>=<span class="k">move</span> || (!done.get()).to_string()
+                            <span class="t">&gt;</span>
+                                {<span class="t">SETTLED</span>
+                                    .map(|turn| {
+                                        <span class="k">view!</span> { <span class="t">&lt;Row</span> <span class="a">id</span>=turn.id <span class="a">role</span>=turn.role <span class="a">text</span>=<span class="t">Signal</span>::stored(turn.text.to_string()) <span class="t">/&gt;</span> }
+                                    })
+                                    .collect_view()}
+                                <span class="t">&lt;Row</span>
+                                    <span class="a">id</span>=<span class="s">"th_7c1x8p_reply"</span>
+                                    <span class="a">role</span>=<span class="t">Role</span>::<span class="t">Assistant</span>
+                                    <span class="a">text</span>=reply
+                                    <span class="a">streaming</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || !done.get())
+                                <span class="t">/&gt;</span>
+                            <span class="t">&lt;/MessageScrollerContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/MessageScrollerViewport</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">aria-live</span>=<span class="s">"polite"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || <span class="k">if</span> done.get() { <span class="s">"Reply complete"</span> } <span class="k">else</span> { <span class="s">"Nimbus is replying"</span> }}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"rounded-full shadow-sm"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/MessageScroller</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageScrollerProvider</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"shrink-0 border-t py-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=<span class="k">move</span> |_| length.set(<span class="n">0</span>)<span class="t">&gt;</span>
+                    <span class="s">"Replay stream"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

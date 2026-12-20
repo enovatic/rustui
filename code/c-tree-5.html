@@ -1,0 +1,74 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Name of an item and ids of its children.</span>
+<span class="k">fn</span> item(id: &amp;str) -&gt; (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str]) {
+    <span class="k">match</span> id {
+        <span class="s">"root"</span> =&gt; (<span class="s">"my-project"</span>, &amp;[<span class="s">"src"</span>, <span class="s">"public"</span>, <span class="s">"package-json"</span>, <span class="s">"readme"</span>, <span class="s">"tsconfig"</span>]),
+        <span class="s">"src"</span> =&gt; (<span class="s">"src"</span>, &amp;[<span class="s">"app"</span>, <span class="s">"components"</span>, <span class="s">"lib"</span>, <span class="s">"globals-css"</span>]),
+        <span class="s">"app"</span> =&gt; (<span class="s">"app"</span>, &amp;[<span class="s">"page-tsx"</span>, <span class="s">"layout-tsx"</span>, <span class="s">"loading-tsx"</span>]),
+        <span class="s">"page-tsx"</span> =&gt; (<span class="s">"page.tsx"</span>, &amp;[]),
+        <span class="s">"layout-tsx"</span> =&gt; (<span class="s">"layout.tsx"</span>, &amp;[]),
+        <span class="s">"loading-tsx"</span> =&gt; (<span class="s">"loading.tsx"</span>, &amp;[]),
+        <span class="s">"components"</span> =&gt; (<span class="s">"components"</span>, &amp;[<span class="s">"button-tsx"</span>, <span class="s">"card-tsx"</span>, <span class="s">"dialog-tsx"</span>]),
+        <span class="s">"button-tsx"</span> =&gt; (<span class="s">"button.tsx"</span>, &amp;[]),
+        <span class="s">"card-tsx"</span> =&gt; (<span class="s">"card.tsx"</span>, &amp;[]),
+        <span class="s">"dialog-tsx"</span> =&gt; (<span class="s">"dialog.tsx"</span>, &amp;[]),
+        <span class="s">"lib"</span> =&gt; (<span class="s">"lib"</span>, &amp;[<span class="s">"utils-ts"</span>, <span class="s">"api-ts"</span>]),
+        <span class="s">"utils-ts"</span> =&gt; (<span class="s">"utils.ts"</span>, &amp;[]),
+        <span class="s">"api-ts"</span> =&gt; (<span class="s">"api.ts"</span>, &amp;[]),
+        <span class="s">"globals-css"</span> =&gt; (<span class="s">"globals.css"</span>, &amp;[]),
+        <span class="s">"public"</span> =&gt; (<span class="s">"public"</span>, &amp;[<span class="s">"favicon"</span>]),
+        <span class="s">"favicon"</span> =&gt; (<span class="s">"favicon.ico"</span>, &amp;[]),
+        <span class="s">"package-json"</span> =&gt; (<span class="s">"package.json"</span>, &amp;[]),
+        <span class="s">"readme"</span> =&gt; (<span class="s">"README.md"</span>, &amp;[]),
+        <span class="s">"tsconfig"</span> =&gt; (<span class="s">"tsconfig.json"</span>, &amp;[]),
+        _ =&gt; (<span class="s">""</span>, &amp;[]),
+    }
+}
+
+<span class="c">/// Icon of a file, from its extension, and its color.</span>
+<span class="k">fn</span> file_icon(name: &amp;str) -&gt; (<span class="t">IconData</span>, &amp;'<span class="k">static</span> str) {
+    <span class="k">match</span> name.rsplit_once('.').map(|(_, extension)| extension) {
+        <span class="t">Some</span>(<span class="s">"tsx"</span> | <span class="s">"ts"</span>) =&gt; (lucide::<span class="t">FILE_CODE_ICON</span>, <span class="s">"text-blue-500"</span>),
+        <span class="t">Some</span>(<span class="s">"css"</span>) =&gt; (lucide::<span class="t">PALETTE_ICON</span>, <span class="s">"text-purple-500"</span>),
+        <span class="t">Some</span>(<span class="s">"json"</span>) =&gt; (lucide::<span class="t">BRACES_ICON</span>, <span class="s">"text-yellow-500"</span>),
+        <span class="t">Some</span>(<span class="s">"md"</span>) =&gt; (lucide::<span class="t">FILE_TEXT_ICON</span>, <span class="s">"text-muted-foreground"</span>),
+        _ =&gt; (lucide::<span class="t">FILE_ICON</span>, <span class="s">"text-muted-foreground"</span>),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTree5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> tree = use_tree(<span class="t">TreeOptions</span> {
+        expanded_items: [<span class="s">"src"</span>, <span class="s">"app"</span>, <span class="s">"components"</span>].map(<span class="t">String</span>::from).to_vec(),
+        ..<span class="t">TreeOptions</span>::new(<span class="s">"root"</span>, item, |(name, _)| name.to_string(), |(_, children)| children.to_vec())
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full grow place-self-start lg:w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tree</span> <span class="a">tree</span>=tree<span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || tree.items() <span class="a">key</span>=|item| item.id() <span class="k">let</span>:item<span class="t">&gt;</span>
+                    <span class="t">&lt;TreeItem</span> <span class="a">item</span>=item.clone()<span class="t">&gt;</span>
+                        <span class="t">&lt;TreeItemLabel</span> <span class="a">class</span>=<span class="s">"before:bg-background relative before:absolute before:inset-x-0 before:-inset-y-0.5 before:-z-10"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                {
+                                    <span class="k">let</span> item = item.clone();
+                                    <span class="k">move</span> || {
+                                        <span class="k">let</span> (icon, color) = <span class="k">match</span> (item.is_folder(), item.is_expanded()) {
+                                            (<span class="k">true</span>, <span class="k">true</span>) =&gt; (lucide::<span class="t">FOLDER_OPEN_ICON</span>, <span class="s">"text-amber-500"</span>),
+                                            (<span class="k">true</span>, <span class="k">false</span>) =&gt; (lucide::<span class="t">FOLDER_ICON</span>, <span class="s">"text-amber-500"</span>),
+                                            _ =&gt; file_icon(&amp;item.name()),
+                                        };
+                                        <span class="k">view!</span> { <span class="t">&lt;Icon</span> icon <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"pointer-events-none size-4"</span>, color) <span class="t">/&gt;</span> }
+                                    }
+                                }
+                                {item.name()}
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TreeItemLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TreeItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tree</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

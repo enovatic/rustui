@@ -1,0 +1,229 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Action</span> {
+    <span class="t">Create</span>,
+    <span class="t">Update</span>,
+    <span class="t">Destroy</span>,
+}
+
+<span class="k">struct</span> <span class="t">ActionText</span> {
+    action: <span class="t">Action</span>,
+    icon: <span class="t">IconData</span>,
+    <span class="c">/// Symbole que terraform affiche devant la ressource.</span>
+    symbol: &amp;'<span class="k">static</span> str,
+    planned: &amp;'<span class="k">static</span> str,
+    counted: &amp;'<span class="k">static</span> str,
+    <span class="c">/// Verbe avant, pendant et après.</span>
+    verbs: [&amp;'<span class="k">static</span> str; <span class="n">3</span>],
+}
+
+<span class="k">const</span> <span class="t">ACTIONS</span>: [<span class="t">ActionText</span>; <span class="n">3</span>] = [
+    <span class="t">ActionText</span> {
+        action: <span class="t">Action</span>::<span class="t">Create</span>,
+        icon: lucide::<span class="t">PLUS_ICON</span>,
+        symbol: <span class="s">"+"</span>,
+        planned: <span class="s">"to add"</span>,
+        counted: <span class="s">"added"</span>,
+        verbs: [<span class="s">"Create"</span>, <span class="s">"Creating"</span>, <span class="s">"Created"</span>],
+    },
+    <span class="t">ActionText</span> {
+        action: <span class="t">Action</span>::<span class="t">Update</span>,
+        icon: lucide::<span class="t">PENCIL_ICON</span>,
+        symbol: <span class="s">"~"</span>,
+        planned: <span class="s">"to change"</span>,
+        counted: <span class="s">"changed"</span>,
+        verbs: [<span class="s">"Update"</span>, <span class="s">"Updating"</span>, <span class="s">"Updated"</span>],
+    },
+    <span class="t">ActionText</span> {
+        action: <span class="t">Action</span>::<span class="t">Destroy</span>,
+        icon: lucide::<span class="t">TRASH2_ICON</span>,
+        symbol: <span class="s">"-"</span>,
+        planned: <span class="s">"to destroy"</span>,
+        counted: <span class="s">"destroyed"</span>,
+        verbs: [<span class="s">"Destroy"</span>, <span class="s">"Destroying"</span>, <span class="s">"Destroyed"</span>],
+    },
+];
+
+<span class="c">/// Action, adresse de la ressource et précision éventuelle.</span>
+<span class="k">const</span> <span class="t">CHANGES</span>: [(<span class="t">Action</span>, &amp;str, <span class="t">Option</span>&lt;&amp;str&gt;); <span class="n">3</span>] = [
+    (<span class="t">Action</span>::<span class="t">Create</span>, <span class="s">"aws_sqs_queue.invoices"</span>, <span class="t">None</span>),
+    (<span class="t">Action</span>::<span class="t">Update</span>, <span class="s">"aws_lambda_function.invoices"</span>, <span class="t">Some</span>(<span class="s">"+512 MB"</span>)),
+    (<span class="t">Action</span>::<span class="t">Destroy</span>, <span class="s">"aws_sqs_queue.invoices_v1"</span>, <span class="t">None</span>),
+];
+
+<span class="c">/// Une partie par action présente dans le plan.</span>
+<span class="k">fn</span> count(part: <span class="k">impl</span> <span class="t">Fn</span>(&amp;<span class="t">ActionText</span>, usize) -&gt; <span class="t">String</span>, separator: &amp;str) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> total = |text: &amp;<span class="t">ActionText</span>| <span class="t">CHANGES</span>.iter().filter(|(action, ..)| *action == text.action).count();
+    <span class="k">let</span> parts: <span class="t">Vec</span>&lt;_&gt; =
+        <span class="t">ACTIONS</span>.iter().map(|text| (text, total(text))).filter(|(_, n)| *n &gt; <span class="n">0</span>).map(|(text, n)| part(text, n)).collect();
+    parts.join(separator)
+}
+
+<span class="c">/// « 1 to add, 1 to change, 1 to destroy », le résumé que terraform affiche.</span>
+<span class="k">fn</span> count_line(is_done: bool) -&gt; <span class="t">String</span> {
+    count(|text, n| <span class="k">format!</span>(<span class="s">"{n} {}"</span>, <span class="k">if</span> is_done { text.counted } <span class="k">else</span> { text.planned }), <span class="s">", "</span>)
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Phase</span> {
+    <span class="t">Review</span>,
+    <span class="t">Applying</span>,
+    <span class="t">Applied</span>,
+    <span class="t">Denied</span>,
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> phase = <span class="t">RwSignal</span>::new(<span class="t">Phase</span>::<span class="t">Review</span>);
+    <span class="k">let</span> applied = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> status_ref = <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">P</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> apply_ref = <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> next = applied.get() + <span class="n">1</span>;
+        <span class="k">if</span> phase.get() != <span class="t">Phase</span>::<span class="t">Applying</span> {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> advance = <span class="k">move</span> || {
+            applied.set(next);
+            <span class="k">if</span> next == <span class="t">CHANGES</span>.len() {
+                phase.set(<span class="t">Phase</span>::<span class="t">Applied</span>);
+            }
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(advance, <span class="t">Duration</span>::from_millis(<span class="n">900</span>)) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="c">// La question disparaît avec la réponse : le focus passe à la ligne qui en dit l'effet.</span>
+    <span class="k">let</span> answer = <span class="k">move</span> |next| {
+        phase.set(next);
+        request_animation_frame(<span class="k">move</span> || {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(status) = status_ref.get_untracked() {
+                <span class="k">let</span> _ = status.focus();
+            }
+        });
+    };
+    <span class="k">let</span> plan_again = <span class="k">move</span> |_| {
+        applied.set(<span class="n">0</span>);
+        phase.set(<span class="t">Phase</span>::<span class="t">Review</span>);
+        request_animation_frame(<span class="k">move</span> || {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(button) = apply_ref.get_untracked() {
+                <span class="k">let</span> _ = button.focus();
+            }
+        });
+    };
+    <span class="k">let</span> total = <span class="t">CHANGES</span>.len();
+    <span class="k">let</span> summary = <span class="k">move</span> || <span class="k">match</span> phase.get() {
+        <span class="t">Phase</span>::<span class="t">Review</span> =&gt; <span class="k">format!</span>(<span class="s">"Planned {total} changes"</span>),
+        <span class="t">Phase</span>::<span class="t">Applying</span> =&gt; <span class="k">format!</span>(<span class="s">"Applying {total} changes"</span>),
+        <span class="t">Phase</span>::<span class="t">Applied</span> =&gt; <span class="k">format!</span>(<span class="s">"Applied {total} changes"</span>),
+        <span class="t">Phase</span>::<span class="t">Denied</span> =&gt; <span class="k">format!</span>(<span class="s">"Planned {total} changes, apply denied"</span>),
+    };
+    <span class="k">let</span> is_applying = <span class="k">move</span> || phase.get() == <span class="t">Phase</span>::<span class="t">Applying</span>;
+    <span class="k">let</span> row = <span class="k">move</span> |(index, (action, address, detail)): (usize, (<span class="t">Action</span>, &amp;'<span class="k">static</span> str, <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;))| {
+        <span class="k">let</span> text = <span class="t">ACTIONS</span>.iter().find(|text| text.action == action).expect(<span class="s">"toutes les actions ont leur texte"</span>);
+        <span class="k">let</span> (icon, verbs) = (text.icon, text.verbs);
+        <span class="c">// 0 : à venir, 1 : en cours, 2 : faite.</span>
+        <span class="k">let</span> state = <span class="k">move</span> || <span class="k">match</span> applied.get() {
+            applied <span class="k">if</span> index &lt; applied =&gt; <span class="n">2</span>,
+            applied <span class="k">if</span> index == applied &amp;&amp; is_applying() =&gt; <span class="n">1</span>,
+            _ =&gt; <span class="n">0</span>,
+        };
+        <span class="k">let</span> status =
+            <span class="t">Signal</span>::derive(<span class="k">move</span> || [<span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Pending</span>), <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>), <span class="t">None</span>][state()]);
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceLine</span> <span class="a">status</span>=status<span class="t">&gt;</span>
+                <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{<span class="k">move</span> || verbs[state()]} <span class="s">" "</span> <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-mono"</span><span class="t">&gt;</span>{address}<span class="t">&lt;/span</span><span class="t">&gt;</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                {detail.map(|detail| <span class="k">view!</span> { <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{detail}<span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span> })}
+            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> destroyed = || {
+        <span class="k">let</span> all: <span class="t">Vec</span>&lt;_&gt; =
+            <span class="t">CHANGES</span>.iter().filter(|(action, ..)| *action == <span class="t">Action</span>::<span class="t">Destroy</span>).map(|(_, address, _)| *address).collect();
+        all.join(<span class="s">", "</span>)
+    };
+    <span class="k">let</span> question = <span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Apply "</span> {total} <span class="s">" changes to production?"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Destroys "</span> {destroyed()} <span class="s">"."</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| answer(<span class="t">Phase</span>::<span class="t">Denied</span>)
+                    <span class="t">&gt;</span>
+                        <span class="s">"Deny"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=<span class="k">move</span> |_| answer(<span class="t">Phase</span>::<span class="t">Applying</span>) {..} <span class="a">node_ref</span>=apply_ref<span class="t">&gt;</span>
+                        <span class="s">"Apply"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">let</span> result = <span class="k">move</span> || {
+        <span class="k">let</span> text = <span class="k">move</span> || <span class="k">match</span> phase.get() {
+            <span class="t">Phase</span>::<span class="t">Applying</span> =&gt; <span class="k">format!</span>(<span class="s">"Applied {} of {total}"</span>, applied.get()),
+            <span class="t">Phase</span>::<span class="t">Applied</span> =&gt; <span class="k">format!</span>(<span class="s">"Apply complete: {}."</span>, count_line(<span class="k">true</span>)),
+            _ =&gt; <span class="s">"Apply denied. Nothing was changed."</span>.to_string(),
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || !is_applying()<span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=plan_again<span class="t">&gt;</span>
+                        <span class="s">"Plan again"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">node_ref</span>=status_ref <span class="a">role</span>=<span class="s">"status"</span> <span class="a">tabindex</span>=<span class="s">"-1"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs outline-none"</span><span class="t">&gt;</span>
+                    {text}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">let</span> is_review = <span class="t">Memo</span>::new(<span class="k">move</span> |_| phase.get() == <span class="t">Phase</span>::<span class="t">Review</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">REFRESH_CW_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Refreshed state for 42 resources"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"11s"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || is_applying().then_some(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>))<span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LIST_CHECKS_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{summary}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                            <span class="c">// Les symboles de terraform gardent la ligne courte ; un lecteur d'écran entend les mots.</span>
+                            <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>{count(|text, n| <span class="k">format!</span>(<span class="s">"{}{n}"</span>, text.symbol), <span class="s">" "</span>)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>{<span class="k">move</span> || count_line(phase.get() == <span class="t">Phase</span>::<span class="t">Applied</span>)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{<span class="t">CHANGES</span>.into_iter().enumerate().map(row).collect_view()}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || <span class="k">if</span> is_review.get() { question() } <span class="k">else</span> { result() }}
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

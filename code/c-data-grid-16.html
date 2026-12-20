@@ -1,0 +1,292 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">User</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    status: &amp;'<span class="k">static</span> str,
+    flag: &amp;'<span class="k">static</span> str,
+    email: &amp;'<span class="k">static</span> str,
+    company: &amp;'<span class="k">static</span> str,
+    role: &amp;'<span class="k">static</span> str,
+    joined: &amp;'<span class="k">static</span> str,
+    location: &amp;'<span class="k">static</span> str,
+    balance: f64,
+}
+
+<span class="k">const</span> <span class="t">USERS</span>: [<span class="t">User</span>; <span class="n">12</span>] = [
+    <span class="t">User</span> {
+        id: <span class="s">"1"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"us"</span>,
+        email: <span class="s">"alex@apple.com"</span>,
+        company: <span class="s">"Apple"</span>,
+        role: <span class="s">"CEO"</span>,
+        joined: <span class="s">"Jan, 2024"</span>,
+        location: <span class="s">"United States"</span>,
+        balance: <span class="n">5143.03</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"2"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"inactive"</span>,
+        flag: <span class="s">"gb"</span>,
+        email: <span class="s">"sarah@openai.com"</span>,
+        company: <span class="s">"OpenAI"</span>,
+        role: <span class="s">"CTO"</span>,
+        joined: <span class="s">"Mar, 2023"</span>,
+        location: <span class="s">"United Kingdom"</span>,
+        balance: <span class="n">4321.87</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"3"</span>,
+        name: <span class="s">"Michael Rodriguez"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"ca"</span>,
+        email: <span class="s">"michael@meta.com"</span>,
+        company: <span class="s">"Meta"</span>,
+        role: <span class="s">"Designer"</span>,
+        joined: <span class="s">"Jun, 2022"</span>,
+        location: <span class="s">"Canada"</span>,
+        balance: <span class="n">7654.98</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"4"</span>,
+        name: <span class="s">"Emma Wilson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"inactive"</span>,
+        flag: <span class="s">"au"</span>,
+        email: <span class="s">"emma@tesla.com"</span>,
+        company: <span class="s">"Tesla"</span>,
+        role: <span class="s">"Developer"</span>,
+        joined: <span class="s">"Sep, 2024"</span>,
+        location: <span class="s">"Australia"</span>,
+        balance: <span class="n">3456.45</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"5"</span>,
+        name: <span class="s">"David Kim"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"de"</span>,
+        email: <span class="s">"david@sap.com"</span>,
+        company: <span class="s">"SAP"</span>,
+        role: <span class="s">"Lawyer"</span>,
+        joined: <span class="s">"Nov, 2023"</span>,
+        location: <span class="s">"Germany"</span>,
+        balance: <span class="n">9876.54</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"6"</span>,
+        name: <span class="s">"Aron Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"my"</span>,
+        email: <span class="s">"aron@keenthemes.com"</span>,
+        company: <span class="s">"Keenthemes"</span>,
+        role: <span class="s">"Director"</span>,
+        joined: <span class="s">"Feb, 2022"</span>,
+        location: <span class="s">"Malaysia"</span>,
+        balance: <span class="n">6214.22</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"7"</span>,
+        name: <span class="s">"James Brown"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"inactive"</span>,
+        flag: <span class="s">"es"</span>,
+        email: <span class="s">"james@bbva.es"</span>,
+        company: <span class="s">"BBVA"</span>,
+        role: <span class="s">"Product Manager"</span>,
+        joined: <span class="s">"Aug, 2024"</span>,
+        location: <span class="s">"Spain"</span>,
+        balance: <span class="n">5321.77</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"8"</span>,
+        name: <span class="s">"Maria Garcia"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"jp"</span>,
+        email: <span class="s">"maria@sony.jp"</span>,
+        company: <span class="s">"Sony"</span>,
+        role: <span class="s">"Marketing Lead"</span>,
+        joined: <span class="s">"Dec, 2023"</span>,
+        location: <span class="s">"Japan"</span>,
+        balance: <span class="n">8452.39</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"9"</span>,
+        name: <span class="s">"Nick Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"inactive"</span>,
+        flag: <span class="s">"fr"</span>,
+        email: <span class="s">"nick@lvmh.fr"</span>,
+        company: <span class="s">"LVMH"</span>,
+        role: <span class="s">"Data Scientist"</span>,
+        joined: <span class="s">"Apr, 2022"</span>,
+        location: <span class="s">"France"</span>,
+        balance: <span class="n">7345.1</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"10"</span>,
+        name: <span class="s">"Liam Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"inactive"</span>,
+        flag: <span class="s">"it"</span>,
+        email: <span class="s">"liam@eni.it"</span>,
+        company: <span class="s">"ENI"</span>,
+        role: <span class="s">"Engineer"</span>,
+        joined: <span class="s">"Jul, 2024"</span>,
+        location: <span class="s">"Italy"</span>,
+        balance: <span class="n">5214.88</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"11"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"br"</span>,
+        email: <span class="s">"alex@vale.br"</span>,
+        company: <span class="s">"Vale"</span>,
+        role: <span class="s">"Software Engineer"</span>,
+        joined: <span class="s">"May, 2023"</span>,
+        location: <span class="s">"Brazil"</span>,
+        balance: <span class="n">9421.5</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"12"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"in"</span>,
+        email: <span class="s">"sarah@tata.in"</span>,
+        company: <span class="s">"Tata"</span>,
+        role: <span class="s">"Sales Manager"</span>,
+        joined: <span class="s">"Oct, 2024"</span>,
+        location: <span class="s">"India"</span>,
+        balance: <span class="n">4521.67</span>,
+    },
+];
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="k">fn</span> money(amount: f64) -&gt; <span class="t">String</span> {
+    <span class="t">NumberFormat</span>::currency(<span class="s">"USD"</span>).format(amount, <span class="s">"en-US"</span>)
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid16</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |user: &amp;<span class="t">User</span>| user.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Name"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=user.avatar <span class="a">alt</span>=user.name <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(user.name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;a</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">class</span>=<span class="s">"text-foreground hover:text-primary font-medium"</span><span class="t">&gt;</span>{user.name}<span class="t">&lt;/a</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .min_size(<span class="n">200.0</span>)
+            .hideable(<span class="k">false</span>)
+            .auto_size(),
+        <span class="t">DataColumn</span>::new(<span class="s">"email"</span>, |user: &amp;<span class="t">User</span>| user.email)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Email"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;a</span> <span class="a">href</span>=<span class="k">format!</span>(<span class="s">"mailto:{}"</span>, user.email) <span class="a">class</span>=<span class="s">"hover:text-primary hover:underline"</span><span class="t">&gt;</span>
+                        {user.email}
+                    <span class="t">&lt;/a</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">200.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"location"</span>, |user: &amp;<span class="t">User</span>| user.location)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Location"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;img</span> <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://flagcdn.com/{}.svg"</span>, user.flag.to_lowercase()) <span class="a">alt</span>=user.flag <span class="a">class</span>=<span class="s">"size-4 rounded-full object-cover"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{user.location}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">200.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"company"</span>, |user: &amp;<span class="t">User</span>| user.company)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Company"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{user.company}<span class="t">&lt;/div</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">220.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"role"</span>, |user: &amp;<span class="t">User</span>| user.role)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Role"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{user.role}<span class="t">&lt;/div</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">220.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"joined"</span>, |user: &amp;<span class="t">User</span>| user.joined)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Joined"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{user.joined}<span class="t">&lt;/div</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">160.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, |user: &amp;<span class="t">User</span>| user.status)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Status"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> (variant, label) = <span class="k">match</span> row.original().status {
+                    <span class="s">"active"</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">SuccessOutline</span>, <span class="s">"Approved"</span>),
+                    _ =&gt; (<span class="t">BadgeVariant</span>::<span class="t">WarningOutline</span>, <span class="s">"Pending"</span>),
+                };
+                <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant<span class="t">&gt;</span>{label}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">180.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"balance"</span>, |user: &amp;<span class="t">User</span>| user.balance)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Balance"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-right font-medium tabular-nums"</span><span class="t">&gt;</span>{money(user.balance)}<span class="t">&lt;/div</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">160.0</span>),
+    ];
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, <span class="t">USERS</span>.to_vec())
+        .row_id(|user| user.id.to_string())
+        .page_size(<span class="n">5</span>)
+        .sorted_by(<span class="t">ColumnSort</span>::desc(<span class="s">"name"</span>))
+        .pinned_columns(<span class="t">PinSide</span>::<span class="t">Start</span>, [<span class="s">"name"</span>])
+        .build();
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span>
+            <span class="a">table</span>=table
+            <span class="a">record_count</span>=<span class="t">USERS</span>.len()
+            <span class="a">layout</span>=<span class="t">DataGridLayout</span> { columns_pinnable: <span class="k">true</span>, columns_resizable: <span class="k">true</span>, ..<span class="t">Default</span>::default() }
+        <span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full space-y-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridContainer</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridPagination</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

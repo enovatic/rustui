@@ -1,0 +1,50 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimeline5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Timeline</span> <span class="a">default_value</span>=<span class="n">3.0</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">1.0</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"w-[calc(50%-1.5rem)] odd:ms-auto even:me-auto even:text-right even:group-data-[orientation=vertical]/timeline:ms-0 even:group-data-[orientation=vertical]/timeline:me-8"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:-right-6 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:left-auto"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:translate-x-1/2 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:-right-6"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:left-auto even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:translate-x-1/2"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"Jan 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Seed Funding"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">2.0</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"w-[calc(50%-1.5rem)] odd:ms-auto even:me-auto even:text-right even:group-data-[orientation=vertical]/timeline:ms-0 even:group-data-[orientation=vertical]/timeline:me-8"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:-right-6 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:left-auto"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:translate-x-1/2 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:-right-6"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:left-auto even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:translate-x-1/2"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"Mar 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Product MVP"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">3.0</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"w-[calc(50%-1.5rem)] odd:ms-auto even:me-auto even:text-right even:group-data-[orientation=vertical]/timeline:ms-0 even:group-data-[orientation=vertical]/timeline:me-8"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:-right-6 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:left-auto"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:translate-x-1/2 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:-right-6"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:left-auto even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:translate-x-1/2"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"May 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"First Client"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">4.0</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"w-[calc(50%-1.5rem)] odd:ms-auto even:me-auto even:text-right even:group-data-[orientation=vertical]/timeline:ms-0 even:group-data-[orientation=vertical]/timeline:me-8"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:-right-6 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:left-auto"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:translate-x-1/2 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:-right-6"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:left-auto even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:translate-x-1/2"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"Jul 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Series A"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">5.0</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"w-[calc(50%-1.5rem)] odd:ms-auto even:me-auto even:text-right even:group-data-[orientation=vertical]/timeline:ms-0 even:group-data-[orientation=vertical]/timeline:me-8"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:-right-6 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:left-auto"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-indicator]:translate-x-1/2 even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:-right-6"</span>, <span class="s">"even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:left-auto even:group-data-[orientation=vertical]/timeline:**:data-[slot=timeline-separator]:translate-x-1/2"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"Sep 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Global Expansion"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Timeline</span><span class="t">&gt;</span>
+    }
+}

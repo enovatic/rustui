@@ -1,0 +1,78 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">REPLY</span>: &amp;str = <span class="s">r#"Use the streaming helper, then render it:
+
+```tsx
+const { messages } = useChat({ api: "/api/chat" })
+```
+
+That keeps the transcript in sync."#</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> length = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> length.get() &lt; <span class="t">REPLY</span>.len()
+            &amp;&amp; <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(<span class="k">move</span> || length.update(|n| *n += <span class="n">4</span>), <span class="t">Duration</span>::from_millis(<span class="n">30</span>))
+        {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">let</span> is_streaming = <span class="k">move</span> || length.get() &lt; <span class="t">REPLY</span>.len();
+    <span class="k">let</span> parts = <span class="t">Memo</span>::new(<span class="k">move</span> |_| markdown_fences(&amp;<span class="t">REPLY</span>[..length.get().min(<span class="t">REPLY</span>.len())]));
+    <span class="c">// Un bloc dont la fin n'est pas arrivée est déjà rendu : il porte `open`.</span>
+    <span class="k">let</span> part = <span class="k">move</span> |index: usize| {
+        <span class="k">let</span> part = <span class="t">Memo</span>::new(<span class="k">move</span> |_| parts.with(|parts| parts.get(index).cloned()));
+        <span class="k">let</span> kind = <span class="t">Memo</span>::new(<span class="k">move</span> |_| part.with(|part| part.as_ref().map(|part| part.kind)));
+        <span class="k">let</span> content = <span class="k">move</span> || part.get().map(|part| part.content).unwrap_or_default();
+        <span class="k">move</span> || <span class="k">match</span> kind.get()? {
+            <span class="t">CodeBlockMarkdownKind</span>::<span class="t">Text</span> =&gt; {
+                <span class="t">Some</span>(<span class="k">view!</span> { <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm whitespace-pre-wrap"</span><span class="t">&gt;</span>{content}<span class="t">&lt;/p</span><span class="t">&gt;</span> }.into_any())
+            }
+            <span class="t">CodeBlockMarkdownKind</span>::<span class="t">Code</span> =&gt; {
+                <span class="k">let</span> language = <span class="t">Signal</span>::derive(<span class="k">move</span> || part.get().and_then(|part| part.language));
+                <span class="k">let</span> streaming = <span class="t">Signal</span>::derive(<span class="k">move</span> || is_streaming() &amp;&amp; part.get().is_some_and(|part| part.open));
+                <span class="t">Some</span>(
+                    <span class="k">view!</span> {
+                        <span class="t">&lt;CodeBlock</span> <span class="a">code</span>=<span class="t">Signal</span>::derive(content) <span class="a">language</span>=language <span class="a">streaming</span>=streaming<span class="t">&gt;</span>
+                            <span class="t">&lt;CodeBlockCopyButton</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+                    }
+                    .into_any(),
+                )
+            }
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Frame</span> <span class="a">dense</span>=<span class="k">true</span> <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FrameHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameTitle</span><span class="t">&gt;</span><span class="s">"Assistant"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameDescription</span><span class="t">&gt;</span><span class="s">"Generated responses may contain mistakes."</span><span class="t">&lt;/FrameDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-7 shrink-0 rounded-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span>
+                            <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>
+                            <span class="a">alt</span>=<span class="s">"Mira Stone"</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px] font-medium"</span><span class="t">&gt;</span><span class="s">"MS"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"pt-1 text-sm"</span><span class="t">&gt;</span><span class="s">"How do I stream chat messages?"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-7 shrink-0 rounded-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-muted text-muted-foreground text-[10px] font-medium"</span><span class="t">&gt;</span>
+                            <span class="s">"AI"</span>
+                        <span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col gap-2 pt-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || <span class="n">0..parts.read</span>().len() <span class="a">key</span>=|index| *index <span class="a">children</span>=part <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,14 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CProgress2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Progress</span> <span class="a">value</span>=<span class="n">30.0</span> <span class="a">class</span>=<span class="s">"**:data-[slot=progress-track]:h-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;ProgressLabel</span><span class="t">&gt;</span><span class="s">"Small progress"</span><span class="t">&lt;/ProgressLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;ProgressValue</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/Progress</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

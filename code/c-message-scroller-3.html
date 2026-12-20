@@ -1,0 +1,175 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::<span class="t">SubmitEvent</span>;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">PHOTO</span>: &amp;str = <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Role</span> {
+    <span class="t">User</span>,
+    <span class="t">Assistant</span>,
+}
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">Turn</span> {
+    id: <span class="t">String</span>,
+    role: <span class="t">Role</span>,
+    text: <span class="t">String</span>,
+}
+
+<span class="k">const</span> <span class="t">SEEDED</span>: [(&amp;str, <span class="t">Role</span>, &amp;str); <span class="n">5</span>] = [
+    (<span class="s">"th_4b8t2v_1"</span>, <span class="t">Role</span>::<span class="t">User</span>, <span class="s">"Draft the release notes for 3.4 from the merged pull requests."</span>),
+    (
+        <span class="s">"th_4b8t2v_2"</span>,
+        <span class="t">Role</span>::<span class="t">Assistant</span>,
+        <span class="s">"Here is a first pass, grouped the way the changelog already reads.\n\nTwo entries need a decision from you. The webhook acknowledgement change is breaking for anyone parsing the 500, and the export worker change moves a default."</span>,
+    ),
+    (<span class="s">"th_4b8t2v_3"</span>, <span class="t">Role</span>::<span class="t">User</span>, <span class="s">"Keep the breaking one at the top."</span>),
+    (
+        <span class="s">"th_4b8t2v_4"</span>,
+        <span class="t">Role</span>::<span class="t">Assistant</span>,
+        <span class="s">"Moved. Breaking changes lead, then features, then fixes.\n\nI also pulled the migration note out of the fix list, because the people who skip that section are the ones who need it."</span>,
+    ),
+    (
+        <span class="s">"th_4b8t2v_5"</span>,
+        <span class="t">Role</span>::<span class="t">Assistant</span>,
+        <span class="s">"The draft is in the shared doc. Ask for any section and I will rewrite it in place."</span>,
+    ),
+];
+
+<span class="c">/// Canned answers, taken in turn so a second send never repeats the first.</span>
+<span class="k">const</span> <span class="t">REPLIES</span>: [&amp;str; <span class="n">3</span>] = [
+    <span class="s">"Pulled that into the draft. It sits under Breaking changes with the upgrade note directly beneath it.\n\nI kept the wording to a single line, since the detail belongs on the docs page the entry links to."</span>,
+    <span class="s">"Done, and I left the previous text beside it so you can compare the two.\n\nNothing else moved. The ordering rules are still breaking, then features, then fixes."</span>,
+    <span class="s">"That one needs a decision rather than an edit. The change sits behind a flag, so it reads as a feature for anyone who opts in and as nothing at all for everyone else.\n\nTell me which framing you want and I will write it both ways."</span>,
+];
+
+<span class="c">/// `scroll_anchor` marks the row that starts an exchange, so it goes on the question, never on the answer.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Row</span>(<span class="a">#[prop(into)] id: String, role: Role, #[prop(into)] text: String) -&gt; impl IntoView {
+    let is_user = role == Role::User;
+    let align = if is_user { MessageAlign::End } else { MessageAlign::Start };
+    view! {
+        &lt;MessageScrollerItem message_id=id scroll_anchor=is_user&gt;
+            &lt;Message align=align&gt;
+                &lt;MessageAvatar class="size-8"&gt;
+                    {if is_user {
+                        view! {
+                            &lt;Avatar&gt;
+                                &lt;AvatarImage src=PHOTO alt="Jonas Weber" /&gt;
+                                &lt;AvatarFallback&gt;"JW"&lt;/AvatarFallback&gt;
+                            &lt;/Avatar&gt;
+                        }
+                        .into_any()
+                    } else {
+                        view! {
+                            &lt;Icon icon=lucide::SPARKLES_ICON class="text-muted-foreground size-4" /&gt;
+                            &lt;span class="sr-only"&gt;"Nimbus"&lt;/span&gt;
+                        }
+                        .into_any()
+                    }}
+                &lt;/MessageAvatar&gt;
+                &lt;MessageContent&gt;
+                    &lt;Bubble
+                        variant=if is_user { BubbleVariant::Muted } else { BubbleVariant::Ghost }
+                        align=if is_user { BubbleAlign::End } else { BubbleAlign::Start }
+                    &gt;
+                        &lt;BubbleContent class="space-y-2"&gt;
+                            {text
+                                .split("\n\n")
+                                .map(|paragraph| view! { &lt;p class="whitespace-pre-wrap"&gt;{paragraph.to_string()}&lt;/p&gt; })
+                                .collect_view()}
+                        &lt;/BubbleContent&gt;
+                    &lt;/Bubble&gt;
+                &lt;/MessageContent&gt;
+            &lt;/Message&gt;
+        &lt;/MessageScrollerItem&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMessageScroller3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> seeded = <span class="t">SEEDED</span>.map(|(id, role, text)| <span class="t">Turn</span> { id: id.to_string(), role, text: text.to_string() });
+    <span class="k">let</span> turns = <span class="t">RwSignal</span>::new(seeded.to_vec());
+    <span class="k">let</span> draft = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> round = <span class="t">StoredValue</span>::new(<span class="n">0_usize</span>);
+    <span class="k">let</span> timer = <span class="t">StoredValue</span>::new(<span class="t">None</span>::<span class="t">&lt;TimeoutHandle</span><span class="t">&gt;</span>);
+    <span class="k">let</span> stop = <span class="k">move</span> || {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(timer) = timer.try_update_value(<span class="t">Option</span>::take).flatten() {
+            timer.clear();
+        }
+    };
+    on_cleanup(stop);
+    <span class="k">let</span> send = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">let</span> text = draft.get_untracked().trim().to_string();
+        <span class="k">if</span> text.is_empty() {
+            <span class="k">return</span>;
+        }
+        <span class="c">// Ids come off a counter that only climbs: a reused one would rebuild the rows above and lose the scroll position.</span>
+        <span class="k">let</span> turn = round.get_value();
+        round.set_value(turn + <span class="n">1</span>);
+        draft.set(<span class="t">String</span>::new());
+        turns.write().push(<span class="t">Turn</span> { id: <span class="k">format!</span>(<span class="s">"th_4b8t2v_q{turn}"</span>), role: <span class="t">Role</span>::<span class="t">User</span>, text });
+        <span class="c">// A new question replaces the pending answer of the one before.</span>
+        stop();
+        <span class="k">let</span> answer = <span class="k">move</span> || {
+            <span class="k">let</span> text = <span class="t">REPLIES</span>[turn % <span class="t">REPLIES</span>.len()].to_string();
+            turns.write().push(<span class="t">Turn</span> { id: <span class="k">format!</span>(<span class="s">"th_4b8t2v_a{turn}"</span>), role: <span class="t">Role</span>::<span class="t">Assistant</span>, text });
+        };
+        timer.set_value(set_timeout_with_handle(answer, <span class="t">Duration</span>::from_millis(<span class="n">900</span>)).ok());
+    };
+    <span class="k">let</span> empty = <span class="t">Signal</span>::derive(<span class="k">move</span> || draft.read().trim().is_empty());
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"h-120 w-full max-w-2xl gap-0 overflow-hidden py-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"shrink-0 border-b py-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Q3 release notes draft"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Anchored turns, 64px peek"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"min-h-0 flex-1 p-0"</span><span class="t">&gt;</span>
+                <span class="c">// The peek is only read on a row that carries `scroll_anchor`.</span>
+                <span class="t">&lt;MessageScrollerProvider</span> <span class="a">previous_peek</span>=<span class="n">64.0</span> <span class="a">scroll_margin</span>=<span class="n">16.0</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageScroller</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerViewport</span> <span class="a">label</span>=<span class="s">"Release notes thread"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;MessageScrollerContent</span> <span class="a">class</span>=<span class="s">"gap-5 p-(--card-spacing)"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;For</span>
+                                    <span class="a">each</span>=<span class="k">move</span> || turns.get()
+                                    <span class="a">key</span>=|turn| turn.id.clone()
+                                    <span class="a">children</span>=|turn| <span class="k">view!</span> { <span class="t">&lt;Row</span> <span class="a">id</span>=turn.id <span class="a">role</span>=turn.role <span class="a">text</span>=turn.text <span class="t">/&gt;</span> }
+                                <span class="t">/&gt;</span>
+                            <span class="t">&lt;/MessageScrollerContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/MessageScrollerViewport</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"rounded-full shadow-sm"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/MessageScroller</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageScrollerProvider</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"shrink-0 border-t py-4"</span><span class="t">&gt;</span>
+                <span class="c">// A real form: the button and Enter in the field go through one handler.</span>
+                <span class="t">&lt;form</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:submit</span>=send<span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupInput</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Message Nimbus"</span>
+                            <span class="a">attr:placeholder</span>=<span class="s">"Ask about the 3.4 release notes"</span>
+                            <span class="a">attr:value</span>=<span class="k">move</span> || draft.get()
+                            <span class="a">prop:value</span>=<span class="k">move</span> || draft.get()
+                            <span class="a">on:input</span>=<span class="k">move</span> |ev| draft.set(event_target_value(&amp;ev))
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;InputGroupButton</span>
+                                <span class="a">r#type</span>=<span class="s">"submit"</span>
+                                <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconSm</span>
+                                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Default</span>
+                                <span class="a">disabled</span>=empty
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_UP_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Send"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/form</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,71 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">struct</span> <span class="t">Sample</span> {
+    file: &amp;'<span class="k">static</span> str,
+    language: &amp;'<span class="k">static</span> str,
+    code: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">static</span> <span class="t">SAMPLES</span>: [<span class="t">Sample</span>; <span class="n">4</span>] = [
+    <span class="t">Sample</span> {
+        file: <span class="s">"greeting.tsx"</span>,
+        language: <span class="s">"tsx"</span>,
+        code: <span class="s">"export function Greeting({ name }: { name: string }) {
+  return &lt;p&gt;Hello {name}&lt;/p&gt;
+}"</span>,
+    },
+    <span class="t">Sample</span> {
+        file: <span class="s">"greeting.py"</span>,
+        language: <span class="s">"python"</span>,
+        code: <span class="s">r#"def greeting(name: str) -&gt; str:
+    return f"Hello {name}""#</span>,
+    },
+    <span class="t">Sample</span> {
+        file: <span class="s">"greeting.sql"</span>,
+        language: <span class="s">"sql"</span>,
+        code: <span class="s">"select id, email
+from users
+where created_at &gt; now() - interval '7 days';"</span>,
+    },
+    <span class="t">Sample</span> {
+        file: <span class="s">"greeting.sh"</span>,
+        language: <span class="s">"bash"</span>,
+        code: <span class="s">r#"curl -s https://api.example.com/v1/users \
+  -H "Authorization: Bearer $TOKEN""#</span>,
+    },
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> tab = |sample: &amp;'<span class="k">static</span> <span class="t">Sample</span>| <span class="k">view!</span> { <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=sample.file<span class="t">&gt;</span>{sample.file}<span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span> };
+    <span class="k">let</span> panel = |sample: &amp;'<span class="k">static</span> <span class="t">Sample</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TabsContent</span> <span class="a">value</span>=sample.file<span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlock</span>
+                    <span class="a">code</span>=sample.code
+                    <span class="a">language</span>=sample.language
+                    <span class="a">variant</span>=<span class="t">CodeBlockVariant</span>::<span class="t">Ghost</span>
+                    <span class="a">show_line_numbers</span>=<span class="k">true</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockCopyButton</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                        <span class="a">class</span>=<span class="s">"bg-card hover:bg-muted"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Tabs</span> <span class="a">default_value</span>=<span class="t">SAMPLES</span>[<span class="n">0</span>].file <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span> <span class="a">dense</span>=<span class="k">true</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameHeader</span> <span class="a">class</span>=<span class="s">"flex-row items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FrameTitle</span><span class="t">&gt;</span><span class="s">"Examples"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsList</span> <span class="a">class</span>=<span class="s">"ml-auto bg-transparent"</span><span class="t">&gt;</span>{<span class="t">SAMPLES</span>.iter().map(tab).collect_view()}<span class="t">&lt;/TabsList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-0!"</span><span class="t">&gt;</span>{<span class="t">SAMPLES</span>.iter().map(panel).collect_view()}<span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Tabs</span><span class="t">&gt;</span>
+    }
+}

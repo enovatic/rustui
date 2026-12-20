@@ -1,0 +1,24 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSeparator4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-xs flex-col gap-2 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"Item 1"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Value 1"</span><span class="t">&lt;/dd</span><span class="t">&gt;</span>
+            <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+            <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"Item 2"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Value 2"</span><span class="t">&lt;/dd</span><span class="t">&gt;</span>
+            <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+            <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"Item 3"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Value 3"</span><span class="t">&lt;/dd</span><span class="t">&gt;</span>
+            <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

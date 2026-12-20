@@ -1,0 +1,233 @@
+<span class="k">use</span> leptos::ev::<span class="t">KeyboardEvent</span>;
+<span class="k">use</span> leptos::html::{<span class="t">Div</span>, <span class="t">Input</span>};
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::tachys::html::node_ref::node_ref;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Author</span> {
+    name: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+}
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">ChatGroup</span> {
+    <span class="c">/// No author means the group is yours: end-aligned, primary, no avatar.</span>
+    author: <span class="t">Option</span><span class="t">&lt;Author</span><span class="t">&gt;</span>,
+    time: &amp;'<span class="k">static</span> str,
+    lines: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+}
+
+<span class="k">const</span> <span class="t">AMARA</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Amara Okafor"</span>,
+    initials: <span class="s">"AO"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+<span class="k">const</span> <span class="t">LUCAS</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Lucas Martin"</span>,
+    initials: <span class="s">"LM"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+<span class="k">const</span> <span class="t">PRIYA</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Priya Shah"</span>,
+    initials: <span class="s">"PS"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+<span class="k">const</span> <span class="t">MIRA</span>: <span class="t">Author</span> = <span class="t">Author</span> {
+    name: <span class="s">"Mira Stone"</span>,
+    initials: <span class="s">"MS"</span>,
+    avatar: <span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+};
+
+<span class="k">const</span> <span class="t">NO_VALUE</span>: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span> = <span class="t">None</span>;
+
+<span class="k">const</span> <span class="t">MEMBERS</span>: [<span class="t">Author</span>; <span class="n">4</span>] = [<span class="t">AMARA</span>, <span class="t">LUCAS</span>, <span class="t">PRIYA</span>, <span class="t">MIRA</span>];
+
+<span class="k">fn</span> thread() -&gt; <span class="t">Vec</span><span class="t">&lt;ChatGroup</span><span class="t">&gt;</span> {
+    <span class="k">let</span> group = |author, time, lines: &amp;[&amp;str]| <span class="t">ChatGroup</span> {
+        author,
+        time,
+        lines: lines.iter().map(<span class="t">ToString</span>::to_string).collect(),
+    };
+    <span class="k">vec!</span>[
+        group(<span class="t">Some</span>(<span class="t">PRIYA</span>), <span class="s">"9:05 AM"</span>, &amp;[<span class="s">"Morning! Slides are in the shared drive."</span>]),
+        group(<span class="t">Some</span>(<span class="t">AMARA</span>), <span class="s">"9:12 AM"</span>, &amp;[<span class="s">"Launch review moved to 4 PM."</span>, <span class="s">"Can everyone still make it?"</span>]),
+        group(<span class="t">Some</span>(<span class="t">LUCAS</span>), <span class="s">"9:14 AM"</span>, &amp;[<span class="s">"Works for me 👍"</span>]),
+        group(<span class="t">None</span>, <span class="s">"9:15 AM"</span>, &amp;[<span class="s">"I'm in. Demo build is ready."</span>]),
+        group(<span class="t">Some</span>(<span class="t">PRIYA</span>), <span class="s">"9:21 AM"</span>, &amp;[<span class="s">"Same. Big room is booked."</span>]),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmojiPicker2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> groups = <span class="t">RwSignal</span>::new(thread());
+    <span class="k">let</span> text = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> log = <span class="t">NodeRef</span>::<span class="t">&lt;Div</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> input = <span class="t">NodeRef</span>::<span class="t">&lt;Input</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> empty = <span class="t">Memo</span>::new(<span class="k">move</span> |_| text.read().trim().is_empty());
+
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        groups.track();
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(log) = log.get() {
+            log.set_scroll_top(log.scroll_height());
+        }
+    });
+
+    <span class="c">// A blurred input keeps its selection, so the emoji replaces it and the caret lands after it.</span>
+    <span class="k">let</span> insert = <span class="k">move</span> |picked: <span class="t">EmojiPickerSelection</span>| {
+        <span class="k">let</span> <span class="t">Some</span>(field) = input.get_untracked() <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> value: <span class="t">Vec</span><span class="t">&lt;u16</span><span class="t">&gt;</span> = field.value().encode_utf16().collect();
+        <span class="k">let</span> start = field.selection_start().ok().flatten().map_or(value.len(), |at| at <span class="k">as</span> usize);
+        <span class="k">let</span> end = field.selection_end().ok().flatten().map_or(start, |at| at <span class="k">as</span> usize);
+        <span class="k">let</span> emoji: <span class="t">Vec</span><span class="t">&lt;u16</span><span class="t">&gt;</span> = picked.value.encode_utf16().collect();
+        <span class="k">let</span> next = <span class="t">String</span>::from_utf16_lossy(&amp;[&amp;value[..start], &amp;emoji, &amp;value[end..]].concat());
+        <span class="k">let</span> caret = u32::try_from(start + emoji.len()).unwrap_or(u32::<span class="t">MAX</span>);
+        field.set_value(&amp;next);
+        <span class="k">let</span> _ = field.set_selection_range(caret, caret);
+        text.set(next);
+    };
+
+    <span class="k">let</span> send = <span class="k">move</span> || {
+        <span class="k">if</span> empty.get_untracked() {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> line = text.get_untracked().trim().to_string();
+        groups.update(|groups| <span class="k">match</span> groups.last_mut().filter(|last| last.author.is_none()) {
+            <span class="t">Some</span>(last) =&gt; last.lines.push(line),
+            <span class="t">None</span> =&gt; groups.push(<span class="t">ChatGroup</span> { author: <span class="t">None</span>, time: <span class="s">"Just now"</span>, lines: <span class="k">vec!</span>[line] }),
+        });
+        text.set(<span class="t">String</span>::new());
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(input) = input.get_untracked() {
+            <span class="k">let</span> _ = input.focus();
+        }
+    };
+
+    <span class="k">let</span> message = <span class="k">move</span> |group: <span class="t">ChatGroup</span>| {
+        <span class="k">let</span> sender = <span class="k">match</span> group.author {
+            <span class="t">Some</span>(author) =&gt; <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground"</span><span class="t">&gt;</span>{author.name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 size-1 shrink-0 rounded-full"</span><span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any(),
+            <span class="c">// The hidden word keeps the log from announcing a bare time.</span>
+            <span class="t">None</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"You"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+        };
+        <span class="k">let</span> variant = <span class="k">if</span> group.author.is_some() { <span class="t">BubbleVariant</span>::<span class="t">Muted</span> } <span class="k">else</span> { <span class="t">BubbleVariant</span>::<span class="t">Default</span> };
+        <span class="k">view!</span> {
+            <span class="t">&lt;Message</span> <span class="a">align</span>=<span class="k">if</span> group.author.is_some() { <span class="t">MessageAlign</span>::<span class="t">Start</span> } <span class="k">else</span> { <span class="t">MessageAlign</span>::<span class="t">End</span> }<span class="t">&gt;</span>
+                {group
+                    .author
+                    .map(|author| {
+                        <span class="k">view!</span> {
+                            <span class="t">&lt;MessageAvatar</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"self-start"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=author.avatar <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{author.initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/MessageAvatar</span><span class="t">&gt;</span>
+                        }
+                    })}
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                            {sender} <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-normal"</span><span class="t">&gt;</span>{group.time}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/MessageHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleGroup</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                        {group
+                            .lines
+                            .into_iter()
+                            .map(|line| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;Bubble</span> <span class="a">variant</span>=variant<span class="t">&gt;</span>
+                                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>{line}<span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                                }
+                            })
+                            .collect_view()}
+                    <span class="t">&lt;/BubbleGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+        }
+    };
+
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"#launch-crew"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"4 members"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarGroup</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>
+                        {<span class="t">MEMBERS</span>
+                            .map(|member| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=member.avatar <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{member.initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                }
+                            })
+                            .collect_view()}
+                    <span class="t">&lt;/AvatarGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span><span class="t">&gt;</span>
+                <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+                <span class="c">// Focusable so Safari keyboard users can scroll back through the history.</span>
+                <span class="t">&lt;CardContent</span>
+                    {..node_ref::<span class="t">&lt;Div</span>, _<span class="t">&gt;</span>(log)}
+                    attr:role=<span class="s">"log"</span>
+                    attr:aria-label=<span class="s">"Messages in #launch-crew"</span>
+                    attr:tabindex=<span class="s">"0"</span>
+                    class=<span class="s">"max-h-160 overflow-y-auto"</span>
+                &gt;
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-6 pt-4"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || groups.get().into_iter().map(message).collect_view()}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupInput</span>
+                        {..node_ref::<span class="t">&lt;Input</span>, _<span class="t">&gt;</span>(input)}
+                        attr:value=<span class="k">move</span> || text.get()
+                        prop:value=<span class="k">move</span> || text.get()
+                        on:input=<span class="k">move</span> |ev| text.set(event_target_value(&amp;ev))
+                        on:keydown=<span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| {
+                            <span class="k">if</span> ev.key() == <span class="s">"Enter"</span> &amp;&amp; !ev.is_composing() {
+                                send();
+                            }
+                        }
+                        attr:placeholder=<span class="s">"Message #launch-crew"</span>
+                        attr:aria-label=<span class="s">"Message #launch-crew"</span>
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                        <span class="c">// Held at no value so the trigger keeps its smiley: this button inserts.</span>
+                        <span class="t">&lt;EmojiPicker</span> <span class="a">value</span>=<span class="t">NO_VALUE</span> <span class="a">label</span>=<span class="s">"Add emoji"</span> <span class="a">on_emoji_select</span>=insert<span class="t">&gt;</span>
+                            <span class="t">&lt;EmojiPickerTrigger</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;EmojiPickerContent</span>
+                                <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Top</span>
+                                <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span>
+                                <span class="a">return_focus</span>=<span class="k">move</span> |()| input.get_untracked().map(<span class="t">Into</span>::into)
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/EmojiPicker</span><span class="t">&gt;</span>
+                        <span class="c">// Never `disabled`: inside an InputGroup that greys out the whole composer.</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                                <span class="k">if</span> empty.get() { <span class="t">ButtonVariant</span>::<span class="t">Ghost</span> } <span class="k">else</span> { <span class="t">ButtonVariant</span>::<span class="t">Default</span> }
+                            })
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Send message"</span>
+                            <span class="a">attr:aria-disabled</span>=<span class="k">move</span> || empty.get().to_string()
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| send()
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEND_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

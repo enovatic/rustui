@@ -1,0 +1,175 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimeline6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Timeline</span> <span class="a">default_value</span>=<span class="n">3.0</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">1.0</span> <span class="a">class</span>=<span class="s">"ms-10 pb-10"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:-left-7 group-data-[orientation=vertical]/timeline:h-[calc(100%-1.5rem-0.25rem)] group-data-[orientation=vertical]/timeline:translate-y-7"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TimelineTitle</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span>
+                                <span class="s">"Source Code Checkout"</span>
+                            <span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"12s"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"bg-muted text-muted-foreground group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center border-none group-data-[orientation=vertical]/timeline:-left-7"</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/TimelineIndicator</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineContent</span> <span class="a">class</span>=<span class="s">"mt-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Frame</span> <span class="a">stacked</span>=<span class="k">true</span> <span class="a">dense</span>=<span class="k">true</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Collapsible</span> <span class="a">default_open</span>=<span class="k">true</span> <span class="a">class</span>=<span class="s">"group/collapsible"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CollapsibleTrigger</span> <span class="a">class</span>=<span class="s">"flex w-full"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;FrameHeader</span> <span class="a">class</span>=<span class="s">"flex grow flex-row items-center justify-between gap-2"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Alex Johnson"</span> <span class="t">/&gt;</span>
+                                                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"A"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>
+                                                <span class="s">"Alex Johnson"</span>
+                                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4 transition-transform duration-200 group-data-open/collapsible:rotate-90"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/CollapsibleTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CollapsibleContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm leading-relaxed"</span><span class="t">&gt;</span>
+                                            <span class="s">"Successfully fetched latest changes from the main branch."</span>
+                                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">2.0</span> <span class="a">class</span>=<span class="s">"ms-10 pb-10"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:-left-7 group-data-[orientation=vertical]/timeline:h-[calc(100%-1.5rem-0.25rem)] group-data-[orientation=vertical]/timeline:translate-y-7"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TimelineTitle</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span>
+                                <span class="s">"Dependency Installation"</span>
+                            <span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"1m 45s"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"bg-muted text-muted-foreground group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center border-none group-data-[orientation=vertical]/timeline:-left-7"</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/TimelineIndicator</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineContent</span> <span class="a">class</span>=<span class="s">"mt-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Frame</span> <span class="a">stacked</span>=<span class="k">true</span> <span class="a">dense</span>=<span class="k">true</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Collapsible</span> <span class="a">default_open</span>=<span class="k">true</span> <span class="a">class</span>=<span class="s">"group/collapsible"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CollapsibleTrigger</span> <span class="a">class</span>=<span class="s">"flex w-full"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;FrameHeader</span> <span class="a">class</span>=<span class="s">"flex grow flex-row items-center justify-between gap-2"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sarah Chen"</span> <span class="t">/&gt;</span>
+                                                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"S"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>
+                                                <span class="s">"Sarah Chen"</span>
+                                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4 transition-transform duration-200 group-data-open/collapsible:rotate-90"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/CollapsibleTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CollapsibleContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm leading-relaxed"</span><span class="t">&gt;</span>
+                                            <span class="s">"All npm packages installed and cached for future builds."</span>
+                                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">3.0</span> <span class="a">class</span>=<span class="s">"ms-10 pb-10"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:-left-7 group-data-[orientation=vertical]/timeline:h-[calc(100%-1.5rem-0.25rem)] group-data-[orientation=vertical]/timeline:translate-y-7"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TimelineTitle</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span>
+                                <span class="s">"Unit &amp; Integration Tests"</span>
+                            <span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">InfoLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Running"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"bg-muted text-muted-foreground group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center border-none group-data-[orientation=vertical]/timeline:-left-7"</span>, <span class="s">"ring-primary/20 ring-2"</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Spinner</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/TimelineIndicator</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineContent</span> <span class="a">class</span>=<span class="s">"mt-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Frame</span> <span class="a">stacked</span>=<span class="k">true</span> <span class="a">dense</span>=<span class="k">true</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Collapsible</span> <span class="a">default_open</span>=<span class="k">true</span> <span class="a">class</span>=<span class="s">"group/collapsible"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CollapsibleTrigger</span> <span class="a">class</span>=<span class="s">"flex w-full"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;FrameHeader</span> <span class="a">class</span>=<span class="s">"flex grow flex-row items-center justify-between gap-2"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Michael Rodriguez"</span> <span class="t">/&gt;</span>
+                                                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"M"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>
+                                                <span class="s">"Michael Rodriguez"</span>
+                                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4 transition-transform duration-200 group-data-open/collapsible:rotate-90"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/CollapsibleTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CollapsibleContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm leading-relaxed"</span><span class="t">&gt;</span>
+                                            <span class="s">"Running 142 test suites across the entire codebase..."</span>
+                                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">4.0</span> <span class="a">class</span>=<span class="s">"ms-10 pb-10"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:-left-7 group-data-[orientation=vertical]/timeline:h-[calc(100%-1.5rem-0.25rem)] group-data-[orientation=vertical]/timeline:translate-y-7"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TimelineTitle</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"Production Build"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Pending"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"bg-muted text-muted-foreground group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center border-none group-data-[orientation=vertical]/timeline:-left-7"</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/TimelineIndicator</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineContent</span> <span class="a">class</span>=<span class="s">"mt-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Frame</span> <span class="a">stacked</span>=<span class="k">true</span> <span class="a">dense</span>=<span class="k">true</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Collapsible</span> <span class="a">default_open</span>=<span class="k">true</span> <span class="a">class</span>=<span class="s">"group/collapsible"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CollapsibleTrigger</span> <span class="a">class</span>=<span class="s">"flex w-full"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;FrameHeader</span> <span class="a">class</span>=<span class="s">"flex grow flex-row items-center justify-between gap-2"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Emma Wilson"</span> <span class="t">/&gt;</span>
+                                                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"E"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>
+                                                <span class="s">"Emma Wilson"</span>
+                                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4 transition-transform duration-200 group-data-open/collapsible:rotate-90"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/CollapsibleTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CollapsibleContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm leading-relaxed"</span><span class="t">&gt;</span>
+                                            <span class="s">"Optimizing assets and generating static site pages."</span>
+                                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Timeline</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

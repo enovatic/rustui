@@ -1,0 +1,19 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CLabel9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> length = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Label</span> <span class="a">html_for</span>=<span class="s">"label-counter"</span> <span class="a">class</span>=<span class="s">"justify-between"</span><span class="t">&gt;</span>
+                <span class="s">"Bio"</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || length.get().to_string()}
+                    <span class="s">"/200"</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+            <span class="t">&lt;Textarea</span> <span class="a">attr:id</span>=<span class="s">"label-counter"</span> <span class="a">attr:placeholder</span>=<span class="s">"Tell us about yourself…"</span> <span class="a">attr:maxlength</span>=<span class="s">"200"</span> <span class="a">on:input</span>=<span class="k">move</span> |ev| length.set(event_target_value(&amp;ev).encode_utf16().count() <span class="k">as</span> i32) <span class="t">/&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

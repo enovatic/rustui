@@ -1,0 +1,47 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Nombre d'exigences remplies, sur trois.</span>
+<span class="k">fn</span> strength(password: &amp;str) -&gt; usize {
+    <span class="k">let</span> has_digit = password.contains(|c: char| c.is_ascii_digit());
+    <span class="k">let</span> has_special = password.contains(|c| <span class="s">"!@#$%^&amp;*"</span>.contains(c));
+    [password.chars().count() &gt;= <span class="n">8</span>, has_digit, has_special].into_iter().filter(|met| *met).count()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInput22</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> password = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> status = <span class="k">move</span> || {
+        password.with(|password| <span class="k">match</span> (password.is_empty(), strength(password)) {
+            (<span class="k">true</span>, _) =&gt; {
+                (<span class="s">"text-muted-foreground"</span>, lucide::<span class="t">INFO_ICON</span>, <span class="s">"Use 8+ characters with a number and a special character."</span>)
+            }
+            (_, <span class="n">3</span>) =&gt; (<span class="s">"text-emerald-500"</span>, lucide::<span class="t">CIRCLE_CHECK_ICON</span>, <span class="s">"Strong password. You're all set!"</span>),
+            (_, <span class="n">2</span>) =&gt; (<span class="s">"text-amber-500"</span>, lucide::<span class="t">ALERT_TRIANGLE_ICON</span>, <span class="s">"Almost there! Add the missing requirement."</span>),
+            _ =&gt; (
+                <span class="s">"text-destructive"</span>,
+                lucide::<span class="t">ALERT_TRIANGLE_ICON</span>,
+                <span class="s">"Weak password. Include 8+ characters, a number, and a special character."</span>,
+            ),
+        })
+    };
+    <span class="k">let</span> icon = <span class="t">Signal</span>::derive(<span class="k">move</span> || status().<span class="n">1</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"reui-input-22"</span><span class="t">&gt;</span><span class="s">"Password"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+            <span class="t">&lt;Input</span>
+                <span class="a">attr:id</span>=<span class="s">"reui-input-22"</span>
+                <span class="a">attr:r#type</span>=<span class="s">"password"</span>
+                <span class="a">prop:value</span>=<span class="k">move</span> || password.get()
+                <span class="a">attr:value</span>=<span class="k">move</span> || password.get()
+                <span class="a">on:input</span>=<span class="k">move</span> |ev| password.set(event_target_value(&amp;ev))
+                <span class="a">attr:placeholder</span>=<span class="s">"Enter password"</span>
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"flex items-center gap-2 text-xs transition-colors duration-200"</span>, status().<span class="n">0</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=<span class="s">"size-3.5 shrink-0"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;p</span><span class="t">&gt;</span>{<span class="k">move</span> || status().<span class="n">2</span>}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

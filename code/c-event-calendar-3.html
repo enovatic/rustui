@@ -1,0 +1,313 @@
+<span class="k">use</span> leptos::ev::<span class="t">MouseEvent</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">TimeZone</span>, use_today};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">COLORS</span>: [(&amp;str, &amp;str); <span class="n">5</span>] = [
+    (<span class="s">"var(--color-blue-500)"</span>, <span class="s">"Blue"</span>),
+    (<span class="s">"var(--color-violet-500)"</span>, <span class="s">"Violet"</span>),
+    (<span class="s">"var(--color-emerald-500)"</span>, <span class="s">"Emerald"</span>),
+    (<span class="s">"var(--color-amber-500)"</span>, <span class="s">"Amber"</span>),
+    (<span class="s">"var(--color-rose-500)"</span>, <span class="s">"Rose"</span>),
+];
+
+<span class="k">const</span> <span class="t">DURATIONS</span>: [(&amp;str, &amp;str); <span class="n">4</span>] = [(<span class="s">"30"</span>, <span class="s">"30 min"</span>), (<span class="s">"60"</span>, <span class="s">"1 hour"</span>), (<span class="s">"90"</span>, <span class="s">"1.5 hours"</span>), (<span class="s">"120"</span>, <span class="s">"2 hours"</span>)];
+
+<span class="c">/// Days count from this week's Sunday.</span>
+<span class="k">fn</span> events(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">let</span> week = today.start_of_week(<span class="n">0</span>);
+    <span class="k">let</span> event = |id: &amp;str, title: &amp;str, day: i64, hour: i64, minutes: i64, color: usize| {
+        <span class="k">let</span> start = <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(week.add_days(day)).add_minutes(hour * <span class="n">60</span>);
+        <span class="t">ScheduleEvent</span> {
+            color: <span class="t">Some</span>(<span class="t">COLORS</span>[color].<span class="n">0.to_string</span>()),
+            ..<span class="t">ScheduleEvent</span>::new(id, title, start, start.add_minutes(minutes))
+        }
+    };
+    <span class="k">vec!</span>[
+        event(<span class="s">"kickoff"</span>, <span class="s">"Project kickoff"</span>, <span class="n">1</span>, <span class="n">10</span>, <span class="n">60</span>, <span class="n">0</span>),
+        event(<span class="s">"1on1"</span>, <span class="s">"1:1 with Mia"</span>, <span class="n">2</span>, <span class="n">14</span>, <span class="n">60</span>, <span class="n">1</span>),
+        event(<span class="s">"review"</span>, <span class="s">"Design review"</span>, <span class="n">4</span>, <span class="n">11</span>, <span class="n">60</span>, <span class="n">2</span>),
+        event(<span class="s">"standup"</span>, <span class="s">"Team standup"</span>, <span class="n">3</span>, <span class="n">9</span>, <span class="n">30</span>, <span class="n">3</span>),
+        event(<span class="s">"interview"</span>, <span class="s">"Candidate interview"</span>, <span class="n">5</span>, <span class="n">13</span>, <span class="n">60</span>, <span class="n">4</span>),
+        event(<span class="s">"retro"</span>, <span class="s">"Sprint retro"</span>, <span class="n">5</span>, <span class="n">16</span>, <span class="n">60</span>, <span class="n">1</span>),
+    ]
+}
+
+<span class="c">/// What the dialog edits. Without an id, it creates an event.</span>
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Draft</span> {
+    id: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+    title: <span class="t">String</span>,
+    date: <span class="t">Date</span>,
+    start_hour: i64,
+    duration: i64,
+    all_day: bool,
+    color: <span class="t">String</span>,
+}
+
+<span class="k">impl</span> <span class="t">Draft</span> {
+    <span class="k">fn</span> new(date: <span class="t">Date</span>) -&gt; <span class="t">Self</span> {
+        <span class="t">Self</span> {
+            id: <span class="t">None</span>,
+            title: <span class="t">String</span>::new(),
+            date,
+            start_hour: <span class="n">9</span>,
+            duration: <span class="n">60</span>,
+            all_day: <span class="k">false</span>,
+            color: <span class="t">COLORS</span>[<span class="n">0</span>].<span class="n">0.to_string</span>(),
+        }
+    }
+
+    <span class="k">fn</span> of(event: &amp;<span class="t">ScheduleEvent</span>) -&gt; <span class="t">Self</span> {
+        <span class="k">let</span> start = <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.wall(event.start);
+        <span class="t">Self</span> {
+            id: <span class="t">Some</span>(event.id.clone()),
+            title: event.title.clone(),
+            date: start.date,
+            start_hour: i64::from(start.hour()),
+            duration: event.end.minutes_since(event.start).max(<span class="n">30</span>),
+            all_day: event.all_day,
+            color: event.color.clone().unwrap_or_else(|| <span class="t">COLORS</span>[<span class="n">0</span>].<span class="n">0.to_string</span>()),
+        }
+    }
+
+    <span class="c">/// Writes the form into an event, new or existing.</span>
+    <span class="k">fn</span> apply(&amp;<span class="k">self</span>, event: &amp;<span class="k">mut</span> <span class="t">ScheduleEvent</span>) {
+        <span class="k">let</span> midnight = <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(<span class="k">self</span>.date);
+        event.title = <span class="k">self</span>.title.trim().to_string();
+        event.all_day = <span class="k">self</span>.all_day;
+        event.color = <span class="t">Some</span>(<span class="k">self</span>.color.clone());
+        <span class="k">if</span> <span class="k">self</span>.all_day {
+            (event.start, event.end) = (midnight, <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(<span class="k">self</span>.date.add_days(<span class="n">1</span>)));
+        } <span class="k">else</span> {
+            event.start = midnight.add_minutes(<span class="k">self</span>.start_hour * <span class="n">60</span>);
+            event.end = event.start.add_minutes(<span class="k">self</span>.duration);
+        }
+    }
+}
+
+<span class="k">fn</span> hour_label(hour: i64) -&gt; <span class="t">String</span> {
+    <span class="k">format!</span>(<span class="s">"{hour:02}:00"</span>)
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEventCalendar3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> calendar = <span class="t">EventCalendarApi</span>::new();
+    <span class="k">let</span> created = <span class="t">StoredValue</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> draft = <span class="t">RwSignal</span>::new(<span class="t">Draft</span>::new(today.get_untracked()));
+    <span class="k">let</span> edit = <span class="k">move</span> |next: <span class="t">Draft</span>| {
+        draft.set(next);
+        open.set(<span class="k">true</span>);
+    };
+    <span class="k">let</span> create_at = <span class="k">move</span> |(slot, _): (<span class="t">ScheduleSlot</span>, <span class="t">MouseEvent</span>)| edit(<span class="t">Draft</span>::new(<span class="t">TimeZone</span>::<span class="t">LOCAL</span>.date(slot.start)));
+    <span class="k">let</span> edit_event = <span class="k">move</span> |(occurrence, ev): (<span class="t">Occurrence</span>, <span class="t">MouseEvent</span>)| {
+        <span class="c">// The form opens instead of selecting the event.</span>
+        ev.prevent_default();
+        edit(<span class="t">Draft</span>::of(&amp;occurrence.event));
+    };
+    <span class="k">let</span> save = <span class="k">move</span> || {
+        <span class="k">let</span> form = draft.get_untracked();
+        <span class="k">if</span> form.title.trim().is_empty() {
+            <span class="k">return</span>;
+        }
+        <span class="k">match</span> &amp;form.id {
+            <span class="t">Some</span>(id) =&gt; calendar.update_event(id, |event| form.apply(event)),
+            <span class="t">None</span> =&gt; {
+                <span class="k">let</span> id = created.get_value();
+                created.set_value(id + <span class="n">1</span>);
+                <span class="k">let</span> start = <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(form.date);
+                <span class="k">let</span> <span class="k">mut</span> event = <span class="t">ScheduleEvent</span>::new(<span class="k">format!</span>(<span class="s">"evt-{id}"</span>), <span class="s">""</span>, start, start);
+                form.apply(&amp;<span class="k">mut</span> event);
+                calendar.add_event(event);
+            }
+        }
+        open.set(<span class="k">false</span>);
+    };
+    <span class="k">let</span> remove = <span class="k">move</span> || {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(id) = draft.get_untracked().id {
+            calendar.remove_event(&amp;id);
+            open.set(<span class="k">false</span>);
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EventCalendar</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || events(today.get()))
+                        <span class="a">default_view</span>=<span class="t">CalendarView</span>::<span class="t">Month</span>
+                        <span class="a">api</span>=calendar
+                        <span class="a">on_slot_click</span>=create_at
+                        <span class="a">on_event_click</span>=edit_event
+                        <span class="a">default_interactions</span>=<span class="t">ScheduleInteractions</span> { select_slot: <span class="k">false</span>, ..<span class="t">Default</span>::default() }
+                        <span class="a">class</span>=<span class="s">"h-[640px] w-full"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 pe-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;EventCalendarNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;EventCalendarToolbar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span>
+                                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                                    <span class="a">on:click</span>=<span class="k">move</span> |_| edit(<span class="t">Draft</span>::new(today.get_untracked()))
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Add event"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/EventCalendarToolbar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;EventCalendarContent</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/EventCalendar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+
+            <span class="t">&lt;Dialog</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next: bool| open.set(next)<span class="t">&gt;</span>
+                <span class="t">&lt;EventForm</span> <span class="a">draft</span>=draft <span class="a">on_save</span>=<span class="k">move</span> |()| save() <span class="a">on_remove</span>=<span class="k">move</span> |()| remove() <span class="t">/&gt;</span>
+            <span class="t">&lt;/Dialog</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">EventForm</span>(
+    draft: <span class="t">RwSignal</span><span class="t">&lt;Draft</span><span class="t">&gt;</span>,
+    <span class="a">#[prop(into)] on_save: Callback&lt;()&gt;,
+    #[prop(into)] on_remove: Callback&lt;()&gt;,
+) -&gt; impl IntoView {
+    let is_edit = Signal::derive(move || draft.get().id.is_some());
+    let is_empty = Signal::derive(move || draft.get().title.trim().is_empty());
+    let start = move |_: Values| hour_label(draft.get().start_hour).into_any();
+    // A resized event can last any number of minutes.
+    let duration = move |_: Values| {
+        let minutes = draft.get().duration.to_string();
+        let known = DURATIONS.iter().find(|(value, _)| *value == minutes);
+        known.map_or_else(|| format!("{minutes} min"), |(_, label)| label.to_string()).into_any()
+    };
+    let swatch = move |(color, label): (&amp;'static str, &amp;'static str)| {
+        let is_chosen = move || draft.get().color == color;
+        view! {
+            &lt;button
+                type="button"
+                aria-label=label
+                aria-pressed=move || is_chosen().to_string()
+                on:click=move |_| draft.update(|draft| draft.color = color.to_string())
+                style=format!("background-color:{color}")
+                class=move || {
+                    cn!(
+                        "ring-offset-background size-6 rounded-full transition",
+                        if is_chosen() { "ring-ring ring-2 ring-offset-2" } else { "" }
+                    )
+                }
+            &gt;&lt;/button&gt;
+        }
+    };
+    view! {
+        &lt;DialogContent class="sm:max-w-sm"&gt;
+            &lt;DialogHeader&gt;
+                &lt;DialogTitle&gt;{move || if is_edit.get() { "Edit event" } else { "New event" }}&lt;/DialogTitle&gt;
+                &lt;DialogDescription&gt;{move || draft.get().date.format("EEEE, MMMM d, yyyy")}&lt;/DialogDescription&gt;
+            &lt;/DialogHeader&gt;
+
+            &lt;FieldGroup&gt;
+                &lt;Field&gt;
+                    &lt;FieldLabel html_for="ec-crud-title"&gt;"Title"&lt;/FieldLabel&gt;
+                    &lt;Input
+                        attr:id="ec-crud-title"
+                        attr:placeholder="Add a title"
+                        attr:value=move || draft.get().title
+                        prop:value=move || draft.get().title
+                        on:input=move |ev| {
+                            let title = event_target_value(&amp;ev);
+                            draft.update(|draft| draft.title = title);
+                        }
+                    /&gt;
+                &lt;/Field&gt;
+
+                &lt;Field&gt;
+                    &lt;FieldLabel&gt;"Color"&lt;/FieldLabel&gt;
+                    &lt;div class="flex gap-2"&gt;{COLORS.map(swatch).collect_view()}&lt;/div&gt;
+                &lt;/Field&gt;
+
+                &lt;Show when=move || !draft.get().all_day&gt;
+                    &lt;div class="grid grid-cols-2 gap-3"&gt;
+                        &lt;Field&gt;
+                            &lt;FieldLabel html_for="ec-crud-start"&gt;"Start"&lt;/FieldLabel&gt;
+                            &lt;Select
+                                value=Signal::derive(move || draft.get().start_hour.to_string())
+                                on_value_change=move |value: String| {
+                                    let hour = value.parse().unwrap_or(9);
+                                    draft.update(|draft| draft.start_hour = hour);
+                                }
+                            &gt;
+                                &lt;SelectTrigger id="ec-crud-start" size=SelectSize::Sm&gt;
+                                    &lt;SelectValue view=start /&gt;
+                                &lt;/SelectTrigger&gt;
+                                &lt;SelectContent&gt;
+                                    {(7..=19)
+                                        .map(|hour: i64| {
+                                            view! { &lt;SelectItem value=hour.to_string()&gt;{hour_label(hour)}&lt;/SelectItem&gt; }
+                                        })
+                                        .collect_view()}
+                                &lt;/SelectContent&gt;
+                            &lt;/Select&gt;
+                        &lt;/Field&gt;
+                        &lt;Field&gt;
+                            &lt;FieldLabel html_for="ec-crud-duration"&gt;"Duration"&lt;/FieldLabel&gt;
+                            &lt;Select
+                                value=Signal::derive(move || draft.get().duration.to_string())
+                                on_value_change=move |value: String| {
+                                    let minutes = value.parse().unwrap_or(60);
+                                    draft.update(|draft| draft.duration = minutes);
+                                }
+                            &gt;
+                                &lt;SelectTrigger id="ec-crud-duration" size=SelectSize::Sm&gt;
+                                    &lt;SelectValue view=duration /&gt;
+                                &lt;/SelectTrigger&gt;
+                                &lt;SelectContent&gt;
+                                    {DURATIONS
+                                        .map(|(value, label)| view! { &lt;SelectItem value=value&gt;{label}&lt;/SelectItem&gt; })
+                                        .collect_view()}
+                                &lt;/SelectContent&gt;
+                            &lt;/Select&gt;
+                        &lt;/Field&gt;
+                    &lt;/div&gt;
+                &lt;/Show&gt;
+
+                &lt;Field orientation=FieldOrientation::Horizontal&gt;
+                    &lt;FieldLabel html_for="ec-crud-allday" class="font-normal"&gt;
+                        "All day"
+                    &lt;/FieldLabel&gt;
+                    &lt;Switch
+                        id="ec-crud-allday"
+                        checked=Signal::derive(move || draft.get().all_day)
+                        on_checked_change=move |all_day| draft.update(|draft| draft.all_day = all_day)
+                    /&gt;
+                &lt;/Field&gt;
+            &lt;/FieldGroup&gt;
+
+            &lt;DialogFooter class="sm:justify-between"&gt;
+                &lt;Show when=move || is_edit.get() fallback=|| view! { &lt;span&gt;&lt;/span&gt; }&gt;
+                    &lt;Button
+                        variant=ButtonVariant::Ghost
+                        size=ButtonSize::Sm
+                        class="text-destructive hover:text-destructive"
+                        on:click=move |_| on_remove.run(())
+                    &gt;
+                        "Delete"
+                    &lt;/Button&gt;
+                &lt;/Show&gt;
+                &lt;div class="flex gap-2"&gt;
+                    &lt;DialogClose render=button_as(ButtonVariant::Outline, ButtonSize::Sm)&gt;"Cancel"&lt;/DialogClose&gt;
+                    &lt;Button
+                        size=ButtonSize::Sm
+                        on:click=move |_| on_save.run(())
+                        disabled=Signal::derive(move || is_empty.get())
+                    &gt;
+                        {move || if is_edit.get() { "Save changes" } else { "Create event" }}
+                    &lt;/Button&gt;
+                &lt;/div&gt;
+            &lt;/DialogFooter&gt;
+        &lt;/DialogContent&gt;
+    }
+}</span>

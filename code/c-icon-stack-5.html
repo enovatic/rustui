@@ -1,0 +1,34 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CIconStack5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Empty</span> <span class="a">class</span>=<span class="s">"max-w-md py-10"</span><span class="t">&gt;</span>
+                <span class="t">&lt;EmptyHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;IconStack</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-primary h-24 w-22"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">INBOX_ICON</span> <span class="a">class</span>=<span class="s">"text-primary size-5"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/IconStack</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/EmptyMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyTitle</span><span class="t">&gt;</span><span class="s">"Workspace is ready"</span><span class="t">&lt;/EmptyTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyDescription</span><span class="t">&gt;</span>
+                        <span class="s">"Invite teammates or connect a data source to start filling this view."</span>
+                    <span class="t">&lt;/EmptyDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/EmptyHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;EmptyContent</span> <span class="a">class</span>=<span class="s">"flex-row justify-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_PLUS_ICON</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                        <span class="s">"Invite team"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DATABASE_ICON</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                        <span class="s">"Connect source"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/EmptyContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Empty</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

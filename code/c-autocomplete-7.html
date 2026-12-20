@@ -1,0 +1,71 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">ITEMS</span>: [&amp;str; <span class="n">41</span>] = [
+    <span class="s">"feature"</span>,
+    <span class="s">"fix"</span>,
+    <span class="s">"bug"</span>,
+    <span class="s">"docs"</span>,
+    <span class="s">"internal"</span>,
+    <span class="s">"mobile"</span>,
+    <span class="s">"component: accordion"</span>,
+    <span class="s">"component: alert dialog"</span>,
+    <span class="s">"component: autocomplete"</span>,
+    <span class="s">"component: avatar"</span>,
+    <span class="s">"component: checkbox"</span>,
+    <span class="s">"component: checkbox group"</span>,
+    <span class="s">"component: collapsible"</span>,
+    <span class="s">"component: combobox"</span>,
+    <span class="s">"component: context menu"</span>,
+    <span class="s">"component: dialog"</span>,
+    <span class="s">"component: field"</span>,
+    <span class="s">"component: fieldset"</span>,
+    <span class="s">"component: filterable menu"</span>,
+    <span class="s">"component: form"</span>,
+    <span class="s">"component: input"</span>,
+    <span class="s">"component: menu"</span>,
+    <span class="s">"component: menubar"</span>,
+    <span class="s">"component: meter"</span>,
+    <span class="s">"component: navigation menu"</span>,
+    <span class="s">"component: number field"</span>,
+    <span class="s">"component: popover"</span>,
+    <span class="s">"component: preview card"</span>,
+    <span class="s">"component: progress"</span>,
+    <span class="s">"component: radio"</span>,
+    <span class="s">"component: scroll area"</span>,
+    <span class="s">"component: select"</span>,
+    <span class="s">"component: separator"</span>,
+    <span class="s">"component: slider"</span>,
+    <span class="s">"component: switch"</span>,
+    <span class="s">"component: tabs"</span>,
+    <span class="s">"component: toast"</span>,
+    <span class="s">"component: toggle"</span>,
+    <span class="s">"component: toggle group"</span>,
+    <span class="s">"component: toolbar"</span>,
+    <span class="s">"component: tooltip"</span>,
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAutocomplete7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> items = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> query = value.get().to_lowercase();
+        <span class="t">ITEMS</span>.into_iter().filter(|item| item.to_lowercase().contains(&amp;query)).collect::<span class="t">&lt;Choices</span><span class="t">&gt;</span>()
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Autocomplete</span> items value <span class="a">on_value_change</span>=<span class="k">move</span> |text| value.set(text)<span class="t">&gt;</span>
+                <span class="t">&lt;AutocompleteInput</span> <span class="a">show_trigger</span>=<span class="k">true</span> <span class="a">show_clear</span>=<span class="k">true</span> <span class="a">attr:placeholder</span>=<span class="s">"e.g. feature"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;AutocompleteContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AutocompleteEmpty</span><span class="t">&gt;</span><span class="s">"No items found."</span><span class="t">&lt;/AutocompleteEmpty</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AutocompleteList</span><span class="t">&gt;</span>
+                        {<span class="t">ITEMS</span>
+                            .into_iter()
+                            .map(|item| <span class="k">view!</span> { <span class="t">&lt;AutocompleteItem</span> <span class="a">value</span>=item<span class="t">&gt;</span>{item}<span class="t">&lt;/AutocompleteItem</span><span class="t">&gt;</span> })
+                            .collect_view()}
+                    <span class="t">&lt;/AutocompleteList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AutocompleteContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Autocomplete</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

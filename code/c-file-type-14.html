@@ -1,0 +1,62 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"mx-auto grid w-full max-w-md gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">label_class</span>=<span class="s">"rounded-full"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Pill"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span><span class="s">"rounded-full"</span><span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"docx"</span> <span class="a">label_class</span>=<span class="s">"bg-background ring-1 ring-current ring-inset *:text-current"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Outline"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"bg-background ring-1 ring-current ring-inset *:text-current"</span>
+                    <span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"xlsx"</span> <span class="a">label_class</span>=<span class="s">"bg-foreground *:text-background"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Inverted"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"bg-foreground *:text-background"</span>
+                    <span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"json"</span> <span class="a">label_class</span>=<span class="s">"font-mono font-semibold"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Monospace"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"font-mono font-semibold"</span>
+                    <span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"docx"</span> <span class="a">label</span>=<span class="s">"DRAFT"</span> <span class="a">label_class</span>=<span class="s">"bg-amber-400 *:text-amber-950"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Custom text"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"bg-amber-400 *:text-amber-950"</span>
+                    <span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">label</span>=<span class="s">"NEW"</span> <span class="a">label_class</span>=<span class="s">"text-[length:30cqw] font-bold tracking-wide"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Larger"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"text-[length:30cqw] font-bold tracking-wide"</span>
+                    <span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+    }
+}

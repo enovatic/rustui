@@ -1,0 +1,32 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmpty15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Empty</span> <span class="a">class</span>=<span class="s">"py-12"</span><span class="t">&gt;</span>
+                <span class="t">&lt;EmptyHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative h-24 w-52"</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/60 dark:bg-muted/30 border-border/50 absolute inset-x-6 top-0 h-6 rounded-t-lg border"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/80 dark:bg-muted/50 border-border/60 absolute inset-x-3 top-3 h-6 rounded-t-lg border"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background border-border absolute inset-x-0 top-6 flex h-16 items-center gap-3 rounded-lg border px-4 shadow-sm"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted size-8 shrink-0 rounded"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-1 flex-col gap-1.5"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted h-2.5 w-3/4 rounded"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/60 h-2 w-1/2 rounded"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"from-background/0 via-background/60 to-background pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-b"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/EmptyMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyTitle</span><span class="t">&gt;</span><span class="s">"No products"</span><span class="t">&lt;/EmptyTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyDescription</span><span class="t">&gt;</span>
+                        <span class="s">"No data here yet. We will notify you when there's an update."</span>
+                    <span class="t">&lt;/EmptyDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/EmptyHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Empty</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

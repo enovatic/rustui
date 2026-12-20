@@ -1,0 +1,124 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">PHOTO</span>: &amp;str = <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Role</span> {
+    <span class="t">User</span>,
+    <span class="t">Assistant</span>,
+}
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Turn</span> {
+    <span class="c">/// Stable across renders: what a row is addressed by later, and what keeps it under the reader when others arrive above.</span>
+    id: &amp;'<span class="k">static</span> str,
+    role: <span class="t">Role</span>,
+    text: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">TURNS</span>: [<span class="t">Turn</span>; <span class="n">9</span>] = [
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_9f2k4m_1"</span>,
+        role: <span class="t">Role</span>::<span class="t">User</span>,
+        text: <span class="s">"Our Stripe webhook is returning 500 on charge.refunded. It started at 09:42 and 41 events are queued behind it."</span>,
+    },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_9f2k4m_2"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"The handler throws before it acknowledges, so Stripe keeps redelivering the same event.\n\nEvery retry lands on the same code path, which is why the queue grows instead of draining. No other event type on that endpoint is affected."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_9f2k4m_3"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"What is actually throwing?"</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_9f2k4m_4"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"The refund branch reads charge.payment_intent, and that field is null for refunds created in the dashboard.\n\nThe null reaches the lookup helper, which throws before the 200 goes out. Card refunds carry the intent, dashboard refunds do not, so it only fires for a subset."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_9f2k4m_5"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Can we drain the queue without shipping anything?"</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_9f2k4m_6"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Not safely. The queued events replay the same branch, so they would fail again and burn the retries you have left.\n\nShip the guard first, then replay. Stripe keeps failed events for three days, so the 41 are not at risk yet."</span>,
+    },
+    <span class="t">Turn</span> { id: <span class="s">"th_9f2k4m_7"</span>, role: <span class="t">Role</span>::<span class="t">User</span>, text: <span class="s">"Give me the smallest patch that unblocks it."</span> },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_9f2k4m_8"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"Return 200 as soon as the signature verifies, then do the refund work on a queue. A webhook acknowledges receipt, not success.\n\nWith that in place a null payment_intent becomes a job that fails and retries on your side, instead of a 500 Stripe has to redeliver."</span>,
+    },
+    <span class="t">Turn</span> {
+        id: <span class="s">"th_9f2k4m_9"</span>,
+        role: <span class="t">Role</span>::<span class="t">Assistant</span>,
+        text: <span class="s">"I drafted the change on a branch and left the replay script beside it. Want me to open the pull request?"</span>,
+    },
+];
+
+<span class="c">/// `scroll_anchor` marks the row that starts an exchange, so it goes on the question, never on the answer.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Row</span>(<span class="a">#[prop(into)] id: String, role: Role, #[prop(into)] text: String) -&gt; impl IntoView {
+    let is_user = role == Role::User;
+    let align = if is_user { MessageAlign::End } else { MessageAlign::Start };
+    view! {
+        &lt;MessageScrollerItem message_id=id scroll_anchor=is_user&gt;
+            &lt;Message align=align&gt;
+                &lt;MessageAvatar class="size-8"&gt;
+                    {if is_user {
+                        view! {
+                            &lt;Avatar&gt;
+                                &lt;AvatarImage src=PHOTO alt="Jonas Weber" /&gt;
+                                &lt;AvatarFallback&gt;"JW"&lt;/AvatarFallback&gt;
+                            &lt;/Avatar&gt;
+                        }
+                        .into_any()
+                    } else {
+                        view! {
+                            &lt;Icon icon=lucide::SPARKLES_ICON class="text-muted-foreground size-4" /&gt;
+                            &lt;span class="sr-only"&gt;"Nimbus"&lt;/span&gt;
+                        }
+                        .into_any()
+                    }}
+                &lt;/MessageAvatar&gt;
+                &lt;MessageContent&gt;
+                    &lt;Bubble
+                        variant=if is_user { BubbleVariant::Muted } else { BubbleVariant::Ghost }
+                        align=if is_user { BubbleAlign::End } else { BubbleAlign::Start }
+                    &gt;
+                        &lt;BubbleContent class="space-y-2"&gt;
+                            {text
+                                .split("\n\n")
+                                .map(|paragraph| view! { &lt;p class="whitespace-pre-wrap"&gt;{paragraph.to_string()}&lt;/p&gt; })
+                                .collect_view()}
+                        &lt;/BubbleContent&gt;
+                    &lt;/Bubble&gt;
+                &lt;/MessageContent&gt;
+            &lt;/Message&gt;
+        &lt;/MessageScrollerItem&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMessageScroller1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="c">// The scroller fills its parent: without this fixed height, the page itself would scroll.</span>
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"h-100 w-full max-w-2xl gap-0 overflow-hidden py-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"shrink-0 border-b py-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Stripe webhook 500s on charge.refunded"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"th_9f2k4m, 9 messages"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"min-h-0 flex-1 p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageScrollerProvider</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageScroller</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerViewport</span> <span class="a">label</span>=<span class="s">"Webhook incident transcript"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;MessageScrollerContent</span> <span class="a">class</span>=<span class="s">"gap-5 p-(--card-spacing)"</span><span class="t">&gt;</span>
+                                {<span class="t">TURNS</span>.map(|turn| <span class="k">view!</span> { <span class="t">&lt;Row</span> <span class="a">id</span>=turn.id <span class="a">role</span>=turn.role <span class="a">text</span>=turn.text <span class="t">/&gt;</span> }).collect_view()}
+                            <span class="t">&lt;/MessageScrollerContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/MessageScrollerViewport</span><span class="t">&gt;</span>
+                        <span class="c">// Beside the viewport, never inside: it would scroll away with the messages.</span>
+                        <span class="t">&lt;MessageScrollerButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"rounded-full shadow-sm"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/MessageScroller</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageScrollerProvider</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

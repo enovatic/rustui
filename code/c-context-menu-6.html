@@ -1,0 +1,26 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CContextMenu6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-center p-12"</span><span class="t">&gt;</span>
+            <span class="t">&lt;ContextMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;ContextMenuTrigger</span> <span class="a">class</span>=<span class="s">"text-muted-foreground rounded-lg flex aspect-[2/0.5] w-full max-w-[300px] items-center justify-center border border-dashed text-sm"</span><span class="t">&gt;</span>
+                    <span class="s">"Right click here"</span>
+                <span class="t">&lt;/ContextMenuTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;ContextMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ContextMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ContextMenuCheckboxItem</span> <span class="a">default_checked</span>=<span class="k">true</span><span class="t">&gt;</span>
+                            <span class="s">"Show Bookmarks Bar"</span>
+                        <span class="t">&lt;/ContextMenuCheckboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ContextMenuCheckboxItem</span><span class="t">&gt;</span><span class="s">"Show Full URLs"</span><span class="t">&lt;/ContextMenuCheckboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ContextMenuCheckboxItem</span> <span class="a">default_checked</span>=<span class="k">true</span><span class="t">&gt;</span>
+                            <span class="s">"Show Developer Tools"</span>
+                        <span class="t">&lt;/ContextMenuCheckboxItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ContextMenuGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ContextMenuContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ContextMenu</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

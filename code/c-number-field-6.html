@@ -1,0 +1,95 @@
+<span class="k">use</span> leptos::ev::<span class="t">SubmitEvent</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">DEFAULT_AMOUNT</span>: <span class="t">Option</span><span class="t">&lt;f64</span><span class="t">&gt;</span> = <span class="t">Some</span>(<span class="n">5.0</span>);
+
+<span class="c">/// Montant accepté, ou raison du refus.</span>
+<span class="k">fn</span> validate(amount: <span class="t">Option</span><span class="t">&lt;f64</span><span class="t">&gt;</span>) -&gt; <span class="t">Result</span><span class="t">&lt;f64</span>, &amp;'<span class="k">static</span> str<span class="t">&gt;</span> {
+    <span class="k">match</span> amount {
+        <span class="t">None</span> =&gt; <span class="t">Err</span>(<span class="s">"Amount must be a number."</span>),
+        <span class="t">Some</span>(amount) <span class="k">if</span> amount &lt; <span class="n">10.0</span> =&gt; <span class="t">Err</span>(<span class="s">"Amount must be at least 10."</span>),
+        <span class="t">Some</span>(amount) <span class="k">if</span> amount &gt; <span class="n">100.0</span> =&gt; <span class="t">Err</span>(<span class="s">"Amount must be at most 100."</span>),
+        <span class="t">Some</span>(amount) =&gt; <span class="t">Ok</span>(amount),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CNumberField6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> amount = <span class="t">RwSignal</span>::new(<span class="t">DEFAULT_AMOUNT</span>);
+    <span class="k">let</span> error = <span class="t">RwSignal</span>::new(<span class="t">None</span>::&lt;&amp;'<span class="k">static</span> str&gt;);
+    <span class="k">let</span> is_invalid = <span class="k">move</span> || error.get().is_some().to_string();
+    <span class="k">let</span> reset = <span class="k">move</span> || {
+        amount.set(<span class="t">DEFAULT_AMOUNT</span>);
+        error.set(<span class="t">None</span>);
+    };
+    <span class="k">let</span> on_change = <span class="k">move</span> |next| {
+        amount.set(next);
+        error.set(validate(next).err());
+    };
+    <span class="k">let</span> on_submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">match</span> validate(amount.get_untracked()) {
+            <span class="t">Ok</span>(amount) =&gt; {
+                toast::success(<span class="s">"Form submitted"</span>)
+                    .description_view(<span class="k">move</span> || {
+                        <span class="k">view!</span> {
+                            <span class="t">&lt;ShadcnAlert</span> <span class="a">variant</span>=<span class="t">ShadcnAlertVariant</span>::<span class="t">Default</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_ALERT_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;ShadcnAlertDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"Your form has successfully submitted with amount: "</span> {amount}
+                                <span class="t">&lt;/ShadcnAlertDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/ShadcnAlert</span><span class="t">&gt;</span>
+                        }
+                    })
+                    .show();
+                reset();
+            }
+            <span class="t">Err</span>(reason) =&gt; error.set(<span class="t">Some</span>(reason)),
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-68"</span><span class="t">&gt;</span>
+            <span class="t">&lt;form</span> <span class="a">on:submit</span>=on_submit<span class="t">&gt;</span>
+                <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldSet</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Field</span> <span class="a">attr:data-invalid</span>=is_invalid<span class="t">&gt;</span>
+                                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"number-field-amount"</span><span class="t">&gt;</span><span class="s">"Amount"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;NumberField</span>
+                                    <span class="a">id</span>=<span class="s">"number-field-amount"</span>
+                                    <span class="a">value</span>=amount
+                                    <span class="a">on_value_change</span>=on_change
+                                    <span class="a">min</span>=<span class="n">0.0</span>
+                                    <span class="a">max</span>=<span class="n">100.0</span>
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;NumberFieldGroup</span> <span class="a">attr:aria-invalid</span>=is_invalid<span class="t">&gt;</span>
+                                        <span class="t">&lt;NumberFieldDecrement</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;NumberFieldInput</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;NumberFieldIncrement</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/NumberFieldGroup</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/NumberField</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"Enter an amount between 10 and 100."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || error.get().map(|reason| <span class="k">view!</span> { <span class="t">&lt;FieldError</span><span class="t">&gt;</span>{reason}<span class="t">&lt;/FieldError</span><span class="t">&gt;</span> })}
+                            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldSet</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">r#type</span>=<span class="s">"button"</span>
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| reset()
+                            <span class="a">class</span>=<span class="s">"flex-1"</span>
+                        <span class="t">&gt;</span>
+                            <span class="s">"Cancel"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"submit"</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span>
+                            <span class="s">"Submit"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/form</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,25 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">SWATCHES</span>: [&amp;str; <span class="n">8</span>] = [<span class="s">"#ef4444"</span>, <span class="s">"#f97316"</span>, <span class="s">"#eab308"</span>, <span class="s">"#22c55e"</span>, <span class="s">"#06b6d4"</span>, <span class="s">"#3b82f6"</span>, <span class="s">"#8b5cf6"</span>, <span class="s">"#ec4899"</span>];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"#6366f1"</span>.to_string()));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-96"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="c">// `alpha` adds the opacity slider and field; `swatches` adds the presets row under the default panel.</span>
+                <span class="t">&lt;ColorPicker</span>
+                    <span class="a">value</span>=value
+                    <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)
+                    <span class="a">alpha</span>=<span class="k">true</span>
+                    <span class="a">swatches</span>=<span class="t">SWATCHES</span>.map(<span class="t">ColorPickerPreset</span>::from).to_vec()
+                    <span class="a">label</span>=<span class="s">"Fill color"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;ColorPickerPanel</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

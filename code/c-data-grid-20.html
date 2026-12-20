@@ -1,0 +1,210 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">User</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    status: &amp;'<span class="k">static</span> str,
+    flag: &amp;'<span class="k">static</span> str,
+    email: &amp;'<span class="k">static</span> str,
+    location: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">USERS</span>: [<span class="t">User</span>; <span class="n">12</span>] = [
+    <span class="t">User</span> {
+        id: <span class="s">"1"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"us"</span>,
+        email: <span class="s">"alex@apple.com"</span>,
+        location: <span class="s">"United States"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"2"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"inactive"</span>,
+        flag: <span class="s">"gb"</span>,
+        email: <span class="s">"sarah@openai.com"</span>,
+        location: <span class="s">"United Kingdom"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"3"</span>,
+        name: <span class="s">"Michael Rodriguez"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"ca"</span>,
+        email: <span class="s">"michael@meta.com"</span>,
+        location: <span class="s">"Canada"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"4"</span>,
+        name: <span class="s">"Emma Wilson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"inactive"</span>,
+        flag: <span class="s">"au"</span>,
+        email: <span class="s">"emma@tesla.com"</span>,
+        location: <span class="s">"Australia"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"5"</span>,
+        name: <span class="s">"David Kim"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"de"</span>,
+        email: <span class="s">"david@sap.com"</span>,
+        location: <span class="s">"Germany"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"6"</span>,
+        name: <span class="s">"Aron Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"my"</span>,
+        email: <span class="s">"aron@keenthemes.com"</span>,
+        location: <span class="s">"Malaysia"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"7"</span>,
+        name: <span class="s">"James Brown"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"inactive"</span>,
+        flag: <span class="s">"es"</span>,
+        email: <span class="s">"james@bbva.es"</span>,
+        location: <span class="s">"Spain"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"8"</span>,
+        name: <span class="s">"Maria Garcia"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"jp"</span>,
+        email: <span class="s">"maria@sony.jp"</span>,
+        location: <span class="s">"Japan"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"9"</span>,
+        name: <span class="s">"Nick Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"fr"</span>,
+        email: <span class="s">"nick@lvmh.fr"</span>,
+        location: <span class="s">"France"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"10"</span>,
+        name: <span class="s">"Liam Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"inactive"</span>,
+        flag: <span class="s">"it"</span>,
+        email: <span class="s">"liam@eni.it"</span>,
+        location: <span class="s">"Italy"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"11"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"br"</span>,
+        email: <span class="s">"alex@vale.br"</span>,
+        location: <span class="s">"Brazil"</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"12"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"active"</span>,
+        flag: <span class="s">"in"</span>,
+        email: <span class="s">"sarah@tata.in"</span>,
+        location: <span class="s">"India"</span>,
+    },
+];
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid20</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |user: &amp;<span class="t">User</span>| user.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"User"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-8"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=user.avatar <span class="a">alt</span>=user.name <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(user.name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-px"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{user.name}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{user.email}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .min_size(<span class="n">200.0</span>)
+            .hideable(<span class="k">false</span>)
+            .auto_size(),
+        <span class="t">DataColumn</span>::new(<span class="s">"location"</span>, |user: &amp;<span class="t">User</span>| user.location)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Location"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;img</span> <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://flagcdn.com/{}.svg"</span>, user.flag.to_lowercase()) <span class="a">alt</span>=user.flag <span class="a">class</span>=<span class="s">"size-4 rounded-full object-cover"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{user.location}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">200.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, |user: &amp;<span class="t">User</span>| user.status)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Status"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> (variant, label) = <span class="k">match</span> row.original().status {
+                    <span class="s">"active"</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">PrimaryOutline</span>, <span class="s">"Approved"</span>),
+                    _ =&gt; (<span class="t">BadgeVariant</span>::<span class="t">DestructiveOutline</span>, <span class="s">"Pending"</span>),
+                };
+                <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant<span class="t">&gt;</span>{label}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">200.0</span>)
+            .resizable(<span class="k">false</span>),
+    ];
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, <span class="t">USERS</span>.to_vec())
+        .row_id(|user| user.id.to_string())
+        .page_size(<span class="n">5</span>)
+        .sorted_by(<span class="t">ColumnSort</span>::desc(<span class="s">"name"</span>))
+        .build();
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span>
+            <span class="a">table</span>=table
+            <span class="a">record_count</span>=<span class="t">USERS</span>.len()
+            <span class="a">layout</span>=<span class="t">DataGridLayout</span> { columns_pinnable: <span class="k">true</span>, columns_resizable: <span class="k">true</span>, columns_movable: <span class="k">true</span>, columns_visibility: <span class="k">true</span>, ..<span class="t">Default</span>::default() }
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full gap-3 py-3.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between px-3.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Users"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridColumnVisibility</span> <span class="a">trigger</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SETTINGS2_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="s">"Columns"</span>
+                        <span class="t">&lt;/DataGridColumnVisibility</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full border-y"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"border-none bg-transparent! px-3.5 py-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridPagination</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

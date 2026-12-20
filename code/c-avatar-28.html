@@ -1,0 +1,32 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAvatar28</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-4 text-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"sarah@example.com"</span> <span class="a">class</span>=<span class="s">"grayscale"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CN"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/maxleiter.png"</span> <span class="a">alt</span>=<span class="s">"@maxleiter"</span> <span class="a">class</span>=<span class="s">"grayscale"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"LR"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/evilrabbit.png"</span> <span class="a">alt</span>=<span class="s">"@evilrabbit"</span> <span class="a">class</span>=<span class="s">"grayscale"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"ER"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarGroupCount</span> <span class="a">attr:aria-label</span>=<span class="s">"Add collaborator"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_PLUS_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/AvatarGroupCount</span><span class="t">&gt;</span>
+            <span class="t">&lt;/AvatarGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-0.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;h3</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"No active collaborators"</span><span class="t">&lt;/h3</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Invite teammates to start working together."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,95 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">use</span> leptos::web_sys::{<span class="t">FormData</span>, <span class="t">SubmitEvent</span>};
+
+<span class="k">fn</span> topics() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"billing"</span>, <span class="s">"Billing"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"billing.invoice"</span>, <span class="s">"Invoice question"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"billing.refund"</span>, <span class="s">"Refund request"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"billing.plan"</span>, <span class="s">"Change plan"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"billing.tax"</span>, <span class="s">"Tax details"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"technical"</span>, <span class="s">"Technical"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"technical.api"</span>, <span class="s">"API"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"technical.api.auth"</span>, <span class="s">"Authentication"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"technical.api.limits"</span>, <span class="s">"Rate limits"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"technical.api.webhooks"</span>, <span class="s">"Webhooks"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"technical.bug"</span>, <span class="s">"Bug report"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"technical.performance"</span>, <span class="s">"Performance"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"account"</span>, <span class="s">"Account"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"account.login"</span>, <span class="s">"Cannot sign in"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"account.email"</span>, <span class="s">"Change email"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"account.delete"</span>, <span class="s">"Delete account"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"team"</span>, <span class="s">"Team"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"team.invite"</span>, <span class="s">"Invites"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"team.seats"</span>, <span class="s">"Seats"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"team.roles"</span>, <span class="s">"Roles"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"licensing"</span>, <span class="s">"Licensing"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"licensing.key"</span>, <span class="s">"License key"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"licensing.transfer"</span>, <span class="s">"Transfer a license"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"security"</span>, <span class="s">"Security"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"security.report"</span>, <span class="s">"Report a vulnerability"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"security.sso"</span>, <span class="s">"SSO setup"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"feedback"</span>, <span class="s">"Product feedback"</span>),
+        <span class="t">CascaderNode</span>::new(<span class="s">"other"</span>, <span class="s">"Something else"</span>),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> submitted = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> on_submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">let</span> form = event_target(&amp;ev);
+        <span class="k">let</span> <span class="t">Ok</span>(data) = <span class="t">FormData</span>::new_with_form(&amp;form) <span class="k">else</span> { <span class="k">return</span> };
+        submitted.set(<span class="t">Some</span>(data.get(<span class="s">"topic"</span>).as_string().unwrap_or_default()));
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;form</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-sm flex-col gap-4"</span> <span class="a">on:submit</span>=on_submit<span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"topic-trigger"</span><span class="t">&gt;</span><span class="s">"What do you need help with?"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Cascader</span> <span class="a">items</span>=topics() <span class="a">name</span>=<span class="s">"topic"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderTrigger</span>
+                            <span class="a">id</span>=<span class="s">"topic-trigger"</span>
+                            <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                                .with_class(<span class="s">"w-full justify-between gap-2 font-normal"</span>)
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderValue</span> <span class="a">placeholder</span>=<span class="s">"Select a topic"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-(--anchor-width)"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"Pick the most specific topic you can."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"submit"</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                    <span class="s">"Submit request"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || submitted.get().map(|topic| <span class="k">view!</span> {
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"Submitted "</span> <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-foreground"</span><span class="t">&gt;</span><span class="s">"topic="</span> {topic}<span class="t">&lt;/code</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                })}
+            <span class="t">&lt;/form</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

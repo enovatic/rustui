@@ -1,0 +1,262 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::{<span class="t">FormData</span>, <span class="t">SubmitEvent</span>};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Value and label.</span>
+<span class="k">type</span> <span class="t">Choice</span> = (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str);
+
+<span class="k">const</span> <span class="t">USAGE</span>: [<span class="t">Choice</span>; <span class="n">3</span>] =
+    [(<span class="s">"solo"</span>, <span class="s">"Just me"</span>), (<span class="s">"team"</span>, <span class="s">"A team inside one company"</span>), (<span class="s">"agency"</span>, <span class="s">"Client work across several companies"</span>)];
+
+<span class="k">struct</span> <span class="t">Person</span> {
+    value: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    role: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+    photo: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">OWNERS</span>: [<span class="t">Person</span>; <span class="n">4</span>] = [
+    <span class="t">Person</span> {
+        value: <span class="s">"amara"</span>,
+        name: <span class="s">"Amara Boateng"</span>,
+        role: <span class="s">"Operations lead"</span>,
+        initials: <span class="s">"AB"</span>,
+        photo: <span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    },
+    <span class="t">Person</span> {
+        value: <span class="s">"ines"</span>,
+        name: <span class="s">"Ines Roca"</span>,
+        role: <span class="s">"Delivery manager"</span>,
+        initials: <span class="s">"IR"</span>,
+        photo: <span class="s">"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    },
+    <span class="t">Person</span> {
+        value: <span class="s">"theo"</span>,
+        name: <span class="s">"Theo Lindqvist"</span>,
+        role: <span class="s">"Engineering manager"</span>,
+        initials: <span class="s">"TL"</span>,
+        photo: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    },
+    <span class="t">Person</span> {
+        value: <span class="s">"daniel"</span>,
+        name: <span class="s">"Daniel Okafor"</span>,
+        role: <span class="s">"Finance partner"</span>,
+        initials: <span class="s">"DO"</span>,
+        photo: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    },
+];
+
+<span class="k">const</span> <span class="t">IMPORTS</span>: [<span class="t">Choice</span>; <span class="n">3</span>] = [
+    (<span class="s">"projects"</span>, <span class="s">"Projects and their tasks"</span>),
+    (<span class="s">"people"</span>, <span class="s">"People and their roles"</span>),
+    (<span class="s">"files"</span>, <span class="s">"Files and attachments"</span>),
+];
+
+<span class="k">const</span> <span class="t">STARTS</span>: [<span class="t">Choice</span>; <span class="n">3</span>] =
+    [(<span class="s">"now"</span>, <span class="s">"Right away"</span>), (<span class="s">"week"</span>, <span class="s">"Later this week"</span>), (<span class="s">"later"</span>, <span class="s">"After the team is briefed"</span>)];
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">Summary</span> {
+    usage: <span class="t">String</span>,
+    <span class="c">/// A question out of the flow keeps its fields out of the form.</span>
+    owner: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+    first: <span class="t">String</span>,
+    start: <span class="t">String</span>,
+}
+
+<span class="k">fn</span> label_of(options: &amp;[<span class="t">Choice</span>], data: &amp;<span class="t">FormData</span>, name: &amp;str) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> value = data.get(name).as_string();
+    <span class="k">let</span> found = options.iter().find(|(own, _)| <span class="t">Some</span>(*own) == value.as_deref());
+    found.map_or(<span class="s">"Not answered"</span>, |(_, label)| label).to_string()
+}
+
+<span class="c">/// Header and answers of a question inside the card. CardHeader sits between the fieldset and its title, so the title id</span>
+<span class="c">/// has to name the group again.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Question</span>(
+    name: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    description: &amp;'<span class="k">static</span> str,
+    <span class="a">#[prop(into, optional)] disabled: MaybeProp&lt;bool&gt;,
+    children: Children,
+) -&gt; impl IntoView {
+    let id = format!("c-questionnaire-7-{name}");
+    let title_id = id.clone();
+    view! {
+        &lt;QuestionnaireItem name=name required=true disabled=disabled attr:aria-labelledby=id&gt;
+            &lt;CardHeader&gt;
+                &lt;QuestionnaireTitle id=title_id render=card_title_as()&gt;
+                    {title}
+                &lt;/QuestionnaireTitle&gt;
+                &lt;QuestionnaireDescription render=card_description_as()&gt;{description}&lt;/QuestionnaireDescription&gt;
+                &lt;CardAction&gt;
+                    &lt;QuestionnaireProgress /&gt;
+                &lt;/CardAction&gt;
+            &lt;/CardHeader&gt;
+            &lt;CardContent&gt;
+                &lt;QuestionnaireChoices&gt;{children()}&lt;/QuestionnaireChoices&gt;
+                &lt;QuestionnaireError /&gt;
+            &lt;/CardContent&gt;
+        &lt;/QuestionnaireItem&gt;
+    }
+}
+
+fn choices(options: [Choice; 3]) -&gt; impl IntoView {
+    options
+        .map(|(value, label)| view! { &lt;QuestionnaireChoice value=value&gt;{label}&lt;/QuestionnaireChoice&gt; })
+        .collect_view()
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">Row</span>(label: &amp;'<span class="k">static</span> str, value: <span class="t">String</span>, <span class="a">#[prop(optional)] class: &amp;'static str) -&gt; impl IntoView {
+    view! {
+        &lt;div class="grid min-w-0 gap-0.5"&gt;
+            &lt;dt class="text-muted-foreground text-sm"&gt;{label}&lt;/dt&gt;
+            &lt;dd class=cn!("text-sm font-medium", class)&gt;{value}&lt;/dd&gt;
+        &lt;/div&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CQuestionnaire7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> usage = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> summary = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;Summary</span><span class="t">&gt;</span>);
+    <span class="c">// Nothing is picked at first, so the branch starts shut and the counter at three. It reads "1 of 4" once it opens.</span>
+    <span class="k">let</span> alone = <span class="t">Memo</span>::new(<span class="k">move</span> |_| !<span class="k">matches!</span>(usage.read().as_str(), <span class="s">"team"</span> | <span class="s">"agency"</span>));
+    <span class="k">let</span> items = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">vec!</span>[
+            <span class="t">QuestionnaireEntry</span>::new(<span class="s">"usage"</span>).required(),
+            <span class="t">QuestionnaireEntry</span>::new(<span class="s">"owner"</span>).required().disabled(alone.get()),
+            <span class="t">QuestionnaireEntry</span>::new(<span class="s">"import"</span>).required(),
+            <span class="t">QuestionnaireEntry</span>::new(<span class="s">"start"</span>).required(),
+        ]
+    });
+    <span class="k">let</span> on_submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">let</span> <span class="t">Ok</span>(data) = <span class="t">FormData</span>::new_with_form(&amp;event_target(&amp;ev)) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> owner = data.get(<span class="s">"owner"</span>).as_string();
+        summary.set(<span class="t">Some</span>(<span class="t">Summary</span> {
+            usage: label_of(&amp;<span class="t">USAGE</span>, &amp;data, <span class="s">"usage"</span>),
+            owner: <span class="t">OWNERS</span>.iter().find(|person| <span class="t">Some</span>(person.value) == owner.as_deref()).map(|person| person.name),
+            first: label_of(&amp;<span class="t">IMPORTS</span>, &amp;data, <span class="s">"import"</span>),
+            start: label_of(&amp;<span class="t">STARTS</span>, &amp;data, <span class="s">"start"</span>),
+        }));
+    };
+    <span class="k">move</span> || <span class="k">match</span> summary.get() {
+        <span class="t">Some</span>(result) =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Workspace created"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>
+                        <span class="s">"The import runs in the background. You can start using the workspace before it finishes."</span>
+                    <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"grid gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Row</span> <span class="a">label</span>=<span class="s">"Used for"</span> <span class="a">value</span>=result.usage <span class="t">/&gt;</span>
+                        <span class="t">&lt;Row</span>
+                            <span class="a">label</span>=<span class="s">"Owner"</span>
+                            <span class="a">value</span>=result.owner.unwrap_or(<span class="s">"Not applicable"</span>).to_string()
+                            <span class="a">class</span>=<span class="k">if</span> result.owner.is_none() { <span class="s">"text-muted-foreground"</span> } <span class="k">else</span> { <span class="s">""</span> }
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;Row</span> <span class="a">label</span>=<span class="s">"Importing"</span> <span class="a">value</span>=result.first <span class="t">/&gt;</span>
+                        <span class="t">&lt;Row</span> <span class="a">label</span>=<span class="s">"Starting"</span> <span class="a">value</span>=result.start <span class="t">/&gt;</span>
+                    <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=<span class="k">move</span> |_| summary.set(<span class="t">None</span>)<span class="t">&gt;</span>
+                        <span class="s">"Create another"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        <span class="t">None</span> =&gt; <span class="k">view!</span> {
+            <span class="c">// A form reset restores the answers but knows nothing about our own state: the branch closes here too.</span>
+            <span class="t">&lt;Questionnaire</span>
+                <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span>
+                <span class="a">items</span>=items
+                <span class="a">on_reset</span>=<span class="k">move</span> |_| usage.set(<span class="t">String</span>::new())
+                <span class="a">on_submit</span>=on_submit
+            <span class="t">&gt;</span>
+                <span class="t">&lt;Card</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Question</span>
+                        <span class="a">name</span>=<span class="s">"usage"</span>
+                        <span class="a">title</span>=<span class="s">"How will your team use this?"</span>
+                        <span class="a">description</span>=<span class="s">"Shared workspaces add a question about who owns them."</span>
+                    <span class="t">&gt;</span>
+                        <span class="c">// Controlling one question means controlling all of its choices.</span>
+                        {<span class="t">USAGE</span>
+                            .map(|(value, label)| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;QuestionnaireChoice</span>
+                                        <span class="a">value</span>=value
+                                        <span class="a">checked</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || usage.read().as_str() == value)
+                                        <span class="a">on_checked_change</span>=<span class="k">move</span> |_| usage.set(value.to_string())
+                                    <span class="t">&gt;</span>
+                                        {label}
+                                    <span class="t">&lt;/QuestionnaireChoice</span><span class="t">&gt;</span>
+                                }
+                            })
+                            .collect_view()}
+                    <span class="t">&lt;/Question</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Question</span>
+                        <span class="a">name</span>=<span class="s">"owner"</span>
+                        <span class="a">title</span>=<span class="s">"Who should own the workspace?"</span>
+                        <span class="a">description</span>=<span class="s">"The owner manages billing and can invite everyone else."</span>
+                        <span class="a">disabled</span>=alone
+                    <span class="t">&gt;</span>
+                        {<span class="t">OWNERS</span>
+                            .iter()
+                            .map(|person| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;QuestionnaireChoice</span> <span class="a">value</span>=person.value<span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-2.5"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=person.photo <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                                                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{person.initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{person.name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;QuestionnaireChoiceDescription</span><span class="t">&gt;</span>{person.role}<span class="t">&lt;/QuestionnaireChoiceDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/QuestionnaireChoice</span><span class="t">&gt;</span>
+                                }
+                            })
+                            .collect_view()}
+                    <span class="t">&lt;/Question</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Question</span>
+                        <span class="a">name</span>=<span class="s">"import"</span>
+                        <span class="a">title</span>=<span class="s">"What should we import first?"</span>
+                        <span class="a">description</span>=<span class="s">"The rest follows once the first import has been checked."</span>
+                    <span class="t">&gt;</span>
+                        {choices(<span class="t">IMPORTS</span>)}
+                    <span class="t">&lt;/Question</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Question</span>
+                        <span class="a">name</span>=<span class="s">"start"</span>
+                        <span class="a">title</span>=<span class="s">"When do you want to start?"</span>
+                        <span class="a">description</span>=<span class="s">"Nothing reaches your team until you say so."</span>
+                    <span class="t">&gt;</span>
+                        {choices(<span class="t">STARTS</span>)}
+                    <span class="t">&lt;/Question</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;QuestionnaireActions</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;QuestionnairePrevious</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;QuestionnaireNext</span><span class="t">&gt;</span><span class="s">"Next"</span><span class="t">&lt;/QuestionnaireNext</span><span class="t">&gt;</span>
+                            <span class="t">&lt;QuestionnaireSubmit</span><span class="t">&gt;</span><span class="s">"Create the workspace"</span><span class="t">&lt;/QuestionnaireSubmit</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/QuestionnaireActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                <span class="c">// Outside the row of actions, whose three columns are already taken.</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex justify-end"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"reset"</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROTATE_CCW_ICON</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                        <span class="s">"Start over"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Questionnaire</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    }
+}

@@ -1,0 +1,272 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">AgentState</span> {
+    <span class="t">Running</span>,
+    <span class="t">Done</span>,
+    <span class="t">Failed</span>,
+}
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Call</span> {
+    title: &amp;'<span class="k">static</span> str,
+    description: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+    status: <span class="t">Option</span><span class="t">&lt;TraceLineStatus</span><span class="t">&gt;</span>,
+    output: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+}
+
+<span class="k">const</span> <span class="k">fn</span> call(title: &amp;'<span class="k">static</span> str) -&gt; <span class="t">Call</span> {
+    <span class="t">Call</span> { title, description: <span class="t">None</span>, status: <span class="t">None</span>, output: <span class="t">None</span> }
+}
+
+<span class="k">const</span> <span class="k">fn</span> finished(title: &amp;'<span class="k">static</span> str, description: &amp;'<span class="k">static</span> str) -&gt; <span class="t">Call</span> {
+    <span class="t">Call</span> { description: <span class="t">Some</span>(description), ..call(title) }
+}
+
+<span class="k">const</span> <span class="k">fn</span> running(title: &amp;'<span class="k">static</span> str) -&gt; <span class="t">Call</span> {
+    <span class="t">Call</span> { status: <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>), ..call(title) }
+}
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Agent</span> {
+    title: <span class="k">fn</span>(<span class="t">AgentState</span>) -&gt; &amp;'<span class="k">static</span> str,
+    calls: <span class="k">fn</span>(<span class="t">AgentState</span>) -&gt; &amp;'<span class="k">static</span> [<span class="t">Call</span>],
+    result: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+}
+
+<span class="k">const</span> <span class="t">EXPLORER_CALLS</span>: &amp;[<span class="t">Call</span>] = &amp;[finished(<span class="s">"Searched for seatPrice"</span>, <span class="s">"9 results"</span>), call(<span class="s">"Read lib/billing/plans.ts"</span>)];
+
+<span class="k">const</span> <span class="t">AGENTS</span>: [<span class="t">Agent</span>; <span class="n">3</span>] = [
+    <span class="t">Agent</span> {
+        title: |state| <span class="k">match</span> state {
+            <span class="t">AgentState</span>::<span class="t">Running</span> =&gt; <span class="s">"Explorer is mapping the billing code"</span>,
+            <span class="t">AgentState</span>::<span class="t">Done</span> =&gt; <span class="s">"Explorer mapped the billing code"</span>,
+            <span class="t">AgentState</span>::<span class="t">Failed</span> =&gt; <span class="s">"Explorer failed"</span>,
+        },
+        calls: |state| <span class="k">if</span> state == <span class="t">AgentState</span>::<span class="t">Failed</span> { &amp;[] } <span class="k">else</span> { <span class="t">EXPLORER_CALLS</span> },
+        result: <span class="t">Some</span>(<span class="s">"Found 3 fixed seat prices: plans.ts, the webhook and the invoice preview."</span>),
+    },
+    <span class="t">Agent</span> {
+        title: |state| <span class="k">match</span> state {
+            <span class="t">AgentState</span>::<span class="t">Running</span> =&gt; <span class="s">"Implementer is editing 2 files"</span>,
+            <span class="t">AgentState</span>::<span class="t">Done</span> =&gt; <span class="s">"Implementer edited 2 files"</span>,
+            <span class="t">AgentState</span>::<span class="t">Failed</span> =&gt; <span class="s">"Implementer failed"</span>,
+        },
+        calls: |state| <span class="k">match</span> state {
+            <span class="t">AgentState</span>::<span class="t">Running</span> =&gt; {
+                <span class="k">const</span> { &amp;[finished(<span class="s">"Edited lib/billing/plans.ts"</span>, <span class="s">"+38 -12"</span>), running(<span class="s">"Creating lib/billing/meter.ts"</span>)] }
+            }
+            <span class="t">AgentState</span>::<span class="t">Done</span> =&gt; {
+                <span class="k">const</span> {
+                    &amp;[
+                        finished(<span class="s">"Edited lib/billing/plans.ts"</span>, <span class="s">"+38 -12"</span>),
+                        finished(<span class="s">"Created lib/billing/meter.ts"</span>, <span class="s">"+64"</span>),
+                    ]
+                }
+            }
+            <span class="t">AgentState</span>::<span class="t">Failed</span> =&gt; &amp;[],
+        },
+        result: <span class="t">None</span>,
+    },
+    <span class="t">Agent</span> {
+        title: |state| <span class="k">match</span> state {
+            <span class="t">AgentState</span>::<span class="t">Running</span> =&gt; <span class="s">"Test writer is running the billing suite"</span>,
+            <span class="t">AgentState</span>::<span class="t">Done</span> =&gt; <span class="s">"Test writer added 6 passing tests"</span>,
+            <span class="t">AgentState</span>::<span class="t">Failed</span> =&gt; <span class="s">"Test writer's suite did not compile"</span>,
+        },
+        calls: |state| <span class="k">match</span> state {
+            <span class="t">AgentState</span>::<span class="t">Running</span> =&gt; {
+                <span class="k">const</span> { &amp;[finished(<span class="s">"Wrote tests/billing/meter.test.ts"</span>, <span class="s">"+92"</span>), running(<span class="s">"Running pnpm test billing"</span>)] }
+            }
+            <span class="t">AgentState</span>::<span class="t">Done</span> =&gt; {
+                <span class="k">const</span> {
+                    &amp;[
+                        finished(<span class="s">"Wrote tests/billing/meter.test.ts"</span>, <span class="s">"+92"</span>),
+                        finished(<span class="s">"Ran pnpm test billing"</span>, <span class="s">"6 passed"</span>),
+                    ]
+                }
+            }
+            <span class="t">AgentState</span>::<span class="t">Failed</span> =&gt; {
+                <span class="k">const</span> {
+                    &amp;[
+                        finished(<span class="s">"Wrote tests/billing/meter.test.ts"</span>, <span class="s">"+92"</span>),
+                        <span class="t">Call</span> {
+                            status: <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Error</span>),
+                            output: <span class="t">Some</span>(
+                                <span class="s">"FAIL tests/billing/meter.test.ts
+Error: Cannot find module '@/lib/billing/meter'"</span>,
+                            ),
+                            ..call(<span class="s">"Failed to run pnpm test billing"</span>)
+                        },
+                    ]
+                }
+            }
+        },
+        result: <span class="t">None</span>,
+    },
+];
+
+<span class="k">const</span> <span class="t">IMPLEMENTER</span>: usize = <span class="n">1</span>;
+<span class="k">const</span> <span class="t">TESTS</span>: usize = <span class="n">2</span>;
+
+<span class="k">fn</span> call_line(call: <span class="t">Call</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::stored(call.status)<span class="t">&gt;</span>
+            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TERMINAL_ICON</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{call.title}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+            {call.description.map(|text| <span class="k">view!</span> { <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{text}<span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span> })}
+        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> call_row(call: <span class="t">Call</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> <span class="t">Some</span>(output) = call.output <span class="k">else</span> { <span class="k">return</span> call_line(call).into_any() };
+    <span class="k">view!</span> {
+        <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+            <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>{call_line(call)}<span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlock</span>
+                    <span class="a">code</span>=output
+                    <span class="a">language</span>=<span class="s">"bash"</span>
+                    <span class="a">line_levels</span>=<span class="t">CodeBlockLevelSpec</span> { error: [<span class="n">2</span>].into(), ..<span class="t">Default</span>::default() }
+                    <span class="a">label</span>=call.title
+                    <span class="a">wrap</span>=<span class="k">true</span>
+                <span class="t">/&gt;</span>
+            <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> states = <span class="t">RwSignal</span>::new([<span class="t">AgentState</span>::<span class="t">Done</span>, <span class="t">AgentState</span>::<span class="t">Running</span>, <span class="t">AgentState</span>::<span class="t">Failed</span>]);
+    <span class="k">let</span> status_ref = <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">P</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> count = <span class="k">move</span> |wanted| states.read().iter().filter(|state| **state == wanted).count();
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> busy = states.get().map(|state| state == <span class="t">AgentState</span>::<span class="t">Running</span>);
+        <span class="k">if</span> !busy.contains(&amp;<span class="k">true</span>) {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> finish = <span class="k">move</span> || {
+            states.update(|states| {
+                <span class="k">for</span> (state, _) <span class="k">in</span> states.iter_mut().zip(busy).filter(|(_, busy)| *busy) {
+                    *state = <span class="t">AgentState</span>::<span class="t">Done</span>;
+                }
+            });
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(finish, <span class="t">Duration</span>::from_millis(<span class="n">3200</span>)) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="c">// L'état de l'ensemble se déduit de celui de chacun : ils ne peuvent pas se contredire.</span>
+    <span class="k">let</span> overall = <span class="t">MaybeProp</span>::derive(<span class="k">move</span> || <span class="k">match</span> (count(<span class="t">AgentState</span>::<span class="t">Running</span>), count(<span class="t">AgentState</span>::<span class="t">Failed</span>)) {
+        (<span class="n">0</span>, <span class="n">0</span>) =&gt; <span class="t">None</span>,
+        (<span class="n">0</span>, _) =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Error</span>),
+        _ =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>),
+    });
+    <span class="k">let</span> summary = <span class="k">move</span> || {
+        <span class="k">let</span> (running, failed) = (count(<span class="t">AgentState</span>::<span class="t">Running</span>), count(<span class="t">AgentState</span>::<span class="t">Failed</span>));
+        <span class="k">let</span> <span class="k">mut</span> summary = <span class="k">format!</span>(<span class="s">"{} {} subagents"</span>, <span class="k">if</span> running &gt; <span class="n">0</span> { <span class="s">"Running"</span> } <span class="k">else</span> { <span class="s">"Ran"</span> }, <span class="t">AGENTS</span>.len());
+        <span class="k">if</span> running &gt; <span class="n">0</span> {
+            summary += &amp;<span class="k">format!</span>(<span class="s">", {running} still working"</span>);
+        }
+        <span class="k">if</span> failed &gt; <span class="n">0</span> {
+            summary += &amp;<span class="k">format!</span>(<span class="s">", {failed} failed"</span>);
+        }
+        summary
+    };
+    <span class="k">let</span> agent_row = <span class="k">move</span> |(index, agent): (usize, <span class="t">Agent</span>)| {
+        <span class="k">let</span> state = <span class="t">Memo</span>::new(<span class="k">move</span> |_| states.read()[index]);
+        <span class="k">let</span> status = <span class="t">MaybeProp</span>::derive(<span class="k">move</span> || <span class="k">match</span> state.get() {
+            <span class="t">AgentState</span>::<span class="t">Running</span> =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>),
+            <span class="t">AgentState</span>::<span class="t">Failed</span> =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Error</span>),
+            <span class="t">AgentState</span>::<span class="t">Done</span> =&gt; <span class="t">None</span>,
+        });
+        <span class="k">let</span> calls = <span class="k">move</span> || (agent.calls)(state.get());
+        <span class="k">let</span> result = <span class="k">move</span> || {
+            <span class="k">let</span> text = agent.result.filter(|_| state.get() == <span class="t">AgentState</span>::<span class="t">Done</span>)?;
+            <span class="t">Some</span>(<span class="k">view!</span> { <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-pretty"</span><span class="t">&gt;</span>{text}<span class="t">&lt;/p</span><span class="t">&gt;</span> })
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceLine</span> <span class="a">status</span>=status<span class="t">&gt;</span>
+                        <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOT_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{<span class="k">move</span> || (agent.title)(state.get())}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{<span class="k">move</span> || calls().len()} <span class="s">" calls"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsibleContent</span> <span class="a">keep_mounted</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                            <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || calls().to_vec() <span class="a">key</span>=|call| call.title <span class="a">children</span>=call_row <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                        {result}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> status = <span class="k">move</span> || <span class="k">match</span> states.get() {
+        [_, <span class="t">AgentState</span>::<span class="t">Running</span>, _] =&gt; <span class="s">"Retry opens once Implementer finishes"</span>,
+        [_, _, <span class="t">AgentState</span>::<span class="t">Failed</span>] =&gt; <span class="s">"lib/billing/meter.ts exists now"</span>,
+        [_, _, <span class="t">AgentState</span>::<span class="t">Running</span>] =&gt; <span class="s">"Retrying test writer"</span>,
+        _ =&gt; <span class="s">"All subagents finished"</span>,
+    };
+    <span class="k">let</span> can_retry = <span class="k">move</span> || {
+        <span class="k">let</span> states = states.read();
+        states[<span class="t">TESTS</span>] == <span class="t">AgentState</span>::<span class="t">Failed</span> &amp;&amp; states[<span class="t">IMPLEMENTER</span>] == <span class="t">AgentState</span>::<span class="t">Done</span>
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-3 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=overall<span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">WORKFLOW_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{summary}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span> <span class="a">keep_mounted</span>=<span class="k">true</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{<span class="t">AGENTS</span>.into_iter().enumerate().map(agent_row).collect_view()}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="c">// Le bouton se désactive lui-même : le focus passe à la ligne d'état.</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || !can_retry())
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(status) = status_ref.get_untracked() {
+                            <span class="k">let</span> _ = status.focus();
+                        }
+                        states.update(|states| states[<span class="t">TESTS</span>] = <span class="t">AgentState</span>::<span class="t">Running</span>);
+                    }
+                <span class="t">&gt;</span>
+                    <span class="s">"Retry test writer"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span>
+                    <span class="a">node_ref</span>=status_ref
+                    <span class="a">role</span>=<span class="s">"status"</span>
+                    <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                    <span class="a">class</span>=<span class="s">"text-muted-foreground min-w-0 text-xs outline-none"</span>
+                <span class="t">&gt;</span>
+                    {status}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

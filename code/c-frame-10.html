@@ -1,0 +1,23 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFrame10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Frame</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FrameHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameTitle</span><span class="t">&gt;</span><span class="s">"Database Overview"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameDescription</span><span class="t">&gt;</span><span class="s">"Monitoring system health and performance"</span><span class="t">&lt;/FrameDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"Live Connections"</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                    <span class="s">"Small spacing provides a balanced layout for sidebar widgets and secondary dashboards."</span>
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;FrameFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Status: Operational"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FrameFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+    }
+}

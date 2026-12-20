@@ -1,0 +1,39 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimeline1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Timeline</span> <span class="a">default_value</span>=<span class="n">2.0</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">1.0</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"March 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Project Initialized"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span>
+                    <span class="s">"Successfully set up the project repository and initial architecture."</span>
+                <span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">2.0</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"April 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Beta Release"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span><span class="s">"Launched the beta version for early testers and feedback."</span><span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">3.0</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"June 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Official Launch"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineIndicator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;TimelineSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span><span class="s">"The platform is now live for all users worldwide."</span><span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Timeline</span><span class="t">&gt;</span>
+    }
+}

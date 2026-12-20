@@ -1,0 +1,62 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDialog8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Dialog</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                    <span class="s">"Cookie Preferences"</span>
+                <span class="t">&lt;/DialogTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogTitle</span><span class="t">&gt;</span><span class="s">"Cookie Preferences"</span><span class="t">&lt;/DialogTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogDescription</span><span class="t">&gt;</span>
+                            <span class="s">"You can enable or disable different categories of cookies."</span>
+                        <span class="t">&lt;/DialogDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DialogHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-4"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-0.75"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Label</span> <span class="a">html_for</span>=<span class="s">"cookie-essential"</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>
+                                    <span class="s">"Essential Cookies"</span>
+                                <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"Required for the website to function properly. Cannot be disabled."</span>
+                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="s">"cookie-essential"</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="a">disabled</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-4"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-0.75"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Label</span> <span class="a">html_for</span>=<span class="s">"cookie-analytics"</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>
+                                    <span class="s">"Analytics Cookies"</span>
+                                <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"Help us understand how visitors interact with our website."</span>
+                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="s">"cookie-analytics"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-4"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-0.75"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Label</span> <span class="a">html_for</span>=<span class="s">"cookie-marketing"</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>
+                                    <span class="s">"Marketing Cookies"</span>
+                                <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"Used to deliver personalized advertisements and track ad campaign performance."</span>
+                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="s">"cookie-marketing"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span><span class="s">"Save Preferences"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span><span class="t">&gt;</span><span class="s">"Accept All"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DialogFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DialogContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Dialog</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

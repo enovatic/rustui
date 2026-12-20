@@ -1,0 +1,44 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDateSelector3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;DateSelectorValue</span><span class="t">&gt;</span>);
+    <span class="k">let</span> draft = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;DateSelectorValue</span><span class="t">&gt;</span>);
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="c">// Each opening starts again from the applied value.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> || {
+        <span class="k">if</span> open.get() {
+            draft.set(value.get());
+        }
+    });
+    <span class="k">let</span> text = <span class="k">move</span> || {
+        <span class="k">let</span> text = value.get().map(|value| format_date_value(&amp;value, &amp;<span class="t">DEFAULT_DATE_SELECTOR_I18N</span>, <span class="s">"MM/dd/yyyy"</span>));
+        text.filter(|text| !text.is_empty()).unwrap_or_else(|| <span class="s">"Select a date"</span>.to_string())
+    };
+    <span class="k">let</span> apply = <span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(chosen) = draft.get_untracked() {
+            value.set(<span class="t">Some</span>(chosen));
+        }
+        open.set(<span class="k">false</span>);
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Dialog</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)<span class="t">&gt;</span>
+            <span class="t">&lt;DialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-56 justify-start"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CALENDAR_ICON</span> <span class="t">/&gt;</span>
+                {text}
+            <span class="t">&lt;/DialogTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;DialogContent</span> <span class="a">class</span>=<span class="s">"sm:max-w-lg"</span> <span class="a">show_close_button</span>=<span class="k">false</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogTitle</span><span class="t">&gt;</span><span class="s">"Select Due Date"</span><span class="t">&lt;/DialogTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DialogHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;DateSelector</span> <span class="a">value</span>=draft <span class="a">on_change</span>=<span class="k">move</span> |next| draft.set(<span class="t">Some</span>(next)) <span class="t">/&gt;</span>
+                <span class="t">&lt;DialogFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogClose</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span><span class="s">"Cancel"</span><span class="t">&lt;/DialogClose</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">on:click</span>=apply<span class="t">&gt;</span><span class="s">"Apply"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DialogFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DialogContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Dialog</span><span class="t">&gt;</span>
+    }
+}

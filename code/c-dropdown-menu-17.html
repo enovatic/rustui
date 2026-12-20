@@ -1,0 +1,29 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDropdownMenu17</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">Icon</span>).attr(<span class="s">"aria-label"</span>, <span class="s">"Notifications"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BELL_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-56"</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Notifications"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span><span class="s">"New message from Alex"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span><span class="s">"Document approved"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span><span class="s">"Pipeline stage updated"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+    }
+}

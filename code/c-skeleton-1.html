@@ -1,0 +1,15 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSkeleton1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-12 w-12 rounded-full"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-4 w-[200px]"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-4 w-[140px]"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

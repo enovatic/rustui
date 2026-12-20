@@ -1,0 +1,394 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper36</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> current = <span class="t">RwSignal</span>::new(<span class="n">3</span>);
+    <span class="k">let</span> prev_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> next_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Stepper</span> <span class="a">value</span>=current <span class="a">on_value_change</span>=<span class="k">move</span> |next| current.set(next) <span class="a">indicators</span>=<span class="t">StepIndicators</span>::default().completed(|| <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex size-7 items-center justify-center rounded-full"</span>, <span class="s">"bg-blue-500 text-white"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ANCHOR_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }).active(|| <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex size-7 items-center justify-center rounded-full"</span>, <span class="s">"bg-blue-500 text-white"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ANCHOR_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }).inactive(|| <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex size-7 items-center justify-center rounded-full"</span>, <span class="s">"bg-input text-foreground"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ANCHOR_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }) class=<span class="s">"@container flex w-full max-w-250 flex-col gap-6"</span> attr:aria-label=<span class="s">"Shipment route"</span>&gt;
+            <span class="t">&lt;StepperNav</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">1</span> <span class="a">class</span>=<span class="s">"min-w-0 items-stretch justify-start group-data-[orientation=horizontal]/stepper-nav:flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"-mb-2.5 hidden flex-col items-center gap-1 ps-8.5 whitespace-nowrap @3xl:flex"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Maersk Sealand"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1 text-xs font-medium text-blue-500"</span><span class="t">&gt;</span>
+                            <span class="s">"214E"</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"before:bg-ring/40 flex w-2.5 justify-center before:h-3 before:w-px before:rotate-45"</span> <span class="t">/&gt;</span>
+                            <span class="s">"Tuas"</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-8.5 items-center"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">attr:aria-label</span>=<span class="s">"Singapore"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-input/50 size-8.5 border bg-transparent not-data-[state=inactive]:border-blue-500 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"bg-ring/20 m-0 data-[state=completed]:bg-blue-500"</span>, <span class="k">if</span> current.get() == <span class="n">1</span> { <span class="s">"bg-transparent bg-linear-to-r from-blue-500 from-75% to-ring/40 to-75% mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,13,8%22%3E%3Cpath%20d=%22M0,4Q3.25,-2.5,6.5,4T13,4%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.5%22/%3E%3C/svg%3E')] mask-size-[0.8125rem_0.5rem] mask-repeat-x rounded-none! rtl:bg-linear-to-l rtl:mask-right group-data-[orientation=horizontal]/stepper-nav:h-2"</span> } <span class="k">else</span> { <span class="s">""</span> })) <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-2.5 flex flex-col gap-2 ps-0.5 pe-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"whitespace-nowrap"</span>, <span class="s">"@max-sm:not-data-[state=active]:sr-only"</span>)<span class="t">&gt;</span>
+                            <span class="s">"SGSIN"</span>
+                        <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"hidden flex-col gap-1 text-xs whitespace-nowrap @2xl:flex"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Loaded"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"16 May"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Departed"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"17 May"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Captain"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">radius</span>=<span class="t">BadgeRadius</span>::<span class="t">Full</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"hidden size-3 @4xl:flex"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"M"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                        <span class="s">"M. Walberg"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"B/L"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"MSK8842A"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">2</span> <span class="a">class</span>=<span class="s">"min-w-0 items-stretch justify-start group-data-[orientation=horizontal]/stepper-nav:flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"-mb-2.5 hidden flex-col items-center gap-1 ps-8.5 whitespace-nowrap @3xl:flex"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"MSC Aurora"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1 text-xs font-medium text-blue-500"</span><span class="t">&gt;</span>
+                            <span class="s">"088W"</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"before:bg-ring/40 flex w-2.5 justify-center before:h-3 before:w-px before:rotate-45"</span> <span class="t">/&gt;</span>
+                            <span class="s">"SAGT"</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-8.5 items-center"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">attr:aria-label</span>=<span class="s">"Colombo"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-input/50 size-8.5 border bg-transparent not-data-[state=inactive]:border-blue-500 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"bg-ring/20 m-0 data-[state=completed]:bg-blue-500"</span>, <span class="k">if</span> current.get() == <span class="n">2</span> { <span class="s">"bg-transparent bg-linear-to-r from-blue-500 from-75% to-ring/40 to-75% mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,13,8%22%3E%3Cpath%20d=%22M0,4Q3.25,-2.5,6.5,4T13,4%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.5%22/%3E%3C/svg%3E')] mask-size-[0.8125rem_0.5rem] mask-repeat-x rounded-none! rtl:bg-linear-to-l rtl:mask-right group-data-[orientation=horizontal]/stepper-nav:h-2"</span> } <span class="k">else</span> { <span class="s">""</span> })) <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-2.5 flex flex-col gap-2 ps-0.5 pe-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"whitespace-nowrap"</span>, <span class="s">"@max-sm:not-data-[state=active]:sr-only"</span>)<span class="t">&gt;</span>
+                            <span class="s">"LKCMB"</span>
+                        <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"hidden flex-col gap-1 text-xs whitespace-nowrap @2xl:flex"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Arrived"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"21 May"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Departed"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"22 May"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Containers"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-warning/60 text-yellow-600"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"4×40HC"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Transship"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">radius</span>=<span class="t">BadgeRadius</span>::<span class="t">Full</span><span class="t">&gt;</span>
+                                        <span class="s">"Done"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">3</span> <span class="a">class</span>=<span class="s">"min-w-0 items-stretch justify-start group-data-[orientation=horizontal]/stepper-nav:flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"-mb-2.5 hidden flex-col items-center gap-1 ps-8.5 whitespace-nowrap @3xl:flex"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"MSC Aurora"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1 text-xs font-medium text-blue-500"</span><span class="t">&gt;</span>
+                            <span class="s">"088W"</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"before:bg-ring/40 flex w-2.5 justify-center before:h-3 before:w-px before:rotate-45"</span> <span class="t">/&gt;</span>
+                            <span class="s">"Med Sea"</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-8.5 items-center"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">attr:aria-label</span>=<span class="s">"Port Said"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-input/50 size-8.5 border bg-transparent not-data-[state=inactive]:border-blue-500 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"bg-ring/20 m-0 data-[state=completed]:bg-blue-500"</span>, <span class="k">if</span> current.get() == <span class="n">3</span> { <span class="s">"bg-transparent bg-linear-to-r from-blue-500 from-75% to-ring/40 to-75% mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,13,8%22%3E%3Cpath%20d=%22M0,4Q3.25,-2.5,6.5,4T13,4%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.5%22/%3E%3C/svg%3E')] mask-size-[0.8125rem_0.5rem] mask-repeat-x rounded-none! rtl:bg-linear-to-l rtl:mask-right group-data-[orientation=horizontal]/stepper-nav:h-2"</span> } <span class="k">else</span> { <span class="s">""</span> })) <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-2.5 flex flex-col gap-2 ps-0.5 pe-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"whitespace-nowrap"</span>, <span class="s">"@max-sm:not-data-[state=active]:sr-only"</span>)<span class="t">&gt;</span>
+                            <span class="s">"EGPSD"</span>
+                        <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"hidden flex-col gap-1 text-xs whitespace-nowrap @2xl:flex"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Passed"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"26 May"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Speed"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"18kn"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Delay"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">radius</span>=<span class="t">BadgeRadius</span>::<span class="t">Full</span><span class="t">&gt;</span>
+                                        <span class="s">"+1 day"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span>
+                                    <span class="s">"To"</span>
+                                    {<span class="s">" "</span>}
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"NLRTM"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">role</span>=<span class="s">"progressbar"</span> <span class="a">aria-label</span>=<span class="s">"Progress to Rotterdam"</span> <span class="a">aria-valuemin</span>=<span class="s">"0"</span> <span class="a">aria-valuemax</span>=<span class="s">"6"</span> <span class="a">aria-valuenow</span>=<span class="s">"4"</span> <span class="a">class</span>=<span class="s">"flex origin-top-right -skew-x-20 gap-0.5 rtl:origin-top-left rtl:skew-x-20"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"h-2 w-2.5 rounded-xs border"</span>, <span class="s">"border-success/60 bg-success/50"</span>) <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"h-2 w-2.5 rounded-xs border"</span>, <span class="s">"border-success/60 bg-success/50"</span>) <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"h-2 w-2.5 rounded-xs border"</span>, <span class="s">"border-success/60 bg-success/50"</span>) <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"h-2 w-2.5 rounded-xs border"</span>, <span class="s">"border-success/60 bg-success/50"</span>) <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"h-2 w-2.5 rounded-xs border"</span>, <span class="s">"border-ring/60 bg-ring/20"</span>) <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"h-2 w-2.5 rounded-xs border"</span>, <span class="s">"border-ring/60 bg-ring/20"</span>) <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">4</span> <span class="a">class</span>=<span class="s">"min-w-0 items-stretch justify-start group-data-[orientation=horizontal]/stepper-nav:flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"-mb-2.5 hidden flex-col items-center gap-1 ps-8.5 whitespace-nowrap @3xl:flex"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"MSC Aurora"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1 text-xs font-medium text-blue-500"</span><span class="t">&gt;</span>
+                            <span class="s">"088W"</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"before:bg-ring/40 flex w-2.5 justify-center before:h-3 before:w-px before:rotate-45"</span> <span class="t">/&gt;</span>
+                            <span class="s">"ECT Delta"</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-8.5 items-center"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">attr:aria-label</span>=<span class="s">"Rotterdam"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-input/50 size-8.5 border bg-transparent not-data-[state=inactive]:border-blue-500 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"bg-ring/20 m-0 data-[state=completed]:bg-blue-500"</span>, <span class="k">if</span> current.get() == <span class="n">4</span> { <span class="s">"bg-transparent bg-linear-to-r from-blue-500 from-75% to-ring/40 to-75% mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,13,8%22%3E%3Cpath%20d=%22M0,4Q3.25,-2.5,6.5,4T13,4%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.5%22/%3E%3C/svg%3E')] mask-size-[0.8125rem_0.5rem] mask-repeat-x rounded-none! rtl:bg-linear-to-l rtl:mask-right group-data-[orientation=horizontal]/stepper-nav:h-2"</span> } <span class="k">else</span> { <span class="s">""</span> })) <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-2.5 flex flex-col gap-2 ps-0.5 pe-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"whitespace-nowrap"</span>, <span class="s">"@max-sm:not-data-[state=active]:sr-only"</span>)<span class="t">&gt;</span>
+                            <span class="s">"NLRTM"</span>
+                        <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"hidden flex-col gap-1 text-xs whitespace-nowrap @2xl:flex"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"ETA"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"03 Jun"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"ETD"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"04 Jun"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Unload"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-warning/60 text-yellow-600"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"1×40HC"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Customs"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Secondary</span> <span class="a">radius</span>=<span class="t">BadgeRadius</span>::<span class="t">Full</span><span class="t">&gt;</span>
+                                        <span class="s">"Pending"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">5</span> <span class="a">class</span>=<span class="s">"min-w-0 items-stretch justify-start group-data-[orientation=horizontal]/stepper-nav:flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"-mb-2.5 hidden flex-col items-center gap-1 ps-8.5 whitespace-nowrap @3xl:flex"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"DB Cargo"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1 text-xs font-medium text-blue-500"</span><span class="t">&gt;</span>
+                            <span class="s">"4410"</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"before:bg-ring/40 flex w-2.5 justify-center before:h-3 before:w-px before:rotate-45"</span> <span class="t">/&gt;</span>
+                            <span class="s">"CTA"</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-8.5 items-center"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">tabindex</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> current.get() <span class="t">&gt;</span> <span class="n">5</span> { <span class="t">Some</span>(<span class="n">0</span>) } <span class="k">else</span> { <span class="t">None</span> }) attr:aria-label=<span class="s">"Hamburg"</span>&gt;
+                            <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-input/50 size-8.5 border bg-transparent not-data-[state=inactive]:border-blue-500 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"bg-ring/20 m-0 data-[state=completed]:bg-blue-500"</span>, <span class="k">if</span> current.get() == <span class="n">5</span> { <span class="s">"bg-transparent bg-linear-to-r from-blue-500 from-75% to-ring/40 to-75% mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,13,8%22%3E%3Cpath%20d=%22M0,4Q3.25,-2.5,6.5,4T13,4%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.5%22/%3E%3C/svg%3E')] mask-size-[0.8125rem_0.5rem] mask-repeat-x rounded-none! rtl:bg-linear-to-l rtl:mask-right group-data-[orientation=horizontal]/stepper-nav:h-2"</span> } <span class="k">else</span> { <span class="s">""</span> })) <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-2.5 flex flex-col gap-2 ps-0.5 pe-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"whitespace-nowrap"</span>, <span class="k">if</span> !(current.get() <span class="t">&gt;</span> <span class="n">5</span>) { <span class="s">"@max-sm:not-data-[state=active]:sr-only"</span> } <span class="k">else</span> { <span class="s">""</span> }))&gt;
+                            <span class="s">"DEHAM"</span>
+                        <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"hidden flex-col gap-1 text-xs whitespace-nowrap @2xl:flex"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"ETA"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"06 Jun"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"ETD"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-muted-foreground"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"07 Jun"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Unload"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"truncate font-medium"</span>, <span class="s">"group-data-[state=inactive]/step:text-warning/60 text-yellow-600"</span>)<span class="t">&gt;</span>
+                                        <span class="s">"3×40HC"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex items-center gap-1"</span>, <span class="s">"hidden @3xl:flex"</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span><span class="s">"Onward"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 items-center justify-end gap-1 self-stretch"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-ring/30 mb-1 h-px min-w-1 flex-1 self-end mask-[linear-gradient(to_right,transparent_25%,#000_0_75%,transparent_0)] mask-size-[0.25rem_100%] mask-repeat-space"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Secondary</span> <span class="a">radius</span>=<span class="t">BadgeRadius</span>::<span class="t">Full</span><span class="t">&gt;</span>
+                                        <span class="s">"Rail"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;IconTile</span> <span class="a">radius</span>=<span class="t">IconTileRadius</span>::<span class="t">Full</span> <span class="a">size</span>=<span class="t">IconTileSize</span>::<span class="t">Sm</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"[--icon-tile-size:--spacing(8.5)] @3xl:mt-7.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-3.5 rtl:rotate-180"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/IconTile</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperNav</span><span class="t">&gt;</span>
+            <span class="t">&lt;StepperPanel</span> <span class="a">class</span>=<span class="s">"text-center"</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">1</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Singapore"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Loaded at Tuas onto Maersk Sealand, voyage 214E, and sailed on 17 May."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">2</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Colombo"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"All 4 containers moved to MSC Aurora at SAGT and sailed on 22 May."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">3</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Port Said"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Through the Suez Canal on 26 May at 18 knots, now a day behind."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">4</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Rotterdam"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Due at ECT Delta on 3 June to unload 1 container once customs clear it."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">5</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Hamburg"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Due on 6 June, then the last 3 containers go on by DB Cargo train 4410."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">6</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Arrived in Hamburg"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Discharged at the terminal, the voyage is complete."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-3 flex justify-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() == <span class="n">1</span>) <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                            <span class="k">let</span> step = current.get() - <span class="n">1</span>;
+                            current.set(step);
+                            <span class="k">if</span> step == <span class="n">1</span> { <span class="k">let</span> _ = next_ref.get_untracked().map(|el| el.focus()); }
+                            <span class="k">if</span> step <span class="t">&gt;</span> <span class="n">5</span> { <span class="k">let</span> _ = prev_ref.get_untracked().map(|el| el.focus()); }
+                        } {..} node_ref=prev_ref&gt;
+                        <span class="s">"Previous"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() <span class="t">&gt;</span> <span class="n">5</span>) on:click=<span class="k">move</span> |_| {
+                            <span class="k">let</span> step = current.get() + <span class="n">1</span>;
+                            current.set(step);
+                            <span class="k">if</span> step == <span class="n">1</span> { <span class="k">let</span> _ = next_ref.get_untracked().map(|el| el.focus()); }
+                            <span class="k">if</span> step &gt; <span class="n">5</span> { <span class="k">let</span> _ = prev_ref.get_untracked().map(|el| el.focus()); }
+                        } {..} node_ref=next_ref&gt;
+                        <span class="s">"Next"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperPanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Stepper</span><span class="t">&gt;</span>
+    }
+}

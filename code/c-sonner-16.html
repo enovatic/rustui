@@ -1,0 +1,34 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSonner16</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast::custom(|_| <span class="k">view!</span> {
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-invert text-invert-foreground rounded-md flex w-[356px] items-start gap-3 border border-transparent p-4 shadow-lg"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ALERT_TRIANGLE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"Session Expiring"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-invert-foreground/70 text-sm"</span><span class="t">&gt;</span>
+                                    <span class="s">"Your session will expire in 5 minutes due to inactivity."</span>
+                                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"border-amber-700 bg-amber-500 text-white hover:border-amber-800 hover:bg-amber-600"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                                            toast::dismiss();
+                                            toast::success(<span class="s">"Session extended"</span>).show();
+                                        }<span class="t">&gt;</span>
+                                        <span class="s">"Extend Session"</span>
+                                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }).duration(<span class="t">Duration</span>::from_secs(<span class="n">10</span>)).show(); } variant=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> class=<span class="s">"w-fit"</span>&gt;
+                <span class="s">"Invert Warning Toast"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

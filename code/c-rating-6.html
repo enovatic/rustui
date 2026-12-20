@@ -1,0 +1,43 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CRating6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs space-y-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-3xl font-semibold"</span><span class="t">&gt;</span><span class="s">"4.6"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Rating</span> <span class="a">rating</span>=<span class="n">4.6</span> <span class="a">size</span>=<span class="t">RatingSize</span>::<span class="t">Sm</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Based on 200 reviews"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 text-sm"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-3 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"5"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Progress</span> <span class="a">value</span>=<span class="n">62.0</span> <span class="a">class</span>=<span class="s">"flex-1 **:data-[slot=progress-indicator]:bg-yellow-400 **:data-[slot=progress-track]:h-1.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-7 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"124"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 text-sm"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-3 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"4"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Progress</span> <span class="a">value</span>=<span class="n">22.0</span> <span class="a">class</span>=<span class="s">"flex-1 **:data-[slot=progress-indicator]:bg-yellow-400 **:data-[slot=progress-track]:h-1.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-7 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"45"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 text-sm"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-3 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"3"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Progress</span> <span class="a">value</span>=<span class="n">9.0</span> <span class="a">class</span>=<span class="s">"flex-1 **:data-[slot=progress-indicator]:bg-yellow-400 **:data-[slot=progress-track]:h-1.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-7 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"18"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 text-sm"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-3 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"2"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Progress</span> <span class="a">value</span>=<span class="n">4.0</span> <span class="a">class</span>=<span class="s">"flex-1 **:data-[slot=progress-indicator]:bg-yellow-400 **:data-[slot=progress-track]:h-1.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-7 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"8"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 text-sm"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-3 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"1"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Progress</span> <span class="a">value</span>=<span class="n">3.0</span> <span class="a">class</span>=<span class="s">"flex-1 **:data-[slot=progress-indicator]:bg-yellow-400 **:data-[slot=progress-track]:h-1.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-7 text-right text-xs"</span><span class="t">&gt;</span><span class="s">"5"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

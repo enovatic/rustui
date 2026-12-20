@@ -1,0 +1,85 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> data() -&gt; <span class="t">Vec</span><span class="t">&lt;ChartRow</span><span class="t">&gt;</span> {
+    <span class="k">chart_rows!</span> {
+        status, count, fill;
+        <span class="s">"completed"</span>, <span class="n">186</span>, <span class="s">"var(--color-completed)"</span>;
+        <span class="s">"inProgress"</span>, <span class="n">94</span>, <span class="s">"var(--color-inProgress)"</span>;
+        <span class="s">"pending"</span>, <span class="n">62</span>, <span class="s">"var(--color-pending)"</span>;
+        <span class="s">"cancelled"</span>, <span class="n">28</span>, <span class="s">"var(--color-cancelled)"</span>;
+    }
+}
+
+<span class="k">fn</span> config() -&gt; <span class="t">ChartConfig</span> {
+    <span class="t">ChartConfig</span>::new()
+        .entry(<span class="s">"count"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Tasks"</span>))
+        .entry(<span class="s">"completed"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Completed"</span>).color(<span class="s">"var(--chart-1)"</span>))
+        .entry(<span class="s">"inProgress"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"In Progress"</span>).color(<span class="s">"var(--chart-2)"</span>))
+        .entry(<span class="s">"pending"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Pending"</span>).color(<span class="s">"var(--chart-3)"</span>))
+        .entry(<span class="s">"cancelled"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Cancelled"</span>).color(<span class="s">"var(--chart-5)"</span>))
+}
+
+<span class="k">fn</span> tooltip_row(item: <span class="t">ChartTooltipItem</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> label = config().label(&amp;item.name).unwrap_or(&amp;item.name).to_string();
+    <span class="k">let</span> amount = <span class="t">NumberFormat</span>::default().format(item.value.number().unwrap_or_default(), <span class="s">"en-US"</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-between gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"h-2.5 w-2.5 shrink-0 rounded-xs bg-(--color-bg)"</span> <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"--color-bg:var(--color-{})"</span>, item.name) <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold tabular-nums"</span><span class="t">&gt;</span>{amount}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CChart20</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> counts: <span class="t">Vec</span><span class="t">&lt;f64</span><span class="t">&gt;</span> = data().iter().filter_map(|row| row.get(<span class="s">"count"</span>).number()).collect();
+    <span class="k">let</span> completion_rate = (counts[<span class="n">0</span>] / counts.iter().sum::<span class="t">&lt;f64</span><span class="t">&gt;</span>() * <span class="n">100.0</span>).round();
+
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"items-center pb-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Task Status"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Current sprint task breakdown"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"flex-1 pb-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;ChartContainer</span> <span class="a">config</span>=config() <span class="a">class</span>=<span class="s">"mx-auto aspect-square max-h-[280px]"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PieChart</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ChartTooltip</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartTooltipContent</span> <span class="a">class</span>=<span class="s">"min-w-40 gap-2.5"</span> <span class="a">formatter</span>=tooltip_row <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartTooltip</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ChartLegend</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartLegendContent</span> <span class="a">name_key</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"-translate-y-2"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartLegend</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Pie</span>
+                            <span class="a">data</span>=data()
+                            <span class="a">data_key</span>=<span class="s">"count"</span>
+                            <span class="a">name_key</span>=<span class="s">"status"</span>
+                            <span class="a">inner_radius</span>=<span class="n">60</span>
+                            <span class="a">corner_radius</span>=<span class="n">5</span>
+                            <span class="a">padding_angle</span>=<span class="n">3</span>
+                            <span class="a">stroke</span>=<span class="s">"var(--background)"</span>
+                            <span class="a">stroke_width</span>=<span class="n">3</span>
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;ChartLabel</span> <span class="a">content</span>=<span class="k">move</span> |center: <span class="t">PolarBox</span>| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;text</span> <span class="a">x</span>=center.cx <span class="a">y</span>=center.cy <span class="a">text-anchor</span>=<span class="s">"middle"</span> <span class="a">dominant-baseline</span>=<span class="s">"middle"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;tspan</span> <span class="a">x</span>=center.cx <span class="a">y</span>=center.cy <span class="a">class</span>=<span class="s">"fill-foreground text-3xl font-bold tabular-nums"</span><span class="t">&gt;</span>
+                                            {completion_rate} <span class="s">"%"</span>
+                                        <span class="t">&lt;/tspan</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;tspan</span> <span class="a">x</span>=center.cx <span class="a">y</span>=center.cy + <span class="n">22.0</span> <span class="a">class</span>=<span class="s">"fill-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                            <span class="s">"Completed"</span>
+                                        <span class="t">&lt;/tspan</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/text</span><span class="t">&gt;</span>
+                                }
+                            } <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Pie</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/PieChart</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ChartContainer</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

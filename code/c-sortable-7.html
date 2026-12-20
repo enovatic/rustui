@@ -1,0 +1,61 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Picture</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    dimensions: &amp;'<span class="k">static</span> str,
+    size: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">PICTURES</span>: [<span class="t">Picture</span>; <span class="n">6</span>] = [
+    <span class="t">Picture</span> { id: <span class="s">"1"</span>, name: <span class="s">"hero-banner.jpg"</span>, dimensions: <span class="s">"1920×1080"</span>, size: <span class="s">"2.4 MB"</span> },
+    <span class="t">Picture</span> { id: <span class="s">"2"</span>, name: <span class="s">"product-shot.png"</span>, dimensions: <span class="s">"800×600"</span>, size: <span class="s">"1.8 MB"</span> },
+    <span class="t">Picture</span> { id: <span class="s">"3"</span>, name: <span class="s">"team-photo.jpg"</span>, dimensions: <span class="s">"1200×800"</span>, size: <span class="s">"3.2 MB"</span> },
+    <span class="t">Picture</span> { id: <span class="s">"4"</span>, name: <span class="s">"logo-dark.svg"</span>, dimensions: <span class="s">"240×60"</span>, size: <span class="s">"12 KB"</span> },
+    <span class="t">Picture</span> { id: <span class="s">"5"</span>, name: <span class="s">"og-image.png"</span>, dimensions: <span class="s">"1200×630"</span>, size: <span class="s">"890 KB"</span> },
+    <span class="t">Picture</span> { id: <span class="s">"6"</span>, name: <span class="s">"favicon.ico"</span>, dimensions: <span class="s">"32×32"</span>, size: <span class="s">"4 KB"</span> },
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSortable7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> pictures = <span class="t">RwSignal</span>::new(<span class="t">PICTURES</span>.to_vec());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FrameTitle</span><span class="t">&gt;</span><span class="s">"Media Library"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FrameDescription</span><span class="t">&gt;</span><span class="s">"Drag to reorder display priority"</span><span class="t">&lt;/FrameDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-2!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Sortable</span>
+                        <span class="a">value</span>=pictures
+                        <span class="a">on_value_change</span>=<span class="k">move</span> |next| pictures.set(next)
+                        <span class="a">get_item_value</span>=|picture: &amp;<span class="t">Picture</span>| picture.id.to_string()
+                        <span class="a">strategy</span>=<span class="t">SortableStrategy</span>::<span class="t">Grid</span>
+                        <span class="a">class</span>=<span class="s">"grid grid-cols-3 gap-2"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || pictures.get() <span class="a">key</span>=|picture| picture.id <span class="k">let</span>:picture<span class="t">&gt;</span>
+                            <span class="t">&lt;SortableItem</span> <span class="a">value</span>=picture.id<span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted group rounded-lg relative flex flex-col items-center justify-center gap-2 border p-4"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SortableItemHandle</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hover:text-foreground absolute top-1.5 right-1.5 opacity-0 transition-opacity group-hover:opacity-100"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GRIP_VERTICAL_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/SortableItemHandle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">IMAGE_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-5"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full text-center"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"truncate text-xs font-medium"</span><span class="t">&gt;</span>{picture.name}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-[10px]"</span><span class="t">&gt;</span>
+                                            {picture.dimensions} <span class="s">" · "</span> {picture.size}
+                                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/SortableItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Sortable</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

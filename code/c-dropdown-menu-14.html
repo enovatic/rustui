@@ -1,0 +1,111 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">STATUSES</span>: [(&amp;str, &amp;str); <span class="n">4</span>] =
+    [(<span class="s">"Available"</span>, <span class="s">"bg-green-500"</span>), (<span class="s">"Away"</span>, <span class="s">"bg-amber-500"</span>), (<span class="s">"Busy"</span>, <span class="s">"bg-red-500"</span>), (<span class="s">"Offline"</span>, <span class="s">"bg-gray-400"</span>)];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDropdownMenu14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> status = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> theme = <span class="t">RwSignal</span>::new(<span class="s">"light"</span>.to_string());
+    <span class="k">let</span> tab = |(value, icon): (&amp;'<span class="k">static</span> str, <span class="t">IconData</span>)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=value <span class="a">class</span>=<span class="s">"h-6 flex-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> count = |icon: <span class="t">IconData</span>, label: &amp;'<span class="k">static</span> str, total: &amp;'<span class="k">static</span> str| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;DropdownMenuItem</span> <span class="a">class</span>=<span class="s">"justify-between"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                    {label}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Secondary</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"ml-auto"</span><span class="t">&gt;</span>{total}<span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> choice = <span class="k">move</span> |(index, (label, color)): (usize, (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str))| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| status.set(index) <span class="a">class</span>=<span class="s">"justify-between"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">format!</span>(<span class="s">"size-2 rounded-full {color}"</span>)<span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    {label}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || (status.get() == index).then(|| <span class="k">view!</span> {
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                })}
+            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> avatar = |size: &amp;'<span class="k">static</span> str| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=size<span class="t">&gt;</span>
+                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/shadcn.png"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CN"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-40"</span>)<span class="t">&gt;</span>
+                    {avatar(<span class="s">"size-4"</span>)}
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"shadcn"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRONS_UP_DOWN_ICON</span> <span class="a">class</span>=<span class="s">"ml-auto opacity-60"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuContent</span> <span class="a">class</span>=<span class="s">"w-60"</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">side_offset</span>=<span class="n">8.0</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 px-1 pt-1.5"</span><span class="t">&gt;</span>
+                        {avatar(<span class="s">"size-8"</span>)}
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"shadcn"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"ui@shadcn.com"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"py-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Tabs</span> <span class="a">value</span>=theme <span class="a">on_value_change</span>=<span class="k">move</span> |next| theme.set(next)<span class="t">&gt;</span>
+                            <span class="t">&lt;TabsList</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                                {[(<span class="s">"light"</span>, lucide::<span class="t">SUN_ICON</span>), (<span class="s">"dark"</span>, lucide::<span class="t">MOON_ICON</span>), (<span class="s">"system"</span>, lucide::<span class="t">MONITOR_ICON</span>)]
+                                    .map(tab)
+                                    .collect_view()}
+                            <span class="t">&lt;/TabsList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Tabs</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        {count(lucide::<span class="t">BUILDING_ICON</span>, <span class="s">"Your Companies"</span>, <span class="s">"12"</span>)}
+                        {count(lucide::<span class="t">PHONE_ICON</span>, <span class="s">"Your Numbers"</span>, <span class="s">"2"</span>)}
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuSub</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuSubTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"rounded-full mx-1.25 size-2"</span>, <span class="t">STATUSES</span>[status.get()].<span class="n">1</span>)<span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || <span class="t">STATUSES</span>[status.get()].<span class="n">0</span>}
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuSubTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuSubContent</span> <span class="a">class</span>=<span class="s">"w-40"</span><span class="t">&gt;</span>
+                            {<span class="t">STATUSES</span>.into_iter().enumerate().map(choice).collect_view()}
+                        <span class="t">&lt;/DropdownMenuSubContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuSub</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SETTINGS_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"Settings"</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LIFE_BUOY_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"Help Center"</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOG_OUT_ICON</span> <span class="t">/&gt;</span>
+                        <span class="s">"Logout"</span>
+                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

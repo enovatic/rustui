@@ -1,0 +1,45 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Reads the picker through its hook, so it needs no value of its own.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">FormatList</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> picker = use_color_picker();
+    <span class="k">let</span> row = <span class="k">move</span> |format: <span class="t">ColorPickerFormat</span>| {
+        <span class="k">let</span> label = format.as_str().to_uppercase();
+        <span class="k">let</span> text = <span class="k">move</span> || picker.color().map_or_else(|| <span class="s">"None"</span>.to_string(), |color| format_color(&amp;color, format));
+        <span class="k">view!</span> {
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 py-2 first:pt-0 last:pb-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-12 shrink-0 text-xs font-medium"</span><span class="t">&gt;</span>{label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate font-mono text-sm"</span><span class="t">&gt;</span>{text}<span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;ColorPickerCopy</span> <span class="a">format</span>=format <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span> <span class="a">label</span>=<span class="k">format!</span>(<span class="s">"Copy {label}"</span>) <span class="t">/&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> { <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"divide-y"</span><span class="t">&gt;</span>{<span class="t">ColorPickerFormat</span>::<span class="t">ALL</span>.iter().copied().map(row).collect_view()}<span class="t">&lt;/ul</span><span class="t">&gt;</span> }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"#14b8a6"</span>.to_string()));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ColorPicker</span> <span class="a">value</span>=value <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next) <span class="a">alpha</span>=<span class="k">true</span> <span class="a">label</span>=<span class="s">"Color to convert"</span><span class="t">&gt;</span>
+                    <span class="c">// Side by side once the card itself has room for the longest value (a container query, not the</span>
+                    <span class="c">// viewport); minmax(0, 1fr) columns truncate a value rather than push the copy buttons out.</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"@container"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-1 gap-6 @xl:grid-cols-[13rem_minmax(0,1fr)] @xl:items-center"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ColorPickerArea</span> <span class="a">class</span>=<span class="s">"h-36"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;ColorPickerSlider</span> <span class="a">channel</span>=<span class="t">ColorPickerChannel</span>::<span class="t">Hue</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;ColorPickerSlider</span> <span class="a">channel</span>=<span class="t">ColorPickerChannel</span>::<span class="t">Alpha</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FormatList</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

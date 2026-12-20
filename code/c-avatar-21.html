@@ -1,0 +1,36 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAvatar21</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Frame</span><span class="t">&gt;</span>
+            <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 p-2!"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-7"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/shadcn.png"</span> <span class="a">alt</span>=<span class="s">"@shadcn"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CH"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-7"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/maxleiter.png"</span> <span class="a">alt</span>=<span class="s">"@maxleiter"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CH"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-7"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/evilrabbit.png"</span> <span class="a">alt</span>=<span class="s">"@evilrabbit"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CH"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-7"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/leerob.png"</span> <span class="a">alt</span>=<span class="s">"@leerob"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CH"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AvatarGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground me-1.5 text-xs"</span><span class="t">&gt;</span>
+                    <span class="s">"Joined by "</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold"</span><span class="t">&gt;</span><span class="s">"500+"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="s">" "</span>
+                    {<span class="s">"developers."</span>}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+    }
+}

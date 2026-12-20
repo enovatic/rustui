@@ -1,0 +1,22 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAvatar15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"after:border-primary"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-primary text-primary-foreground"</span><span class="t">&gt;</span><span class="s">"AB"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"after:border-destructive"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-destructive text-white"</span><span class="t">&gt;</span><span class="s">"AB"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"after:border-green-500"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-green-500 text-white"</span><span class="t">&gt;</span><span class="s">"AB"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"after:border-blue-500"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-blue-500 text-white"</span><span class="t">&gt;</span><span class="s">"CB"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

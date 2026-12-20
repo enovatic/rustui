@@ -1,0 +1,70 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-fit items-end gap-6"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Mini</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-0 flex-col items-center text-xs whitespace-nowrap"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"mini"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>
+                        <span class="s">"18"</span>
+                        {<span class="s">"px"</span>}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Xs</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-0 flex-col items-center text-xs whitespace-nowrap"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"xs"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>
+                        <span class="s">"24"</span>
+                        {<span class="s">"px"</span>}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Sm</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-0 flex-col items-center text-xs whitespace-nowrap"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"sm"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>
+                        <span class="s">"32"</span>
+                        {<span class="s">"px"</span>}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Default</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-0 flex-col items-center text-xs whitespace-nowrap"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"default"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>
+                        <span class="s">"40"</span>
+                        {<span class="s">"px"</span>}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Lg</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-0 flex-col items-center text-xs whitespace-nowrap"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"lg"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>
+                        <span class="s">"48"</span>
+                        {<span class="s">"px"</span>}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Xl</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-0 flex-col items-center text-xs whitespace-nowrap"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"xl"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>
+                        <span class="s">"56"</span>
+                        {<span class="s">"px"</span>}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

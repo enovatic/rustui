@@ -1,0 +1,151 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">Attempt</span> {
+    number: usize,
+    at: <span class="t">String</span>,
+    is_ok: bool,
+    title: <span class="t">String</span>,
+    body: &amp;'<span class="k">static</span> str,
+    language: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">PAYLOAD</span>: &amp;str = <span class="s">r#"{
+  "id": "evt_3Q9xLm2",
+  "type": "invoice.paid",
+  "invoice": "in_1Q9xKt",
+  "amount_paid": 18400
+}"#</span>;
+
+<span class="k">fn</span> history() -&gt; <span class="t">Vec</span><span class="t">&lt;Attempt</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">Attempt</span> {
+            number: <span class="n">1</span>,
+            at: <span class="s">"14:02:11"</span>.into(),
+            is_ok: <span class="k">false</span>,
+            title: <span class="s">"Attempt 1 timed out after 30s"</span>.into(),
+            body: <span class="s">"No response from hooks.northwind.dev within 30000 ms"</span>,
+            language: <span class="s">"bash"</span>,
+        },
+        <span class="t">Attempt</span> {
+            number: <span class="n">2</span>,
+            at: <span class="s">"14:03:12"</span>.into(),
+            is_ok: <span class="k">false</span>,
+            title: <span class="s">"Attempt 2 failed with 500"</span>.into(),
+            body: <span class="s">r#"{ "error": "database is in recovery mode" }"#</span>,
+            language: <span class="s">"json"</span>,
+        },
+        <span class="t">Attempt</span> {
+            number: <span class="n">3</span>,
+            at: <span class="s">"14:07:40"</span>.into(),
+            is_ok: <span class="k">true</span>,
+            title: <span class="s">"Attempt 3 delivered, 200 in 214 ms"</span>.into(),
+            body: <span class="t">PAYLOAD</span>,
+            language: <span class="s">"json"</span>,
+        },
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> attempts = <span class="t">RwSignal</span>::new(history());
+    <span class="k">let</span> is_sending = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> status_ref = <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">P</span><span class="t">&gt;</span>::new();
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> !is_sending.get() {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> deliver = <span class="k">move</span> || {
+            <span class="k">let</span> number = attempts.read_untracked().len() + <span class="n">1</span>;
+            attempts.write().push(<span class="t">Attempt</span> {
+                number,
+                at: js_sys::<span class="t">Date</span>::new_0().to_locale_time_string(<span class="s">"en-GB"</span>).into(),
+                is_ok: <span class="k">true</span>,
+                title: <span class="k">format!</span>(<span class="s">"Attempt {number} delivered, 200 in 188 ms"</span>),
+                body: <span class="t">PAYLOAD</span>,
+                language: <span class="s">"json"</span>,
+            });
+            is_sending.set(<span class="k">false</span>);
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(deliver, <span class="t">Duration</span>::from_millis(<span class="n">1400</span>)) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="c">// L'envoi le plus récent s'ouvre à son arrivée, sans refermer le précédent.</span>
+    <span class="k">let</span> row = <span class="k">move</span> |attempt: <span class="t">Attempt</span>| {
+        <span class="k">let</span> is_last = attempts.with_untracked(|attempts| attempt.number == attempts.len());
+        <span class="k">let</span> <span class="t">Attempt</span> { at, is_ok, title, body, language, .. } = attempt;
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=is_last<span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::stored((!is_ok).then_some(<span class="t">TraceLineStatus</span>::<span class="t">Error</span>))<span class="t">&gt;</span>
+                        <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">WEBHOOK_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{title}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{at}<span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlock</span>
+                        <span class="a">code</span>=body
+                        <span class="a">language</span>=language
+                        <span class="a">highlight</span>=language == <span class="s">"json"</span>
+                        <span class="a">label</span>=<span class="k">if</span> is_ok { <span class="s">"Request payload"</span> } <span class="k">else</span> { <span class="s">"Response"</span> }
+                        <span class="a">wrap</span>=<span class="k">true</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> sending = <span class="k">move</span> || {
+        is_sending.get().then(|| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">TraceLineStatus</span>::<span class="t">Running</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">WEBHOOK_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Sending attempt "</span> {<span class="k">move</span> || attempts.read().len() + <span class="n">1</span>}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            }
+        })
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || attempts.get() <span class="a">key</span>=|attempt| attempt.number <span class="a">children</span>=row <span class="t">/&gt;</span>
+                {sending}
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="c">// Le bouton se désactive lui-même : le focus passe à la ligne d'état.</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="a">disabled</span>=is_sending
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(status) = status_ref.get_untracked() {
+                            <span class="k">let</span> _ = status.focus();
+                        }
+                        is_sending.set(<span class="k">true</span>);
+                    }
+                <span class="t">&gt;</span>
+                    <span class="s">"Resend event"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span>
+                    <span class="a">node_ref</span>=status_ref
+                    <span class="a">role</span>=<span class="s">"status"</span>
+                    <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                    <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs outline-none"</span>
+                <span class="t">&gt;</span>
+                    {<span class="k">move</span> || {
+                        <span class="k">if</span> is_sending.get() { <span class="s">"Sending"</span>.into() } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"{} attempts"</span>, attempts.read().len()) }
+                    }}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

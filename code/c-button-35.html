@@ -1,0 +1,18 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CButton35</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> is_expanded = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">on:click</span>=<span class="k">move</span> |_| is_expanded.set(!is_expanded.get())<span class="t">&gt;</span>
+            {<span class="k">move</span> || <span class="k">if</span> is_expanded.get() { <span class="s">"Show less"</span> } <span class="k">else</span> { <span class="s">"Show more"</span> }}
+            {<span class="k">move</span> || <span class="k">if</span> is_expanded.get() { <span class="k">view!</span> {
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_UP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+            }.into_any() }}
+        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+    }
+}

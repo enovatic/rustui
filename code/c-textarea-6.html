@@ -1,0 +1,55 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::<span class="t">HtmlElement</span>;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">MAX_CHARS</span>: usize = <span class="n">280</span>;
+
+<span class="c">/// Longueur telle que la compte le navigateur.</span>
+<span class="k">fn</span> length(text: &amp;str) -&gt; usize {
+    text.encode_utf16().count()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTextarea6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> on_input = <span class="k">move</span> |ev| {
+        <span class="k">let</span> textarea: leptos::web_sys::<span class="t">HtmlTextAreaElement</span> = event_target(&amp;ev);
+        <span class="k">let</span> next = textarea.value();
+        <span class="k">let</span> fits = length(&amp;next) &lt;= <span class="t">MAX_CHARS</span>;
+        <span class="k">if</span> fits {
+            value.set(next);
+        }
+        <span class="k">let</span> style = <span class="t">HtmlElement</span>::style(&amp;textarea);
+        <span class="k">let</span> _ = style.set_property(<span class="s">"height"</span>, <span class="s">"auto"</span>);
+        <span class="k">let</span> _ = style.set_property(<span class="s">"height"</span>, &amp;<span class="k">format!</span>(<span class="s">"{}px"</span>, textarea.scroll_height()));
+        <span class="k">if</span> !fits {
+            textarea.set_value(&amp;value.get_untracked());
+        }
+    };
+    <span class="k">let</span> used = <span class="t">Memo</span>::new(<span class="k">move</span> |_| value.with(|value| length(value)));
+    <span class="k">let</span> color = <span class="k">move</span> || <span class="k">match</span> <span class="t">MAX_CHARS</span> - used.get() {
+        <span class="n">0</span> =&gt; <span class="s">"text-destructive font-semibold"</span>,
+        <span class="n">1..</span>=<span class="n">20</span> =&gt; <span class="s">"text-warning"</span>,
+        _ =&gt; <span class="s">"text-muted-foreground"</span>,
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"auto-resize-textarea"</span><span class="t">&gt;</span><span class="s">"Bio"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"text-xs tabular-nums {}"</span>, color())<span class="t">&gt;</span>{used} <span class="s">"/"</span> {<span class="t">MAX_CHARS</span>}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;Textarea</span>
+                    <span class="a">attr:id</span>=<span class="s">"auto-resize-textarea"</span>
+                    <span class="a">prop:value</span>=<span class="k">move</span> || value.get()
+                    <span class="a">on:input</span>=on_input
+                    <span class="a">attr:placeholder</span>=<span class="s">"Tell us about yourself..."</span>
+                    <span class="a">attr:rows</span>=<span class="s">"2"</span>
+                    <span class="a">class</span>=<span class="s">"resize-none overflow-hidden"</span>
+                <span class="t">&gt;</span>
+                    {<span class="k">move</span> || value.get()}
+                <span class="t">&lt;/Textarea</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

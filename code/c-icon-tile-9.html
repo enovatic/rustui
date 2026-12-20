@@ -1,0 +1,14 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CIconTile9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;IconTile</span> <span class="a">variant</span>=<span class="t">IconTileVariant</span>::<span class="t">Elevated</span> <span class="a">class</span>=<span class="s">"text-xs font-medium"</span><span class="t">&gt;</span><span class="s">"AK"</span><span class="t">&lt;/IconTile</span><span class="t">&gt;</span>
+            <span class="t">&lt;IconTile</span> <span class="a">variant</span>=<span class="t">IconTileVariant</span>::<span class="t">Outline</span> <span class="a">radius</span>=<span class="t">IconTileRadius</span>::<span class="t">Full</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>
+                <span class="s">"12"</span>
+            <span class="t">&lt;/IconTile</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,162 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> data() -&gt; <span class="t">Vec</span><span class="t">&lt;ChartRow</span><span class="t">&gt;</span> {
+    <span class="k">chart_rows!</span> {
+        month, desktop;
+        <span class="s">"January"</span>, <span class="n">289</span>;
+        <span class="s">"February"</span>, <span class="n">345</span>;
+        <span class="s">"March"</span>, <span class="n">412</span>;
+        <span class="s">"April"</span>, <span class="n">478</span>;
+        <span class="s">"May"</span>, <span class="n">534</span>;
+        <span class="s">"June"</span>, <span class="n">456</span>;
+        <span class="s">"July"</span>, <span class="n">523</span>;
+        <span class="s">"August"</span>, <span class="n">589</span>;
+        <span class="s">"September"</span>, <span class="n">467</span>;
+        <span class="s">"October"</span>, <span class="n">398</span>;
+        <span class="s">"November"</span>, <span class="n">356</span>;
+        <span class="s">"December"</span>, <span class="n">423</span>;
+    }
+}
+
+<span class="k">fn</span> config() -&gt; <span class="t">ChartConfig</span> {
+    <span class="t">ChartConfig</span>::new().entry(<span class="s">"desktop"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Desktop"</span>).color(<span class="s">"var(--chart-4)"</span>))
+}
+
+<span class="k">const</span> <span class="t">THIN</span>: f64 = <span class="n">6.0</span>;
+
+<span class="c">/// Barre fine qui s'élargit sous la souris et montre sa valeur.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">CustomBar</span>(bar: <span class="t">BarShape</span>, active_index: <span class="t">RwSignal</span><span class="t">&lt;Option</span><span class="t">&lt;usize</span><span class="t">&gt;</span>&gt;) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> <span class="t">BarShape</span> { x, y, width, height, fill, index, row, .. } = bar;
+    <span class="k">let</span> is_active = <span class="t">Memo</span>::new(<span class="k">move</span> |_| active_index.get() == <span class="t">Some</span>(index));
+    <span class="k">let</span> open = chart_motion(
+        <span class="n">0.0</span>,
+        <span class="k">move</span> || <span class="k">if</span> is_active.get() { <span class="n">1.0</span> } <span class="k">else</span> { <span class="n">0.0</span> },
+        <span class="k">move</span> || <span class="t">ChartMotion</span>::<span class="t">Spring</span>(<span class="k">if</span> is_active.get() { <span class="n">0.5</span> } <span class="k">else</span> { <span class="n">1.0</span> }),
+    );
+    <span class="k">let</span> bar_width = <span class="k">move</span> || <span class="t">THIN</span> + (width - <span class="t">THIN</span>) * open.get();
+    <span class="k">let</span> bar_x = <span class="k">move</span> || x + (width - <span class="t">THIN</span>) / <span class="n">2.0</span> * (<span class="n">1.0</span> - open.get());
+    <span class="k">let</span> origin = <span class="s">"transform-origin:50% 50%;transform-box:fill-box"</span>;
+    <span class="k">let</span> text_fill = fill.clone();
+    <span class="k">let</span> value = <span class="k">move</span> || {
+        <span class="k">let</span> shown = chart_motion(<span class="n">0.0</span>, || <span class="n">1.0</span>, || <span class="t">ChartMotion</span>::<span class="t">EaseInOut</span>(<span class="n">0.1</span>));
+        <span class="k">let</span> hidden = <span class="k">move</span> || <span class="n">1.0</span> - shown.get();
+        <span class="k">view!</span> {
+            <span class="t">&lt;text</span>
+                <span class="a">class</span>=<span class="s">"font-mono"</span>
+                <span class="a">x</span>=x + width / <span class="n">2.0</span>
+                <span class="a">y</span>=y - <span class="n">5.0</span>
+                <span class="a">text-anchor</span>=<span class="s">"middle"</span>
+                <span class="a">fill</span>=text_fill.clone()
+                <span class="a">opacity</span>=<span class="k">move</span> || shown.get()
+                <span class="a">filter</span>=<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"blur({}px)"</span>, <span class="n">3.0</span> * hidden())
+                <span class="a">style</span>=<span class="k">move</span> || {
+                    <span class="k">format!</span>(
+                        <span class="s">"will-change:transform, opacity;transform:translateY({}px);{origin};opacity:{};filter:blur({}px)"</span>,
+                        <span class="n">10.0</span> * (shown.get() - <span class="n">1.0</span>), shown.get(), <span class="n">3.0</span> * hidden(),
+                    )
+                }
+            <span class="t">&gt;</span>
+                {row.get(<span class="s">"desktop"</span>).to_string()}
+            <span class="t">&lt;/text</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;g</span> <span class="a">on:mouseenter</span>=<span class="k">move</span> |_| active_index.set(<span class="t">Some</span>(index))<span class="t">&gt;</span>
+            <span class="t">&lt;rect</span>
+                <span class="a">y</span>=y
+                <span class="a">height</span>=height
+                <span class="a">fill</span>=fill
+                <span class="a">rx</span>=<span class="s">"3"</span>
+                <span class="a">width</span>=<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{}px"</span>, bar_width())
+                <span class="a">style</span>=<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"will-change:transform, width;transform:translateX({}px);{origin}"</span>, bar_x())
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || is_active.get()<span class="t">&gt;</span>{value.clone()}<span class="t">&lt;/Show</span><span class="t">&gt;</span>
+        <span class="t">&lt;/g</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> short_month(month: <span class="t">ChartValue</span>) -&gt; <span class="t">String</span> {
+    month.to_string().chars().take(<span class="n">3</span>).collect()
+}
+
+<span class="k">fn</span> tooltip_title(month: <span class="t">String</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border/50 mb-0.5 flex flex-col gap-0.5 border-b pb-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-xs font-medium"</span><span class="t">&gt;</span>
+                {month} <span class="s">" 2024"</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> tooltip_row(item: <span class="t">ChartTooltipItem</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> label = config().label(&amp;item.name).unwrap_or(&amp;item.name).to_string();
+    <span class="k">let</span> amount = <span class="t">NumberFormat</span>::default().format(item.value.number().unwrap_or_default(), <span class="s">"en-US"</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-between gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"h-2.5 w-2.5 shrink-0 rounded-xs bg-(--color-bg)"</span> <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"--color-bg:var(--color-{})"</span>, item.name) <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold"</span><span class="t">&gt;</span>{amount}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CChart11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> active_index = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;usize</span><span class="t">&gt;</span>);
+    <span class="k">let</span> shown_value = <span class="k">move</span> || active_index.get().map_or(<span class="n">123.into</span>(), |index| data()[index].get(<span class="s">"desktop"</span>));
+
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="s">"Conversion Rates"</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"ml-auto font-mono text-xl tracking-tighter"</span><span class="t">&gt;</span>
+                        <span class="s">"$"</span>
+                        {<span class="k">move</span> || shown_value().to_string()}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRENDING_UP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"5.2%"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Real-time funnel conversion tracking"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ChartContainer</span> <span class="a">config</span>=config()<span class="t">&gt;</span>
+                    <span class="t">&lt;BarChart</span>
+                        <span class="a">data</span>=data()
+                        <span class="a">on_mouse_leave</span>=<span class="k">move</span> |_| active_index.set(<span class="t">None</span>)
+                        <span class="a">margin</span>=<span class="t">ChartMargin</span>::new(<span class="n">20.0</span>, <span class="n">12.0</span>, <span class="n">12.0</span>, <span class="n">12.0</span>)
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;XAxis</span>
+                            <span class="a">data_key</span>=<span class="s">"month"</span>
+                            <span class="a">tick_line</span>=<span class="k">false</span>
+                            <span class="a">tick_margin</span>=<span class="n">10</span>
+                            <span class="a">axis_line</span>=<span class="k">false</span>
+                            <span class="a">tick_formatter</span>=short_month
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;ChartTooltip</span> <span class="a">cursor</span>=<span class="k">false</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartTooltipContent</span>
+                                <span class="a">indicator</span>=<span class="t">ChartIndicator</span>::<span class="t">Dot</span>
+                                <span class="a">class</span>=<span class="s">"min-w-40 gap-2.5"</span>
+                                <span class="a">label_formatter</span>=tooltip_title
+                                <span class="a">formatter</span>=tooltip_row
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartTooltip</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Bar</span>
+                            <span class="a">data_key</span>=<span class="s">"desktop"</span>
+                            <span class="a">fill</span>=<span class="s">"var(--color-desktop)"</span>
+                            <span class="a">shape</span>=<span class="k">move</span> |bar| <span class="k">view!</span> { <span class="t">&lt;CustomBar</span> bar active_index <span class="t">/&gt;</span> }
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/BarChart</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ChartContainer</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

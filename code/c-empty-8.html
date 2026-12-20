@@ -1,0 +1,36 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmpty8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Team Members"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Manage your team and their permissions."</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Empty</span><span class="t">&gt;</span>
+                        <span class="t">&lt;EmptyHeader</span><span class="t">&gt;</span>
+                            <span class="t">&lt;EmptyMedia</span> <span class="a">variant</span>=<span class="t">EmptyMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USERS_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/EmptyMedia</span><span class="t">&gt;</span>
+                            <span class="t">&lt;EmptyTitle</span><span class="t">&gt;</span><span class="s">"No team members"</span><span class="t">&lt;/EmptyTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;EmptyDescription</span><span class="t">&gt;</span>
+                                <span class="s">"Invite people to collaborate on this project."</span>
+                            <span class="t">&lt;/EmptyDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/EmptyHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;EmptyContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_PLUS_ICON</span> <span class="a">attr:data-icon</span>=<span class="s">"inline-start"</span> <span class="t">/&gt;</span>
+                                <span class="s">"Invite People"</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/EmptyContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Empty</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,11 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSlider1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-xs items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Slider</span> <span class="a">default_value</span>=<span class="n">50.0</span> <span class="a">max</span>=<span class="n">100.0</span> <span class="a">step</span>=<span class="n">1.0</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

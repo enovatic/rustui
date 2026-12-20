@@ -1,0 +1,33 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAvatar29</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/leerob.png"</span> <span class="a">alt</span>=<span class="s">"@leerob"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CN"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/maxleiter.png"</span> <span class="a">alt</span>=<span class="s">"@maxleiter"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"LR"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"emma@example.com"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"EW"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarGroupCount</span><span class="t">&gt;</span><span class="s">"+5"</span><span class="t">&lt;/AvatarGroupCount</span><span class="t">&gt;</span>
+            <span class="t">&lt;/AvatarGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="c">// The original nests a button in the trigger, which is itself a button: browsers split that markup.</span>
+                <span class="t">&lt;TooltipTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Icon</span>).with_class(<span class="s">"rounded-full"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span><span class="t">&gt;</span><span class="s">"Add user"</span><span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

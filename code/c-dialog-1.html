@@ -1,0 +1,63 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::{<span class="t">FormData</span>, <span class="t">SubmitEvent</span>};
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">Profile</span> {
+    name: <span class="t">String</span>,
+    username: <span class="t">String</span>,
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDialog1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> profile = <span class="t">RwSignal</span>::new(<span class="t">Profile</span> { name: <span class="s">"Pedro Duarte"</span>.into(), username: <span class="s">"@peduarte"</span>.into() });
+    <span class="k">let</span> save = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">let</span> form = event_target(&amp;ev);
+        <span class="k">let</span> <span class="t">Ok</span>(data) = <span class="t">FormData</span>::new_with_form(&amp;form) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> field = |name: &amp;str| data.get(name).as_string().unwrap_or_default();
+        profile.set(<span class="t">Profile</span> { name: field(<span class="s">"name"</span>), username: field(<span class="s">"username"</span>) });
+        open.set(<span class="k">false</span>);
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Dialog</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)<span class="t">&gt;</span>
+                <span class="t">&lt;DialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span><span class="s">"Basic Dialog"</span><span class="t">&lt;/DialogTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogTitle</span><span class="t">&gt;</span><span class="s">"Edit profile"</span><span class="t">&lt;/DialogTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogDescription</span><span class="t">&gt;</span>
+                            <span class="s">"Make changes to your profile here. Click save when you're done. Your profile will be updated immediately."</span>
+                        <span class="t">&lt;/DialogDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DialogHeader</span><span class="t">&gt;</span>
+                    <span class="c">// The form sits inside the portaled content so Save can submit it.</span>
+                    <span class="t">&lt;form</span> <span class="a">on:submit</span>=save <span class="a">class</span>=<span class="s">"contents"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"reui-dialog-1-name"</span><span class="t">&gt;</span><span class="s">"Name"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Input</span>
+                                    <span class="a">attr:id</span>=<span class="s">"reui-dialog-1-name"</span>
+                                    <span class="a">attr:name</span>=<span class="s">"name"</span>
+                                    <span class="a">attr:value</span>=profile.get_untracked().name
+                                <span class="t">/&gt;</span>
+                            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"reui-dialog-1-username"</span><span class="t">&gt;</span><span class="s">"Username"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Input</span>
+                                    <span class="a">attr:id</span>=<span class="s">"reui-dialog-1-username"</span>
+                                    <span class="a">attr:name</span>=<span class="s">"username"</span>
+                                    <span class="a">attr:value</span>=profile.get_untracked().username
+                                <span class="t">/&gt;</span>
+                            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogFooter</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DialogClose</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span><span class="s">"Cancel"</span><span class="t">&lt;/DialogClose</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"submit"</span><span class="t">&gt;</span><span class="s">"Save changes"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DialogFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/form</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DialogContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Dialog</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

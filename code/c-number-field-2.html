@@ -1,0 +1,18 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CNumberField2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-48"</span><span class="t">&gt;</span>
+            <span class="t">&lt;NumberField</span> <span class="a">default_value</span>=<span class="n">5.0</span> <span class="a">min</span>=<span class="n">0.0</span> <span class="a">max</span>=<span class="n">100.0</span> <span class="a">size</span>=<span class="t">NumberFieldSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;NumberFieldScrubArea</span> <span class="a">label</span>=<span class="s">"Small"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;NumberFieldGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;NumberFieldDecrement</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;NumberFieldInput</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;NumberFieldIncrement</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/NumberFieldGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/NumberField</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

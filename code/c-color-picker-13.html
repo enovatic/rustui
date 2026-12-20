@@ -1,0 +1,96 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// WCAG 2.2 thresholds: 4.5 and 7 for body text, 3 for large text.</span>
+<span class="k">const</span> <span class="t">CHECKS</span>: [(&amp;str, &amp;str, f64); <span class="n">3</span>] = [(<span class="s">"AA"</span>, <span class="s">"Body"</span>, <span class="n">4.5</span>), (<span class="s">"AAA"</span>, <span class="s">"Body"</span>, <span class="n">7.0</span>), (<span class="s">"AA"</span>, <span class="s">"Large"</span>, <span class="n">3.0</span>)];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker13</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> text = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"#1e3a8a"</span>.to_string()));
+    <span class="k">let</span> background = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"#dbeafe"</span>.to_string()));
+    <span class="k">let</span> ratio = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> text = text.get().as_deref().and_then(parse_color)?;
+        <span class="k">let</span> background = background.get().as_deref().and_then(parse_color)?;
+        <span class="t">Some</span>(get_contrast_ratio(&amp;text, &amp;background))
+    });
+    <span class="k">let</span> swap = <span class="k">move</span> |_| {
+        <span class="k">let</span> (from, to) = (text.get_untracked(), background.get_untracked());
+        text.set(to);
+        background.set(from);
+    };
+    <span class="k">let</span> check = <span class="k">move</span> |(level, size, min): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, f64)| {
+        <span class="k">let</span> pass = <span class="t">Memo</span>::new(<span class="k">move</span> |_| ratio.get().is_some_and(|ratio| ratio &gt;= min));
+        <span class="k">let</span> variant = <span class="k">move</span> || <span class="k">if</span> pass.get() { <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> } <span class="k">else</span> { <span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span> };
+        <span class="k">view!</span> {
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 text-xs"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{size} <span class="s">" "</span> {level}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">Signal</span>::derive(variant)<span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">if</span> pass.get() { <span class="s">"Pass"</span> } <span class="k">else</span> { <span class="s">"Fail"</span> }}<span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Contrast checker"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"WCAG ratios for a text and background pair."</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Frame</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FramePanel</span>
+                            <span class="a">style:--frame-panel-bg</span>=<span class="k">move</span> || background.get()
+                            <span class="a">style:color</span>=<span class="k">move</span> || text.get()
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-lg font-semibold"</span><span class="t">&gt;</span><span class="s">"Quarterly report is ready"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"Revenue grew 18% on the quarter, led by self-serve plans."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-end gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="s">"contrast-text-label"</span> <span class="a">html_for</span>=<span class="s">"contrast-text"</span><span class="t">&gt;</span>
+                                <span class="s">"Text"</span>
+                            <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ColorPicker</span>
+                                <span class="a">id</span>=<span class="s">"contrast-text"</span>
+                                <span class="a">value</span>=text
+                                <span class="a">on_value_change</span>=<span class="k">move</span> |next| text.set(next)
+                                <span class="a">labelled_by</span>=<span class="s">"contrast-text-label"</span>
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Swap text and background"</span>
+                            <span class="a">on:click</span>=swap
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_LEFT_RIGHT_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="s">"contrast-background-label"</span> <span class="a">html_for</span>=<span class="s">"contrast-background"</span><span class="t">&gt;</span>
+                                <span class="s">"Background"</span>
+                            <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ColorPicker</span>
+                                <span class="a">id</span>=<span class="s">"contrast-background"</span>
+                                <span class="a">value</span>=background
+                                <span class="a">on_value_change</span>=<span class="k">move</span> |next| background.set(next)
+                                <span class="a">labelled_by</span>=<span class="s">"contrast-background-label"</span>
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">role</span>=<span class="s">"status"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-3xl font-semibold tabular-nums"</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || ratio.get().map_or_else(|| <span class="s">"None"</span>.to_string(), |ratio| <span class="k">format!</span>(<span class="s">"{ratio:.2}:1"</span>))}
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Contrast ratio"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"flex flex-col items-end gap-1.5"</span><span class="t">&gt;</span>{<span class="t">CHECKS</span>.map(check).collect_view()}<span class="t">&lt;/ul</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

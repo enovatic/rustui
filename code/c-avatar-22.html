@@ -1,0 +1,46 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAvatar22</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex -space-x-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"ring-background ring-2 transition-all duration-300 ease-in-out hover:z-1 hover:-translate-y-1 hover:shadow-md"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"David Kim"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span><span class="s">"DK"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side_offset</span>=<span class="n">10.0</span><span class="t">&gt;</span><span class="s">"David Kim"</span><span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"ring-background ring-2 transition-all duration-300 ease-in-out hover:z-1 hover:-translate-y-1 hover:shadow-md"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/maxleiter.png"</span> <span class="a">alt</span>=<span class="s">"Max Leiter"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span><span class="s">"ML"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side_offset</span>=<span class="n">10.0</span><span class="t">&gt;</span><span class="s">"Max Leiter"</span><span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"ring-background ring-2 transition-all duration-300 ease-in-out hover:z-1 hover:-translate-y-1 hover:shadow-md"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"James Brown"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span><span class="s">"ER"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side_offset</span>=<span class="n">10.0</span><span class="t">&gt;</span><span class="s">"James Brown"</span><span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"ring-background ring-2 transition-all duration-300 ease-in-out hover:z-1 hover:-translate-y-1 hover:shadow-md"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/pranathip.png"</span> <span class="a">alt</span>=<span class="s">"Jenny Wilson"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span><span class="s">"JW"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side_offset</span>=<span class="n">10.0</span><span class="t">&gt;</span><span class="s">"Jenny Wilson"</span><span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

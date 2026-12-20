@@ -1,0 +1,15 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCalendar5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> date = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="t">Date</span>::today()));
+    <span class="k">let</span> classes = <span class="t">CalendarClasses</span> { day_button: <span class="t">Some</span>(<span class="s">"!rounded-full"</span>), ..<span class="t">Default</span>::default() };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Calendar</span> <span class="a">selected</span>=date <span class="a">classes</span>=classes <span class="t">/&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,401 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">enum</span> <span class="t">Severity</span> {
+    <span class="t">High</span>,
+    <span class="t">Mild</span>,
+}
+
+<span class="k">struct</span> <span class="t">Step</span> {
+    name: &amp;'<span class="k">static</span> str,
+    findings: u32,
+    severity: <span class="t">Option</span><span class="t">&lt;Severity</span><span class="t">&gt;</span>,
+    checks: &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str],
+}
+
+<span class="k">const</span> <span class="k">fn</span> step(name: &amp;'<span class="k">static</span> str, findings: u32, severity: <span class="t">Option</span><span class="t">&lt;Severity</span><span class="t">&gt;</span>, checks: &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str]) -&gt; <span class="t">Step</span> {
+    <span class="t">Step</span> { name, findings, severity, checks }
+}
+
+<span class="k">const</span> <span class="t">HIGH</span>: <span class="t">Option</span><span class="t">&lt;Severity</span><span class="t">&gt;</span> = <span class="t">Some</span>(<span class="t">Severity</span>::<span class="t">High</span>);
+<span class="k">const</span> <span class="t">MILD</span>: <span class="t">Option</span><span class="t">&lt;Severity</span><span class="t">&gt;</span> = <span class="t">Some</span>(<span class="t">Severity</span>::<span class="t">Mild</span>);
+
+<span class="c">/// Areas hold numbered steps and steps hold checks. The checks are what the stepper moves through.</span>
+<span class="k">const</span> <span class="t">AREAS</span>: [(&amp;str, <span class="t">IconData</span>, &amp;[<span class="t">Step</span>]); <span class="n">4</span>] = [
+    (
+        <span class="s">"Endpoint Security"</span>,
+        lucide::<span class="t">MONITOR_SMARTPHONE_ICON</span>,
+        &amp;[
+            step(<span class="s">"Inventory"</span>, <span class="n">248</span>, <span class="t">None</span>, &amp;[<span class="s">"Device Discovery"</span>, <span class="s">"Agent Coverage"</span>, <span class="s">"Installed Software"</span>]),
+            step(
+                <span class="s">"Threat Detection"</span>,
+                <span class="n">12</span>,
+                <span class="t">None</span>,
+                &amp;[<span class="s">"Overview"</span>, <span class="s">"Suspicious Activity"</span>, <span class="s">"Malware Events"</span>, <span class="s">"Network Anomalies"</span>],
+            ),
+            step(<span class="s">"Vulnerabilities"</span>, <span class="n">37</span>, <span class="t">HIGH</span>, &amp;[<span class="s">"Critical CVEs"</span>, <span class="s">"Missing Patches"</span>, <span class="s">"Exposed Services"</span>]),
+            step(<span class="s">"Policies"</span>, <span class="n">8</span>, <span class="t">None</span>, &amp;[<span class="s">"Disk Encryption"</span>, <span class="s">"Firewall Rules"</span>, <span class="s">"Screen Lock"</span>]),
+            step(<span class="s">"Quarantine"</span>, <span class="n">5</span>, <span class="t">None</span>, &amp;[<span class="s">"Isolated Devices"</span>, <span class="s">"Held Files"</span>]),
+            step(<span class="s">"Response"</span>, <span class="n">7</span>, <span class="t">MILD</span>, &amp;[<span class="s">"Open Incidents"</span>, <span class="s">"Remediation"</span>]),
+        ],
+    ),
+    (
+        <span class="s">"Identity &amp; Access"</span>,
+        lucide::<span class="t">KEY_ROUND_ICON</span>,
+        &amp;[
+            step(<span class="s">"Accounts"</span>, <span class="n">64</span>, <span class="t">None</span>, &amp;[<span class="s">"Privileged Users"</span>, <span class="s">"Stale Accounts"</span>]),
+            step(<span class="s">"Authentication"</span>, <span class="n">9</span>, <span class="t">HIGH</span>, &amp;[<span class="s">"MFA Coverage"</span>, <span class="s">"Password Policy"</span>]),
+        ],
+    ),
+    (
+        <span class="s">"Application Security"</span>,
+        lucide::<span class="t">BRACES_ICON</span>,
+        &amp;[
+            step(<span class="s">"Dependencies"</span>, <span class="n">112</span>, <span class="t">HIGH</span>, &amp;[<span class="s">"Known CVEs"</span>, <span class="s">"License Risks"</span>]),
+            step(<span class="s">"Code Scanning"</span>, <span class="n">23</span>, <span class="t">None</span>, &amp;[<span class="s">"Hardcoded Secrets"</span>, <span class="s">"Injection Flaws"</span>]),
+        ],
+    ),
+    (
+        <span class="s">"Data Protection"</span>,
+        lucide::<span class="t">DATABASE_ZAP_ICON</span>,
+        &amp;[
+            step(<span class="s">"Encryption"</span>, <span class="n">4</span>, <span class="t">None</span>, &amp;[<span class="s">"Data at Rest"</span>, <span class="s">"Data in Transit"</span>]),
+            step(<span class="s">"Backups"</span>, <span class="n">3</span>, <span class="t">MILD</span>, &amp;[<span class="s">"Retention"</span>, <span class="s">"Restore Tests"</span>]),
+        ],
+    ),
+];
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Status</span> {
+    <span class="t">Complete</span>,
+    <span class="t">Current</span>,
+    <span class="t">Upcoming</span>,
+}
+
+<span class="a">#[derive(Clone, Default)]</span>
+<span class="k">struct</span> <span class="t">Node</span> {
+    <span class="c">/// Index path: `0.1.1` is Endpoint Security, Threat Detection, Suspicious Activity.</span>
+    id: <span class="t">String</span>,
+    name: &amp;'<span class="k">static</span> str,
+    icon: <span class="t">Option</span><span class="t">&lt;IconData</span><span class="t">&gt;</span>,
+    findings: <span class="t">Option</span><span class="t">&lt;u32</span><span class="t">&gt;</span>,
+    severity: <span class="t">Option</span><span class="t">&lt;Severity</span><span class="t">&gt;</span>,
+    children: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+    <span class="c">/// Positions of the first and last check under this node.</span>
+    first: usize,
+    last: usize,
+}
+
+<span class="k">impl</span> <span class="t">Node</span> {
+    <span class="k">fn</span> status(&amp;<span class="k">self</span>, progress: usize) -&gt; <span class="t">Status</span> {
+        <span class="k">if</span> <span class="k">self</span>.last &lt; progress {
+            <span class="t">Status</span>::<span class="t">Complete</span>
+        } <span class="k">else</span> <span class="k">if</span> <span class="k">self</span>.first &gt; progress {
+            <span class="t">Status</span>::<span class="t">Upcoming</span>
+        } <span class="k">else</span> {
+            <span class="t">Status</span>::<span class="t">Current</span>
+        }
+    }
+
+    <span class="c">/// Announced in place of the row, so it carries the count, the severity and the status.</span>
+    <span class="k">fn</span> spoken_name(&amp;<span class="k">self</span>, progress: usize) -&gt; <span class="t">String</span> {
+        <span class="k">let</span> <span class="k">mut</span> name = <span class="k">self</span>.name.to_string();
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(count) = <span class="k">self</span>.findings {
+            name += &amp;<span class="k">format!</span>(<span class="s">", {count} findings"</span>);
+        }
+        <span class="k">match</span> <span class="k">self</span>.severity {
+            <span class="t">Some</span>(<span class="t">Severity</span>::<span class="t">High</span>) =&gt; name += <span class="s">", High severity"</span>,
+            <span class="t">Some</span>(<span class="t">Severity</span>::<span class="t">Mild</span>) =&gt; name += <span class="s">", Mild severity"</span>,
+            <span class="t">None</span> =&gt; {}
+        }
+        name += <span class="k">match</span> <span class="k">self</span>.status(progress) {
+            <span class="t">Status</span>::<span class="t">Complete</span> =&gt; <span class="s">", complete"</span>,
+            <span class="t">Status</span>::<span class="t">Current</span> =&gt; <span class="s">", in progress"</span>,
+            <span class="t">Status</span>::<span class="t">Upcoming</span> =&gt; <span class="s">", pending"</span>,
+        };
+        name
+    }
+}
+
+<span class="k">fn</span> nodes() -&gt; <span class="t">Vec</span><span class="t">&lt;Node</span><span class="t">&gt;</span> {
+    <span class="k">let</span> child_ids = |id: &amp;str, count: usize| (<span class="n">0..count</span>).map(|index| <span class="k">format!</span>(<span class="s">"{id}.{index}"</span>)).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="k">let</span> <span class="k">mut</span> nodes = <span class="t">Vec</span>::new();
+    <span class="k">let</span> <span class="k">mut</span> next = <span class="n">0</span>;
+    <span class="k">for</span> (index, (name, icon, steps)) <span class="k">in</span> <span class="t">AREAS</span>.into_iter().enumerate() {
+        <span class="k">let</span> (id, start) = (index.to_string(), next);
+        <span class="k">let</span> children = child_ids(&amp;id, steps.len());
+        <span class="k">for</span> (id, step) <span class="k">in</span> children.iter().zip(steps) {
+            <span class="k">let</span> children = child_ids(id, step.checks.len());
+            <span class="k">let</span> first = next;
+            <span class="k">for</span> (id, name) <span class="k">in</span> children.iter().zip(step.checks) {
+                nodes.push(<span class="t">Node</span> { id: id.clone(), name, first: next, last: next, ..<span class="t">Node</span>::default() });
+                next += <span class="n">1</span>;
+            }
+            nodes.push(<span class="t">Node</span> {
+                id: id.clone(),
+                name: step.name,
+                findings: <span class="t">Some</span>(step.findings),
+                severity: step.severity,
+                children,
+                first,
+                last: next - <span class="n">1</span>,
+                ..<span class="t">Node</span>::default()
+            });
+        }
+        nodes.push(<span class="t">Node</span> { id, name, icon: <span class="t">Some</span>(icon), children, first: start, last: next - <span class="n">1</span>, ..<span class="t">Node</span>::default() });
+    }
+    <span class="k">let</span> areas = (<span class="n">0..AREAS.len</span>()).map(|index| index.to_string()).collect();
+    nodes.push(<span class="t">Node</span> { id: <span class="s">"root"</span>.to_string(), children: areas, last: next - <span class="n">1</span>, ..<span class="t">Node</span>::default() });
+    nodes
+}
+
+<span class="k">fn</span> folders_above(id: &amp;str) -&gt; <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span> {
+    id.match_indices('.').map(|(at, _)| id[..at].to_string()).collect()
+}
+
+<span class="c">/// Rows sit flush and each draws the guides it sits under, so a guide stops at the end of its branch.</span>
+<span class="k">const</span> <span class="t">GUIDES</span>: &amp;str = <span class="s">"relative not-last:pb-0 before:absolute before:inset-y-0 before:-start-1 before:w-(--tree-padding) before:bg-[repeating-linear-gradient(to_right,transparent_0,transparent_calc(var(--tree-indent)-1px),var(--border)_calc(var(--tree-indent)-1px),var(--border)_calc(var(--tree-indent)))] rtl:before:-scale-x-100"</span>;
+
+<span class="k">const</span> <span class="t">TRACK</span>: &amp;str = <span class="s">r#"&lt;circle cx="8" cy="8" r="7" stroke-dasharray="3 1" class="stroke-ring/50"&gt;&lt;/circle&gt;"#</span>;
+<span class="c">/// Only the arc spins: the dashed track holds still.</span>
+<span class="k">const</span> <span class="t">ARC</span>: &amp;str = <span class="s">r#"&lt;circle cx="8" cy="8" r="7" stroke-dasharray="17 27" stroke-dashoffset="14.4" class="stroke-success origin-center motion-safe:animate-spin"&gt;&lt;/circle&gt;"#</span>;
+
+<span class="k">fn</span> status_icon(status: <span class="t">Status</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">if</span> status == <span class="t">Status</span>::<span class="t">Complete</span> {
+        <span class="k">return</span> <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"border-success bg-success/10 text-success flex size-4 items-center justify-center rounded-full border"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-3"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any();
+    }
+    <span class="k">let</span> arc = <span class="k">if</span> status == <span class="t">Status</span>::<span class="t">Current</span> { <span class="t">ARC</span> } <span class="k">else</span> { <span class="s">""</span> };
+    <span class="k">view!</span> {
+        <span class="t">&lt;svg</span>
+            <span class="a">viewBox</span>=<span class="s">"0 0 16 16"</span>
+            <span class="a">fill</span>=<span class="s">"none"</span>
+            <span class="a">stroke-width</span>=<span class="s">"1.6"</span>
+            <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+            <span class="a">class</span>=<span class="s">"size-4"</span>
+            <span class="a">inner_html</span>=<span class="k">format!</span>(<span class="s">"{TRACK}{arc}"</span>)
+        <span class="t">&gt;</span><span class="t">&lt;/svg</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Row</span>(item: <span class="t">TreeItemInstance</span><span class="t">&lt;Node</span><span class="t">&gt;</span>, active: <span class="t">Signal</span><span class="t">&lt;String</span><span class="t">&gt;</span>, progress: <span class="t">Signal</span><span class="t">&lt;usize</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> node = item.data();
+    <span class="k">let</span> <span class="t">Node</span> { id, name, icon, findings, severity, .. } = node.clone();
+    <span class="k">let</span> status = <span class="t">Memo</span>::new(<span class="k">move</span> |_| node.status(progress.get()));
+    <span class="k">let</span> current = <span class="k">move</span> || status.get() == <span class="t">Status</span>::<span class="t">Current</span>;
+    <span class="k">let</span> lead = <span class="k">match</span> icon {
+        <span class="t">Some</span>(icon) =&gt; <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> }.into_any(),
+        <span class="t">None</span> <span class="k">if</span> item.is_folder() =&gt; {
+            <span class="k">let</span> variant = <span class="k">move</span> || <span class="k">match</span> status.get() {
+                <span class="t">Status</span>::<span class="t">Upcoming</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>,
+                _ =&gt; <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>,
+            };
+            <span class="k">let</span> number = item.index_in_parent() + <span class="n">1</span>;
+            <span class="k">view!</span> {
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">Signal</span>::derive(variant) <span class="a">radius</span>=<span class="t">BadgeRadius</span>::<span class="t">Full</span><span class="t">&gt;</span>
+                    {number}
+                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+        <span class="t">None</span> =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex size-4.5 shrink-0 items-center justify-center"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || status_icon(status.get())}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    };
+    <span class="k">let</span> label = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">cn!</span>(
+            <span class="s">"h-8 gap-1.5 bg-transparent font-medium not-in-data-[folder=true]:ps-2 [&amp;&gt;svg:first-child]:size-3.5"</span>,
+            <span class="k">if</span> current() { <span class="s">"[&amp;&gt;svg]:text-foreground"</span> } <span class="k">else</span> { <span class="s">"[&amp;&gt;svg]:text-ring"</span> }
+        )
+    });
+    <span class="k">let</span> severity = severity.map(|severity| {
+        <span class="k">let</span> (variant, text) = <span class="k">match</span> severity {
+            <span class="t">Severity</span>::<span class="t">High</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span>, <span class="s">"High"</span>),
+            <span class="t">Severity</span>::<span class="t">Mild</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>, <span class="s">"Mild"</span>),
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant <span class="a">class</span>=<span class="s">"ms-auto"</span><span class="t">&gt;</span>
+                {text}
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+        }
+    });
+    <span class="k">let</span> review = <span class="k">move</span> || {
+        (icon.is_some() &amp;&amp; current()).then(|| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;Badge</span>
+                    <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">FocusLight</span>
+                    <span class="a">class</span>=<span class="s">"ms-auto border-blue-500/15 bg-blue-500/10 text-blue-900 dark:border-blue-500/25 dark:bg-blue-500/15 dark:text-blue-400"</span>
+                <span class="t">&gt;</span>
+                    <span class="s">"Review"</span>
+                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            }
+        })
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;TreeItem</span>
+            <span class="a">item</span>=item
+            <span class="a">class</span>=<span class="t">GUIDES</span>
+            <span class="a">attr:aria-current</span>=<span class="k">move</span> || (active.get() == id).then_some(<span class="s">"step"</span>)
+        <span class="t">&gt;</span>
+            <span class="t">&lt;TreeItemLabel</span> <span class="a">class</span>=label<span class="t">&gt;</span>
+                {lead}
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"truncate"</span>, <span class="k">if</span> current() { <span class="s">""</span> } <span class="k">else</span> { <span class="s">"text-muted-foreground"</span> })<span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {findings.map(|count| <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>{count}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> })}
+                {severity}
+                {review}
+            <span class="t">&lt;/TreeItemLabel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/TreeItem</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper21</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> all = nodes();
+    <span class="c">// Ids of the checks, in order.</span>
+    <span class="k">let</span> checks: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span> = all.iter().filter(|node| node.children.is_empty()).map(|node| node.id.clone()).collect();
+    <span class="k">let</span> count = checks.len();
+    <span class="k">let</span> (all, checks) = (<span class="t">StoredValue</span>::new(all), <span class="t">StoredValue</span>::new(checks));
+    <span class="k">let</span> node = <span class="k">move</span> |id: &amp;str| all.with_value(|all| all.iter().find(|node| node.id == id).cloned()).unwrap_or_default();
+
+    <span class="k">let</span> position = <span class="t">RwSignal</span>::new(node(<span class="s">"0.1.1"</span>).first);
+    <span class="c">// Next on the last check finishes the review: every row then reads complete.</span>
+    <span class="k">let</span> all_done = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> active = <span class="t">Signal</span>::derive(<span class="k">move</span> || checks.with_value(|checks| checks[position.get()].clone()));
+    <span class="k">let</span> progress = <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> all_done.get() { count } <span class="k">else</span> { position.get() });
+
+    <span class="k">let</span> tree = use_tree(<span class="t">TreeOptions</span> {
+        expanded_items: folders_above(&amp;active.get_untracked()),
+        focused_item: <span class="t">Some</span>(active.get_untracked()),
+        <span class="c">// Pinned to the active check, so a click on a folder does not move it.</span>
+        selectable: <span class="k">true</span>,
+        selection: <span class="t">Some</span>(<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> all_done.get() { <span class="t">Vec</span>::new() } <span class="k">else</span> { <span class="k">vec!</span>[active.get()] })),
+        on_primary_action: <span class="t">Some</span>(<span class="t">Callback</span>::new(<span class="k">move</span> |id: <span class="t">String</span>| {
+            <span class="k">let</span> node = node(&amp;id);
+            <span class="k">if</span> node.children.is_empty() {
+                position.set(node.first);
+                all_done.set(<span class="k">false</span>);
+            }
+        })),
+        ..<span class="t">TreeOptions</span>::new(
+            <span class="s">"root"</span>,
+            node,
+            <span class="k">move</span> |node: &amp;<span class="t">Node</span>| node.spoken_name(progress.get()),
+            |node| node.children.clone(),
+        )
+    });
+
+    <span class="k">let</span> prev = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> next = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> focus = <span class="k">move</span> |button: <span class="t">NodeRef</span><span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(button) = button.get_untracked() {
+            <span class="k">let</span> _ = button.focus();
+        }
+    };
+    <span class="c">// Folds the branch being left, opens the one of the new check, and moves the tab stop of the tree along.</span>
+    <span class="k">let</span> go_to = <span class="k">move</span> |index: usize| {
+        <span class="k">let</span> left = folders_above(&amp;active.get_untracked());
+        position.set(index);
+        <span class="k">let</span> check = active.get_untracked();
+        <span class="k">let</span> path = folders_above(&amp;check);
+        left.iter().filter(|id| !path.contains(id)).for_each(|id| tree.item(id).collapse());
+        path.iter().for_each(|id| tree.item(id).expand());
+        tree.item(check).set_focused();
+        <span class="c">// The pressed button disables itself at either end, so focus moves to its partner.</span>
+        <span class="k">if</span> index == <span class="n">0</span> {
+            focus(next);
+        }
+    };
+    <span class="k">let</span> back = <span class="k">move</span> |_| {
+        <span class="k">if</span> all_done.get_untracked() { all_done.set(<span class="k">false</span>) } <span class="k">else</span> { go_to(position.get_untracked() - <span class="n">1</span>) }
+    };
+    <span class="k">let</span> forward = <span class="k">move</span> |_| {
+        <span class="k">if</span> position.get_untracked() == count - <span class="n">1</span> {
+            all_done.set(<span class="k">true</span>);
+            focus(prev);
+        } <span class="k">else</span> {
+            go_to(position.get_untracked() + <span class="n">1</span>);
+        }
+    };
+
+    <span class="k">let</span> summary = <span class="k">move</span> || {
+        <span class="k">if</span> all_done.get() {
+            <span class="k">return</span> <span class="k">view!</span> {
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"All "</span> {count} <span class="s">" checks done"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Review complete"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Security review"</span> <span class="s">" finished across every area"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+            }
+            .into_any();
+        }
+        <span class="k">let</span> id = active.get();
+        <span class="k">let</span> path = folders_above(&amp;id);
+        <span class="k">let</span> (area, step) = (node(&amp;path[<span class="n">0</span>]), node(&amp;path[<span class="n">1</span>]));
+        <span class="k">view!</span> {
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                <span class="s">"Check "</span>
+                {position.get() - step.first + <span class="n">1</span>}
+                <span class="s">" of"</span>
+                <span class="s">" "</span>
+                {step.last - step.first + <span class="n">1</span>}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{node(&amp;id).name}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>{step.name} <span class="s">" in "</span> {area.name}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">let</span> label_id = <span class="s">"c-stepper-21-label"</span>;
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"@container w-full"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex max-w-72 flex-col gap-6 @lg:max-w-none @lg:flex-row @lg:items-start"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">id</span>=label_id <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                    <span class="s">"Security review"</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Tree</span> <span class="a">tree</span>=tree <span class="a">class</span>=<span class="s">"@lg:w-72 @lg:shrink-0"</span> <span class="a">attr:aria-labelledby</span>=label_id<span class="t">&gt;</span>
+                    <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || tree.items() <span class="a">key</span>=|item| item.id() <span class="k">let</span>:item<span class="t">&gt;</span>
+                        <span class="t">&lt;Row</span> <span class="a">item</span>=item <span class="a">active</span>=active <span class="a">progress</span>=progress <span class="t">/&gt;</span>
+                    <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Tree</span><span class="t">&gt;</span>
+                <span class="c">// A line across while the columns stack, a line between them once side by side.</span>
+                <span class="t">&lt;Separator</span> <span class="a">class</span>=<span class="s">"@lg:hidden"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Separator</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span> <span class="a">class</span>=<span class="s">"hidden @lg:block"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 px-2 @lg:px-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        {summary}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-3 flex justify-start gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || position.get() == <span class="n">0</span> &amp;&amp; !all_done.get())
+                            {..}
+                            <span class="a">node_ref</span>=prev
+                            <span class="a">on:click</span>=back
+                        <span class="t">&gt;</span>
+                            <span class="s">"Previous"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || all_done.get())
+                            {..}
+                            <span class="a">node_ref</span>=next
+                            <span class="a">on:click</span>=forward
+                        <span class="t">&gt;</span>
+                            <span class="s">"Next"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

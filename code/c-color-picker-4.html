@@ -1,0 +1,43 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> overlay = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"rgb(15 23 42 / 0.55)"</span>.to_string()));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm overflow-hidden pt-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative flex h-40 items-end bg-[linear-gradient(135deg,#f97316,#ec4899_45%,#6366f1)] p-5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span>
+                    <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                    <span class="a">class</span>=<span class="s">"absolute inset-0"</span>
+                    <span class="a">style:background</span>=<span class="k">move</span> || overlay.get().unwrap_or_else(|| <span class="s">"transparent"</span>.into())
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-xs font-medium tracking-wide text-white/80 uppercase"</span><span class="t">&gt;</span><span class="s">"New season"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-lg font-semibold text-white"</span><span class="t">&gt;</span><span class="s">"Spring collection"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="s">"banner-overlay-label"</span> <span class="a">html_for</span>=<span class="s">"banner-overlay"</span><span class="t">&gt;</span>
+                        <span class="s">"Banner overlay"</span>
+                    <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="c">// `alpha` adds the opacity slider and field; the RGB format writes the value as rgb(15 23 42 / 0.55),</span>
+                    <span class="c">// ready for a style attribute.</span>
+                    <span class="t">&lt;ColorPicker</span>
+                        <span class="a">id</span>=<span class="s">"banner-overlay"</span>
+                        <span class="a">value</span>=overlay
+                        <span class="a">on_value_change</span>=<span class="k">move</span> |next| overlay.set(next)
+                        <span class="a">alpha</span>=<span class="k">true</span>
+                        <span class="a">format</span>=<span class="t">ColorPickerFormat</span>::<span class="t">Rgb</span>
+                        <span class="a">labelled_by</span>=<span class="s">"banner-overlay-label"</span>
+                        <span class="a">described_by</span>=<span class="s">"banner-overlay-description"</span>
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;FieldDescription</span> <span class="a">attr:id</span>=<span class="s">"banner-overlay-description"</span><span class="t">&gt;</span>
+                        <span class="s">"Darken the artwork so the headline stays readable."</span>
+                    <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

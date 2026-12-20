@@ -1,0 +1,33 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAlert19</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto mb-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span><span class="t">&gt;</span>
+                <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"overflow-hidden p-0!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Alert</span> <span class="a">class</span>=<span class="s">"grid-cols-[32px_1fr] gap-x-3 border-0 shadow-none"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-8 border"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Alex Johnson"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"AJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertTitle</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span><span class="s">"Alex Johnson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-normal"</span><span class="t">&gt;</span>
+                                <span class="s">"sent you a message"</span>
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/AlertTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertAction</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span><span class="s">"View"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span><span class="t">&gt;</span><span class="s">"Reply"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/AlertAction</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertDescription</span> <span class="a">class</span>=<span class="s">"line-clamp-1"</span><span class="t">&gt;</span>
+                            <span class="s">r#""Hey! I've finished the draft for the new design system. Let me know what you think when you have a moment.""#</span>
+                        <span class="t">&lt;/AlertDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Alert</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,126 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Feature</span> {
+    id: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    description: &amp;'<span class="k">static</span> str,
+    progress: u8,
+    votes: u32,
+}
+
+<span class="k">fn</span> roadmap() -&gt; <span class="t">KanbanColumns</span><span class="t">&lt;Feature</span><span class="t">&gt;</span> {
+    <span class="k">let</span> feature = |id, title, description, progress, votes| <span class="t">Feature</span> { id, title, description, progress, votes };
+    <span class="k">vec!</span>[
+        (
+            <span class="s">"planned"</span>.to_string(),
+            <span class="k">vec!</span>[
+                feature(<span class="s">"f1"</span>, <span class="s">"AI-powered search"</span>, <span class="s">"Natural language search across all content"</span>, <span class="n">0</span>, <span class="n">142</span>),
+                feature(<span class="s">"f2"</span>, <span class="s">"Custom webhooks"</span>, <span class="s">"User-configurable webhook endpoints"</span>, <span class="n">0</span>, <span class="n">98</span>),
+            ],
+        ),
+        (
+            <span class="s">"building"</span>.to_string(),
+            <span class="k">vec!</span>[
+                feature(<span class="s">"f3"</span>, <span class="s">"Real-time collaboration"</span>, <span class="s">"Multi-user editing with presence indicators"</span>, <span class="n">65</span>, <span class="n">234</span>),
+                feature(<span class="s">"f4"</span>, <span class="s">"API v2 migration"</span>, <span class="s">"RESTful API with OpenAPI 3.0 spec"</span>, <span class="n">40</span>, <span class="n">176</span>),
+            ],
+        ),
+        (
+            <span class="s">"shipped"</span>.to_string(),
+            <span class="k">vec!</span>[
+                feature(<span class="s">"f6"</span>, <span class="s">"Dark mode"</span>, <span class="s">"System-aware theme with manual override"</span>, <span class="n">100</span>, <span class="n">456</span>),
+                feature(<span class="s">"f7"</span>, <span class="s">"Export to CSV"</span>, <span class="s">"Bulk data export with custom fields"</span>, <span class="n">100</span>, <span class="n">189</span>),
+            ],
+        ),
+    ]
+}
+
+<span class="c">/// Title and dot color of a column.</span>
+<span class="k">fn</span> heading(id: &amp;str) -&gt; (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str) {
+    <span class="k">match</span> id {
+        <span class="s">"planned"</span> =&gt; (<span class="s">"Planned"</span>, <span class="s">"bg-blue-500"</span>),
+        <span class="s">"building"</span> =&gt; (<span class="s">"Building"</span>, <span class="s">"bg-yellow-500"</span>),
+        _ =&gt; (<span class="s">"Shipped"</span>, <span class="s">"bg-green-500"</span>),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">FeatureCard</span>(feature: <span class="t">Feature</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;KanbanItem</span> <span class="a">value</span>=feature.id<span class="t">&gt;</span>
+            <span class="t">&lt;KanbanItemHandle</span><span class="t">&gt;</span>
+                <span class="t">&lt;Frame</span> <span class="a">variant</span>=<span class="t">FrameVariant</span>::<span class="t">Ghost</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{feature.title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground line-clamp-2 text-xs"</span><span class="t">&gt;</span>{feature.description}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Progress</span> <span class="a">value</span>=f64::from(feature.progress) <span class="a">class</span>=<span class="s">"h-1.5"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-[10px] tabular-nums"</span><span class="t">&gt;</span>
+                                    {feature.progress} <span class="s">"% complete"</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_UP_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-3"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{feature.votes}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+            <span class="t">&lt;/KanbanItemHandle</span><span class="t">&gt;</span>
+        <span class="t">&lt;/KanbanItem</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">FeatureColumn</span>(id: <span class="t">String</span>, <span class="a">#[prop(into)] features: Signal&lt;Vec&lt;Feature&gt;&gt;) -&gt; impl IntoView {
+    let (title, color) = heading(&amp;id);
+    view! {
+        &lt;KanbanColumn value=id.clone()&gt;
+            &lt;Frame spacing=FrameSpacing::Sm class="h-full"&gt;
+                &lt;FrameHeader class="flex flex-row items-center gap-2"&gt;
+                    &lt;div class=cn!("size-2 rounded-full", color) /&gt;
+                    &lt;FrameTitle class="capitalize"&gt;{title}&lt;/FrameTitle&gt;
+                    &lt;Badge variant=BadgeVariant::Outline size=BadgeSize::Sm class="ml-auto"&gt;
+                        {move || features.read().len()}
+                    &lt;/Badge&gt;
+                &lt;/FrameHeader&gt;
+                &lt;KanbanColumnContent value=id class="flex flex-col gap-2 p-0.5"&gt;
+                    &lt;For each=move || features.get() key=|feature| feature.id let:feature&gt;
+                        &lt;FeatureCard feature /&gt;
+                    &lt;/For&gt;
+                &lt;/KanbanColumnContent&gt;
+            &lt;/Frame&gt;
+        &lt;/KanbanColumn&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CKanban5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="t">RwSignal</span>::new(roadmap());
+    <span class="k">let</span> features_of = <span class="k">move</span> |id: <span class="t">String</span>| {
+        <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+            columns.with(|columns| {
+                <span class="k">let</span> column = columns.iter().find(|(column, _)| *column == id);
+                column.map(|(_, features)| features.clone()).unwrap_or_default()
+            })
+        })
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Kanban</span>
+            <span class="a">value</span>=columns
+            <span class="a">on_value_change</span>=<span class="k">move</span> |next| columns.set(next)
+            <span class="a">get_item_value</span>=|feature: &amp;<span class="t">Feature</span>| feature.id.to_string()
+        <span class="t">&gt;</span>
+            <span class="t">&lt;KanbanBoard</span> <span class="a">class</span>=<span class="s">"grid grid-cols-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || columns.get() <span class="a">key</span>=|(id, _)| id.clone() <span class="k">let</span>((id, _))<span class="t">&gt;</span>
+                    <span class="t">&lt;FeatureColumn</span> <span class="a">id</span>=id.clone() <span class="a">features</span>=features_of(id) <span class="t">/&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/KanbanBoard</span><span class="t">&gt;</span>
+            <span class="t">&lt;KanbanOverlay</span> <span class="a">class</span>=<span class="s">"bg-muted/10 rounded-md border-2 border-dashed"</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/Kanban</span><span class="t">&gt;</span>
+    }
+}

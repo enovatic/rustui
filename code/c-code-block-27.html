@@ -1,0 +1,29 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Sortie brute d'un terminal, avec ses codes de couleur.</span>
+<span class="k">const</span> <span class="t">STDOUT</span>: &amp;str = <span class="k">concat!</span>(
+    <span class="s">"\u{1b}[1m$ vitest run tests/checkout\u{1b}[0m\n"</span>,
+    <span class="s">"\n"</span>,
+    <span class="s">" \u{1b}[32m✓\u{1b}[0m tests/checkout/totals.test.ts \u{1b}[90m(8 tests)\u{1b}[0m \u{1b}[33m41ms\u{1b}[0m\n"</span>,
+    <span class="s">" \u{1b}[32m✓\u{1b}[0m tests/checkout/coupons.test.ts \u{1b}[90m(5 tests)\u{1b}[0m \u{1b}[33m12ms\u{1b}[0m\n"</span>,
+    <span class="s">" \u{1b}[31m✗\u{1b}[0m tests/checkout/refunds.test.ts \u{1b}[90m(3 tests)\u{1b}[0m\n"</span>,
+    <span class="s">"   \u{1b}[31mAssertionError\u{1b}[0m: expected \u{1b}[36m402\u{1b}[0m to be \u{1b}[36m204\u{1b}[0m\n"</span>,
+    <span class="s">"   \u{1b}[90mat\u{1b}[0m refunds.test.ts\u{1b}[90m:\u{1b}[0m\u{1b}[33m18\u{1b}[0m\n"</span>,
+    <span class="s">"\n"</span>,
+    <span class="s">" \u{1b}[1mTests\u{1b}[0m  \u{1b}[32m13 passed\u{1b}[0m \u{1b}[90m|\u{1b}[0m \u{1b}[31m1 failed\u{1b}[0m \u{1b}[90m(14)\u{1b}[0m"</span>,
+);
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock27</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"dark w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span> <span class="a">lines</span>=ansi_to_lines(<span class="t">STDOUT</span>, <span class="n">1</span>) <span class="a">label</span>=<span class="s">"Test run output"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"Terminal"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockCopyButton</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,240 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Language</span> {
+    name: &amp;'<span class="k">static</span> str,
+    flag: &amp;'<span class="k">static</span> str,
+    date_format: &amp;'<span class="k">static</span> str,
+    <span class="c">/// 0 for Sunday.</span>
+    week_starts_on: u32,
+    label: &amp;'<span class="k">static</span> str,
+    placeholder: &amp;'<span class="k">static</span> str,
+    i18n: <span class="t">DateSelectorI18n</span>,
+}
+
+<span class="k">static</span> <span class="t">EN</span>: <span class="t">Language</span> = <span class="t">Language</span> {
+    name: <span class="s">"English"</span>,
+    flag: <span class="s">"🇺🇸"</span>,
+    date_format: <span class="s">"MM/dd/yyyy"</span>,
+    week_starts_on: <span class="n">0</span>,
+    label: <span class="s">"Due date"</span>,
+    placeholder: <span class="s">"Select a date"</span>,
+    i18n: <span class="t">DEFAULT_DATE_SELECTOR_I18N</span>,
+};
+
+<span class="k">static</span> <span class="t">ES</span>: <span class="t">Language</span> = <span class="t">Language</span> {
+    name: <span class="s">"Español"</span>,
+    flag: <span class="s">"🇪🇸"</span>,
+    date_format: <span class="s">"dd/MM/yyyy"</span>,
+    week_starts_on: <span class="n">1</span>,
+    label: <span class="s">"Fecha de vencimiento"</span>,
+    placeholder: <span class="s">"Seleccionar una fecha"</span>,
+    i18n: <span class="t">DateSelectorI18n</span> {
+        select_date: <span class="s">"Seleccionar fecha"</span>,
+        apply: <span class="s">"Aplicar"</span>,
+        cancel: <span class="s">"Cancelar"</span>,
+        clear: <span class="s">"Limpiar"</span>,
+        today: <span class="s">"Hoy"</span>,
+        is: <span class="s">"es"</span>,
+        before: <span class="s">"antes de"</span>,
+        after: <span class="s">"después de"</span>,
+        between: <span class="s">"entre"</span>,
+        day: <span class="s">"Día"</span>,
+        month: <span class="s">"Mes"</span>,
+        quarter: <span class="s">"Trimestre"</span>,
+        half_year: <span class="s">"Semestre"</span>,
+        year: <span class="s">"Año"</span>,
+        months: [
+            <span class="s">"Enero"</span>,
+            <span class="s">"Febrero"</span>,
+            <span class="s">"Marzo"</span>,
+            <span class="s">"Abril"</span>,
+            <span class="s">"Mayo"</span>,
+            <span class="s">"Junio"</span>,
+            <span class="s">"Julio"</span>,
+            <span class="s">"Agosto"</span>,
+            <span class="s">"Septiembre"</span>,
+            <span class="s">"Octubre"</span>,
+            <span class="s">"Noviembre"</span>,
+            <span class="s">"Diciembre"</span>,
+        ],
+        months_short: [<span class="s">"Ene"</span>, <span class="s">"Feb"</span>, <span class="s">"Mar"</span>, <span class="s">"Abr"</span>, <span class="s">"May"</span>, <span class="s">"Jun"</span>, <span class="s">"Jul"</span>, <span class="s">"Ago"</span>, <span class="s">"Sep"</span>, <span class="s">"Oct"</span>, <span class="s">"Nov"</span>, <span class="s">"Dic"</span>],
+        quarters: [<span class="s">"T1"</span>, <span class="s">"T2"</span>, <span class="s">"T3"</span>, <span class="s">"T4"</span>],
+        half_years: [<span class="s">"S1"</span>, <span class="s">"S2"</span>],
+        weekdays: [<span class="s">"Domingo"</span>, <span class="s">"Lunes"</span>, <span class="s">"Martes"</span>, <span class="s">"Miércoles"</span>, <span class="s">"Jueves"</span>, <span class="s">"Viernes"</span>, <span class="s">"Sábado"</span>],
+        weekdays_short: [<span class="s">"Do"</span>, <span class="s">"Lu"</span>, <span class="s">"Ma"</span>, <span class="s">"Mi"</span>, <span class="s">"Ju"</span>, <span class="s">"Vi"</span>, <span class="s">"Sá"</span>],
+        placeholder: <span class="s">"Seleccionar fecha..."</span>,
+        range_placeholder: <span class="s">"Seleccionar rango de fechas..."</span>,
+    },
+};
+
+<span class="k">static</span> <span class="t">FR</span>: <span class="t">Language</span> = <span class="t">Language</span> {
+    name: <span class="s">"Français"</span>,
+    flag: <span class="s">"🇫🇷"</span>,
+    date_format: <span class="s">"dd/MM/yyyy"</span>,
+    week_starts_on: <span class="n">1</span>,
+    label: <span class="s">"Date d'échéance"</span>,
+    placeholder: <span class="s">"Sélectionner une date"</span>,
+    i18n: <span class="t">DateSelectorI18n</span> {
+        select_date: <span class="s">"Sélectionner une date"</span>,
+        apply: <span class="s">"Appliquer"</span>,
+        cancel: <span class="s">"Annuler"</span>,
+        clear: <span class="s">"Effacer"</span>,
+        today: <span class="s">"Aujourd'hui"</span>,
+        is: <span class="s">"est"</span>,
+        before: <span class="s">"avant"</span>,
+        after: <span class="s">"après"</span>,
+        between: <span class="s">"entre"</span>,
+        day: <span class="s">"Jour"</span>,
+        month: <span class="s">"Mois"</span>,
+        quarter: <span class="s">"Trimestre"</span>,
+        half_year: <span class="s">"Semestre"</span>,
+        year: <span class="s">"Année"</span>,
+        months: [
+            <span class="s">"Janvier"</span>,
+            <span class="s">"Février"</span>,
+            <span class="s">"Mars"</span>,
+            <span class="s">"Avril"</span>,
+            <span class="s">"Mai"</span>,
+            <span class="s">"Juin"</span>,
+            <span class="s">"Juillet"</span>,
+            <span class="s">"Août"</span>,
+            <span class="s">"Septembre"</span>,
+            <span class="s">"Octobre"</span>,
+            <span class="s">"Novembre"</span>,
+            <span class="s">"Décembre"</span>,
+        ],
+        months_short: [<span class="s">"Jan"</span>, <span class="s">"Fév"</span>, <span class="s">"Mar"</span>, <span class="s">"Avr"</span>, <span class="s">"Mai"</span>, <span class="s">"Juin"</span>, <span class="s">"Juil"</span>, <span class="s">"Aoû"</span>, <span class="s">"Sep"</span>, <span class="s">"Oct"</span>, <span class="s">"Nov"</span>, <span class="s">"Déc"</span>],
+        quarters: [<span class="s">"T1"</span>, <span class="s">"T2"</span>, <span class="s">"T3"</span>, <span class="s">"T4"</span>],
+        half_years: [<span class="s">"S1"</span>, <span class="s">"S2"</span>],
+        weekdays: [<span class="s">"Dimanche"</span>, <span class="s">"Lundi"</span>, <span class="s">"Mardi"</span>, <span class="s">"Mercredi"</span>, <span class="s">"Jeudi"</span>, <span class="s">"Vendredi"</span>, <span class="s">"Samedi"</span>],
+        weekdays_short: [<span class="s">"Di"</span>, <span class="s">"Lu"</span>, <span class="s">"Ma"</span>, <span class="s">"Me"</span>, <span class="s">"Je"</span>, <span class="s">"Ve"</span>, <span class="s">"Sa"</span>],
+        placeholder: <span class="s">"Sélectionner une date..."</span>,
+        range_placeholder: <span class="s">"Sélectionner une plage de dates..."</span>,
+    },
+};
+
+<span class="k">static</span> <span class="t">DE</span>: <span class="t">Language</span> = <span class="t">Language</span> {
+    name: <span class="s">"Deutsch"</span>,
+    flag: <span class="s">"🇩🇪"</span>,
+    date_format: <span class="s">"dd.MM.yyyy"</span>,
+    week_starts_on: <span class="n">1</span>,
+    label: <span class="s">"Fälligkeitsdatum"</span>,
+    placeholder: <span class="s">"Datum auswählen"</span>,
+    i18n: <span class="t">DateSelectorI18n</span> {
+        select_date: <span class="s">"Datum auswählen"</span>,
+        apply: <span class="s">"Anwenden"</span>,
+        cancel: <span class="s">"Abbrechen"</span>,
+        clear: <span class="s">"Löschen"</span>,
+        today: <span class="s">"Heute"</span>,
+        is: <span class="s">"ist"</span>,
+        before: <span class="s">"vor"</span>,
+        after: <span class="s">"nach"</span>,
+        between: <span class="s">"zwischen"</span>,
+        day: <span class="s">"Tag"</span>,
+        month: <span class="s">"Monat"</span>,
+        quarter: <span class="s">"Quartal"</span>,
+        half_year: <span class="s">"Halbjahr"</span>,
+        year: <span class="s">"Jahr"</span>,
+        months: [
+            <span class="s">"Januar"</span>,
+            <span class="s">"Februar"</span>,
+            <span class="s">"März"</span>,
+            <span class="s">"April"</span>,
+            <span class="s">"Mai"</span>,
+            <span class="s">"Juni"</span>,
+            <span class="s">"Juli"</span>,
+            <span class="s">"August"</span>,
+            <span class="s">"September"</span>,
+            <span class="s">"Oktober"</span>,
+            <span class="s">"November"</span>,
+            <span class="s">"Dezember"</span>,
+        ],
+        months_short: [<span class="s">"Jan"</span>, <span class="s">"Feb"</span>, <span class="s">"Mär"</span>, <span class="s">"Apr"</span>, <span class="s">"Mai"</span>, <span class="s">"Jun"</span>, <span class="s">"Jul"</span>, <span class="s">"Aug"</span>, <span class="s">"Sep"</span>, <span class="s">"Okt"</span>, <span class="s">"Nov"</span>, <span class="s">"Dez"</span>],
+        quarters: [<span class="s">"Q1"</span>, <span class="s">"Q2"</span>, <span class="s">"Q3"</span>, <span class="s">"Q4"</span>],
+        half_years: [<span class="s">"H1"</span>, <span class="s">"H2"</span>],
+        weekdays: [<span class="s">"Sonntag"</span>, <span class="s">"Montag"</span>, <span class="s">"Dienstag"</span>, <span class="s">"Mittwoch"</span>, <span class="s">"Donnerstag"</span>, <span class="s">"Freitag"</span>, <span class="s">"Samstag"</span>],
+        weekdays_short: [<span class="s">"So"</span>, <span class="s">"Mo"</span>, <span class="s">"Di"</span>, <span class="s">"Mi"</span>, <span class="s">"Do"</span>, <span class="s">"Fr"</span>, <span class="s">"Sa"</span>],
+        placeholder: <span class="s">"Datum auswählen..."</span>,
+        range_placeholder: <span class="s">"Datumsbereich auswählen..."</span>,
+    },
+};
+
+<span class="k">static</span> <span class="t">LANGUAGES</span>: [&amp;<span class="t">Language</span>; <span class="n">4</span>] = [&amp;<span class="t">EN</span>, &amp;<span class="t">ES</span>, &amp;<span class="t">FR</span>, &amp;<span class="t">DE</span>];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDateSelector4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;DateSelectorValue</span><span class="t">&gt;</span>);
+    <span class="k">let</span> draft = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;DateSelectorValue</span><span class="t">&gt;</span>);
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> language = <span class="t">RwSignal</span>::new(&amp;<span class="t">FR</span>);
+    <span class="c">// Each opening starts again from the applied value.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> || {
+        <span class="k">if</span> open.get() {
+            draft.set(value.get());
+        }
+    });
+    <span class="k">let</span> text = <span class="k">move</span> || {
+        <span class="k">let</span> language = language.get();
+        <span class="k">let</span> text = value.get().map(|value| format_date_value(&amp;value, &amp;language.i18n, language.date_format));
+        text.filter(|text| !text.is_empty()).unwrap_or_else(|| language.placeholder.to_string())
+    };
+    <span class="k">let</span> apply = <span class="k">move</span> |_| {
+        value.set(draft.get_untracked());
+        open.set(<span class="k">false</span>);
+    };
+    <span class="k">let</span> option = <span class="k">move</span> |option: &amp;'<span class="k">static</span> <span class="t">Language</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| language.set(option) <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span><span class="t">&gt;</span>{option.flag}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span><span class="t">&gt;</span>{option.name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-full w-full grow flex-col items-stretch gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-end"</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>)
+                        .with_class(<span class="s">"flex items-center gap-2"</span>)<span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span>{<span class="k">move</span> || language.get().flag}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span>{<span class="k">move</span> || language.get().name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span><span class="t">&gt;</span>
+                        {<span class="t">LANGUAGES</span>.into_iter().map(option).collect_view()}
+                    <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex grow items-center justify-center"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Dialog</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)<span class="t">&gt;</span>
+                    <span class="t">&lt;DialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                        .with_class(<span class="s">"w-56 justify-start"</span>)<span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CALENDAR_ICON</span> <span class="t">/&gt;</span>
+                        {text}
+                    <span class="t">&lt;/DialogTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogContent</span> <span class="a">class</span>=<span class="s">"sm:max-w-lg"</span> <span class="a">show_close_button</span>=<span class="k">false</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogHeader</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DialogTitle</span><span class="t">&gt;</span>{<span class="k">move</span> || language.get().label}<span class="t">&lt;/DialogTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DialogHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DateSelector</span>
+                            <span class="a">value</span>=draft
+                            <span class="a">on_change</span>=<span class="k">move</span> |next| draft.set(<span class="t">Some</span>(next))
+                            <span class="a">i18n</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || &amp;language.get().i18n)
+                            <span class="a">day_date_format</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || language.get().date_format.to_string())
+                            <span class="a">week_starts_on</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || language.get().week_starts_on)
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;DialogFooter</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DialogClose</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                                {<span class="k">move</span> || language.get().i18n.cancel}
+                            <span class="t">&lt;/DialogClose</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">on:click</span>=apply<span class="t">&gt;</span>{<span class="k">move</span> || language.get().i18n.apply}<span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DialogFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DialogContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Dialog</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

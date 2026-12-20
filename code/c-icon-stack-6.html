@@ -1,0 +1,24 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CIconStack6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-md items-center justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"max-w-sm"</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;IconStack</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-primary h-12 w-11"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PACKAGE_ICON</span> <span class="a">class</span>=<span class="s">"text-primary size-3"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/IconStack</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Registry package ready"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                        <span class="s">"Use IconStack as rich media inside compact shadcn items."</span>
+                    <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

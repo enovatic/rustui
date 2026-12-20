@@ -1,0 +1,58 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTooltip2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid max-w-xs grid-cols-3 gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Inline start"</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">InlineStart</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"Add to library"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Left"</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Left</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"Add to library"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Top"</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Top</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"Add to library"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Bottom"</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Bottom</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"Add to library"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Right"</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Right</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"Add to library"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Inline end"</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"Add to library"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

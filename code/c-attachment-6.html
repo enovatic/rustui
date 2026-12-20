@@ -1,0 +1,94 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAttachment6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// Enforces the count and size limits, and reports them as errors. Nothing here uploads.</span>
+    <span class="k">let</span> upload = use_file_upload(<span class="t">FileUploadOptions</span> {
+        multiple: <span class="k">true</span>,
+        max_files: <span class="t">Some</span>(<span class="n">5</span>),
+        max_size: <span class="t">Some</span>(<span class="n">10.0</span> * <span class="n">1024.0</span> * <span class="n">1024.0</span>),
+        accept: <span class="s">"image/*,.pdf,.csv"</span>.to_string(),
+        ..<span class="t">Default</span>::default()
+    });
+    <span class="k">let</span> error = <span class="t">Memo</span>::new(<span class="k">move</span> |_| upload.errors().into_iter().next());
+    <span class="k">let</span> empty = <span class="t">Memo</span>::new(<span class="k">move</span> |_| upload.files().is_empty());
+    <span class="k">let</span> row = <span class="k">move</span> |entry: <span class="t">FileWithPreview</span>| {
+        <span class="k">let</span> name = entry.file.name();
+        <span class="k">let</span> remove = <span class="k">format!</span>(<span class="s">"Remove {name}"</span>);
+        <span class="k">let</span> media = <span class="k">match</span> entry.preview.filter(|_| entry.file.is_image()) {
+            <span class="c">// The filename sits beside the preview, so its alt stays empty.</span>
+            <span class="t">Some</span>(src) =&gt; <span class="k">view!</span> {
+                <span class="t">&lt;AttachmentMedia</span> <span class="a">variant</span>=<span class="t">AttachmentMediaVariant</span>::<span class="t">Image</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=src <span class="a">alt</span>=<span class="s">""</span> <span class="a">width</span>=<span class="n">64</span> <span class="a">height</span>=<span class="n">64</span> <span class="a">loading</span>=<span class="s">"lazy"</span> <span class="a">decoding</span>=<span class="s">"async"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/AttachmentMedia</span><span class="t">&gt;</span>
+            }
+            .into_any(),
+            <span class="t">None</span> =&gt; <span class="k">view!</span> {
+                <span class="t">&lt;AttachmentMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/AttachmentMedia</span><span class="t">&gt;</span>
+            }
+            .into_any(),
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;Attachment</span> <span class="a">state</span>=<span class="t">AttachmentState</span>::<span class="t">Idle</span> <span class="a">size</span>=<span class="t">AttachmentSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                {media}
+                <span class="t">&lt;AttachmentContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentTitle</span><span class="t">&gt;</span>{name}<span class="t">&lt;/AttachmentTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentDescription</span><span class="t">&gt;</span>{format_bytes(entry.file.size())}<span class="t">&lt;/AttachmentDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AttachmentContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentAction</span>
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| upload.remove_file(&amp;entry.id)
+                        <span class="a">attr:aria-label</span>=remove
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/AttachmentAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AttachmentActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Attachment</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-sm flex-col gap-2"</span><span class="t">&gt;</span>
+            <span class="c">// The picker is an attachment: its idle state draws the dashed border, and the card</span>
+            <span class="c">// shows the focus of the trigger that covers it.</span>
+            <span class="t">&lt;Attachment</span> <span class="a">state</span>=<span class="t">AttachmentState</span>::<span class="t">Idle</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">UPLOAD_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/AttachmentMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentTitle</span><span class="t">&gt;</span><span class="s">"Choose files"</span><span class="t">&lt;/AttachmentTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentDescription</span><span class="t">&gt;</span><span class="s">"Images, PDF or CSV, up to 10 MB each"</span><span class="t">&lt;/AttachmentDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AttachmentContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentTrigger</span>
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| upload.open_file_dialog()
+                    <span class="a">attr:aria-haspopup</span>=<span class="s">"dialog"</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Choose files to attach"</span>
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;input</span>
+                    {..upload.input_props()}
+                    <span class="a">class</span>=<span class="s">"sr-only"</span>
+                    <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                    <span class="a">aria-label</span>=<span class="s">"Choose files to attach"</span>
+                <span class="t">/&gt;</span>
+            <span class="t">&lt;/Attachment</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || {
+                error.get().map(|error| <span class="k">view!</span> { <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-destructive text-xs"</span> <span class="a">role</span>=<span class="s">"alert"</span><span class="t">&gt;</span>{error}<span class="t">&lt;/p</span><span class="t">&gt;</span> })
+            }}
+            <span class="t">&lt;Show</span>
+                <span class="a">when</span>=<span class="k">move</span> || !empty.get()
+                <span class="a">fallback</span>=|| <span class="k">view!</span> {
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span> <span class="a">aria-live</span>=<span class="s">"polite"</span><span class="t">&gt;</span>
+                        <span class="s">"No files chosen yet."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                }
+            &gt;
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || upload.files() <span class="a">key</span>=|entry| entry.id.clone() <span class="a">children</span>=row <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

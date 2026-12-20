@@ -1,0 +1,55 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Couleur en mode clair, puis en mode sombre.</span>
+<span class="k">type</span> <span class="t">Color</span> = <span class="t">Option</span>&lt;(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)&gt;;
+
+<span class="k">const</span> <span class="t">OK</span>: <span class="t">Color</span> = <span class="t">Some</span>((<span class="s">"#1a7f37"</span>, <span class="s">"#3fb950"</span>));
+<span class="k">const</span> <span class="t">ERR</span>: <span class="t">Color</span> = <span class="t">Some</span>((<span class="s">"#cf222e"</span>, <span class="s">"#f85149"</span>));
+<span class="k">const</span> <span class="t">DIM</span>: <span class="t">Color</span> = <span class="t">Some</span>((<span class="s">"#59636e"</span>, <span class="s">"#8b949e"</span>));
+<span class="k">const</span> <span class="t">CYAN</span>: <span class="t">Color</span> = <span class="t">Some</span>((<span class="s">"#0969da"</span>, <span class="s">"#58a6ff"</span>));
+
+<span class="k">const</span> <span class="t">ROWS</span>: [&amp;[(&amp;str, <span class="t">Color</span>)]; <span class="n">11</span>] = [
+    &amp;[(<span class="s">"$ "</span>, <span class="t">DIM</span>), (<span class="s">"vitest run"</span>, <span class="t">None</span>)],
+    &amp;[(<span class="s">"RUN "</span>, <span class="t">CYAN</span>), (<span class="s">"v4.1.9 "</span>, <span class="t">DIM</span>), (<span class="s">"~/acme/web"</span>, <span class="t">DIM</span>)],
+    &amp;[],
+    &amp;[(<span class="s">"✓ "</span>, <span class="t">OK</span>), (<span class="s">"tests/checkout.test.ts "</span>, <span class="t">None</span>), (<span class="s">"(12 tests) 84ms"</span>, <span class="t">DIM</span>)],
+    &amp;[(<span class="s">"✓ "</span>, <span class="t">OK</span>), (<span class="s">"tests/pricing.test.ts "</span>, <span class="t">None</span>), (<span class="s">"(9 tests) 41ms"</span>, <span class="t">DIM</span>)],
+    &amp;[(<span class="s">"✗ "</span>, <span class="t">ERR</span>), (<span class="s">"tests/session.test.ts "</span>, <span class="t">None</span>), (<span class="s">"(1 failed) 102ms"</span>, <span class="t">DIM</span>)],
+    &amp;[],
+    &amp;[(<span class="s">"FAIL "</span>, <span class="t">ERR</span>), (<span class="s">"session refresh keeps the device id"</span>, <span class="t">None</span>)],
+    &amp;[(<span class="s">"  expected "</span>, <span class="t">DIM</span>), (<span class="s">"\"dev_4812\""</span>, <span class="t">OK</span>), (<span class="s">" to equal "</span>, <span class="t">DIM</span>), (<span class="s">"\"dev_4811\""</span>, <span class="t">ERR</span>)],
+    &amp;[],
+    &amp;[(<span class="s">"Tests "</span>, <span class="t">DIM</span>), (<span class="s">"1 failed"</span>, <span class="t">ERR</span>), (<span class="s">" | "</span>, <span class="t">DIM</span>), (<span class="s">"21 passed"</span>, <span class="t">OK</span>), (<span class="s">" (22)"</span>, <span class="t">DIM</span>)],
+];
+
+<span class="k">fn</span> line((index, row): (usize, &amp;[(&amp;'<span class="k">static</span> str, <span class="t">Color</span>)])) -&gt; <span class="t">CodeBlockLine</span> {
+    <span class="k">let</span> token = |&amp;(content, color): &amp;(&amp;'<span class="k">static</span> str, <span class="t">Color</span>)| <span class="t">CodeBlockToken</span> {
+        content: content.into(),
+        color: color.map(|(light, _)| light.into()),
+        color_dark: color.map(|(_, dark)| dark.into()),
+        ..<span class="t">Default</span>::default()
+    };
+    <span class="t">CodeBlockLine</span> {
+        number: index + <span class="n">1</span>,
+        text: row.iter().map(|(content, _)| *content).collect(),
+        tokens: row.iter().map(token).collect(),
+        ..<span class="t">Default</span>::default()
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock21</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> lines: <span class="t">Vec</span><span class="t">&lt;CodeBlockLine</span><span class="t">&gt;</span> = <span class="t">ROWS</span>.into_iter().enumerate().map(line).collect();
+    <span class="k">let</span> raw = lines.iter().map(|line| line.text.as_str()).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(<span class="s">"\n"</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"dark w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span> <span class="a">lines</span>=lines <span class="a">label</span>=<span class="s">"Test run output"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"vitest"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockCopyButton</span> <span class="a">value</span>=raw <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

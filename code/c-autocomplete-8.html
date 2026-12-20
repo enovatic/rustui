@@ -1,0 +1,222 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">struct</span> <span class="t">User</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    position: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">struct</span> <span class="t">Team</span> {
+    name: &amp;'<span class="k">static</span> str,
+    users: &amp;'<span class="k">static</span> [<span class="t">User</span>],
+}
+
+<span class="k">const</span> <span class="k">fn</span> user(id: &amp;'<span class="k">static</span> str, name: &amp;'<span class="k">static</span> str, position: &amp;'<span class="k">static</span> str, avatar: &amp;'<span class="k">static</span> str) -&gt; <span class="t">User</span> {
+    <span class="t">User</span> { id, name, position, avatar }
+}
+
+<span class="c">/// Dans chaque équipe, les personnes absentes viennent en dernier.</span>
+<span class="k">static</span> <span class="t">TEAMS</span>: [<span class="t">Team</span>; <span class="n">6</span>] = [
+    <span class="t">Team</span> {
+        name: <span class="s">"Management Team"</span>,
+        users: &amp;[
+            user(<span class="s">"lucas-lee"</span>, <span class="s">"Lucas Lee"</span>, <span class="s">"CEO"</span>, <span class="s">"https://randomuser.me/api/portraits/men/19.jpg"</span>),
+            user(<span class="s">"charlotte-walker"</span>, <span class="s">"Charlotte Walker"</span>, <span class="s">"CTO"</span>, <span class="s">"https://randomuser.me/api/portraits/women/20.jpg"</span>),
+            user(
+                <span class="s">"benjamin-hall"</span>,
+                <span class="s">"Benjamin Hall"</span>,
+                <span class="s">"VP of Engineering"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/men/21.jpg"</span>,
+            ),
+            user(<span class="s">"amelia-allen"</span>, <span class="s">"Amelia Allen"</span>, <span class="s">"VP of Marketing"</span>, <span class="s">"https://randomuser.me/api/portraits/women/22.jpg"</span>),
+        ],
+    },
+    <span class="t">Team</span> {
+        name: <span class="s">"Development Team"</span>,
+        users: &amp;[
+            user(<span class="s">"john-doe"</span>, <span class="s">"John Doe"</span>, <span class="s">"Senior Frontend Developer"</span>, <span class="s">"https://randomuser.me/api/portraits/men/1.jpg"</span>),
+            user(<span class="s">"jane-smith"</span>, <span class="s">"Jane Smith"</span>, <span class="s">"Full Stack Developer"</span>, <span class="s">"https://randomuser.me/api/portraits/women/2.jpg"</span>),
+            user(<span class="s">"mike-wilson"</span>, <span class="s">"Mike Wilson"</span>, <span class="s">"Backend Developer"</span>, <span class="s">"https://randomuser.me/api/portraits/men/3.jpg"</span>),
+            user(<span class="s">"david-brown"</span>, <span class="s">"David Brown"</span>, <span class="s">"Mobile Developer"</span>, <span class="s">"https://randomuser.me/api/portraits/men/5.jpg"</span>),
+            user(<span class="s">"lisa-garcia"</span>, <span class="s">"Lisa Garcia"</span>, <span class="s">"UI/UX Developer"</span>, <span class="s">"https://randomuser.me/api/portraits/women/6.jpg"</span>),
+            user(
+                <span class="s">"sarah-johnson"</span>,
+                <span class="s">"Sarah Johnson"</span>,
+                <span class="s">"DevOps Engineer"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/women/4.jpg"</span>,
+            ),
+        ],
+    },
+    <span class="t">Team</span> {
+        name: <span class="s">"Design Team"</span>,
+        users: &amp;[
+            user(<span class="s">"alex-martinez"</span>, <span class="s">"Alex Martinez"</span>, <span class="s">"Lead UX Designer"</span>, <span class="s">"https://randomuser.me/api/portraits/men/7.jpg"</span>),
+            user(<span class="s">"emma-davis"</span>, <span class="s">"Emma Davis"</span>, <span class="s">"UI Designer"</span>, <span class="s">"https://randomuser.me/api/portraits/women/8.jpg"</span>),
+            user(<span class="s">"chris-taylor"</span>, <span class="s">"Chris Taylor"</span>, <span class="s">"Product Designer"</span>, <span class="s">"https://randomuser.me/api/portraits/men/9.jpg"</span>),
+            user(
+                <span class="s">"olivia-anderson"</span>,
+                <span class="s">"Olivia Anderson"</span>,
+                <span class="s">"Visual Designer"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/women/10.jpg"</span>,
+            ),
+        ],
+    },
+    <span class="t">Team</span> {
+        name: <span class="s">"Marketing Team"</span>,
+        users: &amp;[
+            user(<span class="s">"james-moore"</span>, <span class="s">"James Moore"</span>, <span class="s">"Marketing Manager"</span>, <span class="s">"https://randomuser.me/api/portraits/men/11.jpg"</span>),
+            user(
+                <span class="s">"sophia-white"</span>,
+                <span class="s">"Sophia White"</span>,
+                <span class="s">"Content Marketing Specialist"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/women/12.jpg"</span>,
+            ),
+            user(
+                <span class="s">"william-harris"</span>,
+                <span class="s">"William Harris"</span>,
+                <span class="s">"Digital Marketing Specialist"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/men/13.jpg"</span>,
+            ),
+            user(
+                <span class="s">"ava-martin"</span>,
+                <span class="s">"Ava Martin"</span>,
+                <span class="s">"Social Media Manager"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/women/14.jpg"</span>,
+            ),
+        ],
+    },
+    <span class="t">Team</span> {
+        name: <span class="s">"Sales Team"</span>,
+        users: &amp;[
+            user(
+                <span class="s">"ethan-thompson"</span>,
+                <span class="s">"Ethan Thompson"</span>,
+                <span class="s">"Sales Director"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/men/15.jpg"</span>,
+            ),
+            user(<span class="s">"mia-garcia"</span>, <span class="s">"Mia Garcia"</span>, <span class="s">"Account Executive"</span>, <span class="s">"https://randomuser.me/api/portraits/women/16.jpg"</span>),
+            user(
+                <span class="s">"noah-martinez"</span>,
+                <span class="s">"Noah Martinez"</span>,
+                <span class="s">"Sales Representative"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/men/17.jpg"</span>,
+            ),
+            user(
+                <span class="s">"isabella-rodriguez"</span>,
+                <span class="s">"Isabella Rodriguez"</span>,
+                <span class="s">"Business Development Manager"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/women/18.jpg"</span>,
+            ),
+        ],
+    },
+    <span class="t">Team</span> {
+        name: <span class="s">"Support Team"</span>,
+        users: &amp;[
+            user(
+                <span class="s">"henry-young"</span>,
+                <span class="s">"Henry Young"</span>,
+                <span class="s">"Customer Success Manager"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/men/23.jpg"</span>,
+            ),
+            user(
+                <span class="s">"grace-king"</span>,
+                <span class="s">"Grace King"</span>,
+                <span class="s">"Technical Support Specialist"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/women/24.jpg"</span>,
+            ),
+            user(
+                <span class="s">"lily-lopez"</span>,
+                <span class="s">"Lily Lopez"</span>,
+                <span class="s">"Help Desk Technician"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/women/26.jpg"</span>,
+            ),
+            user(
+                <span class="s">"sebastian-wright"</span>,
+                <span class="s">"Sebastian Wright"</span>,
+                <span class="s">"Customer Support Representative"</span>,
+                <span class="s">"https://randomuser.me/api/portraits/men/25.jpg"</span>,
+            ),
+        ],
+    },
+];
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="c">/// Personnes dont le nom, l'équipe ou le poste contient la recherche.</span>
+<span class="k">fn</span> matching(query: &amp;str) -&gt; <span class="t">Choices</span> {
+    <span class="k">let</span> found = |text: &amp;str| query.is_empty() || autocomplete_contains(text, query);
+    <span class="t">TEAMS</span>
+        .iter()
+        .flat_map(|team| team.users.iter().map(<span class="k">move</span> |user| (team, user)))
+        .filter(|(team, user)| found(user.name) || found(team.name) || found(user.position))
+        .map(|(_, user)| (user.id, user.name))
+        .collect()
+}
+
+<span class="k">fn</span> user_item(user: &amp;'<span class="k">static</span> <span class="t">User</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;AutocompleteItem</span> <span class="a">value</span>=user.id <span class="a">class</span>=<span class="s">"flex items-center gap-2.5 rounded-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-9"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=user.avatar <span class="a">alt</span>=user.name <span class="t">/&gt;</span>
+                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(user.name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"truncate font-medium"</span><span class="t">&gt;</span>{user.name}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate text-sm"</span><span class="t">&gt;</span>{user.position}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/AutocompleteItem</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> team_group(team: &amp;'<span class="k">static</span> <span class="t">Team</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> ids: <span class="t">Vec</span>&lt;_&gt; = team.users.iter().map(|user| user.id).collect();
+    <span class="k">view!</span> {
+        <span class="t">&lt;AutocompleteGroup</span> <span class="a">items</span>=ids <span class="a">class</span>=<span class="s">"py-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AutocompleteGroupLabel</span> <span class="a">class</span>=<span class="s">"bg-background text-muted-foreground sticky top-0 z-10 me-1.5 py-2.5 text-xs font-medium"</span><span class="t">&gt;</span>
+                {team.name}
+            <span class="t">&lt;/AutocompleteGroupLabel</span><span class="t">&gt;</span>
+            {team.users.iter().map(user_item).collect_view()}
+        <span class="t">&lt;/AutocompleteGroup</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAutocomplete8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (value, open) = (<span class="t">RwSignal</span>::new(<span class="t">String</span>::new()), <span class="t">RwSignal</span>::new(<span class="k">false</span>));
+    <span class="k">let</span> items = <span class="t">Memo</span>::new(<span class="k">move</span> |_| value.with(|query| matching(query)));
+    <span class="k">let</span> is_empty = <span class="t">Memo</span>::new(<span class="k">move</span> |_| items.with(|<span class="t">Choices</span>(found)| found.is_empty()));
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Autocomplete</span>
+                items
+                <span class="a">filter</span>=<span class="k">false</span>
+                value
+                <span class="a">on_value_change</span>=<span class="k">move</span> |text| value.set(text)
+                open
+                <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)
+            <span class="t">&gt;</span>
+                <span class="t">&lt;AutocompleteInput</span> <span class="a">attr:placeholder</span>=<span class="s">"e.g. John, Developer, Marketing"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || open.get()<span class="t">&gt;</span>
+                    <span class="t">&lt;AutocompleteContent</span> <span class="a">class</span>=<span class="s">"pt-0"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || {
+                            <span class="k">if</span> is_empty.get() {
+                                <span class="k">view!</span> { <span class="t">&lt;AutocompleteEmpty</span><span class="t">&gt;</span><span class="s">"No matching users found."</span><span class="t">&lt;/AutocompleteEmpty</span><span class="t">&gt;</span> }.into_any()
+                            } <span class="k">else</span> {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;AutocompleteList</span> <span class="a">class</span>=<span class="s">"not-empty:py-0"</span><span class="t">&gt;</span>
+                                        {<span class="t">TEAMS</span>.iter().map(team_group).collect_view()}
+                                    <span class="t">&lt;/AutocompleteList</span><span class="t">&gt;</span>
+                                }
+                                    .into_any()
+                            }
+                        }}
+                    <span class="t">&lt;/AutocompleteContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Autocomplete</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

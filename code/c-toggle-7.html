@@ -1,0 +1,22 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CToggle7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> pressed = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Toggle</span> <span class="a">attr:aria-label</span>=<span class="s">"Toggle notifications"</span> <span class="a">pressed</span>=pressed <span class="a">on_pressed_change</span>=<span class="k">move</span> |next| pressed.set(next)<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BELL_ICON</span> <span class="t">/&gt;</span>
+                    {<span class="k">move</span> || (!pressed.get()).then(|| <span class="k">view!</span> {
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Destructive</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"absolute -top-2 -right-2 rounded-full!"</span><span class="t">&gt;</span>
+                                <span class="s">"3"</span>
+                            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    })}
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Toggle</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

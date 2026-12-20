@@ -1,0 +1,107 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">OptionValue</span> {
+    id: &amp;'<span class="k">static</span> str,
+    value: &amp;'<span class="k">static</span> str,
+}
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">OptionGroup</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    values: <span class="t">Vec</span><span class="t">&lt;OptionValue</span><span class="t">&gt;</span>,
+}
+
+<span class="k">fn</span> group(id: &amp;'<span class="k">static</span> str, name: &amp;'<span class="k">static</span> str, values: &amp;[(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)]) -&gt; <span class="t">OptionGroup</span> {
+    <span class="t">OptionGroup</span> { id, name, values: values.iter().map(|(id, value)| <span class="t">OptionValue</span> { id, value }).collect() }
+}
+
+<span class="k">fn</span> option_groups() -&gt; <span class="t">Vec</span><span class="t">&lt;OptionGroup</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        group(<span class="s">"1"</span>, <span class="s">"Colors"</span>, &amp;[(<span class="s">"1-1"</span>, <span class="s">"White"</span>), (<span class="s">"1-2"</span>, <span class="s">"Black"</span>), (<span class="s">"1-3"</span>, <span class="s">"Grey"</span>), (<span class="s">"1-4"</span>, <span class="s">"Green"</span>)]),
+        group(<span class="s">"2"</span>, <span class="s">"Sizes"</span>, &amp;[(<span class="s">"2-1"</span>, <span class="s">"Small"</span>), (<span class="s">"2-2"</span>, <span class="s">"Medium"</span>), (<span class="s">"2-3"</span>, <span class="s">"Large"</span>)]),
+        group(<span class="s">"3"</span>, <span class="s">"Materials"</span>, &amp;[(<span class="s">"3-1"</span>, <span class="s">"Cotton"</span>), (<span class="s">"3-2"</span>, <span class="s">"Polyester"</span>), (<span class="s">"3-3"</span>, <span class="s">"Wool"</span>)]),
+    ]
+}
+
+<span class="c">/// "1. White, 2. Black"</span>
+<span class="k">fn</span> numbered&lt;'a&gt;(names: <span class="k">impl</span> <span class="t">Iterator</span><span class="t">&lt;Item</span> = &amp;'a str<span class="t">&gt;</span>) -&gt; <span class="t">String</span> {
+    names.enumerate().map(|(at, name)| <span class="k">format!</span>(<span class="s">"{}. {name}"</span>, at + <span class="n">1</span>)).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(<span class="s">", "</span>)
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSortable3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> groups = <span class="t">RwSignal</span>::new(option_groups());
+    <span class="k">let</span> reorder = <span class="k">move</span> |next: <span class="t">Vec</span><span class="t">&lt;OptionGroup</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> order = numbered(next.iter().map(|group| group.name));
+        groups.set(next);
+        toast::success(<span class="s">"Option groups reordered successfully!"</span>).description(order).show();
+    };
+    <span class="k">let</span> reorder_values = <span class="k">move</span> |id: &amp;str, next: <span class="t">Vec</span><span class="t">&lt;OptionValue</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> order = numbered(next.iter().map(|value| value.value));
+        groups.update(|groups| {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(group) = groups.iter_mut().find(|group| group.id == id) {
+                group.values = next;
+            }
+        });
+        toast::success(<span class="s">"Values reordered successfully!"</span>).description(order).show();
+    };
+    <span class="k">let</span> values_of = <span class="k">move</span> |id: &amp;'<span class="k">static</span> str| {
+        <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+            groups
+                .with(|groups| groups.iter().find(|group| group.id == id).map(|group| group.values.clone()))
+                .unwrap_or_default()
+        })
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-sm space-y-6 p-6"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Sortable</span>
+                <span class="a">value</span>=groups
+                <span class="a">on_value_change</span>=reorder
+                <span class="a">get_item_value</span>=|group: &amp;<span class="t">OptionGroup</span>| group.id.to_string()
+                <span class="a">class</span>=<span class="s">"space-y-4"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || groups.get() <span class="a">key</span>=|group| group.id <span class="k">let</span>:group<span class="t">&gt;</span>
+                    <span class="t">&lt;SortableItem</span> <span class="a">value</span>=group.id<span class="t">&gt;</span>
+                        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mb-2 flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SortableItemHandle</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hover:text-foreground cursor-grab"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GRIP_VERTICAL_ICON</span> <span class="a">class</span>=<span class="s">"h-4 w-4"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/SortableItemHandle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;h3</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span>{group.name}<span class="t">&lt;/h3</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+                                {
+                                    <span class="k">let</span> values = values_of(group.id);
+                                    <span class="k">view!</span> {
+                                        <span class="t">&lt;Sortable</span>
+                                            <span class="a">value</span>=values
+                                            <span class="a">on_value_change</span>=<span class="k">move</span> |next| reorder_values(group.id, next)
+                                            <span class="a">get_item_value</span>=|value: &amp;<span class="t">OptionValue</span>| value.id.to_string()
+                                            <span class="a">class</span>=<span class="s">"space-y-2"</span>
+                                        <span class="t">&gt;</span>
+                                            <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || values.get() <span class="a">key</span>=|value| value.id <span class="k">let</span>:value<span class="t">&gt;</span>
+                                                <span class="t">&lt;SortableItem</span> <span class="a">value</span>=value.id<span class="t">&gt;</span>
+                                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border rounded-md flex items-center gap-2 border p-1.5"</span><span class="t">&gt;</span>
+                                                        <span class="t">&lt;SortableItemHandle</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hover:text-foreground cursor-grab"</span><span class="t">&gt;</span>
+                                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GRIP_VERTICAL_ICON</span> <span class="a">class</span>=<span class="s">"h-4 w-4"</span> <span class="t">/&gt;</span>
+                                                        <span class="t">&lt;/SortableItemHandle</span><span class="t">&gt;</span>
+                                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex-1 text-sm"</span><span class="t">&gt;</span>{value.value}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;/SortableItem</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/Sortable</span><span class="t">&gt;</span>
+                                    }
+                                }
+                            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SortableItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sortable</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

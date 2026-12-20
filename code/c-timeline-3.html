@@ -1,0 +1,55 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimeline3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Timeline</span> <span class="a">default_value</span>=<span class="n">3.0</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">1.0</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:ms-10"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:-left-7 group-data-[orientation=vertical]/timeline:h-[calc(100%-1.5rem-0.25rem)] group-data-[orientation=vertical]/timeline:translate-y-6.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"Mar 15, 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Order Placed"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="s">"group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center group-data-completed/timeline-item:border-none group-data-[orientation=vertical]/timeline:-left-7"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-4 group-not-data-completed/timeline-item:hidden"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TimelineIndicator</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span><span class="s">"Your order has been received and is being processed."</span><span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">2.0</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:ms-10"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:-left-7 group-data-[orientation=vertical]/timeline:h-[calc(100%-1.5rem-0.25rem)] group-data-[orientation=vertical]/timeline:translate-y-6.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"Mar 16, 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Payment Confirmed"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="s">"group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center group-data-completed/timeline-item:border-none group-data-[orientation=vertical]/timeline:-left-7"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-4 group-not-data-completed/timeline-item:hidden"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TimelineIndicator</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span><span class="s">"Transaction successful. Preparing for shipment."</span><span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">3.0</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:ms-10"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:-left-7 group-data-[orientation=vertical]/timeline:h-[calc(100%-1.5rem-0.25rem)] group-data-[orientation=vertical]/timeline:translate-y-6.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"Mar 18, 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Shipped"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="s">"group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center group-data-completed/timeline-item:border-none group-data-[orientation=vertical]/timeline:-left-7"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-4 group-not-data-completed/timeline-item:hidden"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TimelineIndicator</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span><span class="s">"Your package is on its way. Track your delivery."</span><span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">4.0</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:ms-10"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=vertical]/timeline:-left-7 group-data-[orientation=vertical]/timeline:h-[calc(100%-1.5rem-0.25rem)] group-data-[orientation=vertical]/timeline:translate-y-6.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span><span class="t">&gt;</span><span class="s">"Mar 20, 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Delivered"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="s">"group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center group-data-completed/timeline-item:border-none group-data-[orientation=vertical]/timeline:-left-7"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-4 group-not-data-completed/timeline-item:hidden"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TimelineIndicator</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span><span class="s">"Package successfully delivered to the recipient."</span><span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Timeline</span><span class="t">&gt;</span>
+    }
+}

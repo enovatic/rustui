@@ -1,0 +1,73 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Ce que produit un choix : une réponse dans le fil, ou une page qui s'ouvre ailleurs.</span>
+<span class="k">enum</span> <span class="t">Outcome</span> {
+    <span class="t">Reply</span>(&amp;'<span class="k">static</span> str),
+    <span class="t">Link</span>(&amp;'<span class="k">static</span> str),
+}
+
+<span class="k">static</span> <span class="t">OPTIONS</span>: [(&amp;str, <span class="t">Outcome</span>); <span class="n">3</span>] = [
+    (<span class="s">"Retry both invoices now"</span>, <span class="t">Outcome</span>::<span class="t">Reply</span>(<span class="s">"Queued again. INV-4417 and INV-4419 go out on the next run."</span>)),
+    (
+        <span class="s">"Hold them until I check the addresses"</span>,
+        <span class="t">Outcome</span>::<span class="t">Reply</span>(<span class="s">"Held. Neither invoice sends until you confirm the addresses."</span>),
+    ),
+    (<span class="s">"Open the failed invoice log"</span>, <span class="t">Outcome</span>::<span class="t">Link</span>(<span class="s">"#"</span>)),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CBubble6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> picked = <span class="t">RwSignal</span>::new(<span class="t">None</span>::&lt;(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)&gt;);
+    <span class="k">let</span> option = <span class="k">move</span> |(label, outcome): &amp;'<span class="k">static</span> (&amp;'<span class="k">static</span> str, <span class="t">Outcome</span>)| <span class="k">match</span> *outcome {
+        <span class="t">Outcome</span>::<span class="t">Link</span>(href) =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Tinted</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                <span class="t">&lt;BubbleContent</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, href)<span class="t">&gt;</span>
+                    {*label}
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_UP_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"ms-1 inline size-4 align-text-bottom"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        <span class="t">Outcome</span>::<span class="t">Reply</span>(reply) =&gt; {
+            <span class="k">let</span> pick = <span class="t">As</span>::button().attr(<span class="s">"type"</span>, <span class="s">"button"</span>).on_click(<span class="k">move</span> || picked.set(<span class="t">Some</span>((label, reply))));
+            <span class="k">view!</span> {
+                <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Tinted</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span> <span class="a">render</span>=pick<span class="t">&gt;</span>{*label}<span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    };
+    <span class="k">let</span> thread = <span class="k">move</span> || <span class="k">match</span> picked.get() {
+        <span class="t">None</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;BubbleGroup</span><span class="t">&gt;</span>{<span class="t">OPTIONS</span>.iter().map(option).collect_view()}<span class="t">&lt;/BubbleGroup</span><span class="t">&gt;</span> }.into_any(),
+        <span class="t">Some</span>((label, reply)) =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;Bubble</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>{label}<span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+            <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                    {reply}
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-3 flex flex-wrap gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Check addresses"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="s">"Notify the owner"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Two invoices failed to send last night. What do you want to do?"</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                {thread}
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

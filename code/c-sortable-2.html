@@ -1,0 +1,119 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Kind</span> {
+    <span class="t">Image</span>,
+    <span class="t">Document</span>,
+    <span class="t">Audio</span>,
+    <span class="t">Video</span>,
+    <span class="t">Featured</span>,
+}
+
+<span class="k">impl</span> <span class="t">Kind</span> {
+    <span class="k">fn</span> name(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Image</span> =&gt; <span class="s">"image"</span>,
+            <span class="t">Self</span>::<span class="t">Document</span> =&gt; <span class="s">"document"</span>,
+            <span class="t">Self</span>::<span class="t">Audio</span> =&gt; <span class="s">"audio"</span>,
+            <span class="t">Self</span>::<span class="t">Video</span> =&gt; <span class="s">"video"</span>,
+            <span class="t">Self</span>::<span class="t">Featured</span> =&gt; <span class="s">"featured"</span>,
+        }
+    }
+
+    <span class="k">fn</span> color(<span class="k">self</span>) -&gt; <span class="t">BadgeVariant</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Image</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span>,
+            <span class="t">Self</span>::<span class="t">Document</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>,
+            <span class="t">Self</span>::<span class="t">Audio</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span>,
+            <span class="t">Self</span>::<span class="t">Video</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">InfoLight</span>,
+            <span class="t">Self</span>::<span class="t">Featured</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>,
+        }
+    }
+
+    <span class="k">fn</span> span(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">if</span> <span class="k">self</span> == <span class="t">Self</span>::<span class="t">Featured</span> { <span class="s">"col-span-2 row-span-2"</span> } <span class="k">else</span> { <span class="s">"col-span-1 row-span-1"</span> }
+    }
+}
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">GridCard</span> {
+    id: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    description: &amp;'<span class="k">static</span> str,
+    kind: <span class="t">Kind</span>,
+    size: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="k">fn</span> card(
+    id: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    description: &amp;'<span class="k">static</span> str,
+    kind: <span class="t">Kind</span>,
+    size: &amp;'<span class="k">static</span> str,
+) -&gt; <span class="t">GridCard</span> {
+    <span class="t">GridCard</span> { id, title, description, kind, size }
+}
+
+<span class="k">const</span> <span class="t">CARDS</span>: [<span class="t">GridCard</span>; <span class="n">9</span>] = [
+    card(<span class="s">"1"</span>, <span class="s">"Hero Image"</span>, <span class="s">"Main banner image"</span>, <span class="t">Kind</span>::<span class="t">Image</span>, <span class="s">"2.4 MB"</span>),
+    card(<span class="s">"2"</span>, <span class="s">"Product Specs"</span>, <span class="s">"Technical documentation"</span>, <span class="t">Kind</span>::<span class="t">Document</span>, <span class="s">"1.2 MB"</span>),
+    card(<span class="s">"3"</span>, <span class="s">"Demo Video"</span>, <span class="s">"Product demonstration"</span>, <span class="t">Kind</span>::<span class="t">Video</span>, <span class="s">"15.7 MB"</span>),
+    card(<span class="s">"4"</span>, <span class="s">"Audio Guide"</span>, <span class="s">"Voice instructions"</span>, <span class="t">Kind</span>::<span class="t">Audio</span>, <span class="s">"8.3 MB"</span>),
+    card(<span class="s">"5"</span>, <span class="s">"Gallery Photo 1"</span>, <span class="s">"Product view 1"</span>, <span class="t">Kind</span>::<span class="t">Image</span>, <span class="s">"3.1 MB"</span>),
+    card(<span class="s">"6"</span>, <span class="s">"Gallery Photo 2"</span>, <span class="s">"Product view 2"</span>, <span class="t">Kind</span>::<span class="t">Image</span>, <span class="s">"2.8 MB"</span>),
+    card(<span class="s">"7"</span>, <span class="s">"User Manual"</span>, <span class="s">"Installation guide"</span>, <span class="t">Kind</span>::<span class="t">Document</span>, <span class="s">"4.2 MB"</span>),
+    card(<span class="s">"8"</span>, <span class="s">"Background Music"</span>, <span class="s">"Ambient soundtrack"</span>, <span class="t">Kind</span>::<span class="t">Audio</span>, <span class="s">"12.1 MB"</span>),
+    card(<span class="s">"9"</span>, <span class="s">"Feature Highlight"</span>, <span class="s">"Key product features"</span>, <span class="t">Kind</span>::<span class="t">Featured</span>, <span class="s">"N/A"</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSortable2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> items = <span class="t">RwSignal</span>::new(<span class="t">CARDS</span>.to_vec());
+    <span class="k">let</span> reorder = <span class="k">move</span> |next: <span class="t">Vec</span><span class="t">&lt;GridCard</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> order: <span class="t">Vec</span>&lt;_&gt; = next.iter().enumerate().map(|(at, item)| <span class="k">format!</span>(<span class="s">"{}. {}"</span>, at + <span class="n">1</span>, item.title)).collect();
+        items.set(next);
+        toast::success(<span class="s">"Grid items reordered successfully!"</span>)
+            .description(<span class="k">format!</span>(<span class="s">"New order: {}"</span>, order.join(<span class="s">", "</span>)))
+            .show();
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-2xl space-y-6 p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Sortable</span>
+                <span class="a">value</span>=items
+                <span class="a">on_value_change</span>=reorder
+                <span class="a">get_item_value</span>=|item: &amp;<span class="t">GridCard</span>| item.id.to_string()
+                <span class="a">strategy</span>=<span class="t">SortableStrategy</span>::<span class="t">Grid</span>
+                <span class="a">class</span>=<span class="s">"grid auto-rows-fr grid-cols-3 gap-3"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || items.get() <span class="a">key</span>=|item| item.id <span class="k">let</span>:item<span class="t">&gt;</span>
+                    <span class="t">&lt;SortableItem</span> <span class="a">value</span>=item.id<span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(
+                            <span class="s">"group bg-background border-border hover:bg-accent/50 rounded-md relative cursor-pointer border p-3 transition-colors"</span>,
+                            item.kind.span(),
+                            <span class="s">"flex min-h-[100px] flex-col"</span>
+                        )<span class="t">&gt;</span>
+                            <span class="t">&lt;SortableItemHandle</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hover:text-foreground absolute end-1.5 top-2.5 z-10 opacity-0 transition-opacity group-hover:opacity-100"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GRIP_VERTICAL_ICON</span> <span class="a">class</span>=<span class="s">"h-3.5 w-3.5"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/SortableItemHandle</span><span class="t">&gt;</span>
+
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span>{item.title}<span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground mt-0.5 truncate text-xs"</span><span class="t">&gt;</span>{item.description}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-2 flex items-center justify-between"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=item.kind.color() <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    {item.kind.name()}
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                {(item.kind != <span class="t">Kind</span>::<span class="t">Featured</span>)
+                                    .then(|| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>{item.size}<span class="t">&lt;/span</span><span class="t">&gt;</span> })}
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SortableItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sortable</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

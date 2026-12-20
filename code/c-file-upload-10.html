@@ -1,0 +1,262 @@
+<span class="k">use</span> leptos::html::<span class="t">Img</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::f64::consts::<span class="t">PI</span>;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">SIDE</span>: u32 = <span class="n">64</span>;
+<span class="k">const</span> <span class="t">RADIUS</span>: f64 = <span class="n">28.0</span>;
+<span class="k">const</span> <span class="t">STROKE</span>: u32 = <span class="n">4</span>;
+
+<span class="c">/// Circular progress bar, from 0 to 100.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ProgressRing</span>(
+    <span class="a">#[prop(into)] value: Signal&lt;f64&gt;,
+    class: &amp;'static str,
+    track_class: &amp;'static str,
+    bar_class: &amp;'static str,
+) -&gt; impl IntoView {
+    view! {
+        &lt;svg class=class viewBox=format!("0 0 {SIDE} {SIDE}")&gt;
+            &lt;circle
+                cx=SIDE / 2
+                cy=SIDE / 2
+                r=RADIUS
+                fill="none"
+                stroke="currentColor"
+                stroke-width=STROKE
+                class=track_class
+            /&gt;
+            &lt;circle
+                cx=SIDE / 2
+                cy=SIDE / 2
+                r=RADIUS
+                fill="none"
+                stroke="currentColor"
+                stroke-width=STROKE
+                stroke-dasharray=(2.0 * PI * RADIUS).to_string()
+                stroke-dashoffset=move || (2.0 * PI * RADIUS * (1.0 - value.get() / 100.0)).to_string()
+                class=bar_class
+                stroke-linecap="round"
+            /&gt;
+        &lt;/svg&gt;
+    }
+}
+
+#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">CoverState</span> {
+    loading: <span class="t">RwSignal</span><span class="t">&lt;bool</span><span class="t">&gt;</span>,
+    uploading: <span class="t">RwSignal</span><span class="t">&lt;bool</span><span class="t">&gt;</span>,
+    progress: <span class="t">RwSignal</span><span class="t">&lt;f64</span><span class="t">&gt;</span>,
+    error: <span class="t">RwSignal</span><span class="t">&lt;Option</span>&lt;&amp;'<span class="k">static</span> str<span class="t">&gt;</span>&gt;,
+}
+
+<span class="k">impl</span> <span class="t">CoverState</span> {
+    <span class="k">fn</span> start(<span class="k">self</span>) {
+        <span class="k">self</span>.error.set(<span class="t">None</span>);
+        <span class="k">self</span>.uploading.set(<span class="k">true</span>);
+        <span class="k">self</span>.progress.set(<span class="n">0.0</span>);
+        <span class="k">self</span>.simulate_upload();
+    }
+
+    <span class="k">fn</span> simulate_upload(<span class="k">self</span>) {
+        <span class="k">let</span> step = <span class="k">move</span> || {
+            <span class="k">let</span> <span class="t">Some</span>(progress) = <span class="k">self</span>.progress.try_get_untracked() <span class="k">else</span> { <span class="k">return</span> };
+            <span class="k">if</span> progress &lt; <span class="n">100.0</span> {
+                <span class="k">self</span>.progress.set((progress + js_sys::<span class="t">Math</span>::random() * <span class="n">10.0</span> + <span class="n">5.0</span>).min(<span class="n">100.0</span>));
+                <span class="k">return</span> <span class="k">self</span>.simulate_upload();
+            }
+            <span class="k">self</span>.uploading.set(<span class="k">false</span>);
+            <span class="k">if</span> js_sys::<span class="t">Math</span>::random() &lt; <span class="n">0.1</span> {
+                <span class="k">self</span>.error.set(<span class="t">Some</span>(<span class="s">"Upload failed. Please try again."</span>));
+                <span class="k">self</span>.progress.set(<span class="n">0.0</span>);
+            }
+        };
+        set_timeout(step, <span class="t">Duration</span>::from_millis(<span class="n">200</span>));
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">UploadAlert</span>(<span class="a">#[prop(into)] title: String, children: Children) -&gt; impl IntoView {
+    view! {
+        &lt;Alert variant=AlertVariant::Destructive class="mt-5"&gt;
+            &lt;Icon icon=lucide::CIRCLE_ALERT_ICON /&gt;
+            &lt;AlertTitle&gt;{title}&lt;/AlertTitle&gt;
+            &lt;AlertDescription&gt;{children()}&lt;/AlertDescription&gt;
+        &lt;/Alert&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileUpload10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> cover = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"https://picsum.photos/1000/800?grayscale&amp;random=3"</span>.to_string()));
+    <span class="k">let</span> state = <span class="t">CoverState</span> {
+        loading: <span class="t">RwSignal</span>::new(<span class="k">true</span>),
+        uploading: <span class="t">RwSignal</span>::new(<span class="k">false</span>),
+        progress: <span class="t">RwSignal</span>::new(<span class="n">0.0</span>),
+        error: <span class="t">RwSignal</span>::new(<span class="t">None</span>),
+    };
+    <span class="k">let</span> upload = use_file_upload(<span class="t">FileUploadOptions</span> {
+        max_size: <span class="t">Some</span>(<span class="n">5.0</span> * <span class="n">1024.0</span> * <span class="n">1024.0</span>),
+        accept: <span class="s">"image/*"</span>.to_string(),
+        on_files_change: <span class="t">Some</span>(<span class="t">Callback</span>::new(<span class="k">move</span> |files: <span class="t">Vec</span><span class="t">&lt;FileWithPreview</span><span class="t">&gt;</span>| {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(file) = files.into_iter().next() {
+                state.loading.set(<span class="k">true</span>);
+                cover.set(file.preview);
+                state.start();
+            }
+        })),
+        ..<span class="t">Default</span>::default()
+    });
+    <span class="k">let</span> remove = <span class="k">move</span> |_| {
+        cover.set(<span class="t">None</span>);
+        state.loading.set(<span class="k">false</span>);
+        state.uploading.set(<span class="k">false</span>);
+        state.progress.set(<span class="n">0.0</span>);
+        state.error.set(<span class="t">None</span>);
+    };
+    <span class="k">let</span> has_image = <span class="t">Memo</span>::new(<span class="k">move</span> |_| cover.read().is_some());
+    <span class="k">let</span> image = <span class="t">NodeRef</span>::<span class="t">&lt;Img</span><span class="t">&gt;</span>::new();
+    <span class="c">// Server-rendered images can finish loading before this code runs.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> image.get().is_some_and(|image| image.complete() &amp;&amp; image.natural_width() &gt; <span class="n">0</span>) {
+            state.loading.set(<span class="k">false</span>);
+        }
+    });
+    <span class="k">let</span> empty = <span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span>
+                <span class="a">class</span>=<span class="s">"flex aspect-21/9 w-full cursor-pointer flex-col items-center justify-center gap-4 p-8 text-center"</span>
+                <span class="a">on:click</span>=<span class="k">move</span> |_| upload.open_file_dialog()
+            <span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-primary/10 rounded-full p-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOUD_UPLOAD_ICON</span> <span class="a">class</span>=<span class="s">"text-primary size-8"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;h3</span> <span class="a">class</span>=<span class="s">"text-lg font-semibold"</span><span class="t">&gt;</span><span class="s">"Upload Cover Image"</span><span class="t">&lt;/h3</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Drag and drop an image here, or click to browse"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Recommended size: 1200x514px • Max size: 5MB"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">IMAGE_ICON</span> <span class="t">/&gt;</span>
+                    <span class="s">"Browse Files"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full space-y-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span>
+                <span class="a">class</span>=<span class="k">move</span> || {
+                    <span class="k">cn!</span>(
+                        <span class="s">"group border-border rounded-xl relative overflow-hidden border transition-all duration-200"</span>,
+                        <span class="k">if</span> upload.is_dragging() {
+                            <span class="s">"border-primary bg-primary/5 border-dashed"</span>
+                        } <span class="k">else</span> <span class="k">if</span> has_image.get() {
+                            <span class="s">"border-border bg-background hover:border-primary/50"</span>
+                        } <span class="k">else</span> {
+                            <span class="s">"border-muted-foreground/25 bg-muted/30 hover:border-primary hover:bg-primary/5 border-dashed"</span>
+                        }
+                    )
+                }
+                {..upload.drop_props()}
+            <span class="t">&gt;</span>
+                <span class="t">&lt;input</span> {..upload.input_props()} <span class="a">class</span>=<span class="s">"sr-only"</span> <span class="t">/&gt;</span>
+
+                <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || has_image.get() <span class="a">fallback</span>=empty<span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative aspect-21/9 w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || state.loading.get()<span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted absolute inset-0 flex animate-pulse items-center justify-center"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex flex-col items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">IMAGE_ICON</span> <span class="a">class</span>=<span class="s">"size-5"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"Loading image..."</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+
+                        <span class="t">&lt;img</span>
+                            <span class="a">node_ref</span>=image
+                            <span class="a">src</span>=<span class="k">move</span> || cover.get()
+                            <span class="a">alt</span>=<span class="s">"Cover"</span>
+                            <span class="a">class</span>=<span class="k">move</span> || {
+                                <span class="k">cn!</span>(
+                                    <span class="s">"h-full w-full object-cover transition-opacity duration-300"</span>,
+                                    <span class="k">if</span> state.loading.get() { <span class="s">"opacity-0"</span> } <span class="k">else</span> { <span class="s">"opacity-100"</span> }
+                                )
+                            }
+                            <span class="a">on:load</span>=<span class="k">move</span> |_| state.loading.set(<span class="k">false</span>)
+                            <span class="a">on:error</span>=<span class="k">move</span> |_| state.loading.set(<span class="k">false</span>)
+                        <span class="t">/&gt;</span>
+
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"absolute inset-0 bg-black/0 transition-all duration-200 group-hover:bg-black/40"</span><span class="t">&gt;</span><span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span>
+                                    <span class="a">on:click</span>=<span class="k">move</span> |_| upload.open_file_dialog()
+                                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">UPLOAD_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Change Cover"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span> <span class="a">on:click</span>=remove <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Remove"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+                        <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || state.uploading.get()<span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"absolute inset-0 flex items-center justify-center bg-black/40"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ProgressRing</span>
+                                        <span class="a">value</span>=state.progress
+                                        <span class="a">class</span>=<span class="s">"size-16 -rotate-90"</span>
+                                        <span class="a">track_class</span>=<span class="s">"text-white/20"</span>
+                                        <span class="a">bar_class</span>=<span class="s">"text-white transition-all duration-300"</span>
+                                    <span class="t">/&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"absolute inset-0 flex items-center justify-center"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium text-white"</span><span class="t">&gt;</span>
+                                            {<span class="k">move</span> || state.progress.get().round()} <span class="s">"%"</span>
+                                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || !upload.errors().is_empty()<span class="t">&gt;</span>
+                <span class="t">&lt;UploadAlert</span> <span class="a">title</span>=<span class="s">"File upload error(s)"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || {
+                        upload.errors().into_iter().map(|error| <span class="k">view!</span> { <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"last:mb-0"</span><span class="t">&gt;</span>{error}<span class="t">&lt;/p</span><span class="t">&gt;</span> }).collect_view()
+                    }}
+                <span class="t">&lt;/UploadAlert</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+
+            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || state.error.read().is_some()<span class="t">&gt;</span>
+                <span class="t">&lt;UploadAlert</span> <span class="a">title</span>=<span class="s">"Upload failed"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span><span class="t">&gt;</span>{<span class="k">move</span> || state.error.get()}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">on:click</span>=<span class="k">move</span> |_| state.start() <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                        <span class="s">"Retry Upload"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/UploadAlert</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/50 rounded-lg p-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"mb-2 text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Cover Image Guidelines"</span><span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"text-muted-foreground space-y-1 text-xs"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;li</span><span class="t">&gt;</span><span class="s">"• Use high-quality images with good lighting and composition"</span><span class="t">&lt;/li</span><span class="t">&gt;</span>
+                    <span class="t">&lt;li</span><span class="t">&gt;</span><span class="s">"• Recommended aspect ratio: 21:9 (ultrawide) for best results"</span><span class="t">&lt;/li</span><span class="t">&gt;</span>
+                    <span class="t">&lt;li</span><span class="t">&gt;</span><span class="s">"• Avoid images with important content near the edges"</span><span class="t">&lt;/li</span><span class="t">&gt;</span>
+                    <span class="t">&lt;li</span><span class="t">&gt;</span><span class="s">"• Supported formats: JPG, PNG, WebP"</span><span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

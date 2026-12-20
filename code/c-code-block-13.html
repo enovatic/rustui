@@ -1,0 +1,92 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">r#"export async function createInvite(workspaceId: string, email: string) {
+  const workspace = await db.workspace.findUnique({ where: { id: workspaceId } })
+  if (!workspace) throw new WorkspaceNotFoundError(workspaceId)
+
+  const seats = await countBillableSeats(workspaceId)
+  if (seats.used &gt;= seats.total) {
+    throw new SeatLimitError(workspaceId, seats.total)
+  }
+
+  const invite = await db.invite.create({
+    data: { workspaceId, email, status: "pending" },
+  })
+
+  await mail.send({ to: email, template: "workspace-invite" })
+  return invite
+}"#</span>;
+
+<span class="c">/// Compte les mots trouvés dans le code du bloc qui l'entoure, en respectant les majuscules comme la mise en évidence.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">MatchCount</span>(query: <span class="t">RwSignal</span><span class="t">&lt;String</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> source = use_code_block_config().code;
+    <span class="k">let</span> matches = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> query = query.read();
+        <span class="k">let</span> needle = query.trim();
+        (needle.len() &gt;= <span class="n">2</span>).then(|| source.read().matches(needle).count())
+    });
+    <span class="k">move</span> || {
+        <span class="k">let</span> count = matches.get()?;
+        <span class="k">let</span> variant = <span class="k">if</span> count &gt; <span class="n">0</span> { <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span> } <span class="k">else</span> { <span class="t">BadgeVariant</span>::<span class="t">Secondary</span> };
+        <span class="t">Some</span>(<span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant<span class="t">&gt;</span>{count} <span class="s">" "</span> {<span class="k">if</span> count == <span class="n">1</span> { <span class="s">"match"</span> } <span class="k">else</span> { <span class="s">"matches"</span> }}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> })
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock13</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="s">"workspace"</span>.to_string());
+    <span class="c">// Une seule lettre marquerait presque toutes les lignes.</span>
+    <span class="k">let</span> words = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">let</span> query = query.read();
+        <span class="k">let</span> needle = query.trim();
+        <span class="k">if</span> needle.len() &lt; <span class="n">2</span> { <span class="t">Vec</span>::new() } <span class="k">else</span> { <span class="k">vec!</span>[<span class="t">CodeBlockWordSpec</span>::from(needle)] }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;CodeBlock</span>
+            <span class="a">code</span>=<span class="t">CODE</span>
+            <span class="a">language</span>=<span class="s">"typescript"</span>
+            <span class="a">show_line_numbers</span>=<span class="k">true</span>
+            <span class="a">highlighted_words</span>=words
+            <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span>
+        <span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlockHeader</span> <span class="a">class</span>=<span class="s">"gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"invites.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MatchCount</span> <span class="a">query</span>=query <span class="t">/&gt;</span>
+                    <span class="t">&lt;ButtonGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Input</span>
+                            <span class="a">r#type</span>=<span class="s">"search"</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Search in file"</span>
+                            <span class="a">attr:placeholder</span>=<span class="s">"Search"</span>
+                            <span class="a">attr:value</span>=<span class="k">move</span> || query.get()
+                            <span class="a">prop:value</span>=<span class="k">move</span> || query.get()
+                            <span class="a">on:input</span>=<span class="k">move</span> |ev| query.set(event_target_value(&amp;ev))
+                            <span class="a">class</span>=<span class="s">"w-40 text-xs"</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Clear search"</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || query.read().is_empty())
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| query.set(<span class="t">String</span>::new())
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ButtonGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlockCopyButton</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                <span class="a">class</span>=<span class="s">"bg-card hover:bg-muted"</span>
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="s">"rounded-[inherit] **:data-[slot=scroll-area-viewport]:max-h-72"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockContent</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;ScrollBar</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+        <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+    }
+}

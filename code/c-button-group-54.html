@@ -1,0 +1,72 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CButtonGroup54</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> service = <span class="t">RwSignal</span>::new(<span class="s">"Resend API"</span>.to_string());
+    <span class="k">let</span> environment = <span class="t">RwSignal</span>::new(<span class="s">"Production"</span>.to_string());
+    <span class="k">let</span> version = <span class="t">RwSignal</span>::new(<span class="s">"v2"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;ButtonGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>).with_class(<span class="s">"h-7 gap-1.5 text-xs font-normal"</span>).attr(<span class="s">"aria-label"</span>, <span class="s">"Select API service"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CODE2_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3.5 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    {<span class="k">move</span> || service.get()}
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-40"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| service.set(<span class="s">"Resend API"</span>.to_string())<span class="t">&gt;</span>
+                            <span class="s">"Resend API"</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| service.set(<span class="s">"Stripe API"</span>.to_string())<span class="t">&gt;</span>
+                            <span class="s">"Stripe API"</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| service.set(<span class="s">"GitHub API"</span>.to_string())<span class="t">&gt;</span>
+                            <span class="s">"GitHub API"</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>).with_class(<span class="s">"text-muted-foreground h-7 gap-1 text-xs font-normal"</span>).attr(<span class="s">"aria-label"</span>, <span class="s">"Select environment"</span>)<span class="t">&gt;</span>
+                    {<span class="k">move</span> || environment.get()}
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-36"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| environment.set(<span class="s">"Production"</span>.to_string())<span class="t">&gt;</span>
+                            <span class="s">"Production"</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| environment.set(<span class="s">"Staging"</span>.to_string())<span class="t">&gt;</span>
+                            <span class="s">"Staging"</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| environment.set(<span class="s">"Development"</span>.to_string())<span class="t">&gt;</span>
+                            <span class="s">"Development"</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>).with_class(<span class="s">"text-muted-foreground h-7 gap-1 font-mono text-xs"</span>).attr(<span class="s">"aria-label"</span>, <span class="s">"Select API version"</span>)<span class="t">&gt;</span>
+                    {<span class="k">move</span> || version.get()}
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-24"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| version.set(<span class="s">"v2"</span>.to_string())<span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-mono"</span><span class="t">&gt;</span><span class="s">"v2"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| version.set(<span class="s">"v1"</span>.to_string())<span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-mono"</span><span class="t">&gt;</span><span class="s">"v1"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| version.set(<span class="s">"beta"</span>.to_string())<span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-mono"</span><span class="t">&gt;</span><span class="s">"beta"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ButtonGroup</span><span class="t">&gt;</span>
+    }
+}

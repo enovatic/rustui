@@ -1,0 +1,30 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmpty1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Empty</span><span class="t">&gt;</span>
+                <span class="t">&lt;EmptyHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyTitle</span><span class="t">&gt;</span><span class="s">"No projects yet"</span><span class="t">&lt;/EmptyTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyDescription</span><span class="t">&gt;</span>
+                        <span class="s">"You haven't created any projects yet. Get started by creating your first project."</span>
+                    <span class="t">&lt;/EmptyDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/EmptyHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;EmptyContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span><span class="s">"Create project"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span><span class="s">"Import project"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Link</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                        <span class="s">"Learn more"</span>
+                        {<span class="s">" "</span>}
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_UP_RIGHT_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/EmptyContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Empty</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

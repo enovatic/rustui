@@ -1,0 +1,36 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CField5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> cpu_limit = <span class="t">RwSignal</span>::new(<span class="k">vec!</span>[<span class="n">75.0</span>]);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"High Performance Mode"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"Prioritize speed over battery life for intensive tasks."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="s">"high-performance"</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"cpu-allocation"</span><span class="t">&gt;</span><span class="s">"CPU Allocation"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || cpu_limit.with(|limit| limit[<span class="n">0</span>])} <span class="s">"%"</span>
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Slider</span>
+                        <span class="a">id</span>=<span class="s">"cpu-allocation"</span>
+                        <span class="a">value</span>=cpu_limit
+                        <span class="a">on_value_change</span>=<span class="k">move</span> |next| cpu_limit.set(next)
+                        <span class="a">max</span>=<span class="n">100.0</span>
+                        <span class="a">step</span>=<span class="n">5.0</span>
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"Limit the maximum CPU resources used by the application."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

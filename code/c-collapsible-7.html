@@ -1,0 +1,99 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">ApiKey</span> {
+    name: &amp;'<span class="k">static</span> str,
+    key: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">KEYS</span>: [<span class="t">ApiKey</span>; <span class="n">3</span>] = [
+    <span class="t">ApiKey</span> { name: <span class="s">"Production"</span>, key: <span class="s">"AUDO230454*242SDIFPPL"</span> },
+    <span class="t">ApiKey</span> { name: <span class="s">"Development"</span>, key: <span class="s">"DUILO30454*242SDIFUIP"</span> },
+    <span class="t">ApiKey</span> { name: <span class="s">"Staging"</span>, key: <span class="s">"IPPODAS230454*242SDI"</span> },
+];
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ApiKeyRow</span>(item: <span class="t">ApiKey</span>, <span class="a">#[prop(into)] on_delete: Callback&lt;()&gt;) -&gt; impl IntoView {
+    let clipboard = use_clipboard(Duration::from_secs(2));
+    let copy_icon = move || match clipboard.copied() {
+        true =&gt; view! { &lt;Icon icon=lucide::CHECK_ICON class="text-green-500" /&gt; }.into_any(),
+        false =&gt; view! { &lt;Icon icon=lucide::COPY_ICON /&gt; }.into_any(),
+    };
+    view! {
+        &lt;div class="flex items-center justify-between gap-3.5"&gt;
+            &lt;div class="flex items-center gap-3"&gt;
+                &lt;div class="flex items-center gap-1.5"&gt;
+                    &lt;div class="bg-muted border-border/60 flex size-5.5 shrink-0 items-center justify-center rounded-sm border-2"&gt;
+                        &lt;Icon icon=lucide::LOCK_ICON class="size-3.25 text-emerald-600" /&gt;
+                    &lt;/div&gt;
+                    &lt;div class="w-10 truncate text-xs"&gt;{item.name}&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="bg-muted w-40 truncate rounded-md px-2 py-1 text-xs"&gt;{item.key}&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="flex shrink-0 items-center"&gt;
+                &lt;DropdownMenu&gt;
+                    &lt;DropdownMenuTrigger render=button_as(ButtonVariant::Ghost, ButtonSize::IconXs)&gt;
+                        &lt;Icon icon=lucide::MORE_HORIZONTAL_ICON /&gt;
+                    &lt;/DropdownMenuTrigger&gt;
+                    &lt;DropdownMenuContent align=Align::Start class="min-w-32"&gt;
+                        &lt;DropdownMenuItem on:click=move |_| clipboard.copy(item.key)&gt;
+                            {copy_icon} &lt;span&gt;{move || if clipboard.copied() { "Copied" } else { "Copy key" }}&lt;/span&gt;
+                        &lt;/DropdownMenuItem&gt;
+                        &lt;DropdownMenuItem
+                            variant=MenuItemVariant::Destructive
+                            on:click=move |_| on_delete.run(())
+                        &gt;
+                            &lt;Icon icon=lucide::TRASH_ICON /&gt;
+                            &lt;span&gt;"Delete"&lt;/span&gt;
+                        &lt;/DropdownMenuItem&gt;
+                    &lt;/DropdownMenuContent&gt;
+                &lt;/DropdownMenu&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCollapsible7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> keys = <span class="t">RwSignal</span>::new(<span class="t">KEYS</span>.to_vec());
+    <span class="k">let</span> row = <span class="k">move</span> |item: <span class="t">ApiKey</span>| {
+        <span class="k">let</span> on_delete = <span class="k">move</span> |()| keys.update(|keys| keys.retain(|key| key.name != item.name));
+        <span class="k">view!</span> { <span class="t">&lt;ApiKeyRow</span> <span class="a">item</span>=item <span class="a">on_delete</span>=on_delete <span class="t">/&gt;</span> }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"h-54 w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span> <span class="a">stacked</span>=<span class="k">true</span> <span class="a">dense</span>=<span class="k">true</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;Collapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CollapsibleTrigger</span> <span class="a">class</span>=<span class="s">"flex w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FrameHeader</span> <span class="a">class</span>=<span class="s">"flex grow flex-row items-center justify-between gap-1.5 py-1!"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span>
+                                <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span>
+                                <span class="a">class</span>=<span class="s">"text-muted-foreground size-4 transition-transform in-aria-expanded:rotate-90"</span>
+                            <span class="t">/&gt;</span>
+                            <span class="t">&lt;FrameTitle</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"API Keys"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span>
+                                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                                <span class="a">class</span>=<span class="s">"hover:border-border ml-auto"</span>
+                                <span class="c">// Un bouton dans un bouton est coupé en deux par le navigateur.</span>
+                                <span class="a">render</span>=<span class="t">As</span>::span()
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || keys.get() <span class="a">key</span>=|item| item.name <span class="a">children</span>=row <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

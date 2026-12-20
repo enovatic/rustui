@@ -1,0 +1,20 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CToggle14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> muted = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Toggle</span> <span class="a">size</span>=<span class="t">ToggleSize</span>::<span class="t">Lg</span> <span class="a">variant</span>=<span class="t">ToggleVariant</span>::<span class="t">Outline</span> <span class="a">attr:aria-label</span>=<span class="s">"Toggle mute"</span> <span class="a">pressed</span>=muted <span class="a">on_pressed_change</span>=<span class="k">move</span> |next| muted.set(next)<span class="t">&gt;</span>
+                {<span class="k">move</span> || <span class="k">if</span> muted.get() { <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">VOLUME_OFF_ICON</span> <span class="t">/&gt;</span>
+                    }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">VOLUME2_ICON</span> <span class="t">/&gt;</span>
+                }.into_any() }}
+                {<span class="k">move</span> || <span class="k">if</span> muted.get() { <span class="s">"Muted"</span> } <span class="k">else</span> { <span class="s">"Sound"</span> }}
+            <span class="t">&lt;/Toggle</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

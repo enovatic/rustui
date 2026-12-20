@@ -1,0 +1,88 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">STEPS</span>: [u16; <span class="n">11</span>] = [<span class="n">50</span>, <span class="n">100</span>, <span class="n">200</span>, <span class="n">300</span>, <span class="n">400</span>, <span class="n">500</span>, <span class="n">600</span>, <span class="n">700</span>, <span class="n">800</span>, <span class="n">900</span>, <span class="n">950</span>];
+
+<span class="c">// Tailwind's blue scale in OKLCH: lightness per step, and chroma relative to 500. The base color becomes 500 and the curve</span>
+<span class="c">// bends around its lightness.</span>
+<span class="k">const</span> <span class="t">LIGHTNESS</span>: [f64; <span class="n">11</span>] = [<span class="n">97.0</span>, <span class="n">93.2</span>, <span class="n">88.2</span>, <span class="n">80.9</span>, <span class="n">70.7</span>, <span class="n">62.3</span>, <span class="n">54.6</span>, <span class="n">48.8</span>, <span class="n">42.4</span>, <span class="n">37.9</span>, <span class="n">28.2</span>];
+<span class="k">const</span> <span class="t">CHROMA</span>: [f64; <span class="n">11</span>] = [<span class="n">0.07</span>, <span class="n">0.15</span>, <span class="n">0.28</span>, <span class="n">0.47</span>, <span class="n">0.77</span>, <span class="n">1.0</span>, <span class="n">1.14</span>, <span class="n">1.14</span>, <span class="n">0.93</span>, <span class="n">0.68</span>, <span class="n">0.43</span>];
+
+<span class="k">fn</span> build_scale(base: &amp;<span class="t">ColorPickerColor</span>) -&gt; <span class="t">Vec</span>&lt;(u16, <span class="t">String</span>)&gt; {
+    <span class="k">let</span> <span class="t">Some</span>(oklch) = parse_color(&amp;format_color(base, <span class="t">ColorPickerFormat</span>::<span class="t">Oklch</span>)) <span class="k">else</span> { <span class="k">return</span> <span class="t">Vec</span>::new() };
+    <span class="k">let</span> [lightness, chroma, hue] = oklch.channels;
+    <span class="k">let</span> shade = |index: usize| {
+        <span class="k">let</span> target = <span class="t">LIGHTNESS</span>[index];
+        <span class="k">let</span> l = <span class="k">if</span> index &lt; <span class="n">5</span> {
+            <span class="n">100.0</span> - ((<span class="n">100.0</span> - target) * (<span class="n">100.0</span> - lightness)) / (<span class="n">100.0</span> - <span class="n">62.3</span>)
+        } <span class="k">else</span> {
+            (target * lightness) / <span class="n">62.3</span>
+        };
+        <span class="k">let</span> color = <span class="t">ColorPickerColor</span>::new(<span class="t">ColorPickerColorSpace</span>::<span class="t">Oklch</span>, [l, chroma * <span class="t">CHROMA</span>[index], hue]);
+        (<span class="t">STEPS</span>[index], format_color(&amp;color, <span class="t">ColorPickerFormat</span>::<span class="t">Hex</span>))
+    };
+    (<span class="n">0..STEPS.len</span>()).map(shade).collect()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> base = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"#7c3aed"</span>.to_string()));
+    <span class="k">let</span> clipboard = use_clipboard(<span class="t">Duration</span>::<span class="t">ZERO</span>);
+    <span class="k">let</span> scale = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        base.get().as_deref().and_then(parse_color).map(|color| build_scale(&amp;color)).unwrap_or_default()
+    });
+    <span class="k">let</span> css = <span class="k">move</span> || {
+        <span class="k">let</span> line = |(step, value): &amp;(u16, <span class="t">String</span>)| <span class="k">format!</span>(<span class="s">"--brand-{step}: {value};"</span>);
+        scale.with(|scale| scale.iter().map(line).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(<span class="s">"\n"</span>))
+    };
+    <span class="k">let</span> rebase = <span class="k">move</span> |next| {
+        base.set(next);
+        clipboard.clear();
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Brand scale"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"11 shades from one base color."</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || scale.read().is_empty())
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| clipboard.copy(untrack(css))
+                    <span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> clipboard.copied() { <span class="s">"Copied"</span> } <span class="k">else</span> { <span class="s">"Copy CSS"</span> }}
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"brand-base"</span><span class="t">&gt;</span><span class="s">"Base color"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ColorPicker</span> <span class="a">id</span>=<span class="s">"brand-base"</span> <span class="a">value</span>=base <span class="a">on_value_change</span>=rebase<span class="t">&gt;</span>
+                            <span class="t">&lt;ColorPickerInput</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;ColorPickerContent</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ol</span> <span class="a">class</span>=<span class="s">"grid grid-cols-11 gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || scale.get() <span class="a">key</span>=|shade| shade.clone() <span class="k">let</span>((step, value))<span class="t">&gt;</span>
+                            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-1.5"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ColorPickerSwatch</span>
+                                    <span class="a">color</span>=value.clone()
+                                    <span class="a">label</span>=<span class="k">format!</span>(<span class="s">"{step}, {value}"</span>)
+                                    <span class="a">class</span>=<span class="s">"h-10 w-full"</span>
+                                <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-[0.625rem] tabular-nums"</span><span class="t">&gt;</span>{step}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ol</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || clipboard.copied().then_some(<span class="s">"CSS variables copied"</span>)}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,29 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CResizable10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> sizes = <span class="t">RwSignal</span>::new(<span class="t">PanelLayout</span>::from([(<span class="s">"left"</span>.to_string(), <span class="n">30.0</span>), (<span class="s">"right"</span>.to_string(), <span class="n">70.0</span>)]));
+    <span class="k">let</span> shown = <span class="k">move</span> |panel: &amp;str| sizes.with(|sizes| sizes.get(panel).map(|size| size.round()));
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;ResizablePanelGroup</span>
+                <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span>
+                <span class="a">class</span>=<span class="s">"rounded-2xl min-h-[200px] border"</span>
+                <span class="a">on_layout_change</span>=<span class="k">move</span> |layout| sizes.set(layout)
+            <span class="t">&gt;</span>
+                <span class="t">&lt;ResizablePanel</span> <span class="a">id</span>=<span class="s">"left"</span> <span class="a">default_size</span>=<span class="n">30.0</span> <span class="a">min_size</span>=<span class="n">20.0</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-full flex-col items-center justify-center gap-2 p-6"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span>{<span class="k">move</span> || shown(<span class="s">"left"</span>)} <span class="s">"%"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ResizablePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;ResizableHandle</span> <span class="a">with_handle</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;ResizablePanel</span> <span class="a">id</span>=<span class="s">"right"</span> <span class="a">default_size</span>=<span class="n">70.0</span> <span class="a">min_size</span>=<span class="n">30.0</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-full flex-col items-center justify-center gap-2 p-6"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span>{<span class="k">move</span> || shown(<span class="s">"right"</span>)} <span class="s">"%"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ResizablePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ResizablePanelGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,36 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CPopover8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-h-[100px] items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+                <span class="t">&lt;PopoverTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>)<span class="t">&gt;</span>
+                    <span class="s">"Preview Media"</span>
+                <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;PopoverContent</span> <span class="a">class</span>=<span class="s">"w-[320px] gap-0 overflow-hidden p-0"</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted aspect-video w-full overflow-hidden"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/1000/800?grayscale&amp;random=10"</span> <span class="a">alt</span>=<span class="s">"Website Template Preview"</span> <span class="a">width</span>=<span class="s">"320"</span> <span class="a">height</span>=<span class="s">"180"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover transition-transform duration-500 hover:scale-105"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-3 p-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-1 pt-1"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"text-sm leading-none font-semibold"</span><span class="t">&gt;</span><span class="s">"Portfolio Pro"</span><span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                <span class="s">"Premium photography template with dark mode."</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-2 items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span><span class="s">"Install Template"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">attr:aria-label</span>=<span class="s">"View demo in new tab"</span><span class="t">&gt;</span>
+                                <span class="s">"Learn more"</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">EXTERNAL_LINK_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

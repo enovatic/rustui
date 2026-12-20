@@ -1,0 +1,174 @@
+<span class="k">use</span> leptos::ev::<span class="t">KeyboardEvent</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Bornes et écriture d'un champ, partagées par le curseur, la puce et son nom accessible.</span>
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Scale</span> {
+    min: f64,
+    max: f64,
+    step: f64,
+    format: <span class="k">fn</span>(f64) -&gt; <span class="t">String</span>,
+}
+
+<span class="k">const</span> <span class="t">SCORE</span>: <span class="t">Scale</span> = <span class="t">Scale</span> { min: <span class="n">0.0</span>, max: <span class="n">100.0</span>, step: <span class="n">1.0</span>, format: |value| value.to_string() };
+
+<span class="k">const</span> <span class="t">PRICE</span>: <span class="t">Scale</span> = <span class="t">Scale</span> {
+    min: <span class="n">0.0</span>,
+    max: <span class="n">5000.0</span>,
+    step: <span class="n">50.0</span>,
+    format: |value| <span class="k">format!</span>(<span class="s">"${}"</span>, <span class="t">NumberFormat</span>::default().format(value, <span class="s">"en-US"</span>)),
+};
+
+<span class="c">/// Deux poignées pour « entre », une seule sinon. Seul « Appliquer » écrit dans la requête.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">SliderEditor</span>(scale: <span class="t">Scale</span>, props: <span class="t">FilterEditorProps</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> <span class="t">Scale</span> { min, max, step, format } = scale;
+    <span class="k">let</span> (value, labels, label) = (props.value, props.labels, props.field.label.clone());
+    <span class="k">let</span> dual = props.operator.arity == <span class="t">FilterArity</span>::<span class="t">Range</span>;
+    <span class="k">let</span> props = <span class="t">StoredValue</span>::new(props);
+    <span class="k">let</span> current = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        value.with(|value| <span class="k">match</span> value {
+            <span class="t">FilterValue</span>::<span class="t">List</span>(bounds) <span class="k">if</span> dual =&gt; bounds.iter().filter_map(<span class="t">FilterValue</span>::as_number).collect(),
+            _ <span class="k">if</span> dual =&gt; <span class="k">vec!</span>[min, max],
+            value =&gt; <span class="k">vec!</span>[value.as_number().unwrap_or(min)],
+        })
+    });
+    <span class="k">let</span> stored = <span class="k">move</span> |thumbs: &amp;[f64]| <span class="k">if</span> dual { thumbs.to_vec().into() } <span class="k">else</span> { <span class="t">FilterValue</span>::from(thumbs[<span class="n">0</span>]) };
+    <span class="k">let</span> reading = <span class="k">move</span> || <span class="k">match</span> current.get()[..] {
+        [from, to] =&gt; (labels.value_range)(&amp;format(from), &amp;format(to)),
+        [only, ..] =&gt; format(only),
+        [] =&gt; <span class="t">String</span>::new(),
+    };
+    <span class="k">let</span> on_slide = <span class="k">move</span> |thumbs: <span class="t">Vec</span><span class="t">&lt;f64</span><span class="t">&gt;</span>| props.with_value(|props| props.set(stored(&amp;thumbs)));
+    <span class="k">let</span> commit = <span class="k">move</span> || props.with_value(|props| props.commit_value(stored(&amp;current.get_untracked())));
+    <span class="k">let</span> cancel = <span class="k">move</span> || props.with_value(|props| props.cancel());
+    <span class="k">let</span> on_key = <span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| <span class="k">match</span> ev.key().as_str() {
+        <span class="s">"Enter"</span> =&gt; {
+            ev.prevent_default();
+            commit();
+        }
+        <span class="s">"Escape"</span> =&gt; {
+            ev.prevent_default();
+            ev.stop_propagation();
+            cancel();
+        }
+        _ =&gt; {}
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-64 flex-col gap-2 p-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-baseline justify-between gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground min-w-0 truncate text-xs font-medium"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"shrink-0 text-sm font-medium tabular-nums"</span><span class="t">&gt;</span>{reading}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs tabular-nums"</span><span class="t">&gt;</span>{format(min)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Slider</span>
+                    <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span>
+                    <span class="a">value</span>=current
+                    <span class="a">min</span>=min
+                    <span class="a">max</span>=max
+                    <span class="a">step</span>=step
+                    <span class="a">on_value_change</span>=on_slide
+                    <span class="a">on:keydown</span>=on_key
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs tabular-nums"</span><span class="t">&gt;</span>{format(max)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-end gap-1.5 pt-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=<span class="k">move</span> |_| cancel()<span class="t">&gt;</span>
+                    {labels.discard}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=<span class="k">move</span> |_| commit()<span class="t">&gt;</span>
+                    {labels.apply}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Le curseur en miniature, sur la puce fermée.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">MiniTrack</span>(scale: <span class="t">Scale</span>, from: f64, to: f64) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> at = |value: f64| ((value - scale.min) / (scale.max - scale.min)).clamp(<span class="n">0.0</span>, <span class="n">1.0</span>);
+    <span class="k">let</span> start = at(from);
+    <span class="k">let</span> end = at(to).max(start);
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted relative inline-block h-1 w-8 shrink-0 rounded-full"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span>
+                <span class="a">class</span>=<span class="s">"bg-primary absolute inset-y-0 rounded-full"</span>
+                <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"left:{}%;right:{}%"</span>, start * <span class="n">100.0</span>, (<span class="n">1.0</span> - end) * <span class="n">100.0</span>)
+            <span class="t">/&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// La partie de l'échelle que la règle retient, et sa lecture.</span>
+<span class="k">fn</span> read_band(scale: <span class="t">Scale</span>, display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">Option</span>&lt;(f64, f64, <span class="t">String</span>)&gt; {
+    <span class="k">let</span> <span class="t">Scale</span> { min, max, format, .. } = scale;
+    <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>([from, to]) = display.value.as_list() {
+        <span class="k">let</span> (from, to) = (from.as_number()?, to.as_number()?);
+        <span class="k">return</span> <span class="t">Some</span>((from, to, (display.labels.value_range)(&amp;format(from), &amp;format(to))));
+    }
+    <span class="k">let</span> value = display.value.as_number()?;
+    <span class="c">// « Au moins » remplit la piste après la valeur, « au plus » avant elle.</span>
+    <span class="k">let</span> upward = <span class="k">matches!</span>(display.operator.value.as_str(), <span class="s">"gte"</span> | <span class="s">"gt"</span>);
+    <span class="k">let</span> (from, to) = <span class="k">if</span> upward { (value, max) } <span class="k">else</span> { (min, value) };
+    <span class="t">Some</span>((from, to, format(value)))
+}
+
+<span class="k">fn</span> slider_value(scale: <span class="t">Scale</span>, empty: &amp;'<span class="k">static</span> str, display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> <span class="t">Some</span>((from, to, text)) = read_band(scale, display) <span class="k">else</span> { <span class="k">return</span> empty.into_any() };
+    <span class="k">let</span> ceiling = (scale.format)(scale.max);
+    <span class="c">// Le plafond disparaît quand la valeur le nomme déjà.</span>
+    <span class="k">let</span> ceiling = (!text.contains(&amp;ceiling)).then(|| {
+        <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span><span class="s">"/ "</span> {ceiling}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;MiniTrack</span> <span class="a">scale</span>=scale <span class="a">from</span>=from <span class="a">to</span>=to <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-baseline gap-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span>{text}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {ceiling}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="k">fn</span> slider_field(field: <span class="t">FilterField</span>, scale: <span class="t">Scale</span>, empty: &amp;'<span class="k">static</span> str) -&gt; <span class="t">FilterField</span> {
+    field
+        .editor(<span class="k">move</span> |props| <span class="k">view!</span> { <span class="t">&lt;SliderEditor</span> <span class="a">scale</span>=scale <span class="a">props</span>=props <span class="t">/&gt;</span> }.into_any())
+        .render_value(<span class="k">move</span> |display| slider_value(scale, empty, display))
+        .value_text(<span class="k">move</span> |display| read_band(scale, display).map_or_else(|| empty.to_string(), |(_, _, text)| text))
+}
+
+<span class="k">fn</span> schema() -&gt; <span class="t">Vec</span><span class="t">&lt;FilterField</span><span class="t">&gt;</span> {
+    <span class="k">let</span> score = <span class="t">FilterField</span>::new(<span class="s">"score"</span>, <span class="s">"Health score"</span>)
+        .value_type(<span class="t">FilterValueType</span>::<span class="t">Range</span>)
+        .default_operator(<span class="s">"between"</span>)
+        .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ACTIVITY_ICON</span> <span class="t">/&gt;</span> });
+    <span class="k">let</span> spend = <span class="t">FilterField</span>::new(<span class="s">"mrr"</span>, <span class="s">"Monthly spend"</span>)
+        .value_type(<span class="t">FilterValueType</span>::<span class="t">Number</span>)
+        .default_operator(<span class="s">"gte"</span>)
+        .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BANKNOTE_ICON</span> <span class="t">/&gt;</span> });
+    <span class="k">vec!</span>[
+        slider_field(score, <span class="t">SCORE</span>, <span class="s">"any score"</span>),
+        slider_field(spend, <span class="t">PRICE</span>, <span class="s">"any amount"</span>),
+        <span class="t">FilterField</span>::new(<span class="s">"account"</span>, <span class="s">"Account"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BUILDING2_ICON</span> <span class="t">/&gt;</span> }),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query =
+        <span class="t">RwSignal</span>::new(<span class="t">FilterQuery</span>::new([<span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"score"</span>], <span class="s">"between"</span>).value(<span class="k">vec!</span>[<span class="n">30.0</span>, <span class="n">70.0</span>])]));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Filters</span>
+            <span class="a">fields</span>=schema()
+            <span class="a">query</span>=query
+            <span class="a">on_query_change</span>=<span class="k">move</span> |change: <span class="t">FilterChange</span>| query.set(change.query)
+            <span class="a">show_clear</span>=<span class="k">true</span>
+        <span class="t">/&gt;</span>
+    }
+}

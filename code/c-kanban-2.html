@@ -1,0 +1,231 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Priority</span> {
+    <span class="t">Low</span>,
+    <span class="t">Medium</span>,
+    <span class="t">High</span>,
+}
+
+<span class="k">impl</span> <span class="t">Priority</span> {
+    <span class="k">fn</span> name(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Low</span> =&gt; <span class="s">"low"</span>,
+            <span class="t">Self</span>::<span class="t">Medium</span> =&gt; <span class="s">"medium"</span>,
+            <span class="t">Self</span>::<span class="t">High</span> =&gt; <span class="s">"high"</span>,
+        }
+    }
+
+    <span class="k">fn</span> color(<span class="k">self</span>) -&gt; <span class="t">BadgeVariant</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Low</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">WarningOutline</span>,
+            <span class="t">Self</span>::<span class="t">Medium</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">PrimaryOutline</span>,
+            <span class="t">Self</span>::<span class="t">High</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">DestructiveOutline</span>,
+        }
+    }
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Task</span> {
+    id: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    priority: <span class="t">Priority</span>,
+    assignee: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    due_date: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">fn</span> board() -&gt; <span class="t">KanbanColumns</span><span class="t">&lt;Task</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        (
+            <span class="s">"backlog"</span>.to_string(),
+            <span class="k">vec!</span>[
+                <span class="t">Task</span> {
+                    id: <span class="s">"1"</span>,
+                    title: <span class="s">"Add authentication"</span>,
+                    priority: <span class="t">Priority</span>::<span class="t">High</span>,
+                    assignee: <span class="s">"Alex Johnson"</span>,
+                    avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    due_date: <span class="s">"Jan 10, 2025"</span>,
+                },
+                <span class="t">Task</span> {
+                    id: <span class="s">"2"</span>,
+                    title: <span class="s">"Create API endpoints"</span>,
+                    priority: <span class="t">Priority</span>::<span class="t">Medium</span>,
+                    assignee: <span class="s">"Sarah Chen"</span>,
+                    avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    due_date: <span class="s">"Jan 15, 2025"</span>,
+                },
+                <span class="t">Task</span> {
+                    id: <span class="s">"3"</span>,
+                    title: <span class="s">"Write documentation"</span>,
+                    priority: <span class="t">Priority</span>::<span class="t">Low</span>,
+                    assignee: <span class="s">"Michael Rodriguez"</span>,
+                    avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    due_date: <span class="s">"Jan 20, 2025"</span>,
+                },
+            ],
+        ),
+        (
+            <span class="s">"inProgress"</span>.to_string(),
+            <span class="k">vec!</span>[
+                <span class="t">Task</span> {
+                    id: <span class="s">"4"</span>,
+                    title: <span class="s">"Design system updates"</span>,
+                    priority: <span class="t">Priority</span>::<span class="t">High</span>,
+                    assignee: <span class="s">"Emma Wilson"</span>,
+                    avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    due_date: <span class="s">"Aug 25, 2025"</span>,
+                },
+                <span class="t">Task</span> {
+                    id: <span class="s">"5"</span>,
+                    title: <span class="s">"Implement dark mode"</span>,
+                    priority: <span class="t">Priority</span>::<span class="t">Medium</span>,
+                    assignee: <span class="s">"David Kim"</span>,
+                    avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    due_date: <span class="s">"Aug 25, 2025"</span>,
+                },
+            ],
+        ),
+        (
+            <span class="s">"done"</span>.to_string(),
+            <span class="k">vec!</span>[
+                <span class="t">Task</span> {
+                    id: <span class="s">"7"</span>,
+                    title: <span class="s">"Setup project"</span>,
+                    priority: <span class="t">Priority</span>::<span class="t">High</span>,
+                    assignee: <span class="s">"Aron Thompson"</span>,
+                    avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    due_date: <span class="s">"Sep 25, 2025"</span>,
+                },
+                <span class="t">Task</span> {
+                    id: <span class="s">"8"</span>,
+                    title: <span class="s">"Initial commit"</span>,
+                    priority: <span class="t">Priority</span>::<span class="t">Low</span>,
+                    assignee: <span class="s">"James Brown"</span>,
+                    avatar: <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    due_date: <span class="s">"Sep 20, 2025"</span>,
+                },
+            ],
+        ),
+    ]
+}
+
+<span class="k">fn</span> column_title(id: &amp;str) -&gt; &amp;'<span class="k">static</span> str {
+    <span class="k">match</span> id {
+        <span class="s">"backlog"</span> =&gt; <span class="s">"Backlog"</span>,
+        <span class="s">"inProgress"</span> =&gt; <span class="s">"In Progress"</span>,
+        _ =&gt; <span class="s">"Done"</span>,
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">TaskCard</span>(task: <span class="t">Task</span>, <span class="a">#[prop(optional)] as_handle: bool) -&gt; impl IntoView {
+    let content = move || {
+        view! {
+            &lt;Card&gt;
+                &lt;CardContent class="flex flex-col gap-2.5"&gt;
+                    &lt;div class="flex items-center justify-between gap-2"&gt;
+                        &lt;span class="line-clamp-1 text-sm font-medium"&gt;{task.title}&lt;/span&gt;
+                        &lt;Badge
+                            variant=task.priority.color()
+                            class="pointer-events-none h-5 shrink-0 rounded-sm px-1.5 text-[11px] capitalize"
+                        &gt;
+                            {task.priority.name()}
+                        &lt;/Badge&gt;
+                    &lt;/div&gt;
+                    &lt;div class="text-muted-foreground flex items-center justify-between text-xs"&gt;
+                        &lt;div class="flex items-center gap-1"&gt;
+                            &lt;Avatar class="size-4"&gt;
+                                &lt;AvatarImage src=task.avatar /&gt;
+                                &lt;AvatarFallback&gt;{&amp;task.assignee[..1]}&lt;/AvatarFallback&gt;
+                            &lt;/Avatar&gt;
+                            &lt;span class="line-clamp-1"&gt;{task.assignee}&lt;/span&gt;
+                        &lt;/div&gt;
+                        &lt;time class="text-[10px] whitespace-nowrap tabular-nums"&gt;{task.due_date}&lt;/time&gt;
+                    &lt;/div&gt;
+                &lt;/CardContent&gt;
+            &lt;/Card&gt;
+        }
+    };
+    view! {
+        &lt;KanbanItem value=task.id&gt;
+            {if as_handle {
+                view! { &lt;KanbanItemHandle&gt;{content()}&lt;/KanbanItemHandle&gt; }.into_any()
+            } else {
+                content().into_any()
+            }}
+        &lt;/KanbanItem&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">TaskColumn</span>(
+    id: <span class="t">String</span>,
+    <span class="a">#[prop(into)] tasks: Signal&lt;Vec&lt;Task&gt;&gt;,
+    #[prop(default = true)] as_handle: bool,
+) -&gt; impl IntoView {
+    let title = column_title(&amp;id);
+    view! {
+        &lt;KanbanColumn value=id.clone()&gt;
+            &lt;Card class="mb-2.5"&gt;
+                &lt;CardHeader class="flex items-center justify-between"&gt;
+                    &lt;div class="flex items-center gap-2.5"&gt;
+                        &lt;span class="text-sm font-semibold"&gt;{title}&lt;/span&gt;
+                        &lt;Badge variant=BadgeVariant::Outline&gt;{move || tasks.read().len()}&lt;/Badge&gt;
+                    &lt;/div&gt;
+                    &lt;KanbanColumnHandle render=button_as(ButtonVariant::Ghost, ButtonSize::IconXs)&gt;
+                        &lt;Icon icon=lucide::GRIP_VERTICAL_ICON /&gt;
+                    &lt;/KanbanColumnHandle&gt;
+                &lt;/CardHeader&gt;
+                &lt;CardContent&gt;
+                    &lt;KanbanColumnContent value=id class="flex flex-col gap-2.5 p-0.5"&gt;
+                        &lt;For each=move || tasks.get() key=|task| task.id let:task&gt;
+                            &lt;TaskCard task as_handle /&gt;
+                        &lt;/For&gt;
+                    &lt;/KanbanColumnContent&gt;
+                &lt;/CardContent&gt;
+            &lt;/Card&gt;
+        &lt;/KanbanColumn&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CKanban2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="t">RwSignal</span>::new(board());
+    <span class="k">let</span> tasks_of = <span class="k">move</span> |id: <span class="t">String</span>| {
+        <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+            columns.with(|columns| {
+                <span class="k">let</span> column = columns.iter().find(|(column, _)| *column == id);
+                column.map(|(_, tasks)| tasks.clone()).unwrap_or_default()
+            })
+        })
+    };
+    <span class="k">let</span> copy = <span class="k">move</span> |held: <span class="t">KanbanHeld</span>| <span class="k">match</span> held.kind {
+        <span class="t">KanbanKind</span>::<span class="t">Column</span> =&gt; {
+            <span class="k">view!</span> { <span class="t">&lt;TaskColumn</span> <span class="a">id</span>=held.value.clone() <span class="a">tasks</span>=tasks_of(held.value) <span class="a">as_handle</span>=<span class="k">false</span> <span class="t">/&gt;</span> }.into_any()
+        }
+        <span class="t">KanbanKind</span>::<span class="t">Item</span> =&gt; {
+            <span class="k">let</span> task = columns.with_untracked(|columns| {
+                columns.iter().flat_map(|(_, tasks)| tasks).find(|task| task.id == held.value).copied()
+            });
+            task.map(|task| <span class="k">view!</span> { <span class="t">&lt;TaskCard</span> task <span class="t">/&gt;</span> }).into_any()
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Kanban</span>
+            <span class="a">value</span>=columns
+            <span class="a">on_value_change</span>=<span class="k">move</span> |next| columns.set(next)
+            <span class="a">get_item_value</span>=|task: &amp;<span class="t">Task</span>| task.id.to_string()
+        <span class="t">&gt;</span>
+            <span class="t">&lt;KanbanBoard</span> <span class="a">class</span>=<span class="s">"grid auto-rows-fr grid-cols-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || columns.get() <span class="a">key</span>=|(id, _)| id.clone() <span class="k">let</span>((id, _))<span class="t">&gt;</span>
+                    <span class="t">&lt;TaskColumn</span> <span class="a">id</span>=id.clone() <span class="a">tasks</span>=tasks_of(id) <span class="t">/&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/KanbanBoard</span><span class="t">&gt;</span>
+            <span class="t">&lt;KanbanOverlay</span> <span class="a">content</span>=copy <span class="t">/&gt;</span>
+        <span class="t">&lt;/Kanban</span><span class="t">&gt;</span>
+    }
+}

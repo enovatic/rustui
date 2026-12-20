@@ -1,0 +1,63 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">NavItem</span> {
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    icon: <span class="t">IconData</span>,
+    count: <span class="t">Option</span><span class="t">&lt;u32</span><span class="t">&gt;</span>,
+}
+
+<span class="k">const</span> <span class="t">NAV_ITEMS</span>: [<span class="t">NavItem</span>; <span class="n">6</span>] = [
+    <span class="t">NavItem</span> { id: <span class="s">"1"</span>, label: <span class="s">"Dashboard"</span>, icon: lucide::<span class="t">LAYOUT_DASHBOARD_ICON</span>, count: <span class="t">None</span> },
+    <span class="t">NavItem</span> { id: <span class="s">"2"</span>, label: <span class="s">"Inbox"</span>, icon: lucide::<span class="t">INBOX_ICON</span>, count: <span class="t">Some</span>(<span class="n">5</span>) },
+    <span class="t">NavItem</span> { id: <span class="s">"3"</span>, label: <span class="s">"Projects"</span>, icon: lucide::<span class="t">FOLDER_ICON</span>, count: <span class="t">Some</span>(<span class="n">12</span>) },
+    <span class="t">NavItem</span> { id: <span class="s">"4"</span>, label: <span class="s">"Calendar"</span>, icon: lucide::<span class="t">CALENDAR_ICON</span>, count: <span class="t">None</span> },
+    <span class="t">NavItem</span> { id: <span class="s">"5"</span>, label: <span class="s">"Analytics"</span>, icon: lucide::<span class="t">BAR_CHART3_ICON</span>, count: <span class="t">None</span> },
+    <span class="t">NavItem</span> { id: <span class="s">"6"</span>, label: <span class="s">"Settings"</span>, icon: lucide::<span class="t">SETTINGS_ICON</span>, count: <span class="t">None</span> },
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSortable6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> items = <span class="t">RwSignal</span>::new(<span class="t">NAV_ITEMS</span>.to_vec());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FrameTitle</span><span class="t">&gt;</span><span class="s">"Navigation"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-2!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Sortable</span>
+                        <span class="a">value</span>=items
+                        <span class="a">on_value_change</span>=<span class="k">move</span> |next| items.set(next)
+                        <span class="a">get_item_value</span>=|item: &amp;<span class="t">NavItem</span>| item.id.to_string()
+                        <span class="a">class</span>=<span class="s">"space-y-0.5"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || items.get() <span class="a">key</span>=|item| item.id <span class="k">let</span>:item<span class="t">&gt;</span>
+                            <span class="t">&lt;SortableItem</span> <span class="a">value</span>=item.id<span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"hover:bg-accent flex items-center gap-1.5 rounded-md px-2 py-1.5 transition-colors"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SortableItemHandle</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hover:text-foreground opacity-0 transition-opacity group-hover:opacity-100 [div:hover&gt;&amp;]:opacity-100"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GRIP_VERTICAL_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/SortableItemHandle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=item.icon <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex-1 text-sm"</span><span class="t">&gt;</span>{item.label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    {item
+                                        .count
+                                        .map(|count| {
+                                            <span class="k">view!</span> {
+                                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"rounded-full"</span><span class="t">&gt;</span>
+                                                    {count}
+                                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                            }
+                                        })}
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/SortableItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Sortable</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

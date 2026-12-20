@@ -1,0 +1,76 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::{<span class="t">FormData</span>, <span class="t">SubmitEvent</span>};
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">NAME</span>: &amp;str = <span class="s">"c-signature-pad-3-name"</span>;
+<span class="k">const</span> <span class="t">LABEL</span>: &amp;str = <span class="s">"c-signature-pad-3-label"</span>;
+<span class="k">const</span> <span class="t">HINT</span>: &amp;str = <span class="s">"c-signature-pad-3-hint"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSignaturePad3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> invalid = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> submitted = <span class="t">RwSignal</span>::new(<span class="t">None</span>::&lt;(<span class="t">String</span>, usize)&gt;);
+    <span class="k">let</span> submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">let</span> <span class="t">Ok</span>(data) = <span class="t">FormData</span>::new_with_form(&amp;event_target(&amp;ev)) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> field = |name: &amp;str| data.get(name).as_string().unwrap_or_default();
+        <span class="c">// The pad writes an SVG data URL into the form under its `name`.</span>
+        <span class="k">let</span> signature = field(<span class="s">"signature"</span>);
+        invalid.set(signature.is_empty());
+        <span class="k">let</span> name = <span class="k">match</span> field(<span class="s">"name"</span>).trim() {
+            <span class="s">""</span> =&gt; <span class="s">"Unnamed signer"</span>.to_string(),
+            name =&gt; name.to_string(),
+        };
+        submitted.set((!signature.is_empty()).then_some((name, signature.len())));
+    };
+    <span class="k">let</span> reset = <span class="k">move</span> |_| {
+        invalid.set(<span class="k">false</span>);
+        submitted.set(<span class="t">None</span>);
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;form</span> novalidate <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span> <span class="a">on:submit</span>=submit <span class="a">on:reset</span>=reset<span class="t">&gt;</span>
+            <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="t">NAME</span><span class="t">&gt;</span><span class="s">"Full name"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Input</span> <span class="a">attr:id</span>=<span class="t">NAME</span> <span class="a">attr:name</span>=<span class="s">"name"</span> <span class="a">attr:autocomplete</span>=<span class="s">"name"</span> <span class="a">attr:placeholder</span>=<span class="s">"Maya Chen"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span> <span class="a">attr:data-invalid</span>=<span class="k">move</span> || invalid.get().then_some(<span class="s">"true"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="t">LABEL</span><span class="t">&gt;</span><span class="s">"Signature"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SignaturePad</span>
+                        <span class="a">name</span>=<span class="s">"signature"</span>
+                        <span class="a">format</span>=<span class="t">SignaturePadFormat</span>::<span class="t">Svg</span>
+                        <span class="a">required</span>=<span class="k">true</span>
+                        <span class="a">on_stroke_start</span>=<span class="k">move</span> |_| invalid.set(<span class="k">false</span>)
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;SignaturePadArea</span> <span class="a">labelled_by</span>=<span class="t">LABEL</span> <span class="a">described_by</span>=<span class="t">HINT</span> <span class="a">invalid</span>=invalid<span class="t">&gt;</span>
+                            <span class="t">&lt;SignaturePadGuide</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/SignaturePadArea</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SignaturePad</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || {
+                        <span class="k">if</span> invalid.get() {
+                            <span class="k">view!</span> { <span class="t">&lt;FieldError</span> <span class="a">attr:id</span>=<span class="t">HINT</span><span class="t">&gt;</span><span class="s">"Sign above to continue."</span><span class="t">&lt;/FieldError</span><span class="t">&gt;</span> }.into_any()
+                        } <span class="k">else</span> {
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;FieldDescription</span> <span class="a">attr:id</span>=<span class="t">HINT</span><span class="t">&gt;</span><span class="s">"Use a mouse, a finger or a stylus."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            }
+                                .into_any()
+                        }
+                    }}
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"submit"</span><span class="t">&gt;</span><span class="s">"Submit"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"reset"</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                        <span class="s">"Reset"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ms-auto min-w-0 truncate text-sm"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || {
+                            submitted
+                                .get()
+                                .map(|(name, size)| <span class="k">format!</span>(<span class="s">"Signed by {name}, {:.1} KB SVG"</span>, size <span class="k">as</span> f64 / <span class="n">1024.0</span>))
+                        }}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/form</span><span class="t">&gt;</span>
+    }
+}

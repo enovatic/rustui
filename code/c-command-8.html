@@ -1,0 +1,77 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCommand8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Button</span> <span class="a">on:click</span>=<span class="k">move</span> |_| open.set(<span class="k">true</span>) <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span><span class="s">"Search Everything"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;CommandDialog</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)<span class="t">&gt;</span>
+            <span class="t">&lt;Command</span> <span class="a">class</span>=<span class="s">"**:data-[selected=true]:bg-muted **:data-selected:bg-transparent"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CommandInput</span> <span class="a">attr:placeholder</span>=<span class="s">"Search or jump to..."</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;CommandList</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CommandEmpty</span><span class="t">&gt;</span><span class="s">"No results found."</span><span class="t">&lt;/CommandEmpty</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CommandGroup</span> <span class="a">heading</span>=<span class="s">"Favorites"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CommandItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">STAR_ICON</span> <span class="a">class</span>=<span class="s">"text-yellow-500"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Design System"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CommandItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CommandItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">STAR_ICON</span> <span class="a">class</span>=<span class="s">"text-yellow-500"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"API Documentation"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CommandItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CommandGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CommandSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;CommandGroup</span> <span class="a">heading</span>=<span class="s">"Recent"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CommandItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOCK_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Dashboard Analytics"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="a">data-slot</span>=<span class="s">"command-shortcut"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"2m ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CommandItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CommandItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOCK_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"User Settings"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="a">data-slot</span>=<span class="s">"command-shortcut"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"15m ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CommandItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CommandItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOCK_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-1 items-center justify-between"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Team Members"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="a">data-slot</span>=<span class="s">"command-shortcut"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"1h ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CommandItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CommandItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOCK_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Billing &amp; Plans"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="a">data-slot</span>=<span class="s">"command-shortcut"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"2h ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CommandItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CommandGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CommandSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;CommandGroup</span> <span class="a">heading</span>=<span class="s">"Quick Links"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CommandItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOOK_OPEN_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Documentation"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CommandItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CommandItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LIFE_BUOY_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Help &amp; Support"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CommandItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CommandItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MESSAGE_SQUARE_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Contact Us"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/CommandItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CommandGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CommandList</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Command</span><span class="t">&gt;</span>
+        <span class="t">&lt;/CommandDialog</span><span class="t">&gt;</span>
+    }
+}

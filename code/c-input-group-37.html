@@ -1,0 +1,77 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">STATUSES</span>: [&amp;str; <span class="n">3</span>] = [<span class="s">"Pending"</span>, <span class="s">"Shipped"</span>, <span class="s">"Cancelled"</span>];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInputGroup37</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> search_query = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> selected = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::&lt;&amp;'<span class="k">static</span> str&gt;::new());
+    <span class="k">let</span> is_searching = <span class="t">Memo</span>::new(<span class="k">move</span> |_| !search_query.with(<span class="t">String</span>::is_empty));
+    <span class="k">let</span> count = <span class="t">Memo</span>::new(<span class="k">move</span> |_| selected.with(<span class="t">Vec</span>::len));
+    <span class="k">let</span> toggle = <span class="k">move</span> |status: &amp;'<span class="k">static</span> str| {
+        selected.update(|selected| <span class="k">match</span> selected.iter().position(|item| *item == status) {
+            <span class="t">Some</span>(index) =&gt; drop(selected.remove(index)),
+            <span class="t">None</span> =&gt; selected.push(status),
+        });
+    };
+    <span class="k">let</span> row = <span class="k">move</span> |status: &amp;'<span class="k">static</span> str| {
+        <span class="k">let</span> id = <span class="k">format!</span>(<span class="s">"order-status-{status}"</span>);
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Checkbox</span>
+                    <span class="a">id</span>=id.clone()
+                    <span class="a">checked</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || selected.with(|selected| selected.contains(&amp;status)))
+                    <span class="a">on_checked_change</span>=<span class="k">move</span> |_| toggle(status)
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;Label</span> <span class="a">html_for</span>=id <span class="a">class</span>=<span class="s">"text-sm font-normal"</span><span class="t">&gt;</span>
+                    {status}
+                <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineStart</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEARCH_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupInput</span>
+                    <span class="a">attr:placeholder</span>=<span class="s">"Search orders..."</span>
+                    <span class="a">prop:value</span>=<span class="k">move</span> || search_query.get()
+                    <span class="a">attr:value</span>=<span class="k">move</span> || search_query.get()
+                    <span class="a">on:input</span>=<span class="k">move</span> |ev| search_query.set(event_target_value(&amp;ev))
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span> <span class="a">class</span>=<span class="s">"gap-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || is_searching.get()<span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupButton</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Clear search"</span>
+                            <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconXs</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| search_query.set(<span class="t">String</span>::new())
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+                        <span class="t">&lt;PopoverTrigger</span>
+                            <span class="a">render</span>=input_group_button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">InputGroupButtonSize</span>::<span class="t">Xs</span>)
+                                .with_class(<span class="s">"gap-1.5"</span>)
+                                .attr(<span class="s">"aria-label"</span>, <span class="s">"Filter order status"</span>)
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LIST_FILTER_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                            <span class="s">"Status"</span>
+                            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || count.get() != <span class="n">0</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>{count}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;PopoverContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span> <span class="a">class</span>=<span class="s">"w-40 p-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>{<span class="t">STATUSES</span>.map(row).collect_view()}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

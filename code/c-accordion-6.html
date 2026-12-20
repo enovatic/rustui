@@ -1,0 +1,59 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAccordion6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto mb-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Accordion</span> <span class="a">multiple</span>=<span class="k">false</span> <span class="a">default_value</span>=[<span class="s">"account"</span>] <span class="a">class</span>=<span class="s">"space-y-3 border-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AccordionItem</span> <span class="a">value</span>=<span class="s">"account"</span> <span class="a">class</span>=<span class="s">"border-border bg-card rounded-lg border px-2 **:data-[slot=accordion-content]:p-0!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionTrigger</span> <span class="a">class</span>=<span class="s">"items-center px-1 py-3 font-semibold hover:no-underline"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted rounded-lg flex size-8 items-center justify-center"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SETTINGS_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Account Settings"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span><span class="t">&gt;</span><span class="s">"New"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AccordionTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionContent</span> <span class="a">class</span>=<span class="s">"text-muted-foreground px-2 pt-0 pb-4 leading-relaxed"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"pl-11"</span><span class="t">&gt;</span>
+                            <span class="s">"Manage your account preferences, security settings, and personal information. You can also configure two-factor authentication here."</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AccordionContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AccordionItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;AccordionItem</span> <span class="a">value</span>=<span class="s">"privacy"</span> <span class="a">class</span>=<span class="s">"border-border bg-card rounded-lg border px-2 **:data-[slot=accordion-content]:p-0!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionTrigger</span> <span class="a">class</span>=<span class="s">"items-center px-1 py-3 font-semibold hover:no-underline"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted rounded-lg flex size-8 items-center justify-center"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOCK_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Privacy &amp; Security"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AccordionTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionContent</span> <span class="a">class</span>=<span class="s">"text-muted-foreground px-2 pt-0 pb-4 leading-relaxed"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"pl-11"</span><span class="t">&gt;</span>
+                            <span class="s">"Control who can see your profile and what data we collect. View our latest security audits and transparency reports."</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AccordionContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AccordionItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;AccordionItem</span> <span class="a">value</span>=<span class="s">"support"</span> <span class="a">class</span>=<span class="s">"border-border bg-card rounded-lg border px-2 **:data-[slot=accordion-content]:p-0!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionTrigger</span> <span class="a">class</span>=<span class="s">"items-center px-1 py-3 font-semibold hover:no-underline"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted rounded-lg flex size-8 items-center justify-center"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">HELP_CIRCLE_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Help &amp; Support"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AccordionTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionContent</span> <span class="a">class</span>=<span class="s">"text-muted-foreground px-2 pt-0 pb-4 leading-relaxed"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"pl-11"</span><span class="t">&gt;</span>
+                            <span class="s">"Access our help center, community forums, and contact support. We're here to help you 24/7."</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AccordionContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AccordionItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Accordion</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,34 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInputGroup12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> country = <span class="t">RwSignal</span>::new(<span class="s">"+1"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=input_group_button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">InputGroupButtonSize</span>::<span class="t">Xs</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span>{<span class="k">move</span> || country.get()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"min-w-24"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| country.set(<span class="s">"+1"</span>.to_string())<span class="t">&gt;</span>
+                                <span class="s">"+1 (US)"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| country.set(<span class="s">"+44"</span>.to_string())<span class="t">&gt;</span>
+                                <span class="s">"+44 (UK)"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| country.set(<span class="s">"+61"</span>.to_string())<span class="t">&gt;</span>
+                                <span class="s">"+61 (AU)"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupInput</span> <span class="a">r#type</span>=<span class="s">"tel"</span> <span class="a">attr:placeholder</span>=<span class="s">"123 456 7890"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

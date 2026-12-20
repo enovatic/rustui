@@ -1,0 +1,42 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCalendar25</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> dates = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;DateRange</span><span class="t">&gt;</span>);
+    <span class="k">let</span> day = |date: <span class="t">Date</span>| date.format(<span class="s">"LLL dd, y"</span>);
+    <span class="k">let</span> label = <span class="k">move</span> || <span class="k">match</span> dates.get() {
+        <span class="t">None</span> =&gt; <span class="s">"Pick a date range"</span>.into_any(),
+        <span class="t">Some</span>(<span class="t">DateRange</span> { from, to: <span class="t">None</span> }) =&gt; day(from).into_any(),
+        <span class="t">Some</span>(<span class="t">DateRange</span> { from, to: <span class="t">Some</span>(to) }) =&gt; <span class="k">view!</span> { {day(from)} <span class="s">" -"</span> {<span class="s">" "</span>} {day(to)} }.into_any(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">class</span>=<span class="s">"group/pick-date w-60 justify-between"</span>
+                    <span class="a">attr:id</span>=<span class="s">"c-calendar-25-field"</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="c">// A button inside a button is split in two by the browser.</span>
+                    <span class="a">render</span>=<span class="t">As</span>::span()
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || {
+                        <span class="k">if</span> dates.get().is_none() { <span class="s">"truncate text-muted-foreground"</span> } <span class="k">else</span> { <span class="s">"truncate"</span> }
+                    }<span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span>
+                        <span class="a">icon</span>=lucide::<span class="t">CALENDAR_ICON</span>
+                        <span class="a">class</span>=<span class="s">"text-muted-foreground/80 group-hover:text-foreground shrink-0 transition-colors"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-auto p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Calendar</span> <span class="a">selected</span>=dates <span class="a">number_of_months</span>=<span class="n">2</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+    }
+}

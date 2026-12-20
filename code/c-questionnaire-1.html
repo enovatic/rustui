@@ -1,0 +1,169 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::{<span class="t">FormData</span>, <span class="t">SubmitEvent</span>};
+<span class="k">use</span> rustui::*;
+
+<span class="k">struct</span> <span class="t">Question</span> {
+    name: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    description: &amp;'<span class="k">static</span> str,
+    <span class="c">/// Value, label and hint.</span>
+    choices: [(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str); <span class="n">3</span>],
+}
+
+<span class="c">/// Only the active question has a layout box: three questions of similar shape keep the card from jumping on each Next.</span>
+<span class="k">const</span> <span class="t">QUESTIONS</span>: [<span class="t">Question</span>; <span class="n">3</span>] = [
+    <span class="t">Question</span> {
+        name: <span class="s">"usage"</span>,
+        title: <span class="s">"What will you use the workspace for?"</span>,
+        description: <span class="s">"This picks the default views. Nothing here is permanent."</span>,
+        choices: [
+            (<span class="s">"product"</span>, <span class="s">"Shipping product work"</span>, <span class="s">"Roadmap, sprint board and release notes"</span>),
+            (<span class="s">"clients"</span>, <span class="s">"Running client projects"</span>, <span class="s">"Separate spaces, budgets and approvals"</span>),
+            (<span class="s">"research"</span>, <span class="s">"Tracking research"</span>, <span class="s">"Interview notes, findings and shared tags"</span>),
+        ],
+    },
+    <span class="t">Question</span> {
+        name: <span class="s">"size"</span>,
+        title: <span class="s">"How many people will join you?"</span>,
+        description: <span class="s">"Seats stay flexible. This only sets a starting layout."</span>,
+        choices: [
+            (<span class="s">"solo"</span>, <span class="s">"Just me"</span>, <span class="s">"One private space"</span>),
+            (<span class="s">"small"</span>, <span class="s">"2 to 10"</span>, <span class="s">"A shared space with light roles"</span>),
+            (<span class="s">"mid"</span>, <span class="s">"11 to 50"</span>, <span class="s">"Teams, groups and per-team defaults"</span>),
+        ],
+    },
+    <span class="t">Question</span> {
+        name: <span class="s">"first"</span>,
+        title: <span class="s">"What should we set up first?"</span>,
+        description: <span class="s">"The rest can be added from the sidebar at any point."</span>,
+        choices: [
+            (<span class="s">"board"</span>, <span class="s">"A project board"</span>, <span class="s">"Intake, in progress and done"</span>),
+            (<span class="s">"report"</span>, <span class="s">"A weekly report"</span>, <span class="s">"Sent every Monday to whoever you pick"</span>),
+            (<span class="s">"import"</span>, <span class="s">"An import from your current tool"</span>, <span class="s">"Projects, people and comments come across"</span>),
+        ],
+    },
+];
+
+<span class="c">/// The letter shortcuts are handed out from this list: without choices here, no shortcut badge shows.</span>
+<span class="k">fn</span> items() -&gt; <span class="t">Vec</span><span class="t">&lt;QuestionnaireEntry</span><span class="t">&gt;</span> {
+    <span class="k">let</span> entry = |question: &amp;<span class="t">Question</span>| {
+        <span class="t">QuestionnaireEntry</span>::new(question.name).required().choices(question.choices.map(|(value, ..)| value))
+    };
+    <span class="t">QUESTIONS</span>.iter().map(entry).collect()
+}
+
+<span class="c">/// The form carries the choice value, never the label: each answer is resolved back through `QUESTIONS`.</span>
+<span class="k">fn</span> answers(data: &amp;<span class="t">FormData</span>) -&gt; <span class="t">Vec</span>&lt;&amp;'<span class="k">static</span> str&gt; {
+    <span class="k">let</span> label = |question: &amp;<span class="t">Question</span>| {
+        <span class="k">let</span> value = data.get(question.name).as_string();
+        <span class="k">let</span> choice = question.choices.iter().find(|(own, ..)| <span class="t">Some</span>(*own) == value.as_deref());
+        choice.map_or(<span class="s">"Not answered"</span>, |(_, label, _)| *label)
+    };
+    <span class="t">QUESTIONS</span>.iter().map(label).collect()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CQuestionnaire1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> summary = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;Vec</span>&lt;&amp;'<span class="k">static</span> str<span class="t">&gt;</span>&gt;);
+    <span class="k">let</span> on_submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        summary.set(<span class="t">FormData</span>::new_with_form(&amp;event_target(&amp;ev)).ok().map(|data| answers(&amp;data)));
+    };
+    <span class="c">// The finished state replaces the flow: a toast at the edge of the page would leave the visitor facing an unchanged form.</span>
+    <span class="k">move</span> || {
+        <span class="k">match</span> summary.get() {
+        <span class="t">Some</span>(labels) =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Your workspace is ready"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>
+                        <span class="s">"Built from the three answers below. Every one of them can be changed in settings later."</span>
+                    <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"grid gap-3"</span><span class="t">&gt;</span>
+                        {<span class="t">QUESTIONS</span>
+                            .iter()
+                            .zip(labels)
+                            .map(|(question, label)| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid min-w-0 gap-0.5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>{question.title}<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                }
+                            })
+                            .collect_view()}
+                    <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=<span class="k">move</span> |_| summary.set(<span class="t">None</span>)<span class="t">&gt;</span>
+                        <span class="s">"Start over"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        <span class="t">None</span> =&gt; <span class="k">view!</span> {
+            <span class="c">// The root owns the keyboard: Cmd or Ctrl with Enter advances, the arrow keys walk answers and questions.</span>
+            <span class="t">&lt;Questionnaire</span>
+                <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span>
+                <span class="a">default_item</span>=<span class="s">"usage"</span>
+                <span class="a">items</span>=items()
+                <span class="a">shortcuts</span>=<span class="t">QuestionnaireShortcuts</span>::<span class="t">Letters</span>
+                <span class="a">on_submit</span>=on_submit
+            <span class="t">&gt;</span>
+                <span class="t">&lt;Card</span><span class="t">&gt;</span>
+                    {<span class="t">QUESTIONS</span>
+                        .iter()
+                        .map(|question| {
+                            <span class="k">let</span> title = <span class="k">format!</span>(<span class="s">"c-questionnaire-1-{}"</span>, question.name);
+                            <span class="k">let</span> title_id = title.clone();
+                            <span class="k">view!</span> {
+                                <span class="c">// CardHeader sits between the fieldset and its title: `aria-labelledby` names the group again.</span>
+                                <span class="t">&lt;QuestionnaireItem</span> <span class="a">name</span>=question.name <span class="a">required</span>=<span class="k">true</span> <span class="a">attr:aria-labelledby</span>=title<span class="t">&gt;</span>
+                                    <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;QuestionnaireTitle</span> <span class="a">id</span>=title_id <span class="a">render</span>=card_title_as()<span class="t">&gt;</span>
+                                            {question.title}
+                                        <span class="t">&lt;/QuestionnaireTitle</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;QuestionnaireDescription</span> <span class="a">render</span>=card_description_as()<span class="t">&gt;</span>
+                                            {question.description}
+                                        <span class="t">&lt;/QuestionnaireDescription</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;QuestionnaireProgress</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;QuestionnaireChoices</span><span class="t">&gt;</span>
+                                            {question
+                                                .choices
+                                                .map(|(value, label, hint)| {
+                                                    <span class="k">view!</span> {
+                                                        <span class="t">&lt;QuestionnaireChoice</span> <span class="a">value</span>=value<span class="t">&gt;</span>
+                                                            {label}
+                                                            <span class="t">&lt;QuestionnaireChoiceDescription</span><span class="t">&gt;</span>{hint}<span class="t">&lt;/QuestionnaireChoiceDescription</span><span class="t">&gt;</span>
+                                                        <span class="t">&lt;/QuestionnaireChoice</span><span class="t">&gt;</span>
+                                                    }
+                                                })
+                                                .collect_view()}
+                                        <span class="t">&lt;/QuestionnaireChoices</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;QuestionnaireError</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/QuestionnaireItem</span><span class="t">&gt;</span>
+                            }
+                        })
+                        .collect_view()}
+                    <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;QuestionnaireActions</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;QuestionnairePrevious</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;QuestionnaireNext</span><span class="t">&gt;</span><span class="s">"Next"</span><span class="t">&lt;/QuestionnaireNext</span><span class="t">&gt;</span>
+                            <span class="t">&lt;QuestionnaireSubmit</span><span class="t">&gt;</span><span class="s">"Finish setup"</span><span class="t">&lt;/QuestionnaireSubmit</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/QuestionnaireActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Questionnaire</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    }
+    }
+}

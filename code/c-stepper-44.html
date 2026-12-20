@@ -1,0 +1,282 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Titre et tâches de chaque phase.</span>
+<span class="k">const</span> <span class="t">PHASES</span>: [(&amp;str, &amp;[&amp;str]); <span class="n">5</span>] = [
+    (<span class="s">"Resolution Planning"</span>, &amp;[<span class="s">"Review Ticket"</span>, <span class="s">"Find Root Cause"</span>, <span class="s">"Draft Plan"</span>]),
+    (<span class="s">"Scope Alignment"</span>, &amp;[<span class="s">"Confirm Impact"</span>, <span class="s">"Agree on Scope"</span>, <span class="s">"Assign Owners"</span>]),
+    (<span class="s">"Implementation"</span>, &amp;[<span class="s">"Configure Solution"</span>, <span class="s">"Connect Systems"</span>, <span class="s">"Apply Changes"</span>, <span class="s">"Run Workflow"</span>, <span class="s">"Prepare Output"</span>]),
+    (<span class="s">"Outcome Verification"</span>, &amp;[<span class="s">"Run Tests"</span>, <span class="s">"Validate Results"</span>, <span class="s">"Confirm with Customer"</span>]),
+    (<span class="s">"Final Summary"</span>, &amp;[<span class="s">"Write Summary"</span>, <span class="s">"Share Report"</span>, <span class="s">"Close Ticket"</span>]),
+];
+<span class="k">const</span> <span class="t">LAST_PHASE</span>: i32 = <span class="t">PHASES</span>.len() <span class="k">as</span> i32;
+<span class="k">const</span> <span class="t">PANEL_ID</span>: &amp;str = <span class="s">"reui-stepper-44-panel"</span>;
+
+<span class="c">/// Toutes les tâches dans l'ordre, en couples phase et tâche, puis un dernier arrêt où tout est terminé.</span>
+<span class="k">fn</span> sequence() -&gt; <span class="t">Vec</span>&lt;(i32, i32)&gt; {
+    <span class="k">let</span> tasks = |(phase, (_, tasks)): (i32, (&amp;str, &amp;[&amp;str]))| (<span class="n">1..</span>).take(tasks.len()).map(<span class="k">move</span> |task| (phase, task));
+    (<span class="n">1..</span>).zip(<span class="t">PHASES</span>).flat_map(tasks).chain([(<span class="t">LAST_PHASE</span> + <span class="n">1</span>, <span class="n">1</span>)]).collect()
+}
+
+<span class="k">fn</span> completed(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"border-success bg-success/10 text-success flex items-center justify-center rounded-full border"</span>, class)<span class="t">&gt;</span>
+            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">stroke_width</span>=<span class="s">"2.88"</span> <span class="a">class</span>=<span class="s">"size-2.5 *:stroke-[2.88]"</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Anneau en tirets, découpé par un masque conique, sur lequel tourne un arc.</span>
+<span class="k">fn</span> running(class: &amp;'<span class="k">static</span> str, track: &amp;'<span class="k">static</span> str, arc: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"relative block"</span>, class)<span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"border-ring/60 absolute inset-0 rounded-full border-[1.2px]"</span>, track) <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(
+                <span class="s">"absolute inset-0 rounded-full border-[1.2px] border-blue-500 motion-safe:animate-spin"</span>, arc
+            ) <span class="t">/&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> phase_indicators() -&gt; <span class="t">StepIndicators</span> {
+    <span class="t">StepIndicators</span>::default()
+        .completed(|| completed(<span class="s">"size-5"</span>))
+        .inactive(|| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DASHED_ICON</span> <span class="a">stroke_width</span>=<span class="s">"1.44"</span> <span class="a">class</span>=<span class="s">"text-ring/60 size-5 *:stroke-[1.44]"</span> <span class="t">/&gt;</span>
+            }
+        })
+        .loading(|| {
+            running(
+                <span class="s">"size-5.5"</span>,
+                <span class="s">"mask-[repeating-conic-gradient(#000_0_16.875deg,transparent_0_22.5deg)]"</span>,
+                <span class="s">"mask-[conic-gradient(from_-17deg,#000_152deg,transparent_0)]"</span>,
+            )
+        })
+}
+
+<span class="k">fn</span> task_indicators() -&gt; <span class="t">StepIndicators</span> {
+    <span class="t">StepIndicators</span>::default()
+        .completed(|| completed(<span class="s">"size-3.5"</span>))
+        .inactive(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DASHED_ICON</span> <span class="a">class</span>=<span class="s">"text-ring/60 size-3.5"</span> <span class="t">/&gt;</span> })
+        .loading(|| {
+            running(
+                <span class="s">"size-3.25"</span>,
+                <span class="s">"mask-[repeating-conic-gradient(#000_0_30deg,transparent_0_40deg)]"</span>,
+                <span class="s">"mask-[conic-gradient(from_-28deg,#000_140deg,transparent_0)]"</span>,
+            )
+        })
+}
+
+<span class="c">// Les rails s'arrêtent à 2 px de chaque pastille, et laissent passer les clics qui visent les boutons dessous.</span>
+<span class="k">const</span> <span class="t">PHASE_SEGMENT</span>: &amp;str =
+    <span class="s">"bg-input pointer-events-none absolute end-3 w-[1.2px] translate-x-1/2 rounded-full rtl:-translate-x-1/2"</span>;
+<span class="k">const</span> <span class="t">TASK_SEGMENT</span>: &amp;str =
+    <span class="s">"bg-input pointer-events-none absolute end-2.25 w-px translate-x-1/2 rounded-full rtl:-translate-x-1/2"</span>;
+<span class="k">const</span> <span class="t">INDICATOR</span>: &amp;str = <span class="s">"bg-transparent data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span>;
+<span class="k">const</span> <span class="t">STEP_TITLE</span>: &amp;str = <span class="s">"data-[state=inactive]:text-muted-foreground whitespace-nowrap"</span>;
+
+<span class="c">/// Annonce l'état de l'étape qui le contient.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">StepStatus</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> state = use_step_state();
+    <span class="k">let</span> text = <span class="k">move</span> || <span class="k">match</span> state.get() {
+        <span class="s">"completed"</span> =&gt; <span class="t">Some</span>(<span class="s">", completed"</span>),
+        <span class="s">"active"</span> =&gt; <span class="t">Some</span>(<span class="s">", in progress"</span>),
+        _ =&gt; <span class="t">None</span>,
+    };
+    <span class="k">move</span> || text().map(|text| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>{text}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+}
+
+<span class="c">/// Tâches d'une phase, dépliées quand la phase est en cours.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Tasks</span>(phase: i32, current: <span class="t">RwSignal</span><span class="t">&lt;i32</span><span class="t">&gt;</span>, task: <span class="t">RwSignal</span><span class="t">&lt;i32</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (title, tasks) = <span class="t">PHASES</span>[(phase - <span class="n">1</span>) <span class="k">as</span> usize];
+    <span class="k">let</span> count = tasks.len() <span class="k">as</span> i32;
+    <span class="k">let</span> is_active = <span class="t">Memo</span>::new(<span class="k">move</span> |_| current.get() == phase);
+    <span class="c">// Une phase qui se replie montre ses tâches toutes terminées ou toutes à venir.</span>
+    <span class="k">let</span> progress = <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">match</span> current.get() {
+        current <span class="k">if</span> current == phase =&gt; task.get(),
+        current <span class="k">if</span> phase &lt; current =&gt; count + <span class="n">1</span>,
+        _ =&gt; <span class="n">0</span>,
+    });
+    <span class="k">let</span> on_choose = <span class="k">move</span> |next| {
+        <span class="k">if</span> is_active.get_untracked() {
+            task.set(next);
+        }
+    };
+    <span class="k">let</span> row = <span class="k">move</span> |(step, label): (i32, &amp;'<span class="k">static</span> str)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;StepperItem</span> <span class="a">step</span>=step <span class="a">loading</span>=<span class="k">true</span> <span class="a">class</span>=<span class="s">"relative items-end"</span><span class="t">&gt;</span>
+                {(step &gt; <span class="n">1</span>).then(|| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="t">TASK_SEGMENT</span>, <span class="s">"top-0 h-1.5"</span>) <span class="t">/&gt;</span> })}
+                {(step &lt; count)
+                    .then(|| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="t">TASK_SEGMENT</span>, <span class="s">"top-6 bottom-0"</span>) <span class="t">/&gt;</span> })}
+                <span class="t">&lt;StepperTrigger</span>
+                    <span class="a">id</span>=<span class="k">format!</span>(<span class="s">"reui-stepper-44-task-{phase}-{step}"</span>)
+                    <span class="a">controls</span>=<span class="t">PANEL_ID</span>
+                    <span class="a">class</span>=<span class="s">"min-h-7.5 gap-1.5 text-end"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="t">STEP_TITLE</span>, <span class="s">"font-normal"</span>)<span class="t">&gt;</span>{label}<span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="t">INDICATOR</span>, <span class="s">"size-4.5"</span>) <span class="t">/&gt;</span>
+                <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Collapsible</span> <span class="a">open</span>=is_active<span class="t">&gt;</span>
+            <span class="t">&lt;CollapsibleContent</span> <span class="a">class</span>=<span class="s">"h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Stepper</span>
+                    <span class="a">value</span>=progress
+                    <span class="a">on_value_change</span>=on_choose
+                    <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span>
+                    <span class="a">indicators</span>=task_indicators()
+                    <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"{title} tasks"</span>)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;StepperNav</span> <span class="a">class</span>=<span class="s">"ms-1 me-7.5 mt-2 mb-2.5"</span><span class="t">&gt;</span>
+                        {(<span class="n">1..</span>).zip(tasks.iter().copied()).map(row).collect_view()}
+                    <span class="t">&lt;/StepperNav</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Stepper</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper44</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> current = <span class="t">RwSignal</span>::new(<span class="n">3</span>);
+    <span class="k">let</span> task = <span class="t">RwSignal</span>::new(<span class="n">3</span>);
+    <span class="k">let</span> (previous_ref, next_ref) = (<span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">Button</span><span class="t">&gt;</span>::new(), <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">Button</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> stops = <span class="t">StoredValue</span>::new(sequence());
+    <span class="k">let</span> last = stops.with_value(<span class="t">Vec</span>::len) - <span class="n">1</span>;
+    <span class="k">let</span> position = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> stop = (current.get(), task.get());
+        stops.with_value(|stops| stops.iter().position(|other| *other == stop)).unwrap_or(<span class="n">0</span>)
+    });
+    <span class="c">// Rechoisir la phase en cours garde son avancement ; une autre commence à sa première tâche.</span>
+    <span class="k">let</span> select_phase = <span class="k">move</span> |next| {
+        <span class="k">if</span> next != current.get_untracked() {
+            current.set(next);
+            task.set(<span class="n">1</span>);
+        }
+    };
+    <span class="k">let</span> go_to = <span class="k">move</span> |next: usize| {
+        <span class="k">let</span> (phase, step) = stops.with_value(|stops| stops[next]);
+        current.set(phase);
+        task.set(step);
+        <span class="c">// Le bouton cliqué se désactive à chaque bout : le focus passe à l'autre.</span>
+        <span class="k">let</span> partner = <span class="k">match</span> next {
+            <span class="n">0</span> =&gt; next_ref,
+            next <span class="k">if</span> next == last =&gt; previous_ref,
+            _ =&gt; <span class="k">return</span>,
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(button) = partner.get_untracked() {
+            <span class="k">let</span> _ = button.focus();
+        }
+    };
+    <span class="k">let</span> phase_row = <span class="k">move</span> |(step, (title, _)): (i32, (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str]))| {
+        <span class="k">let</span> is_active = <span class="k">move</span> || current.get() == step;
+        <span class="k">let</span> tabindex = <span class="t">Signal</span>::derive(<span class="k">move</span> || (step == <span class="t">LAST_PHASE</span> &amp;&amp; current.get() &gt; <span class="t">LAST_PHASE</span>).then_some(<span class="n">0</span>));
+        <span class="k">view!</span> {
+            <span class="t">&lt;StepperItem</span>
+                <span class="a">step</span>=step
+                <span class="a">loading</span>=<span class="k">true</span>
+                <span class="a">class</span>=<span class="s">"relative min-h-15.25 items-end justify-start last:min-h-0"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;span</span>
+                    <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                    <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="t">PHASE_SEGMENT</span>, <span class="s">"top-0"</span>, <span class="k">if</span> is_active() { <span class="s">"h-1.25"</span> } <span class="k">else</span> { <span class="s">"h-1.5"</span> })
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span>
+                    <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                    <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="t">PHASE_SEGMENT</span>, <span class="s">"bottom-0"</span>, <span class="k">if</span> is_active() { <span class="s">"top-7.75"</span> } <span class="k">else</span> { <span class="s">"top-7.5"</span> })
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;StepperTrigger</span>
+                    <span class="a">tabindex</span>=tabindex
+                    <span class="a">id</span>=<span class="k">format!</span>(<span class="s">"reui-stepper-44-phase-{step}"</span>)
+                    <span class="a">controls</span>=<span class="t">PANEL_ID</span>
+                    <span class="a">class</span>=<span class="s">"gap-2 text-end"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="t">STEP_TITLE</span>, <span class="s">"leading-5"</span>)<span class="t">&gt;</span>{title}<span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperDescription</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span><span class="s">"Step "</span> {step}<span class="t">&lt;/StepperDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="t">INDICATOR</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;Tasks</span> <span class="a">phase</span>=step <span class="a">current</span>=current <span class="a">task</span>=task <span class="t">/&gt;</span>
+            <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> panel = <span class="k">move</span> |(step, (title, tasks)): (i32, (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str]))| {
+        <span class="c">// La tâche peut changer juste avant la phase : ce contenu disparaît alors, sans titre à montrer.</span>
+        <span class="k">let</span> name = <span class="k">move</span> || tasks.get((task.get() - <span class="n">1</span>) <span class="k">as</span> usize).copied();
+        <span class="k">view!</span> {
+            <span class="t">&lt;StepperContent</span> <span class="a">value</span>=step<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">id</span>=<span class="t">PANEL_ID</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Task "</span> {task} <span class="s">" of "</span> {tasks.len()}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>{title}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Stepper</span>
+            <span class="a">value</span>=current
+            <span class="a">on_value_change</span>=select_phase
+            <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span>
+            <span class="a">indicators</span>=phase_indicators()
+            <span class="a">class</span>=<span class="s">"@container mx-auto max-w-lg"</span>
+            <span class="a">attr:aria-label</span>=<span class="s">"Ticket resolution"</span>
+        <span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex max-w-60 flex-col gap-6 @md:max-w-none @md:flex-row @md:items-start"</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperNav</span> <span class="a">class</span>=<span class="s">"flex @md:w-60 @md:shrink-0"</span><span class="t">&gt;</span>
+                    {(<span class="n">1..</span>).zip(<span class="t">PHASES</span>).map(phase_row).collect_view()}
+                <span class="t">&lt;/StepperNav</span><span class="t">&gt;</span>
+                <span class="t">&lt;Separator</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"@md:hidden"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Separator</span>
+                    <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span>
+                    <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span>
+                    <span class="a">class</span>=<span class="s">"hidden @md:block"</span>
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col gap-3 pe-8 text-end @md:pe-0 @md:text-start"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperPanel</span><span class="t">&gt;</span>
+                        {(<span class="n">1..</span>).zip(<span class="t">PHASES</span>).map(panel).collect_view()}
+                        <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="t">LAST_PHASE</span> + <span class="n">1</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">id</span>=<span class="t">PANEL_ID</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"All "</span> {<span class="t">LAST_PHASE</span>} <span class="s">" phases done"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Ticket resolved"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Every task is complete."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperPanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex justify-end gap-2 @md:justify-start"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || position.get() == <span class="n">0</span>)
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(position.get_untracked() - <span class="n">1</span>)
+                            {..}
+                            <span class="a">node_ref</span>=previous_ref
+                        <span class="t">&gt;</span>
+                            <span class="s">"Previous"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || position.get() == last)
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(position.get_untracked() + <span class="n">1</span>)
+                            {..}
+                            <span class="a">node_ref</span>=next_ref
+                        <span class="t">&gt;</span>
+                            <span class="s">"Next"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Stepper</span><span class="t">&gt;</span>
+    }
+}

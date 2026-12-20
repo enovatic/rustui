@@ -1,0 +1,305 @@
+<span class="k">use</span> futures::channel::oneshot;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">STATUSES</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">5</span>] = [
+    (<span class="s">"todo"</span>, <span class="s">"To Do"</span>, <span class="s">"bg-zinc-400"</span>),
+    (<span class="s">"in-progress"</span>, <span class="s">"In Progress"</span>, <span class="s">"bg-amber-500"</span>),
+    (<span class="s">"review"</span>, <span class="s">"In Review"</span>, <span class="s">"bg-sky-500"</span>),
+    (<span class="s">"done"</span>, <span class="s">"Done"</span>, <span class="s">"bg-emerald-500"</span>),
+    (<span class="s">"cancelled"</span>, <span class="s">"Cancelled"</span>, <span class="s">"bg-destructive"</span>),
+];
+
+<span class="k">const</span> <span class="t">PRIORITIES</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">4</span>] = [
+    (<span class="s">"low"</span>, <span class="s">"Low"</span>, <span class="s">"text-emerald-500!"</span>),
+    (<span class="s">"medium"</span>, <span class="s">"Medium"</span>, <span class="s">"text-yellow-500!"</span>),
+    (<span class="s">"high"</span>, <span class="s">"High"</span>, <span class="s">"text-orange-500!"</span>),
+    (<span class="s">"urgent"</span>, <span class="s">"Urgent"</span>, <span class="s">"text-rose-500!"</span>),
+];
+
+<span class="k">const</span> <span class="t">TEAM</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">20</span>] = [
+    (<span class="s">"ada"</span>, <span class="s">"Ada Lovelace"</span>, <span class="s">"women/1"</span>),
+    (<span class="s">"grace"</span>, <span class="s">"Grace Hopper"</span>, <span class="s">"women/2"</span>),
+    (<span class="s">"alan"</span>, <span class="s">"Alan Turing"</span>, <span class="s">"men/3"</span>),
+    (<span class="s">"katherine"</span>, <span class="s">"Katherine Johnson"</span>, <span class="s">"women/4"</span>),
+    (<span class="s">"edsger"</span>, <span class="s">"Edsger Dijkstra"</span>, <span class="s">"men/5"</span>),
+    (<span class="s">"barbara"</span>, <span class="s">"Barbara Liskov"</span>, <span class="s">"women/6"</span>),
+    (<span class="s">"tim"</span>, <span class="s">"Tim Berners-Lee"</span>, <span class="s">"men/7"</span>),
+    (<span class="s">"margaret"</span>, <span class="s">"Margaret Hamilton"</span>, <span class="s">"women/8"</span>),
+    (<span class="s">"donald"</span>, <span class="s">"Donald Knuth"</span>, <span class="s">"men/9"</span>),
+    (<span class="s">"radia"</span>, <span class="s">"Radia Perlman"</span>, <span class="s">"women/10"</span>),
+    (<span class="s">"linus"</span>, <span class="s">"Linus Torvalds"</span>, <span class="s">"men/11"</span>),
+    (<span class="s">"anita"</span>, <span class="s">"Anita Borg"</span>, <span class="s">"women/12"</span>),
+    (<span class="s">"ken"</span>, <span class="s">"Ken Thompson"</span>, <span class="s">"men/13"</span>),
+    (<span class="s">"frances"</span>, <span class="s">"Frances Allen"</span>, <span class="s">"women/14"</span>),
+    (<span class="s">"dennis"</span>, <span class="s">"Dennis Ritchie"</span>, <span class="s">"men/15"</span>),
+    (<span class="s">"shafi"</span>, <span class="s">"Shafi Goldwasser"</span>, <span class="s">"women/16"</span>),
+    (<span class="s">"vint"</span>, <span class="s">"Vint Cerf"</span>, <span class="s">"men/17"</span>),
+    (<span class="s">"carol"</span>, <span class="s">"Carol Shaw"</span>, <span class="s">"women/18"</span>),
+    (<span class="s">"guido"</span>, <span class="s">"Guido van Rossum"</span>, <span class="s">"men/19"</span>),
+    (<span class="s">"jean"</span>, <span class="s">"Jean Bartik"</span>, <span class="s">"women/20"</span>),
+];
+
+<span class="k">const</span> <span class="t">COUNTRIES</span>: &amp;str = <span class="s">"Afghanistan,Albania,Algeria,Andorra,Angola,Argentina,Armenia,Australia,Austria,\
+    Azerbaijan,Bahamas,Bahrain,Bangladesh,Barbados,Belarus,Belgium,Belize,Benin,Bhutan,Bolivia,Botswana,\
+    Brazil,Brunei,Bulgaria,Burkina Faso,Burundi,Cambodia,Cameroon,Canada,Chad,Chile,China,Colombia,Comoros,\
+    Congo,Costa Rica,Croatia,Cuba,Cyprus,Czechia,Denmark,Djibouti,Dominica,Ecuador,Egypt,Estonia,Eswatini,\
+    Ethiopia,Fiji,Finland,France,Gabon,Gambia,Georgia,Germany,Ghana,Greece,Grenada,Guatemala,Guinea,Guyana,\
+    Haiti,Honduras,Hungary,Iceland,India,Indonesia,Iran,Iraq,Ireland,Israel,Italy,Jamaica,Japan,Jordan,\
+    Kazakhstan,Kenya,Kuwait,Kyrgyzstan,Laos,Latvia,Lebanon,Lesotho,Liberia,Libya,Lithuania,Luxembourg,\
+    Madagascar,Malawi,Malaysia,Maldives,Mali,Malta,Mexico,Moldova,Monaco,Mongolia,Morocco,Mozambique,Namibia,\
+    Nepal,Netherlands,New Zealand,Nicaragua,Nigeria,Norway,Oman,Pakistan,Panama,Paraguay,Peru,Philippines,\
+    Poland,Portugal,Qatar,Romania,Rwanda,Senegal,Serbia,Singapore"</span>;
+
+<span class="c">/// Annuaire trop long pour être envoyé d'un coup : il se charge par pages de 25.</span>
+<span class="k">async</span> <span class="k">fn</span> search_directory(query: <span class="t">String</span>, cursor: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span>) -&gt; <span class="t">Result</span><span class="t">&lt;FilterLoadResult</span>, <span class="t">String</span><span class="t">&gt;</span> {
+    <span class="k">let</span> (done, wait) = oneshot::channel();
+    set_timeout(<span class="k">move</span> || _ = done.send(()), <span class="t">Duration</span>::from_millis(<span class="n">260</span>));
+    _ = wait.<span class="k">await</span>;
+    <span class="k">let</span> needle = query.trim().to_lowercase();
+    <span class="k">let</span> matches = (<span class="n">1..</span>=<span class="n">4000</span>)
+        .map(|index| <span class="t">FilterOption</span>::new(<span class="k">format!</span>(<span class="s">"u-{}"</span>, index - <span class="n">1</span>), <span class="k">format!</span>(<span class="s">"Contact {index}"</span>)))
+        .filter(|option| option.label.to_lowercase().contains(&amp;needle))
+        .collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="k">let</span> start = cursor.and_then(|cursor| cursor.parse().ok()).unwrap_or(<span class="n">0</span>);
+    <span class="k">let</span> next = start + <span class="n">25</span>;
+    <span class="k">let</span> more = (next &lt; matches.len()).then(|| next.to_string());
+    <span class="k">let</span> page = matches.into_iter().skip(start).take(<span class="n">25</span>).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="t">Ok</span>(<span class="t">FilterLoadResult</span>::new(page).next_cursor(more))
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Dot</span>(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-2 shrink-0 rounded-full"</span>, class) <span class="t">/&gt;</span> }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Star</span>(<span class="a">#[prop(into)] class: String) -&gt; impl IntoView {
+    view! { &lt;Icon icon=lucide::STAR_ICON class=cn!("shrink-0 **:text-inherit!", class) /&gt; }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">Person</span>(img: &amp;'<span class="k">static</span> str, name: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> initials = name.split(' ').filter_map(|part| part.chars().next()).collect::<span class="t">&lt;String</span><span class="t">&gt;</span>();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://randomuser.me/api/portraits/{img}.jpg"</span>) <span class="a">alt</span>=name <span class="t">/&gt;</span>
+            <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span>{initials.clone()}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Unassigned</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-muted-foreground [&amp;_svg]:size-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_MINUS_ICON</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Classe de couleur d'une option, dans la table de son champ.</span>
+<span class="k">fn</span> tone(table: &amp;[(&amp;str, &amp;str, &amp;'<span class="k">static</span> str)], option: &amp;<span class="t">FilterOption</span>) -&gt; <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt; {
+    table.iter().find(|(value, _, _)| *value == option.value).map(|(_, _, tone)| *tone)
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Count</span>(count: usize) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{count}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+}
+
+<span class="c">/// Pastilles qui se chevauchent, et leur nombre.</span>
+<span class="k">fn</span> stacked_dots(options: &amp;[<span class="t">FilterOption</span>]) -&gt; <span class="t">AnyView</span> {
+    <span class="k">match</span> options {
+        [] =&gt; <span class="s">"any status"</span>.into_any(),
+        [only] =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Dot</span> <span class="a">class</span>=tone(&amp;<span class="t">STATUSES</span>, only).unwrap_or(<span class="s">"bg-muted-foreground"</span>) <span class="t">/&gt;</span>
+                {only.label.clone()}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        many =&gt; {
+            <span class="k">let</span> dots = many
+                .iter()
+                .take(<span class="n">4</span>)
+                .map(|option| {
+                    <span class="k">let</span> tone = tone(&amp;<span class="t">STATUSES</span>, option).unwrap_or(<span class="s">"bg-muted-foreground"</span>);
+                    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"ring-background -ml-1 size-2.5 rounded-full ring-2 first:ml-0"</span>, tone) <span class="t">/&gt;</span> }
+                })
+                .collect_view();
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center"</span><span class="t">&gt;</span>{dots}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Count</span> <span class="a">count</span>=many.len() <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    }
+}
+
+<span class="c">/// La même pile avec des étoiles : une priorité ne doit pas se lire comme un état.</span>
+<span class="k">fn</span> stacked_stars(options: &amp;[<span class="t">FilterOption</span>]) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> color = |option| tone(&amp;<span class="t">PRIORITIES</span>, option).unwrap_or(<span class="s">"text-muted-foreground"</span>);
+    <span class="k">match</span> options {
+        [] =&gt; <span class="s">"any priority"</span>.into_any(),
+        [only] =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Star</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-3.5"</span>, color(only)) <span class="t">/&gt;</span>
+                {only.label.clone()}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        many =&gt; {
+            <span class="k">let</span> stars = many
+                .iter()
+                .take(<span class="n">4</span>)
+                .map(|option| <span class="k">view!</span> { <span class="t">&lt;Star</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"-ml-0.5 size-3.5 first:ml-0"</span>, color(option)) <span class="t">/&gt;</span> })
+                .collect_view();
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center"</span><span class="t">&gt;</span>{stars}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Count</span> <span class="a">count</span>=many.len() <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    }
+}
+
+<span class="c">/// Le visage d'un membre de l'équipe, ou l'icône de « personne ».</span>
+<span class="k">fn</span> face(option: &amp;<span class="t">FilterOption</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">match</span> <span class="t">TEAM</span>.into_iter().find(|(value, _, _)| *value == option.value) {
+        <span class="t">Some</span>((_, name, img)) =&gt; <span class="k">view!</span> { <span class="t">&lt;Person</span> <span class="a">img</span>=img <span class="a">name</span>=name <span class="t">/&gt;</span> }.into_any(),
+        <span class="t">None</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;Unassigned</span> <span class="t">/&gt;</span> }.into_any(),
+    }
+}
+
+<span class="c">/// Trois visages au plus, puis le nombre de ceux qui restent.</span>
+<span class="k">fn</span> stacked_people(options: &amp;[<span class="t">FilterOption</span>]) -&gt; <span class="t">AnyView</span> {
+    <span class="k">match</span> options {
+        [] =&gt; <span class="s">"anyone"</span>.into_any(),
+        [only] =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                {face(only)}
+                {only.label.clone()}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        many =&gt; {
+            <span class="k">let</span> overflow = many.len().saturating_sub(<span class="n">3</span>);
+            <span class="k">let</span> faces = many.iter().take(<span class="n">3</span>).map(face).collect_view();
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarGroup</span> <span class="a">class</span>=<span class="s">"-space-x-1 *:data-[slot=avatar]:size-4"</span><span class="t">&gt;</span>
+                        {faces}
+                    <span class="t">&lt;/AvatarGroup</span><span class="t">&gt;</span>
+                    {(overflow &gt; <span class="n">0</span>)
+                        .then(|| {
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span><span class="s">"+"</span> {overflow}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }
+                        })}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    }
+}
+
+<span class="k">fn</span> schema() -&gt; <span class="t">Vec</span><span class="t">&lt;FilterField</span><span class="t">&gt;</span> {
+    <span class="k">let</span> text = |id: &amp;str, label: &amp;str| <span class="t">FilterField</span>::new(id, label);
+    <span class="k">let</span> people = <span class="t">TEAM</span>
+        .map(|(value, name, img)| <span class="t">FilterOption</span>::new(value, name).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Person</span> <span class="a">img</span>=img <span class="a">name</span>=name <span class="t">/&gt;</span> }));
+    <span class="k">let</span> nobody = <span class="t">FilterOption</span>::new(<span class="s">"unassigned"</span>, <span class="s">"Unassigned"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Unassigned</span> <span class="t">/&gt;</span> }).exclusive(<span class="k">true</span>);
+    <span class="k">vec!</span>[
+        text(<span class="s">"description"</span>, <span class="s">"Description"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TYPE_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"status"</span>, <span class="s">"Status"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is_any_of"</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DOT_ICON</span> <span class="t">/&gt;</span> })
+            .options(
+                <span class="t">STATUSES</span>.map(|(value, label, dot)| {
+                    <span class="t">FilterOption</span>::new(value, label).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Dot</span> <span class="a">class</span>=dot <span class="t">/&gt;</span> })
+                }),
+            )
+            .searchable(<span class="k">false</span>)
+            .pin_selected(<span class="k">true</span>)
+            .render_value(|display| stacked_dots(&amp;display.options)),
+        <span class="t">FilterField</span>::new(<span class="s">"priority"</span>, <span class="s">"Priority"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is"</span>)
+            .placeholder(<span class="s">"Search priority..."</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">STAR_ICON</span> <span class="t">/&gt;</span> })
+            .options(<span class="t">PRIORITIES</span>.map(|(value, label, star)| {
+                <span class="t">FilterOption</span>::new(value, label).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Star</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-3.5"</span>, star) <span class="t">/&gt;</span> })
+            }))
+            .pin_selected(<span class="k">true</span>)
+            .render_value(|display| stacked_stars(&amp;display.options)),
+        <span class="t">FilterField</span>::new(<span class="s">"assignee"</span>, <span class="s">"Assignee"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Multiselect</span>)
+            .placeholder(<span class="s">"Search people..."</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ROUND_CHECK_ICON</span> <span class="t">/&gt;</span> })
+            .options(people.into_iter().chain([nobody]))
+            .pin_selected(<span class="k">true</span>)
+            .sort_selected(<span class="t">FilterSortSelected</span>::<span class="t">Label</span>)
+            .class(<span class="s">"w-64 [--cascader-max-height:26rem]"</span>)
+            .render_value(|display| stacked_people(&amp;display.options)),
+        <span class="t">FilterField</span>::new(<span class="s">"country"</span>, <span class="s">"Country"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is_any_of"</span>)
+            .placeholder(<span class="s">"Search countries..."</span>)
+            .options(<span class="t">COUNTRIES</span>.split(',').map(|name| <span class="t">FilterOption</span>::new(name.to_lowercase().replace(' ', <span class="s">"-"</span>), name)))
+            .pin_selected(<span class="k">true</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GLOBE_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"contact"</span>, <span class="s">"Contact"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is_any_of"</span>)
+            .placeholder(<span class="s">"Search contacts..."</span>)
+            .load_options(|query, context| search_directory(query, context.cursor))
+            .pin_selected(<span class="k">true</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOOK_USER_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"company"</span>, <span class="s">"Company"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BUILDING2_ICON</span> <span class="t">/&gt;</span> }).fields([
+            text(<span class="s">"name"</span>, <span class="s">"Name"</span>),
+            text(<span class="s">"domain"</span>, <span class="s">"Domain"</span>),
+            <span class="t">FilterField</span>::new(<span class="s">"team"</span>, <span class="s">"Team"</span>)
+                .count(<span class="n">26</span>)
+                .fields([text(<span class="s">"lead"</span>, <span class="s">"Lead"</span>), text(<span class="s">"size"</span>, <span class="s">"Size"</span>).value_type(<span class="t">FilterValueType</span>::<span class="t">Number</span>)]),
+            <span class="t">FilterField</span>::new(<span class="s">"location"</span>, <span class="s">"Primary location"</span>)
+                .count(<span class="n">3</span>)
+                .fields([text(<span class="s">"city"</span>, <span class="s">"City"</span>), text(<span class="s">"country"</span>, <span class="s">"Country"</span>)]),
+        ]),
+        <span class="t">FilterField</span>::new(<span class="s">"score"</span>, <span class="s">"Score"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Number</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">HASH_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"archived"</span>, <span class="s">"Archived"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Boolean</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARCHIVE_ICON</span> <span class="t">/&gt;</span> }),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="t">FilterQuery</span>::new([
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"assignee"</span>], <span class="s">"has_any_of"</span>).value(<span class="k">vec!</span>[<span class="s">"ada"</span>, <span class="s">"grace"</span>, <span class="s">"alan"</span>, <span class="s">"katherine"</span>]),
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-2"</span>, [<span class="s">"priority"</span>], <span class="s">"is"</span>).value(<span class="k">vec!</span>[<span class="s">"urgent"</span>]),
+    ]));
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col gap-5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Filters</span>
+                <span class="a">fields</span>=schema()
+                <span class="a">query</span>=query
+                <span class="a">on_query_change</span>=<span class="k">move</span> |change: <span class="t">FilterChange</span>| query.set(change.query)
+                <span class="a">show_clear</span>=<span class="k">true</span>
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;pre</span> <span class="a">class</span>=<span class="s">"bg-muted dark:bg-muted/60 max-h-80 w-full overflow-auto rounded-md border p-3 text-xs"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || query.get().to_json()}
+            <span class="t">&lt;/pre</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

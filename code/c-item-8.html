@@ -1,0 +1,61 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CItem8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-64 flex-col gap-0.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">INBOX_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Inbox"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">class</span>=<span class="s">"rounded-full"</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                        <span class="s">"12"</span>
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEND_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Sent"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Drafts"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">class</span>=<span class="s">"rounded-full"</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                        <span class="s">"3"</span>
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARCHIVE_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Archive"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRASH2_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Trash"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,53 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">r#"export function useTheme() {
+  const [theme, setTheme] = useState&lt;"light" | "dark"&gt;("light")
+  const toggle = () =&gt; setTheme((value) =&gt; (value === "light" ? "dark" : "light"))
+  return { theme, toggle }
+}"#</span>;
+
+<span class="c">/// Le thème `CSS_VARIABLES` ne contient pas de couleurs mais des variables : ces lignes les choisissent.</span>
+<span class="k">const</span> <span class="t">PALETTE</span>: &amp;str = <span class="k">concat!</span>(
+    <span class="s">"w-full max-w-2xl "</span>,
+    <span class="s">"[--code-token-keyword:var(--color-rose-600)] "</span>,
+    <span class="s">"[--code-token-function:var(--color-violet-600)] "</span>,
+    <span class="s">"[--code-token-string:var(--color-emerald-600)] "</span>,
+    <span class="s">"[--code-token-string-expression:var(--color-emerald-600)] "</span>,
+    <span class="s">"[--code-token-constant:var(--color-sky-600)] "</span>,
+    <span class="s">"[--code-token-parameter:var(--color-amber-600)] "</span>,
+    <span class="s">"[--code-token-comment:var(--muted-foreground)] "</span>,
+    <span class="s">"[--code-token-punctuation:var(--foreground)] "</span>,
+    <span class="s">"[--code-foreground:var(--foreground)] "</span>,
+    <span class="s">"dark:[--code-token-keyword:var(--color-rose-400)] "</span>,
+    <span class="s">"dark:[--code-token-function:var(--color-violet-400)] "</span>,
+    <span class="s">"dark:[--code-token-string:var(--color-emerald-400)] "</span>,
+    <span class="s">"dark:[--code-token-string-expression:var(--color-emerald-400)] "</span>,
+    <span class="s">"dark:[--code-token-constant:var(--color-sky-400)] "</span>,
+    <span class="s">"dark:[--code-token-parameter:var(--color-amber-400)]"</span>,
+);
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock19</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;CodeBlock</span>
+            <span class="a">code</span>=<span class="t">CODE</span>
+            <span class="a">language</span>=<span class="s">"typescript"</span>
+            <span class="a">show_line_numbers</span>=<span class="k">true</span>
+            <span class="a">themes</span>=<span class="t">CodeBlockThemes</span> { light: &amp;<span class="t">CSS_VARIABLES</span>, dark: &amp;<span class="t">CSS_VARIABLES</span> }
+            <span class="a">class</span>=<span class="t">PALETTE</span>
+        <span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"use-theme.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Colors from design tokens"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockCopyButton</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="s">"rounded-[inherit] **:data-[slot=scroll-area-viewport]:max-h-72"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockContent</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;ScrollBar</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+        <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+    }
+}

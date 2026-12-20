@@ -1,0 +1,76 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAlertDialog14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;AlertDialog</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)<span class="t">&gt;</span>
+            <span class="t">&lt;AlertDialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                <span class="s">"Advanced Security Check"</span>
+            <span class="t">&lt;/AlertDialogTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;AlertDialogContent</span> <span class="a">class</span>=<span class="s">"max-w-sm! gap-0 overflow-hidden p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center justify-center gap-1.5 px-4 pt-6 pb-5 text-center"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogMedia</span> <span class="a">class</span>=<span class="s">"size-12 rounded-full bg-green-50 text-green-500 dark:bg-green-950 dark:text-green-400"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SHIELD_ALERT_ICON</span> <span class="a">class</span>=<span class="s">"size-6"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/AlertDialogMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogTitle</span> <span class="a">class</span>=<span class="s">"text-base font-semibold"</span><span class="t">&gt;</span>
+                        <span class="s">"Advanced Security Audit"</span>
+                    <span class="t">&lt;/AlertDialogTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogDescription</span> <span class="a">class</span>=<span class="s">"p-0 text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Summary of your account status and security settings."</span>
+                    <span class="t">&lt;/AlertDialogDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-3 p-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border flex items-center justify-between rounded-md border border-dashed px-3 py-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background border-border/80 flex size-8 items-center justify-center rounded-md border shadow-xs"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOCK_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.25"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Password Policy"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"Verify strength and rotation"</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span><span class="t">&gt;</span><span class="s">"Pending"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border flex items-center justify-between rounded-md border border-dashed px-3 py-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background border-border/80 flex size-8 items-center justify-center rounded-md border shadow-xs"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FINGERPRINT_PATTERN_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.25"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Biometric Status"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Check hardware encryption"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span><span class="t">&gt;</span><span class="s">"Done"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border flex items-center justify-between rounded-md border border-dashed px-3 py-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background border-border/80 flex size-8 items-center justify-center rounded-md border shadow-xs"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">KEY_SQUARE_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.25"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Active Sessions"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Review connected devices"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span><span class="t">&gt;</span><span class="s">"Pending"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;AlertDialogFooter</span> <span class="a">class</span>=<span class="s">"mx-0 mb-0 grid grid-cols-1 gap-2 p-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogAction</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Default</span> <span class="a">class</span>=<span class="s">"flex-1"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| open.set(<span class="k">false</span>)<span class="t">&gt;</span>
+                        <span class="s">"Start Deep Audit"</span>
+                    <span class="t">&lt;/AlertDialogAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogCancel</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">class</span>=<span class="s">"flex-1"</span><span class="t">&gt;</span>
+                        <span class="s">"Skip for now"</span>
+                    <span class="t">&lt;/AlertDialogCancel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AlertDialogFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/AlertDialogContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/AlertDialog</span><span class="t">&gt;</span>
+    }
+}

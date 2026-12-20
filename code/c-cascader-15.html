@@ -1,0 +1,205 @@
+<span class="k">use</span> futures::channel::oneshot;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="c">// Un faux registre : chaque niveau arrive après une latence, les fichiers d'une version par pages.</span>
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">enum</span> <span class="t">Tone</span> {
+    <span class="t">Primary</span>,
+    <span class="t">Success</span>,
+    <span class="t">Info</span>,
+    <span class="t">Warning</span>,
+}
+
+<span class="k">struct</span> <span class="t">RowMeta</span> {
+    badge: <span class="t">String</span>,
+    tone: <span class="t">Tone</span>,
+}
+
+<span class="c">/// La pastille garde sa teinte quand la ligne est en surbrillance.</span>
+<span class="k">fn</span> tone_badge(tone: <span class="t">Tone</span>) -&gt; (<span class="t">BadgeVariant</span>, &amp;'<span class="k">static</span> str) {
+    <span class="k">match</span> tone {
+        <span class="t">Tone</span>::<span class="t">Primary</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">PrimaryOutline</span>, <span class="s">"text-primary!"</span>),
+        <span class="t">Tone</span>::<span class="t">Success</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">SuccessOutline</span>, <span class="s">"text-success-foreground!"</span>),
+        <span class="t">Tone</span>::<span class="t">Info</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">InfoOutline</span>, <span class="s">"text-info-foreground!"</span>),
+        <span class="t">Tone</span>::<span class="t">Warning</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">WarningOutline</span>, <span class="s">"text-warning-foreground!"</span>),
+    }
+}
+
+<span class="k">const</span> <span class="t">LARGE_ASSET_MB</span>: f64 = <span class="n">5.0</span>;
+<span class="k">const</span> <span class="t">REPOSITORIES</span>: [(&amp;str, &amp;str); <span class="n">8</span>] = [
+    (<span class="s">"reui"</span>, <span class="s">"components"</span>),
+    (<span class="s">"keenicons"</span>, <span class="s">"icons"</span>),
+    (<span class="s">"metronic"</span>, <span class="s">"templates"</span>),
+    (<span class="s">"reui-blocks"</span>, <span class="s">"blocks"</span>),
+    (<span class="s">"reui-icons"</span>, <span class="s">"icons"</span>),
+    (<span class="s">"rustui-mcp"</span>, <span class="s">"mcp"</span>),
+    (<span class="s">"reui-templates"</span>, <span class="s">"templates"</span>),
+    (<span class="s">"reui-cli"</span>, <span class="s">"cli"</span>),
+];
+<span class="k">const</span> <span class="t">RELEASES_PER_REPOSITORY</span>: usize = <span class="n">4</span>;
+<span class="k">const</span> <span class="t">ASSETS_PER_RELEASE</span>: usize = <span class="n">20</span>;
+<span class="k">const</span> <span class="t">PAGE_SIZE</span>: usize = <span class="n">8</span>;
+<span class="k">const</span> <span class="t">LATENCY_MS</span>: u64 = <span class="n">700</span>;
+
+<span class="k">fn</span> folder_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FOLDER_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> file_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> releases_for(repository: &amp;str) -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    (<span class="n">0..RELEASES_PER_REPOSITORY</span>)
+        .map(|i| {
+            <span class="k">let</span> major = <span class="t">RELEASES_PER_REPOSITORY</span> - i;
+            <span class="k">let</span> data = <span class="k">if</span> i == <span class="n">0</span> {
+                <span class="t">RowMeta</span> { badge: <span class="s">"latest"</span>.into(), tone: <span class="t">Tone</span>::<span class="t">Primary</span> }
+            } <span class="k">else</span> {
+                <span class="t">RowMeta</span> { badge: <span class="s">"stable"</span>.into(), tone: <span class="t">Tone</span>::<span class="t">Success</span> }
+            };
+            <span class="t">CascaderNode</span>::new(<span class="k">format!</span>(<span class="s">"{repository}/v{major}"</span>), <span class="k">format!</span>(<span class="s">"v{major}.0"</span>))
+                .icon(folder_icon())
+                .has_children(<span class="k">true</span>)
+                .count(<span class="t">ASSETS_PER_RELEASE</span>)
+                .data(data)
+        })
+        .collect()
+}
+
+<span class="k">fn</span> files_for(release: &amp;str, offset: usize) -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">let</span> length = <span class="t">PAGE_SIZE</span>.min(<span class="t">ASSETS_PER_RELEASE</span> - offset);
+    (<span class="n">0..length</span>)
+        .map(|i| {
+            <span class="k">let</span> n = offset + i + <span class="n">1</span>;
+            <span class="k">let</span> megabytes = <span class="n">0.6</span> + n <span class="k">as</span> f64 * <span class="n">0.37</span>;
+            <span class="k">let</span> tone = <span class="k">if</span> megabytes &gt;= <span class="t">LARGE_ASSET_MB</span> { <span class="t">Tone</span>::<span class="t">Warning</span> } <span class="k">else</span> { <span class="t">Tone</span>::<span class="t">Info</span> };
+            <span class="t">CascaderNode</span>::new(<span class="k">format!</span>(<span class="s">"{release}/asset-{n}"</span>), <span class="k">format!</span>(<span class="s">"asset-{n:02}.tar.gz"</span>))
+                .icon(file_icon())
+                .data(<span class="t">RowMeta</span> { badge: <span class="k">format!</span>(<span class="s">"{megabytes:.1} MB"</span>), tone })
+        })
+        .collect()
+}
+
+<span class="k">async</span> <span class="k">fn</span> wait(ms: u64) {
+    <span class="k">let</span> (done, finished) = oneshot::channel();
+    set_timeout(
+        <span class="k">move</span> || {
+            <span class="k">let</span> _ = done.send(());
+        },
+        <span class="t">Duration</span>::from_millis(ms),
+    );
+    <span class="k">let</span> _ = finished.<span class="k">await</span>;
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> fail_next = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> get_children: <span class="t">CascaderGetChildren</span> = <span class="t">Arc</span>::new(<span class="k">move</span> |node, context| {
+        <span class="c">// Lu au départ de la demande, comme le ferait un appel déjà parti.</span>
+        <span class="k">let</span> fail = fail_next.get_untracked();
+        <span class="t">Box</span>::pin(<span class="k">async</span> <span class="k">move</span> {
+            wait(<span class="t">LATENCY_MS</span>).<span class="k">await</span>;
+            <span class="k">if</span> context.is_aborted() {
+                <span class="k">return</span> <span class="t">Err</span>(<span class="s">"Aborted"</span>.to_string());
+            }
+            <span class="k">if</span> fail {
+                fail_next.try_set(<span class="k">false</span>);
+                <span class="k">return</span> <span class="t">Err</span>(<span class="s">"The registry is unreachable."</span>.to_string());
+            }
+            <span class="k">let</span> <span class="t">Some</span>(node) = node <span class="k">else</span> {
+                <span class="k">let</span> items = <span class="t">REPOSITORIES</span>
+                    .iter()
+                    .map(|&amp;(name, kind)| {
+                        <span class="t">CascaderNode</span>::new(name, name)
+                            .icon(folder_icon())
+                            .has_children(<span class="k">true</span>)
+                            .count(<span class="t">RELEASES_PER_REPOSITORY</span>)
+                            .data(<span class="t">RowMeta</span> { badge: kind.into(), tone: <span class="t">Tone</span>::<span class="t">Info</span> })
+                    })
+                    .collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+                <span class="k">return</span> <span class="t">Ok</span>(items.into());
+            };
+            <span class="k">if</span> <span class="t">REPOSITORIES</span>.iter().any(|&amp;(name, _)| name == node.value) {
+                <span class="k">return</span> <span class="t">Ok</span>(releases_for(&amp;node.value).into());
+            }
+            <span class="k">let</span> offset = context.cursor.as_deref().and_then(|cursor| cursor.parse().ok()).unwrap_or(<span class="n">0</span>);
+            <span class="k">let</span> items = files_for(&amp;node.value, offset);
+            <span class="k">let</span> next = offset + items.len();
+            <span class="k">let</span> more = next &lt; <span class="t">ASSETS_PER_RELEASE</span>;
+            <span class="k">let</span> <span class="k">mut</span> result = <span class="t">CascaderLoadResult</span>::new(items).has_more(more);
+            <span class="k">if</span> more {
+                result = result.next_cursor(next.to_string());
+            }
+            <span class="t">Ok</span>(result)
+        })
+    });
+    <span class="k">let</span> render_label: <span class="t">CascaderItemView</span> = <span class="t">Arc</span>::new(|node, _state| {
+        <span class="k">let</span> badge = node.data_as::<span class="t">&lt;RowMeta</span><span class="t">&gt;</span>().map(|meta| {
+            <span class="k">let</span> (variant, pin) = tone_badge(meta.tone);
+            <span class="k">let</span> text = meta.badge.clone();
+            <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant <span class="a">class</span>=<span class="k">format!</span>(<span class="s">"shrink-0 {pin}"</span>)<span class="t">&gt;</span>{text}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+        });
+        <span class="t">Some</span>(
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-full min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate text-start"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    {badge}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any(),
+        )
+    });
+    <span class="k">let</span> no_items: <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> = <span class="t">Vec</span>::new();
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col items-center gap-3 p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span>
+                <span class="a">items</span>=no_items
+                <span class="a">get_children</span>=get_children
+                <span class="a">value</span>=value
+                <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)
+                <span class="a">render_label</span>=render_label
+            <span class="t">&gt;</span>
+                <span class="t">&lt;CascaderTrigger</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Release asset"</span>
+                    <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                        .with_class(<span class="s">"w-80 justify-between gap-2 font-normal"</span>)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderValue</span> <span class="a">placeholder</span>=<span class="s">"Select a release asset"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                <span class="c">// La roue d'une branche passe à 3,5 comme celle de la ligne de pagination ; sa boîte reste à 16 px.</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-80 **:data-[slot=spinner]:size-3.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="c">// Un seul élément passe de chargement à erreur puis à vide.</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground max-w-80 text-center text-xs text-balance"</span><span class="t">&gt;</span>
+                <span class="s">"Each level is fetched on press, "</span> {<span class="t">LATENCY_MS</span>} <span class="s">"ms per request."</span>
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || fail_next.get())
+                <span class="a">on:click</span>=<span class="k">move</span> |_| fail_next.set(<span class="k">true</span>)
+            <span class="t">&gt;</span>
+                {<span class="k">move</span> || <span class="k">if</span> fail_next.get() { <span class="s">"Next request will fail"</span> } <span class="k">else</span> { <span class="s">"Fail the next request"</span> }}
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

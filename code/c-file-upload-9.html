@@ -1,0 +1,358 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::f64::consts::<span class="t">PI</span>;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">MAX_FILES</span>: usize = <span class="n">10</span>;
+<span class="k">const</span> <span class="t">MAX_SIZE</span>: f64 = <span class="n">50.0</span> * <span class="n">1024.0</span> * <span class="n">1024.0</span>;
+
+<span class="k">const</span> <span class="t">SIDE</span>: u32 = <span class="n">48</span>;
+<span class="k">const</span> <span class="t">RADIUS</span>: f64 = <span class="n">20.0</span>;
+<span class="k">const</span> <span class="t">STROKE</span>: u32 = <span class="n">3</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Status</span> {
+    <span class="t">Uploading</span>,
+    <span class="t">Completed</span>,
+    <span class="t">Failed</span>,
+}
+
+<span class="c">/// File of the selection, with the state of its upload.</span>
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">UploadItem</span> {
+    file: <span class="t">FileWithPreview</span>,
+    progress: f64,
+    status: <span class="t">Status</span>,
+}
+
+<span class="k">fn</span> stored(id: &amp;str, name: &amp;str, size: f64, mime: &amp;str, url: &amp;str) -&gt; <span class="t">FileMetadata</span> {
+    <span class="t">FileMetadata</span> { id: id.to_string(), name: name.to_string(), size, mime: mime.to_string(), url: url.to_string() }
+}
+
+<span class="c">/// Uploads that match a new selection: known files keep their state, new ones start from zero.</span>
+<span class="k">fn</span> follow(known: &amp;[<span class="t">UploadItem</span>], files: <span class="t">Vec</span><span class="t">&lt;FileWithPreview</span><span class="t">&gt;</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;UploadItem</span><span class="t">&gt;</span> {
+    <span class="k">let</span> state = |file: &amp;<span class="t">FileWithPreview</span>| known.iter().find(|item| item.file.id == file.id);
+    files
+        .into_iter()
+        .map(|file| <span class="k">match</span> state(&amp;file) {
+            <span class="t">Some</span>(&amp;<span class="t">UploadItem</span> { progress, status, .. }) =&gt; <span class="t">UploadItem</span> { file, progress, status },
+            <span class="t">None</span> =&gt; <span class="t">UploadItem</span> { file, progress: <span class="n">0.0</span>, status: <span class="t">Status</span>::<span class="t">Uploading</span> },
+        })
+        .collect()
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">FileIcon</span>(mime: <span class="t">String</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> has = |part: &amp;str| mime.contains(part);
+    <span class="k">let</span> (icon, class) = <span class="k">if</span> mime.starts_with(<span class="s">"image/"</span>) {
+        (lucide::<span class="t">IMAGE_ICON</span>, <span class="s">"text-muted-foreground size-4"</span>)
+    } <span class="k">else</span> <span class="k">if</span> mime.starts_with(<span class="s">"video/"</span>) {
+        (lucide::<span class="t">VIDEO_ICON</span>, <span class="s">""</span>)
+    } <span class="k">else</span> <span class="k">if</span> mime.starts_with(<span class="s">"audio/"</span>) {
+        (lucide::<span class="t">HEADPHONES_ICON</span>, <span class="s">"size-6"</span>)
+    } <span class="k">else</span> <span class="k">if</span> has(<span class="s">"pdf"</span>) || has(<span class="s">"word"</span>) || has(<span class="s">"doc"</span>) {
+        (lucide::<span class="t">FILE_TEXT_ICON</span>, <span class="s">"size-6"</span>)
+    } <span class="k">else</span> <span class="k">if</span> has(<span class="s">"excel"</span>) || has(<span class="s">"sheet"</span>) {
+        (lucide::<span class="t">FILE_SPREADSHEET_ICON</span>, <span class="s">"size-6"</span>)
+    } <span class="k">else</span> <span class="k">if</span> has(<span class="s">"zip"</span>) || has(<span class="s">"rar"</span>) {
+        (lucide::<span class="t">FILE_ARCHIVE_ICON</span>, <span class="s">"size-6"</span>)
+    } <span class="k">else</span> {
+        (lucide::<span class="t">FILE_TEXT_ICON</span>, <span class="s">""</span>)
+    };
+    <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=class <span class="t">/&gt;</span> }
+}
+
+<span class="c">/// One step of a simulated upload, which fails one time in ten when it ends.</span>
+<span class="k">fn</span> advance(item: &amp;<span class="k">mut</span> <span class="t">UploadItem</span>) {
+    <span class="k">if</span> item.status != <span class="t">Status</span>::<span class="t">Uploading</span> {
+        <span class="k">return</span>;
+    }
+    item.progress = (item.progress + js_sys::<span class="t">Math</span>::random() * <span class="n">20.0</span> + <span class="n">5.0</span>).min(<span class="n">100.0</span>);
+    <span class="k">if</span> item.progress &gt;= <span class="n">100.0</span> {
+        item.status = <span class="k">if</span> js_sys::<span class="t">Math</span>::random() &lt; <span class="n">0.1</span> { <span class="t">Status</span>::<span class="t">Failed</span> } <span class="k">else</span> { <span class="t">Status</span>::<span class="t">Completed</span> };
+    }
+}
+
+<span class="c">/// Circular progress bar, from 0 to 100.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ProgressRing</span>(
+    <span class="a">#[prop(into)] value: Signal&lt;f64&gt;,
+    class: &amp;'static str,
+    track_class: &amp;'static str,
+    bar_class: &amp;'static str,
+) -&gt; impl IntoView {
+    view! {
+        &lt;svg class=class viewBox=format!("0 0 {SIDE} {SIDE}")&gt;
+            &lt;circle
+                cx=SIDE / 2
+                cy=SIDE / 2
+                r=RADIUS
+                fill="none"
+                stroke="currentColor"
+                stroke-width=STROKE
+                class=track_class
+            /&gt;
+            &lt;circle
+                cx=SIDE / 2
+                cy=SIDE / 2
+                r=RADIUS
+                fill="none"
+                stroke="currentColor"
+                stroke-width=STROKE
+                stroke-dasharray=(2.0 * PI * RADIUS).to_string()
+                stroke-dashoffset=move || (2.0 * PI * RADIUS * (1.0 - value.get() / 100.0)).to_string()
+                class=bar_class
+                stroke-linecap="round"
+            /&gt;
+        &lt;/svg&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">UploadCard</span>(
+    file: <span class="t">FileWithPreview</span>,
+    <span class="a">#[prop(into)] state: Signal&lt;(Status, f64)&gt;,
+    #[prop(into)] on_remove: Callback&lt;()&gt;,
+    #[prop(into)] on_retry: Callback&lt;()&gt;,
+) -&gt; impl IntoView {
+    let name = file.file.name();
+    let mime = StoredValue::new(file.file.mime());
+    let uploading = Memo::new(move |_| state.get().0 == Status::Uploading);
+    let failed = Memo::new(move |_| state.get().0 == Status::Failed);
+    let progress = Signal::derive(move || state.get().1);
+    let area = match file.preview.clone().filter(|_| file.file.is_image()) {
+        Some(src) =&gt; view! {
+            &lt;img src=src alt=name.clone() class="h-full w-full object-cover" /&gt;
+            &lt;Show when=move || uploading.get()&gt;
+                &lt;div class="absolute inset-0 flex items-center justify-center bg-black/50"&gt;
+                    &lt;div class="relative"&gt;
+                        &lt;ProgressRing
+                            value=progress
+                            class="size-12 -rotate-90"
+                            track_class="text-muted/60"
+                            bar_class="text-white transition-all duration-300"
+                        /&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/Show&gt;
+        }
+        .into_any(),
+        None =&gt; {
+            let idle = move || view! { &lt;div class="text-4xl"&gt;&lt;FileIcon mime=mime.get_value() /&gt;&lt;/div&gt; };
+            view! {
+                &lt;div class="text-muted-foreground/80 flex h-full items-center justify-center"&gt;
+                    &lt;Show when=move || uploading.get() fallback=idle&gt;
+                        &lt;div class="relative"&gt;
+                            &lt;ProgressRing
+                                value=progress
+                                class="size-12 -rotate-90"
+                                track_class="text-muted-foreground/20"
+                                bar_class="text-primary transition-all duration-300"
+                            /&gt;
+                            &lt;div class="absolute inset-0 flex items-center justify-center"&gt;
+                                &lt;FileIcon mime=mime.get_value() /&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/Show&gt;
+                &lt;/div&gt;
+            }
+            .into_any()
+        }
+    };
+    view! {
+        &lt;div class="group/item relative"&gt;
+            &lt;Button
+                on:click=move |_| on_remove.run(())
+                variant=ButtonVariant::Outline
+                size=ButtonSize::Icon
+                class="absolute -end-2 -top-2 z-10 size-6 rounded-full opacity-0 transition-opacity group-hover/item:opacity-100 dark:bg-zinc-800 hover:dark:bg-zinc-700"
+            &gt;
+                &lt;Icon icon=lucide::XICON class="size-3.5" /&gt;
+            &lt;/Button&gt;
+
+            &lt;div class="bg-card rounded-lg relative overflow-hidden border transition-colors"&gt;
+                &lt;div class="bg-muted border-border relative aspect-square border-b"&gt;{area}&lt;/div&gt;
+
+                &lt;div class="p-3"&gt;
+                    &lt;div class="space-y-1"&gt;
+                        &lt;p class="truncate text-sm font-medium"&gt;{name}&lt;/p&gt;
+                        &lt;div class="relative flex items-center justify-between gap-2"&gt;
+                            &lt;span class="text-muted-foreground text-xs"&gt;{format_bytes(file.file.size())}&lt;/span&gt;
+                            &lt;Show when=move || failed.get()&gt;
+                                &lt;Tooltip&gt;
+                                    &lt;TooltipTrigger render=button_as(ButtonVariant::Ghost, ButtonSize::Icon)
+                                        .with_class(
+                                            "text-destructive hover:bg-destructive/10 hover:text-destructive absolute end-0 -top-1.25 size-6",
+                                        )
+                                        .on_click(move || on_retry.run(()))&gt;
+                                        &lt;Icon icon=lucide::REFRESH_CW_ICON class="size-3 opacity-100" /&gt;
+                                    &lt;/TooltipTrigger&gt;
+                                    &lt;TooltipContent&gt;"Upload failed. Retry"&lt;/TooltipContent&gt;
+                                &lt;/Tooltip&gt;
+                            &lt;/Show&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">UploadErrors</span>(<span class="a">#[prop(into)] errors: Signal&lt;Vec&lt;String&gt;&gt;) -&gt; impl IntoView {
+    view! {
+        &lt;Show when=move || !errors.read().is_empty()&gt;
+            &lt;Alert variant=AlertVariant::Destructive class="mt-5"&gt;
+                &lt;Icon icon=lucide::CIRCLE_ALERT_ICON /&gt;
+                &lt;AlertTitle&gt;"File upload error(s)"&lt;/AlertTitle&gt;
+                &lt;AlertDescription&gt;
+                    {move || errors.get().into_iter().map(|error| view! { &lt;p class="last:mb-0"&gt;{error}&lt;/p&gt; }).collect_view()}
+                &lt;/AlertDescription&gt;
+            &lt;/Alert&gt;
+        &lt;/Show&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileUpload9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> defaults = <span class="k">vec!</span>[
+        stored(<span class="s">"default-card-1"</span>, <span class="s">"intro.zip"</span>, <span class="n">252846.0</span>, <span class="s">"application/zip"</span>, <span class="s">"/media/files/intro.zip"</span>),
+        stored(
+            <span class="s">"default-card-2"</span>,
+            <span class="s">"image-01.jpg"</span>,
+            <span class="n">1536000.0</span>,
+            <span class="s">"image/jpeg"</span>,
+            <span class="s">"https://picsum.photos/1000/800?grayscale&amp;random=3"</span>,
+        ),
+        stored(<span class="s">"default-card-3"</span>, <span class="s">"audio.mp3"</span>, <span class="n">1536000.0</span>, <span class="s">"audio/mpeg"</span>, <span class="s">"/media/files/audio.mp3"</span>),
+    ];
+    <span class="k">let</span> completed = |file: <span class="t">FileMetadata</span>| <span class="t">UploadItem</span> { file: file.into(), progress: <span class="n">100.0</span>, status: <span class="t">Status</span>::<span class="t">Completed</span> };
+    <span class="k">let</span> uploads = <span class="t">RwSignal</span>::new(defaults.iter().cloned().map(completed).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;());
+    <span class="k">let</span> upload = use_file_upload(<span class="t">FileUploadOptions</span> {
+        max_files: <span class="t">Some</span>(<span class="t">MAX_FILES</span>),
+        max_size: <span class="t">Some</span>(<span class="t">MAX_SIZE</span>),
+        multiple: <span class="k">true</span>,
+        initial_files: defaults,
+        on_files_change: <span class="t">Some</span>(<span class="t">Callback</span>::new(<span class="k">move</span> |files| uploads.update(|all| *all = follow(all, files)))),
+        ..<span class="t">Default</span>::default()
+    });
+
+    <span class="c">// Restarts after every change, and rests once nothing is uploading.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> uploads.read().iter().all(|item| item.status != <span class="t">Status</span>::<span class="t">Uploading</span>) {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> tick = <span class="k">move</span> || uploads.update(|all| all.iter_mut().for_each(advance));
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_interval_with_handle(tick, <span class="t">Duration</span>::from_millis(<span class="n">500</span>)) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+
+    <span class="k">let</span> retry = <span class="k">move</span> |id: &amp;str| {
+        uploads.update(|all| {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(item) = all.iter_mut().find(|item| item.file.id == id) {
+                (item.progress, item.status) = (<span class="n">0.0</span>, <span class="t">Status</span>::<span class="t">Uploading</span>);
+            }
+        });
+    };
+    <span class="k">let</span> count = <span class="t">Memo</span>::new(<span class="k">move</span> |_| uploads.read().len());
+    <span class="k">let</span> card = <span class="k">move</span> |item: <span class="t">UploadItem</span>| {
+        <span class="k">let</span> id = <span class="t">StoredValue</span>::new(item.file.id.clone());
+        <span class="k">let</span> last = (item.status, item.progress);
+        <span class="k">let</span> state = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+            <span class="k">let</span> all = uploads.read();
+            all.iter().find(|item| item.file.id == *id.read_value()).map_or(last, |item| (item.status, item.progress))
+        });
+        <span class="k">view!</span> {
+            <span class="t">&lt;UploadCard</span>
+                <span class="a">file</span>=item.file
+                <span class="a">state</span>=state
+                <span class="a">on_remove</span>=<span class="k">move</span> |()| upload.remove_file(&amp;id.read_value())
+                <span class="a">on_retry</span>=<span class="k">move</span> |()| retry(&amp;id.read_value())
+            <span class="t">/&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full space-y-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span>
+                <span class="a">class</span>=<span class="k">move</span> || {
+                    <span class="k">cn!</span>(
+                        <span class="s">"rounded-lg relative border border-dashed p-6 text-center transition-colors"</span>,
+                        <span class="k">if</span> upload.is_dragging() {
+                            <span class="s">"border-primary bg-primary/5"</span>
+                        } <span class="k">else</span> {
+                            <span class="s">"border-muted-foreground/25 hover:border-muted-foreground/50"</span>
+                        }
+                    )
+                }
+                {..upload.drop_props()}
+            <span class="t">&gt;</span>
+                <span class="t">&lt;input</span> {..upload.input_props()} <span class="a">class</span>=<span class="s">"sr-only"</span> <span class="t">/&gt;</span>
+
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">move</span> || {
+                        <span class="k">cn!</span>(
+                            <span class="s">"bg-muted flex h-12 w-12 items-center justify-center rounded-full transition-colors"</span>,
+                            <span class="k">if</span> upload.is_dragging() {
+                                <span class="s">"border-primary bg-primary/10"</span>
+                            } <span class="k">else</span> {
+                                <span class="s">"border-muted-foreground/25"</span>
+                            }
+                        )
+                    }<span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">UPLOAD_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground h-5 w-5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>
+                            <span class="s">"Drop files here or"</span> <span class="s">" "</span>
+                            <span class="t">&lt;button</span>
+                                <span class="a">type</span>=<span class="s">"button"</span>
+                                <span class="a">on:click</span>=<span class="k">move</span> |_| upload.open_file_dialog()
+                                <span class="a">class</span>=<span class="s">"text-primary cursor-pointer underline-offset-4 hover:underline"</span>
+                            <span class="t">&gt;</span>
+                                <span class="s">"browse files"</span>
+                            <span class="t">&lt;/button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                            <span class="s">"Maximum file size: "</span> {format_bytes(<span class="t">MAX_SIZE</span>)} <span class="s">" • Maximum files:"</span> <span class="s">" "</span> {<span class="t">MAX_FILES</span>}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || { count.get() <span class="t">&gt;</span> <span class="n">0</span> }&gt;
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;h3</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Files ("</span> {<span class="k">move</span> || count.get()} <span class="s">")"</span><span class="t">&lt;/h3</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span>
+                                <span class="a">on:click</span>=<span class="k">move</span> |_| upload.open_file_dialog()
+                                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOUD_UPLOAD_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Add files"</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span>
+                                <span class="a">on:click</span>=<span class="k">move</span> |_| upload.clear_files()
+                                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRASH2_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Remove all"</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-1 gap-4 sm:grid-cols-4 lg:grid-cols-6"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || uploads.get() <span class="a">key</span>=|item| item.file.id.clone() <span class="a">children</span>=card <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+
+            <span class="t">&lt;UploadErrors</span> <span class="a">errors</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || upload.errors()) <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

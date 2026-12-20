@@ -1,0 +1,88 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::wasm_bindgen::<span class="t">JsValue</span>;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="c">/// The deployment always happened two hours before the current time.</span>
+<span class="k">const</span> <span class="t">AGE</span>: f64 = <span class="n">2.0</span> * <span class="n">60.0</span> * <span class="n">60.0</span> * <span class="n">1000.0</span>;
+<span class="k">const</span> <span class="t">AGO</span>: &amp;str = <span class="s">"about 2 hours ago"</span>;
+<span class="k">const</span> <span class="t">MONTHS</span>: [&amp;str; <span class="n">12</span>] = [<span class="s">"Jan"</span>, <span class="s">"Feb"</span>, <span class="s">"Mar"</span>, <span class="s">"Apr"</span>, <span class="s">"May"</span>, <span class="s">"Jun"</span>, <span class="s">"Jul"</span>, <span class="s">"Aug"</span>, <span class="s">"Sep"</span>, <span class="s">"Oct"</span>, <span class="s">"Nov"</span>, <span class="s">"Dec"</span>];
+
+<span class="k">fn</span> local(time: f64) -&gt; js_sys::<span class="t">Date</span> {
+    js_sys::<span class="t">Date</span>::new(&amp;<span class="t">JsValue</span>::from_f64(time))
+}
+
+<span class="c">/// "Sep 7, 2025"</span>
+<span class="k">fn</span> day(time: f64) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> date = local(time);
+    <span class="k">format!</span>(<span class="s">"{} {}, {}"</span>, <span class="t">MONTHS</span>[date.get_month() <span class="k">as</span> usize], date.get_date(), date.get_full_year())
+}
+
+<span class="c">/// "02:05:09 PM"</span>
+<span class="k">fn</span> hour(time: f64) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> date = local(time);
+    <span class="k">let</span> (hours, half) = (date.get_hours(), <span class="k">if</span> date.get_hours() &lt; <span class="n">12</span> { <span class="s">"AM"</span> } <span class="k">else</span> { <span class="s">"PM"</span> });
+    <span class="k">let</span> hours = <span class="k">if</span> hours % <span class="n">12</span> == <span class="n">0</span> { <span class="n">12</span> } <span class="k">else</span> { hours % <span class="n">12</span> };
+    <span class="k">format!</span>(<span class="s">"{hours:02}:{:02}:{:02} {half}"</span>, date.get_minutes(), date.get_seconds())
+}
+
+<span class="c">/// "Brussels" for "Europe/Brussels"</span>
+<span class="k">fn</span> city() -&gt; <span class="t">String</span> {
+    <span class="k">let</span> format = js_sys::<span class="t">Intl</span>::<span class="t">DateTimeFormat</span>::new(&amp;js_sys::<span class="t">Array</span>::new(), &amp;js_sys::<span class="t">Object</span>::new());
+    <span class="k">let</span> zone =
+        js_sys::<span class="t">Reflect</span>::get(&amp;format.resolved_options(), &amp;<span class="s">"timeZone"</span>.into()).ok().and_then(|zone| zone.as_string());
+    <span class="k">let</span> city = zone.as_deref().and_then(|zone| zone.rsplit('/').next()).unwrap_or_default().replacen('_', <span class="s">" "</span>, <span class="n">1</span>);
+    <span class="k">if</span> city.is_empty() { <span class="s">"Local"</span>.into() } <span class="k">else</span> { city }
+}
+
+<span class="c">/// Only rendered in the browser, once the surface opens.</span>
+<span class="k">fn</span> times() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> now = <span class="t">RwSignal</span>::new(js_sys::<span class="t">Date</span>::now());
+    <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_interval_with_handle(<span class="k">move</span> || now.set(js_sys::<span class="t">Date</span>::now()), <span class="t">Duration</span>::from_secs(<span class="n">1</span>)) {
+        on_cleanup(<span class="k">move</span> || timer.clear());
+    }
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"px-2 py-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;table</span><span class="t">&gt;</span>
+                <span class="t">&lt;tbody</span><span class="t">&gt;</span>
+                    <span class="t">&lt;tr</span><span class="t">&gt;</span>
+                        <span class="t">&lt;td</span> <span class="a">class</span>=<span class="s">"pr-4 pb-1.5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span><span class="s">"UTC"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/td</span><span class="t">&gt;</span>
+                        <span class="t">&lt;td</span> <span class="a">class</span>=<span class="s">"pr-6 pb-1.5"</span><span class="t">&gt;</span>{<span class="k">move</span> || day(now.get() - <span class="t">AGE</span>)}<span class="t">&lt;/td</span><span class="t">&gt;</span>
+                        <span class="t">&lt;td</span> <span class="a">class</span>=<span class="s">"text-muted-foreground pb-1.5"</span><span class="t">&gt;</span>{<span class="k">move</span> || hour(now.get() - <span class="t">AGE</span>)}<span class="t">&lt;/td</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/tr</span><span class="t">&gt;</span>
+                    <span class="t">&lt;tr</span><span class="t">&gt;</span>
+                        <span class="t">&lt;td</span> <span class="a">class</span>=<span class="s">"pr-4"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-muted rounded px-1.5 py-0.5 font-medium"</span><span class="t">&gt;</span>{city()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/td</span><span class="t">&gt;</span>
+                        <span class="t">&lt;td</span> <span class="a">class</span>=<span class="s">"pr-6"</span><span class="t">&gt;</span>{<span class="k">move</span> || day(now.get())}<span class="t">&lt;/td</span><span class="t">&gt;</span>
+                        <span class="t">&lt;td</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-28"</span><span class="t">&gt;</span>{<span class="k">move</span> || hour(now.get())}<span class="t">&lt;/td</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/tr</span><span class="t">&gt;</span>
+                <span class="t">&lt;/tbody</span><span class="t">&gt;</span>
+            <span class="t">&lt;/table</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CHoverCard7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-h-[100px] items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                <span class="s">"Last deployed"</span> {<span class="s">" "</span>}
+                <span class="t">&lt;HoverCard</span><span class="t">&gt;</span>
+                    <span class="t">&lt;HoverCardTrigger</span> <span class="a">delay</span>=<span class="n">100.0</span> <span class="a">close_delay</span>=<span class="n">100.0</span> <span class="a">class</span>=<span class="s">"text-foreground cursor-default underline decoration-dashed decoration-1 underline-offset-4"</span><span class="t">&gt;</span>
+                        {<span class="t">AGO</span>}
+                    <span class="t">&lt;/HoverCardTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;HoverCardContent</span> <span class="a">class</span>=<span class="s">"w-78 p-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-foreground px-2 py-1 font-medium"</span><span class="t">&gt;</span>{<span class="t">AGO</span>}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+                        {times()}
+                    <span class="t">&lt;/HoverCardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/HoverCard</span><span class="t">&gt;</span>
+                {<span class="s">" "</span>} <span class="s">"by CI/CD pipeline."</span>
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

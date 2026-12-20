@@ -1,0 +1,23 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFrame13</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Frame</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm [--frame-radius:var(--radius-sm)]"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FrameHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameTitle</span><span class="t">&gt;</span><span class="s">"Network Diagnostics"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameDescription</span><span class="t">&gt;</span><span class="s">"Analyzing real-time socket connections"</span><span class="t">&lt;/FrameDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"Port Status"</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                    <span class="s">"Small radius gives a sharp, precise look, perfect for technical dashboards and data grids."</span>
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;FrameFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Scan completed"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FrameFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+    }
+}

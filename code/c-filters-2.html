@@ -1,0 +1,201 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">use</span> <span class="t">FilterValueType</span>::{<span class="t">Boolean</span>, <span class="t">Multiselect</span>, <span class="t">Number</span>, <span class="t">Select</span>, <span class="t">Text</span>};
+
+<span class="c">/// Un attribut sous sa forme courte : libellé, nature et choix.</span>
+<span class="k">type</span> <span class="t">Attribute</span> = (&amp;'<span class="k">static</span> str, <span class="t">FilterValueType</span>, &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str]);
+
+<span class="c">/// L'icône d'une feuille dit ce qu'elle demandera : un mot, un nombre, un choix.</span>
+<span class="k">fn</span> type_icon(value_type: <span class="t">FilterValueType</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> icon = <span class="k">match</span> value_type {
+        <span class="t">Number</span> =&gt; lucide::<span class="t">HASH_ICON</span>,
+        <span class="t">Select</span> =&gt; lucide::<span class="t">LIST_ICON</span>,
+        <span class="t">Multiselect</span> =&gt; lucide::<span class="t">TAGS_ICON</span>,
+        <span class="t">Boolean</span> =&gt; lucide::<span class="t">SQUARE_CHECK_ICON</span>,
+        _ =&gt; lucide::<span class="t">TYPE_ICON</span>,
+    };
+    <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span> }.into_any()
+}
+
+<span class="c">/// « Lifecycle stage » devient `lifecycle-stage`.</span>
+<span class="k">fn</span> slugify(label: &amp;str) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> words = label.to_lowercase();
+    words.split(|c: char| !c.is_ascii_alphanumeric()).filter(|word| !word.is_empty()).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(<span class="s">"-"</span>)
+}
+
+<span class="k">fn</span> to_options(labels: &amp;[&amp;str]) -&gt; <span class="t">Vec</span><span class="t">&lt;FilterOption</span><span class="t">&gt;</span> {
+    labels.iter().map(|label| <span class="t">FilterOption</span>::new(slugify(label), *label)).collect()
+}
+
+<span class="k">fn</span> leaf(label: &amp;str, value_type: <span class="t">FilterValueType</span>) -&gt; <span class="t">FilterField</span> {
+    <span class="t">FilterField</span>::new(slugify(label), label).value_type(value_type).icon(<span class="k">move</span> || type_icon(value_type))
+}
+
+<span class="c">/// Une feuille depuis sa forme courte. `copy` numérote les répétitions.</span>
+<span class="k">fn</span> to_field((label, value_type, options): <span class="t">Attribute</span>, copy: usize) -&gt; <span class="t">FilterField</span> {
+    <span class="k">let</span> name = <span class="k">if</span> copy &gt; <span class="n">1</span> { <span class="k">format!</span>(<span class="s">"{label} {copy}"</span>) } <span class="k">else</span> { label.to_string() };
+    <span class="k">let</span> field = leaf(&amp;name, value_type);
+    <span class="k">if</span> options.is_empty() { field } <span class="k">else</span> { field.options(to_options(options)) }
+}
+
+<span class="c">/// Niveaux écrits à la main. Une branche s'ouvre et ne filtre jamais : « tout le nom » est une feuille de plus.</span>
+<span class="k">fn</span> core() -&gt; <span class="t">Vec</span><span class="t">&lt;FilterField</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">FilterField</span>::new(<span class="s">"record-id"</span>, <span class="s">"Record ID"</span>)
+            .keywords([<span class="s">"uuid"</span>, <span class="s">"primary key"</span>, <span class="s">"identifier"</span>])
+            .placeholder(<span class="s">"8f14e45f"</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">HASH_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"name"</span>, <span class="s">"Name"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ICON</span> <span class="t">/&gt;</span> }).fields([
+            leaf(<span class="s">"First"</span>, <span class="t">Text</span>),
+            leaf(<span class="s">"Last"</span>, <span class="t">Text</span>),
+            leaf(<span class="s">"Full"</span>, <span class="t">Text</span>).keywords([<span class="s">"display name"</span>, <span class="s">"whole name"</span>]),
+        ]),
+        <span class="t">FilterField</span>::new(<span class="s">"team"</span>, <span class="s">"Team"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USERS_ICON</span> <span class="t">/&gt;</span> }).fields([
+            leaf(<span class="s">"Lead"</span>, <span class="t">Text</span>).keywords([<span class="s">"manager"</span>, <span class="s">"owner"</span>, <span class="s">"reports to"</span>]),
+            leaf(<span class="s">"Size"</span>, <span class="t">Number</span>).keywords([<span class="s">"headcount"</span>, <span class="s">"seats"</span>]),
+            leaf(<span class="s">"Department"</span>, <span class="t">Select</span>).keywords([<span class="s">"function"</span>, <span class="s">"discipline"</span>]).options(to_options(&amp;[
+                <span class="s">"Engineering"</span>,
+                <span class="s">"Design"</span>,
+                <span class="s">"Sales"</span>,
+                <span class="s">"Marketing"</span>,
+                <span class="s">"Support"</span>,
+                <span class="s">"Finance"</span>,
+            ])),
+            leaf(<span class="s">"Region"</span>, <span class="t">Select</span>).keywords([<span class="s">"territory"</span>, <span class="s">"market"</span>]).options(to_options(&amp;[
+                <span class="s">"North America"</span>,
+                <span class="s">"EMEA"</span>,
+                <span class="s">"APAC"</span>,
+                <span class="s">"LATAM"</span>,
+            ])),
+        ]),
+        <span class="t">FilterField</span>::new(<span class="s">"location"</span>, <span class="s">"Primary location"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MAP_PIN_ICON</span> <span class="t">/&gt;</span> }).fields(
+            [
+                leaf(<span class="s">"City"</span>, <span class="t">Text</span>).keywords([<span class="s">"town"</span>]),
+                leaf(<span class="s">"Country"</span>, <span class="t">Text</span>).keywords([<span class="s">"market"</span>]),
+                leaf(<span class="s">"Postcode"</span>, <span class="t">Text</span>).placeholder(<span class="s">"SW1A"</span>).keywords([<span class="s">"zip"</span>, <span class="s">"postal code"</span>, <span class="s">"zip code"</span>]),
+            ],
+        ),
+    ]
+}
+
+<span class="k">const</span> <span class="t">ATTRIBUTES_PER_OBJECT</span>: usize = <span class="n">250</span>;
+
+<span class="c">/// Attributs communs, répétés pour remplir un niveau.</span>
+<span class="k">const</span> <span class="t">GENERIC</span>: [<span class="t">Attribute</span>; <span class="n">6</span>] = [
+    (<span class="s">"Owner"</span>, <span class="t">Text</span>, &amp;[]),
+    (<span class="s">"Source"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Organic"</span>, <span class="s">"Paid"</span>, <span class="s">"Referral"</span>, <span class="s">"Event"</span>, <span class="s">"Outbound"</span>]),
+    (<span class="s">"Health score"</span>, <span class="t">Number</span>, &amp;[]),
+    (<span class="s">"Tags"</span>, <span class="t">Multiselect</span>, &amp;[<span class="s">"Beta"</span>, <span class="s">"Churn risk"</span>, <span class="s">"Expansion"</span>, <span class="s">"VIP"</span>]),
+    (<span class="s">"External ID"</span>, <span class="t">Text</span>, &amp;[]),
+    (<span class="s">"Archived"</span>, <span class="t">Boolean</span>, &amp;[]),
+];
+
+<span class="c">/// Attributs propres à chaque objet, en tête de son niveau.</span>
+<span class="k">const</span> <span class="t">OBJECTS</span>: [(&amp;str, [<span class="t">Attribute</span>; <span class="n">4</span>]); <span class="n">8</span>] = [
+    (
+        <span class="s">"Person"</span>,
+        [
+            (<span class="s">"Lifecycle stage"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Subscriber"</span>, <span class="s">"Lead"</span>, <span class="s">"Qualified"</span>, <span class="s">"Opportunity"</span>, <span class="s">"Customer"</span>, <span class="s">"Churned"</span>]),
+            (<span class="s">"Job title"</span>, <span class="t">Text</span>, &amp;[]),
+            (<span class="s">"Lead score"</span>, <span class="t">Number</span>, &amp;[]),
+            (<span class="s">"Email opt in"</span>, <span class="t">Boolean</span>, &amp;[]),
+        ],
+    ),
+    (
+        <span class="s">"Company"</span>,
+        [
+            (<span class="s">"Industry"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Software"</span>, <span class="s">"Retail"</span>, <span class="s">"Finance"</span>, <span class="s">"Healthcare"</span>, <span class="s">"Manufacturing"</span>]),
+            (<span class="s">"Employees"</span>, <span class="t">Number</span>, &amp;[]),
+            (<span class="s">"Domain"</span>, <span class="t">Text</span>, &amp;[]),
+            (<span class="s">"Publicly listed"</span>, <span class="t">Boolean</span>, &amp;[]),
+        ],
+    ),
+    (
+        <span class="s">"Deal"</span>,
+        [
+            (<span class="s">"Stage"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Discovery"</span>, <span class="s">"Demo"</span>, <span class="s">"Proposal"</span>, <span class="s">"Negotiation"</span>, <span class="s">"Won"</span>, <span class="s">"Lost"</span>]),
+            (<span class="s">"Amount"</span>, <span class="t">Number</span>, &amp;[]),
+            (<span class="s">"Close quarter"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Q1"</span>, <span class="s">"Q2"</span>, <span class="s">"Q3"</span>, <span class="s">"Q4"</span>]),
+            (<span class="s">"Forecast committed"</span>, <span class="t">Boolean</span>, &amp;[]),
+        ],
+    ),
+    (
+        <span class="s">"Ticket"</span>,
+        [
+            (<span class="s">"Severity"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Sev 1"</span>, <span class="s">"Sev 2"</span>, <span class="s">"Sev 3"</span>, <span class="s">"Sev 4"</span>]),
+            (<span class="s">"Queue"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Billing"</span>, <span class="s">"Onboarding"</span>, <span class="s">"Bugs"</span>, <span class="s">"How to"</span>]),
+            (<span class="s">"First response minutes"</span>, <span class="t">Number</span>, &amp;[]),
+            (<span class="s">"Breached SLA"</span>, <span class="t">Boolean</span>, &amp;[]),
+        ],
+    ),
+    (
+        <span class="s">"Invoice"</span>,
+        [
+            (<span class="s">"Status"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Draft"</span>, <span class="s">"Open"</span>, <span class="s">"Paid"</span>, <span class="s">"Overdue"</span>, <span class="s">"Void"</span>]),
+            (<span class="s">"Total"</span>, <span class="t">Number</span>, &amp;[]),
+            (<span class="s">"Currency"</span>, <span class="t">Select</span>, &amp;[<span class="s">"USD"</span>, <span class="s">"EUR"</span>, <span class="s">"GBP"</span>, <span class="s">"JPY"</span>]),
+            (<span class="s">"Auto charge"</span>, <span class="t">Boolean</span>, &amp;[]),
+        ],
+    ),
+    (
+        <span class="s">"Campaign"</span>,
+        [
+            (<span class="s">"Channel"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Email"</span>, <span class="s">"Paid search"</span>, <span class="s">"Paid social"</span>, <span class="s">"Webinar"</span>, <span class="s">"Field event"</span>]),
+            (<span class="s">"Budget"</span>, <span class="t">Number</span>, &amp;[]),
+            (<span class="s">"Audience"</span>, <span class="t">Multiselect</span>, &amp;[<span class="s">"Trial"</span>, <span class="s">"Free"</span>, <span class="s">"Paid"</span>, <span class="s">"Partner"</span>]),
+            (<span class="s">"Running"</span>, <span class="t">Boolean</span>, &amp;[]),
+        ],
+    ),
+    (
+        <span class="s">"Product"</span>,
+        [
+            (<span class="s">"Category"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Hardware"</span>, <span class="s">"Software"</span>, <span class="s">"Service"</span>, <span class="s">"Add on"</span>]),
+            (<span class="s">"Price"</span>, <span class="t">Number</span>, &amp;[]),
+            (<span class="s">"SKU"</span>, <span class="t">Text</span>, &amp;[]),
+            (<span class="s">"In catalogue"</span>, <span class="t">Boolean</span>, &amp;[]),
+        ],
+    ),
+    (
+        <span class="s">"Workspace"</span>,
+        [
+            (<span class="s">"Plan"</span>, <span class="t">Select</span>, &amp;[<span class="s">"Free"</span>, <span class="s">"Pro"</span>, <span class="s">"Business"</span>, <span class="s">"Enterprise"</span>]),
+            (<span class="s">"Seats"</span>, <span class="t">Number</span>, &amp;[]),
+            (<span class="s">"Data region"</span>, <span class="t">Select</span>, &amp;[<span class="s">"US east"</span>, <span class="s">"EU west"</span>, <span class="s">"AP south"</span>]),
+            (<span class="s">"SSO enforced"</span>, <span class="t">Boolean</span>, &amp;[]),
+        ],
+    ),
+];
+
+<span class="c">/// Huit objets de 250 attributs : seules les lignes visibles du menu sont dans la page.</span>
+<span class="k">fn</span> custom_fields() -&gt; <span class="t">FilterField</span> {
+    <span class="k">let</span> objects = <span class="t">OBJECTS</span>.map(|(object, own)| {
+        <span class="k">let</span> attributes = (<span class="n">0..ATTRIBUTES_PER_OBJECT</span>).map(|index| <span class="k">match</span> index.checked_sub(own.len()) {
+            <span class="t">None</span> =&gt; to_field(own[index], <span class="n">1</span>),
+            <span class="t">Some</span>(position) =&gt; to_field(<span class="t">GENERIC</span>[position % <span class="t">GENERIC</span>.len()], position / <span class="t">GENERIC</span>.len() + <span class="n">1</span>),
+        });
+        <span class="t">FilterField</span>::new(slugify(object), object).count(<span class="t">ATTRIBUTES_PER_OBJECT</span>).fields(attributes)
+    });
+    <span class="t">FilterField</span>::new(<span class="s">"custom"</span>, <span class="s">"Custom fields"</span>)
+        .count(<span class="t">OBJECTS</span>.len() * <span class="t">ATTRIBUTES_PER_OBJECT</span>)
+        .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LAYERS_ICON</span> <span class="t">/&gt;</span> })
+        .fields(objects)
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query =
+        <span class="t">RwSignal</span>::new(<span class="t">FilterQuery</span>::new([
+            <span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"custom"</span>, <span class="s">"person"</span>, <span class="s">"lifecycle-stage"</span>], <span class="s">"is"</span>).value(<span class="s">"customer"</span>)
+        ]));
+    <span class="k">let</span> fields = core().into_iter().chain([custom_fields()]).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Filters</span>
+            <span class="a">fields</span>=fields
+            <span class="a">query</span>=query
+            <span class="a">on_query_change</span>=<span class="k">move</span> |change: <span class="t">FilterChange</span>| query.set(change.query)
+            <span class="a">show_clear</span>=<span class="k">true</span>
+        <span class="t">/&gt;</span>
+    }
+}

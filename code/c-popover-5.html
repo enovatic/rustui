@@ -1,0 +1,34 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CPopover5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Dialog</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                    <span class="s">"Open Dialog"</span>
+                <span class="t">&lt;/DialogTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogContent</span> <span class="a">class</span>=<span class="s">"p-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogTitle</span><span class="t">&gt;</span><span class="s">"Popover Example"</span><span class="t">&lt;/DialogTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogDescription</span><span class="t">&gt;</span><span class="s">"Click the button below to see the popover."</span><span class="t">&lt;/DialogDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DialogHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+                        <span class="t">&lt;PopoverTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-fit"</span>)<span class="t">&gt;</span>
+                            <span class="s">"Open Popover"</span>
+                        <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;PopoverContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-auto"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;PopoverHeader</span><span class="t">&gt;</span>
+                                <span class="t">&lt;PopoverTitle</span><span class="t">&gt;</span><span class="s">"Popover in Dialog"</span><span class="t">&lt;/PopoverTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;PopoverDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"This popover appears inside a dialog. Click the button to open it."</span>
+                                <span class="t">&lt;/PopoverDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/PopoverHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DialogContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Dialog</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

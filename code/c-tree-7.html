@@ -1,0 +1,69 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Name of an item and ids of its children.</span>
+<span class="k">fn</span> item(id: &amp;str) -&gt; (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str]) {
+    <span class="k">match</span> id {
+        <span class="s">"permissions"</span> =&gt; (<span class="s">"All Permissions"</span>, &amp;[<span class="s">"users"</span>, <span class="s">"content"</span>, <span class="s">"billing"</span>, <span class="s">"api"</span>]),
+        <span class="s">"users"</span> =&gt; (<span class="s">"User Management"</span>, &amp;[<span class="s">"users-view"</span>, <span class="s">"users-create"</span>, <span class="s">"users-edit"</span>, <span class="s">"users-delete"</span>]),
+        <span class="s">"users-view"</span> =&gt; (<span class="s">"View users"</span>, &amp;[]),
+        <span class="s">"users-create"</span> =&gt; (<span class="s">"Create users"</span>, &amp;[]),
+        <span class="s">"users-edit"</span> =&gt; (<span class="s">"Edit users"</span>, &amp;[]),
+        <span class="s">"users-delete"</span> =&gt; (<span class="s">"Delete users"</span>, &amp;[]),
+        <span class="s">"content"</span> =&gt; (<span class="s">"Content Management"</span>, &amp;[<span class="s">"content-view"</span>, <span class="s">"content-publish"</span>, <span class="s">"content-delete"</span>]),
+        <span class="s">"content-view"</span> =&gt; (<span class="s">"View content"</span>, &amp;[]),
+        <span class="s">"content-publish"</span> =&gt; (<span class="s">"Publish content"</span>, &amp;[]),
+        <span class="s">"content-delete"</span> =&gt; (<span class="s">"Delete content"</span>, &amp;[]),
+        <span class="s">"billing"</span> =&gt; (<span class="s">"Billing"</span>, &amp;[<span class="s">"billing-view"</span>, <span class="s">"billing-manage"</span>]),
+        <span class="s">"billing-view"</span> =&gt; (<span class="s">"View invoices"</span>, &amp;[]),
+        <span class="s">"billing-manage"</span> =&gt; (<span class="s">"Manage subscriptions"</span>, &amp;[]),
+        <span class="s">"api"</span> =&gt; (<span class="s">"API Access"</span>, &amp;[<span class="s">"api-read"</span>, <span class="s">"api-write"</span>]),
+        <span class="s">"api-read"</span> =&gt; (<span class="s">"Read access"</span>, &amp;[]),
+        <span class="s">"api-write"</span> =&gt; (<span class="s">"Write access"</span>, &amp;[]),
+        _ =&gt; (<span class="s">""</span>, &amp;[]),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTree7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> checked = <span class="t">RwSignal</span>::new(
+        [<span class="s">"users-view"</span>, <span class="s">"content-view"</span>, <span class="s">"content-publish"</span>, <span class="s">"billing-view"</span>, <span class="s">"api-read"</span>].map(<span class="t">String</span>::from).to_vec(),
+    );
+    <span class="k">let</span> toggle = <span class="k">move</span> |id: &amp;<span class="t">String</span>| {
+        checked.update(|checked| <span class="k">match</span> checked.iter().position(|checked| checked == id) {
+            <span class="t">Some</span>(index) =&gt; drop(checked.remove(index)),
+            <span class="t">None</span> =&gt; checked.push(id.clone()),
+        });
+    };
+    <span class="k">let</span> tree = use_tree(<span class="t">TreeOptions</span> {
+        expanded_items: [<span class="s">"users"</span>, <span class="s">"content"</span>].map(<span class="t">String</span>::from).to_vec(),
+        ..<span class="t">TreeOptions</span>::new(<span class="s">"permissions"</span>, item, |(name, _)| name.to_string(), |(_, children)| children.to_vec())
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full grow place-self-start lg:w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tree</span> <span class="a">tree</span>=tree <span class="a">indent</span>=<span class="n">24</span> <span class="a">toggle_icon_type</span>=<span class="t">TreeToggleIcon</span>::<span class="t">PlusMinus</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || tree.items() <span class="a">key</span>=|item| item.id() <span class="k">let</span>:item<span class="t">&gt;</span>
+                    <span class="t">&lt;TreeItem</span> <span class="a">item</span>=item.clone()<span class="t">&gt;</span>
+                        <span class="t">&lt;TreeItemLabel</span> <span class="a">class</span>=<span class="s">"not-in-data-[folder=true]:ps-5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                {(!item.is_folder())
+                                    .then(|| {
+                                        <span class="k">let</span> id = <span class="t">StoredValue</span>::new(item.id());
+                                        <span class="k">view!</span> {
+                                            <span class="t">&lt;Checkbox</span>
+                                                <span class="a">checked</span>=<span class="t">Memo</span>::new(<span class="k">move</span> |_| id.with_value(|id| checked.read().contains(id)))
+                                                <span class="a">on_checked_change</span>=<span class="k">move</span> |_| id.with_value(toggle)
+                                                <span class="a">class</span>=<span class="s">"size-3.5"</span>
+                                                <span class="a">on:click</span>=|ev| ev.stop_propagation()
+                                            <span class="t">/&gt;</span>
+                                        }
+                                    })}
+                                {item.name()}
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TreeItemLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TreeItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tree</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

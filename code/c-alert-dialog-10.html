@@ -1,0 +1,48 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">ORDER</span>: [(&amp;str, &amp;str); <span class="n">5</span>] = [
+    (<span class="s">"Order Number"</span>, <span class="s">"GBD99763JS"</span>),
+    (<span class="s">"Order Date"</span>, <span class="s">"7 September 2024"</span>),
+    (<span class="s">"Event Name"</span>, <span class="s">"Groove Beats Day Fest"</span>),
+    (<span class="s">"Event Date"</span>, <span class="s">"20/09/2024"</span>),
+    (<span class="s">"Register Date"</span>, <span class="s">"20/09/2024 | 09 PM"</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAlertDialog10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> line = |(label, value)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between text-sm"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground font-medium"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold"</span><span class="t">&gt;</span>{value}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;AlertDialog</span><span class="t">&gt;</span>
+            <span class="t">&lt;AlertDialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                <span class="s">"View Confirmation"</span>
+            <span class="t">&lt;/AlertDialogTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;AlertDialogContent</span> <span class="a">class</span>=<span class="s">"gap-8 p-8 sm:max-w-sm"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex flex-col items-center justify-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogMedia</span> <span class="a">class</span>=<span class="s">"bg-info/10 text-info dark:bg-info/20 size-16 rounded-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/AlertDialogMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogTitle</span> <span class="a">class</span>=<span class="s">"text-center"</span><span class="t">&gt;</span><span class="s">"Success! Your e-ticket is registered."</span><span class="t">&lt;/AlertDialogTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogDescription</span> <span class="a">class</span>=<span class="s">"max-w-xs text-center"</span><span class="t">&gt;</span>
+                        <span class="s">"Please check your email for confirmation and further instructions about the event."</span>
+                    <span class="t">&lt;/AlertDialogDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/60 grid gap-4 rounded-xl p-4"</span><span class="t">&gt;</span>{<span class="t">ORDER</span>.map(line).collect_view()}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="c">// The footer cancels the default padding of the content: with `p-8`, it has to be widened to match.</span>
+                <span class="t">&lt;AlertDialogFooter</span> <span class="a">class</span>=<span class="s">"-mx-8 -mb-8 px-8"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogCancel</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Lg</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Default</span> <span class="a">class</span>=<span class="s">"w-full sm:w-full"</span><span class="t">&gt;</span>
+                        <span class="s">"Back to Home"</span>
+                    <span class="t">&lt;/AlertDialogCancel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AlertDialogFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/AlertDialogContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/AlertDialog</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,46 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CPagination11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Pagination</span><span class="t">&gt;</span>
+            <span class="t">&lt;PaginationContent</span> <span class="a">class</span>=<span class="s">"rounded-md gap-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span> <span class="a">attr:aria-label</span>=<span class="s">"Go to previous page"</span> <span class="a">class</span>=<span class="s">"border-border rounded-none border-0 border-e"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_LEFT_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">is_active</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"data-[active=true]:bg-muted border-border rounded-none border-0 border-e"</span><span class="t">&gt;</span>
+                        <span class="s">"1"</span>
+                    <span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">is_active</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"data-[active=true]:bg-muted border-border rounded-none border-0 border-e"</span><span class="t">&gt;</span>
+                        <span class="s">"2"</span>
+                    <span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">is_active</span>=<span class="k">true</span> <span class="a">class</span>=<span class="s">"data-[active=true]:bg-muted border-border rounded-none border-0 border-e"</span><span class="t">&gt;</span>
+                        <span class="s">"3"</span>
+                    <span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">is_active</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"data-[active=true]:bg-muted border-border rounded-none border-0 border-e"</span><span class="t">&gt;</span>
+                        <span class="s">"4"</span>
+                    <span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span> <span class="a">class</span>=<span class="s">"border-border border-0 border-e"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationEllipsis</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span> <span class="a">attr:aria-label</span>=<span class="s">"Go to next page"</span> <span class="a">class</span>=<span class="s">"rounded-none border-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PaginationContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Pagination</span><span class="t">&gt;</span>
+    }
+}

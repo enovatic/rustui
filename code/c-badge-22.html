@@ -1,0 +1,13 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CBadge22</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">InfoLight</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"ms-0.25 size-1.25 rounded-full! bg-[currentColor]"</span> <span class="t">/&gt;</span>
+            <span class="s">" "</span>
+            {<span class="s">"Badge"</span>}
+        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+    }
+}

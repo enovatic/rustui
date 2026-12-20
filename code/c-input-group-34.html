@@ -1,0 +1,76 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInputGroup34</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-3xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputGroup</span> <span class="a">class</span>=<span class="s">"bg-background rounded-full h-14 border p-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">class</span>=<span class="s">"border-none pl-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=input_group_button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">InputGroupButtonSize</span>::<span class="t">IconSm</span>).with_class(<span class="s">"text-muted-foreground hover:text-foreground rounded-full size-10"</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-6"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Top</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">side_offset</span>=<span class="n">12.0</span> <span class="a">class</span>=<span class="s">"w-56"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PAPERCLIP_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Add photos &amp; files"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuSeparator</span> <span class="a">class</span>=<span class="s">"-mx-3"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">IMAGE_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Create image"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BRAIN_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Thinking"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEARCH_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Deep research"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SHOPPING_BAG_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Shopping research"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuSub</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuSubTrigger</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SPARKLES_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"More"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuSubTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuSubContent</span> <span class="a">class</span>=<span class="s">"w-44"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOOK_OPEN_ICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Study and learn"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GLOBE_ICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Web search"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LAYOUT_DASHBOARD_ICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Canvas"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">APP_WINDOW_ICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Explore apps"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuSubContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuSub</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupInput</span> <span class="a">attr:placeholder</span>=<span class="s">"Ask anything"</span> <span class="a">class</span>=<span class="s">"placeholder:text-muted-foreground/70 border-none px-2 text-lg shadow-none focus-visible:ring-0"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span> <span class="a">class</span>=<span class="s">"gap-2 border-none pr-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hover:text-foreground rounded-full size-11"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MIC_ICON</span> <span class="a">class</span>=<span class="s">"size-5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Default</span> <span class="a">class</span>=<span class="s">"rounded-full size-11 bg-black text-white hover:bg-black/90"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">AUDIO_LINES_ICON</span> <span class="a">class</span>=<span class="s">"size-5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

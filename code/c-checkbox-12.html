@@ -1,0 +1,42 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCheckbox12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs p-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldGroup</span> <span class="a">class</span>=<span class="s">"gap-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">class</span>=<span class="s">"justify-between px-4 py-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldTitle</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LAPTOP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"size-4 opacity-60"</span> <span class="t">/&gt;</span>
+                            <span class="s">"Push notifications"</span>
+                        <span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Checkbox</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">class</span>=<span class="s">"justify-between px-4 py-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldTitle</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MAIL_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"size-4 opacity-60"</span> <span class="t">/&gt;</span>
+                            <span class="s">"Email notifications"</span>
+                        <span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Checkbox</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">class</span>=<span class="s">"justify-between px-4 py-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldTitle</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SMARTPHONE_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"size-4 opacity-60"</span> <span class="t">/&gt;</span>
+                            <span class="s">"SMS notifications"</span>
+                        <span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Checkbox</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

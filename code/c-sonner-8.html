@@ -1,0 +1,13 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSonner8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast(<span class="s">"Confirm deletion"</span>).description(<span class="s">"This item will be permanently deleted. This action cannot be undone."</span>).action(<span class="s">"Delete"</span>, <span class="k">move</span> |_| { toast::success(<span class="s">"Item deleted"</span>).show(); }).cancel(<span class="s">"Cancel"</span>, <span class="k">move</span> |_| {  }).show(); } <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-fit"</span><span class="t">&gt;</span>
+                <span class="s">"Confirm Action"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,43 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAccordion2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto mb-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Accordion</span> <span class="a">multiple</span>=<span class="k">true</span> <span class="a">default_value</span>=[<span class="s">"security"</span>]<span class="t">&gt;</span>
+                <span class="t">&lt;AccordionItem</span> <span class="a">value</span>=<span class="s">"security"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionTrigger</span> <span class="a">class</span>=<span class="s">"hover:no-underline *:data-[slot=accordion-trigger-icon]:hidden"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Data Security"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ml-auto size-3.5 shrink-0 transition-transform duration-200 group-aria-expanded/accordion-trigger:hidden"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MINUS_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ml-auto hidden size-3.5 shrink-0 transition-transform duration-200 group-aria-expanded/accordion-trigger:inline"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/AccordionTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionContent</span><span class="t">&gt;</span>
+                        <span class="s">"We use industry-standard AES-256 encryption to protect your sensitive information at rest and in transit."</span>
+                    <span class="t">&lt;/AccordionContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AccordionItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;AccordionItem</span> <span class="a">value</span>=<span class="s">"integration"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionTrigger</span> <span class="a">class</span>=<span class="s">"hover:no-underline *:data-[slot=accordion-trigger-icon]:hidden"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"API Integration"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ml-auto size-3.5 shrink-0 transition-transform duration-200 group-aria-expanded/accordion-trigger:hidden"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MINUS_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ml-auto hidden size-3.5 shrink-0 transition-transform duration-200 group-aria-expanded/accordion-trigger:inline"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/AccordionTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionContent</span><span class="t">&gt;</span>
+                        <span class="s">"Seamlessly connect with your favorite tools using our robust REST API and pre-built connectors."</span>
+                    <span class="t">&lt;/AccordionContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AccordionItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;AccordionItem</span> <span class="a">value</span>=<span class="s">"collaboration"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionTrigger</span> <span class="a">class</span>=<span class="s">"hover:no-underline *:data-[slot=accordion-trigger-icon]:hidden"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Team Collaboration"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ml-auto size-3.5 shrink-0 transition-transform duration-200 group-aria-expanded/accordion-trigger:hidden"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MINUS_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ml-auto hidden size-3.5 shrink-0 transition-transform duration-200 group-aria-expanded/accordion-trigger:inline"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/AccordionTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionContent</span><span class="t">&gt;</span>
+                        <span class="s">"Invite team members, assign roles, and work together in real-time on shared projects and documents."</span>
+                    <span class="t">&lt;/AccordionContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AccordionItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Accordion</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

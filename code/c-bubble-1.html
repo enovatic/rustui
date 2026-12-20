@@ -1,0 +1,52 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CBubble1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"flex flex-row items-center gap-3 border-b"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Lena Ortiz"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"LO"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col gap-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Lena Ortiz"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Billing support, replies in a few minutes"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Bubble</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">End</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Default</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"You said: "</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="s">"Invoice INV-4417 was charged twice on Tuesday. Can you take a look?"</span>
+                    <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;Bubble</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">Start</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Lena said: "</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="s">"Checking now. I can see two authorisations against INV-4417, both for $248.00."</span>
+                    <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;Bubble</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">Start</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Lena said: "</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="s">"The second one was a retry after the processor timed out, so only the first should have settled."</span>
+                    <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;Bubble</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">End</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Default</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"You said: "</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="s">"That matches the bank statement. Please refund the retry."</span>
+                    <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;Bubble</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">Start</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Lena said: "</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="s">"Refunded. It leaves us today and reaches your card in 3 to 5 business days."</span>
+                    <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

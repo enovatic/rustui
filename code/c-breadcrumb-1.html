@@ -1,0 +1,23 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CBreadcrumb1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Breadcrumb</span><span class="t">&gt;</span>
+            <span class="t">&lt;BreadcrumbList</span><span class="t">&gt;</span>
+                <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BreadcrumbLink</span> <span class="a">attr:href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"Home"</span><span class="t">&lt;/BreadcrumbLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;BreadcrumbSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BreadcrumbLink</span> <span class="a">attr:href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"Components"</span><span class="t">&lt;/BreadcrumbLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;BreadcrumbSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BreadcrumbPage</span><span class="t">&gt;</span><span class="s">"Breadcrumb"</span><span class="t">&lt;/BreadcrumbPage</span><span class="t">&gt;</span>
+                <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/BreadcrumbList</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Breadcrumb</span><span class="t">&gt;</span>
+    }
+}

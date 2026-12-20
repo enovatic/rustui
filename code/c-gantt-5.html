@@ -1,0 +1,187 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">TimeZone</span>, use_today};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Photo of each owner. Without one, their initials show.</span>
+<span class="k">const</span> <span class="t">PHOTOS</span>: [(&amp;str, &amp;str); <span class="n">6</span>] = [
+    (<span class="s">"Ada Lovelace"</span>, <span class="s">"https://randomuser.me/api/portraits/women/44.jpg"</span>),
+    (<span class="s">"Grace Hopper"</span>, <span class="s">"https://randomuser.me/api/portraits/women/68.jpg"</span>),
+    (<span class="s">"Alan Turing"</span>, <span class="s">"https://randomuser.me/api/portraits/men/32.jpg"</span>),
+    (<span class="s">"Linus Torvalds"</span>, <span class="s">"https://randomuser.me/api/portraits/men/54.jpg"</span>),
+    (<span class="s">"Katherine Johnson"</span>, <span class="s">"https://randomuser.me/api/portraits/women/90.jpg"</span>),
+    (<span class="s">"Margaret Hamilton"</span>, <span class="s">"https://randomuser.me/api/portraits/women/12.jpg"</span>),
+];
+
+<span class="c">/// "Ada Lovelace" gives "AL", "Unassigned" gives "UN".</span>
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> words: <span class="t">Vec</span>&lt;&amp;str&gt; = name.split_whitespace().collect();
+    <span class="k">let</span> letters: <span class="t">String</span> = <span class="k">match</span> words.as_slice() {
+        [] =&gt; <span class="s">"?"</span>.to_string(),
+        [only] =&gt; only.chars().take(<span class="n">2</span>).collect(),
+        [first, .., last] =&gt; first.chars().take(<span class="n">1</span>).chain(last.chars().take(<span class="n">1</span>)).collect(),
+    };
+    letters.to_uppercase()
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Status</span> {
+    <span class="t">Done</span>,
+    <span class="t">InProgress</span>,
+    <span class="t">NotStarted</span>,
+}
+
+<span class="k">impl</span> <span class="t">Status</span> {
+    <span class="k">fn</span> label(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Done</span> =&gt; <span class="s">"Done"</span>,
+            <span class="t">Self</span>::<span class="t">InProgress</span> =&gt; <span class="s">"In progress"</span>,
+            <span class="t">Self</span>::<span class="t">NotStarted</span> =&gt; <span class="s">"Not started"</span>,
+        }
+    }
+
+    <span class="k">fn</span> color(<span class="k">self</span>) -&gt; <span class="t">BadgeVariant</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Done</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>,
+            <span class="t">Self</span>::<span class="t">InProgress</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>,
+            <span class="t">Self</span>::<span class="t">NotStarted</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">Secondary</span>,
+        }
+    }
+}
+
+<span class="k">fn</span> phases() -&gt; <span class="t">Vec</span><span class="t">&lt;GanttResource</span><span class="t">&gt;</span> {
+    <span class="k">let</span> row = <span class="t">GanttResource</span>::new;
+    <span class="k">vec!</span>[
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"planning"</span>,
+            <span class="s">"Planning"</span>,
+            [row(<span class="s">"requirements"</span>, <span class="s">"Requirements"</span>), row(<span class="s">"design-phase"</span>, <span class="s">"Design"</span>)],
+        ),
+        <span class="t">GanttResource</span>::group(<span class="s">"build"</span>, <span class="s">"Build"</span>, [row(<span class="s">"frontend"</span>, <span class="s">"Frontend"</span>), row(<span class="s">"backend"</span>, <span class="s">"Backend"</span>)]),
+        <span class="t">GanttResource</span>::group(<span class="s">"launch"</span>, <span class="s">"Launch"</span>, [row(<span class="s">"qa"</span>, <span class="s">"QA &amp; Testing"</span>), row(<span class="s">"rollout"</span>, <span class="s">"Rollout"</span>)]),
+    ]
+}
+
+<span class="c">/// Row id, owner and status of each task.</span>
+<span class="k">fn</span> details() -&gt; <span class="t">Vec</span>&lt;(<span class="t">String</span>, &amp;'<span class="k">static</span> str, <span class="t">Status</span>)&gt; {
+    <span class="k">let</span> of = |id: &amp;str, owner, status| (id.to_string(), owner, status);
+    <span class="k">vec!</span>[
+        of(<span class="s">"requirements"</span>, <span class="s">"Ada Lovelace"</span>, <span class="t">Status</span>::<span class="t">Done</span>),
+        of(<span class="s">"design-phase"</span>, <span class="s">"Grace Hopper"</span>, <span class="t">Status</span>::<span class="t">Done</span>),
+        of(<span class="s">"frontend"</span>, <span class="s">"Alan Turing"</span>, <span class="t">Status</span>::<span class="t">InProgress</span>),
+        of(<span class="s">"backend"</span>, <span class="s">"Linus Torvalds"</span>, <span class="t">Status</span>::<span class="t">InProgress</span>),
+        of(<span class="s">"qa"</span>, <span class="s">"Katherine Johnson"</span>, <span class="t">Status</span>::<span class="t">NotStarted</span>),
+        of(<span class="s">"rollout"</span>, <span class="s">"Margaret Hamilton"</span>, <span class="t">Status</span>::<span class="t">NotStarted</span>),
+    ]
+}
+
+<span class="c">/// A bar whose `start` counts days from the Sunday of the current week.</span>
+<span class="k">fn</span> bar(today: <span class="t">Date</span>, row: &amp;str, title: &amp;str, start: i64, days: i64, color: &amp;str, progress: f64) -&gt; <span class="t">ScheduleEvent</span> {
+    <span class="k">let</span> day = |offset: i64| <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(today.start_of_week(<span class="n">0</span>).add_days(offset));
+    <span class="t">ScheduleEvent</span> {
+        all_day: <span class="k">true</span>,
+        color: <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"var(--color-{color})"</span>)),
+        resource_id: <span class="t">Some</span>(row.to_string()),
+        progress: <span class="t">Some</span>(progress),
+        ..<span class="t">ScheduleEvent</span>::new(<span class="k">format!</span>(<span class="s">"bar-{row}"</span>), title, day(start), day(start + days))
+    }
+}
+
+<span class="k">fn</span> bars(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        bar(today, <span class="s">"requirements"</span>, <span class="s">"Requirements"</span>, -<span class="n">10</span>, <span class="n">8</span>, <span class="s">"blue-500"</span>, <span class="n">100.0</span>),
+        bar(today, <span class="s">"design-phase"</span>, <span class="s">"Design"</span>, -<span class="n">8</span>, <span class="n">8</span>, <span class="s">"sky-500"</span>, <span class="n">100.0</span>),
+        bar(today, <span class="s">"frontend"</span>, <span class="s">"Frontend"</span>, -<span class="n">2</span>, <span class="n">10</span>, <span class="s">"violet-500"</span>, <span class="n">60.0</span>),
+        bar(today, <span class="s">"backend"</span>, <span class="s">"Backend"</span>, <span class="n">0</span>, <span class="n">10</span>, <span class="s">"purple-500"</span>, <span class="n">45.0</span>),
+        bar(today, <span class="s">"qa"</span>, <span class="s">"QA &amp; Testing"</span>, <span class="n">8</span>, <span class="n">8</span>, <span class="s">"amber-500"</span>, <span class="n">0.0</span>),
+        bar(today, <span class="s">"rollout"</span>, <span class="s">"Rollout"</span>, <span class="n">14</span>, <span class="n">5</span>, <span class="s">"emerald-500"</span>, <span class="n">0.0</span>),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Owner</span>(name: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> photo = <span class="t">PHOTOS</span>.iter().find(|(owner, _)| *owner == name).map(|(_, photo)| *photo);
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5 shrink-0"</span><span class="t">&gt;</span>
+                {photo.map(|photo| <span class="k">view!</span> { <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=photo <span class="a">alt</span>=name <span class="t">/&gt;</span> })}
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span>{initials(name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CGantt5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> gantt = <span class="t">GanttApi</span>::new();
+    <span class="k">let</span> rows = <span class="t">RwSignal</span>::new(phases());
+    <span class="k">let</span> tasks = <span class="t">RwSignal</span>::new(details());
+    <span class="k">let</span> added = <span class="t">StoredValue</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> task = <span class="k">move</span> |row: <span class="t">GanttRow</span>| {
+        <span class="k">let</span> found = tasks.with(|tasks| tasks.iter().find(|(id, ..)| *id == row.resource.id).cloned());
+        found.map(|(_, owner, status)| (owner, status))
+    };
+    <span class="k">let</span> owner = <span class="k">move</span> |row| task(row).map(|(owner, _)| <span class="k">view!</span> { <span class="t">&lt;Owner</span> <span class="a">name</span>=owner <span class="t">/&gt;</span> });
+    <span class="k">let</span> status = <span class="k">move</span> |row| {
+        task(row).map(|(_, status)| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=status.color() <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                    {status.label()}
+                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            }
+        })
+    };
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">GanttColumn</span>::new(<span class="s">"owner"</span>, <span class="s">"Owner"</span>, owner).width(<span class="n">130.0</span>),
+        <span class="t">GanttColumn</span>::new(<span class="s">"status"</span>, <span class="s">"Status"</span>, status).width(<span class="n">100.0</span>),
+    ];
+    <span class="c">// Add a row at the end of the launch phase, then its owner, its status and its bar.</span>
+    <span class="k">let</span> add_task = <span class="k">move</span> |_| {
+        <span class="k">let</span> count = added.get_value() + <span class="n">1</span>;
+        added.set_value(count);
+        <span class="k">let</span> (id, title) = (<span class="k">format!</span>(<span class="s">"task-{count}"</span>), <span class="k">format!</span>(<span class="s">"New task {count}"</span>));
+        rows.update(|rows| {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(launch) = rows.iter_mut().find(|phase| phase.id == <span class="s">"launch"</span>) {
+                launch.children.push(<span class="t">GanttResource</span>::new(id.clone(), title.clone()));
+            }
+        });
+        tasks.update(|tasks| tasks.push((id.clone(), <span class="s">"Unassigned"</span>, <span class="t">Status</span>::<span class="t">NotStarted</span>)));
+        gantt.add_event(bar(today.get_untracked(), &amp;id, &amp;title, count % <span class="n">6</span> - <span class="n">2</span>, <span class="n">5</span>, <span class="s">"slate-400"</span>, <span class="n">0.0</span>));
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Gantt</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || bars(today.get()))
+                        <span class="a">resources</span>=rows
+                        <span class="a">default_scale</span>=<span class="t">GanttScale</span>::<span class="t">Month</span>
+                        <span class="a">api</span>=gantt
+                        <span class="c">// A report: the plan can't be changed by dragging.</span>
+                        <span class="a">default_interactions</span>=<span class="t">ScheduleInteractions</span>::<span class="t">NONE</span>
+                        <span class="a">columns</span>=columns
+                        <span class="a">tree_panel</span>=<span class="t">GanttTreePanel</span> {
+                            width: <span class="n">400.0</span>,
+                            name_column_width: <span class="n">150.0</span>,
+                            ..<span class="t">GanttTreePanel</span>::default()
+                        }
+                        <span class="a">class</span>=<span class="s">"h-[500px] w-full"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 border-b pe-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;GanttNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 border-b-0"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;GanttToolbar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=add_task<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Add task"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/GanttToolbar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;GanttView</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Gantt</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,64 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCard15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;h3</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Revenue"</span><span class="t">&lt;/h3</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">Icon</span>).with_class(<span class="s">"-me-1.5"</span>).attr(<span class="s">"aria-label"</span>, <span class="s">"More options"</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span> <span class="a">class</span>=<span class="s">"w-48"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SETTINGS_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Settings"</span>
+                                <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRIANGLE_ALERT_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Add Alert"</span>
+                                <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PIN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Pin to Dashboard"</span>
+                                <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SHARE2_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Share"</span>
+                                <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRASH_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Remove"</span>
+                                <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-2.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground text-2xl font-medium tracking-tight tabular-nums"</span><span class="t">&gt;</span>
+                            <span class="s">"$12.4k"</span>
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_UP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="s">"12.5"</span>
+                            {<span class="s">"%"</span>}
+                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"Vs last month:"</span>
+                        {<span class="s">" "</span>}
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium tabular-nums"</span><span class="t">&gt;</span><span class="s">"$11.0k"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,117 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">ITEMS</span>: [(&amp;str, &amp;str); <span class="n">3</span>] =
+    [(<span class="s">"@reui/c-data-grid-1"</span>, <span class="s">"example"</span>), (<span class="s">"@reui/data-grid"</span>, <span class="s">"component"</span>), (<span class="s">"button"</span>, <span class="s">"ui"</span>)];
+
+<span class="c">/// Chemin, et vrai si le fichier vient d'être créé.</span>
+<span class="k">const</span> <span class="t">FILES</span>: [(&amp;str, bool); <span class="n">3</span>] = [
+    (<span class="s">"components/reui/data-grid/data-grid.tsx"</span>, <span class="k">true</span>),
+    (<span class="s">"components/ui/button.tsx"</span>, <span class="k">false</span>),
+    (<span class="s">"components/examples/c-data-grid-1.tsx"</span>, <span class="k">true</span>),
+];
+
+<span class="k">const</span> <span class="t">CSS</span>: &amp;str = <span class="s">"@theme inline {
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+}"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> created = <span class="t">FILES</span>.iter().filter(|(_, is_created)| *is_created).count();
+    <span class="k">let</span> item = |(name, kind): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span><span class="t">&gt;</span>{name}<span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{kind}<span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> file = |(path, is_created): (&amp;'<span class="k">static</span> str, bool)| {
+        <span class="k">if</span> is_created {
+            <span class="k">return</span> <span class="k">view!</span> {
+                <span class="t">&lt;a</span> <span class="a">href</span>=<span class="s">"#"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Created "</span> {path}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;/a</span><span class="t">&gt;</span>
+            }
+            .into_any();
+        }
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Kept "</span> {path} <span class="s">", it already exists"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TERMINAL_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Ran shadcn add @reui/c-data-grid-1"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"9.4s"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOXES_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Resolved "</span> {<span class="t">ITEMS</span>.len()} <span class="s">" registry items"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{<span class="t">ITEMS</span>.map(item).collect_view()}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PACKAGE_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Installed @tanstack/react-table"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"6.1s"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_CODE_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Wrote "</span> {created} <span class="s">" files, kept "</span> {<span class="t">FILES</span>.len() - created}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{<span class="t">FILES</span>.map(file).collect_view()}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PALETTE_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Updated app/globals.css"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"+3"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CodeBlock</span>
+                            <span class="a">code</span>=<span class="t">CSS</span>
+                            <span class="a">language</span>=<span class="s">"css"</span>
+                            <span class="a">diff</span>=<span class="t">CodeBlockDiffSpec</span> { added: <span class="s">"2-4"</span>.into(), ..<span class="t">Default</span>::default() }
+                            <span class="a">label</span>=<span class="s">"Changes to app/globals.css"</span>
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,123 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTable6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-2xl flex-col"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Frame</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-0!"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Table</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHeader</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableHead</span><span class="t">&gt;</span><span class="s">"Member"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableHead</span><span class="t">&gt;</span><span class="s">"Role"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableHead</span><span class="t">&gt;</span><span class="s">"Status"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableBody</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sarah Chen"</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"SC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Sarah Chen"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                                <span class="s">"sarah@example.com"</span>
+                                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Default</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Admin"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                        <span class="s">"Active"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Marcus Johnson"</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Marcus Johnson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                                <span class="s">"marcus@example.com"</span>
+                                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">InfoLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                        <span class="s">"Developer"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                        <span class="s">"Active"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Emily Park"</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"EP"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Emily Park"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                                <span class="s">"emily@example.com"</span>
+                                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                        <span class="s">"Designer"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                        <span class="s">"Away"</span>
+                                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"David Kim"</span> <span class="t">/&gt;</span>
+                                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"DK"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"David Kim"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                                <span class="s">"david@example.com"</span>
+                                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Viewer"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span><span class="s">"Offline"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableBody</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Table</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,12 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAvatar17</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/shadcn.png"</span> <span class="a">alt</span>=<span class="s">"@shadcn"</span> <span class="a">class</span>=<span class="s">"grayscale"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CN"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+    }
+}

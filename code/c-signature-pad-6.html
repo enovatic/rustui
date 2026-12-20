@@ -1,0 +1,102 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">TYPED</span>: &amp;str = <span class="s">"c-signature-pad-6-typed"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSignaturePad6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> mode = <span class="t">RwSignal</span>::new(<span class="s">"draw"</span>.to_string());
+    <span class="k">let</span> strokes = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;SignaturePadStroke</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> typed = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> adopted = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> name = <span class="t">Memo</span>::new(<span class="k">move</span> |_| typed.read().trim().to_string());
+
+    <span class="c">// Typing is the keyboard and screen reader route to the same outcome.</span>
+    <span class="k">let</span> ready = <span class="k">move</span> || {
+        <span class="k">if</span> mode.read().as_str() == <span class="s">"draw"</span> { !strokes.read().is_empty() } <span class="k">else</span> { name.read().chars().count() &gt; <span class="n">1</span> }
+    };
+    <span class="k">let</span> on_draw = <span class="k">move</span> |next| {
+        strokes.set(next);
+        adopted.set(<span class="t">None</span>);
+    };
+    <span class="k">let</span> on_type = <span class="k">move</span> |ev| {
+        typed.set(event_target_value(&amp;ev));
+        adopted.set(<span class="t">None</span>);
+    };
+
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-md flex-col gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tabs</span> <span class="a">value</span>=mode <span class="a">on_value_change</span>=<span class="k">move</span> |next| mode.set(next)<span class="t">&gt;</span>
+                <span class="t">&lt;TabsList</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"draw"</span><span class="t">&gt;</span><span class="s">"Draw"</span><span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"type"</span><span class="t">&gt;</span><span class="s">"Type"</span><span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TabsList</span><span class="t">&gt;</span>
+                <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"draw"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SignaturePad</span> <span class="a">value</span>=strokes <span class="a">on_value_change</span>=on_draw<span class="t">&gt;</span>
+                        <span class="t">&lt;SignaturePadArea</span> <span class="a">class</span>=<span class="s">"h-40"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SignaturePadGuide</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;SignaturePadPlaceholder</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;SignaturePadControls</span> <span class="a">position</span>=<span class="t">SignaturePadControlsPosition</span>::<span class="t">TopEnd</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SignaturePadClear</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/SignaturePadControls</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/SignaturePadArea</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SignaturePad</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"type"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="t">TYPED</span><span class="t">&gt;</span><span class="s">"Full name"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Input</span>
+                                <span class="a">attr:id</span>=<span class="t">TYPED</span>
+                                <span class="a">attr:value</span>=typed.get_untracked()
+                                <span class="a">prop:value</span>=typed
+                                <span class="a">on:input</span>=on_type
+                                <span class="a">attr:autocomplete</span>=<span class="s">"name"</span>
+                                <span class="a">attr:placeholder</span>=<span class="s">"Maya Chen"</span>
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="c">// A visual echo of the input, so it stays out of the reading order.</span>
+                        <span class="t">&lt;p</span>
+                            <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                            <span class="a">class</span>=<span class="s">"flex h-20 items-center justify-center border-b border-dashed px-4"</span>
+                        <span class="t">&gt;</span>
+                            {<span class="k">move</span> || {
+                                <span class="k">if</span> name.read().is_empty() {
+                                    <span class="k">view!</span> {
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                                            <span class="s">"Your typed signature appears here"</span>
+                                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    }
+                                        .into_any()
+                                } <span class="k">else</span> {
+                                    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate font-serif text-3xl italic"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+                                        .into_any()
+                                }
+                            }}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tabs</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || !ready())
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| adopted.set(<span class="t">Some</span>(mode.get()))
+                <span class="t">&gt;</span>
+                    <span class="s">"Adopt and sign"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">role</span>=<span class="s">"status"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || {
+                        adopted
+                            .get()
+                            .map(|mode| {
+                                <span class="k">let</span> how = <span class="k">if</span> mode == <span class="s">"draw"</span> { <span class="s">"Drawn"</span> } <span class="k">else</span> { <span class="s">"Typed"</span> };
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span><span class="t">&gt;</span>{how} <span class="s">" signature adopted"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                }
+                            })
+                    }}
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

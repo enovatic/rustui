@@ -1,0 +1,28 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAccordion1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto mb-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Accordion</span> <span class="a">multiple</span>=<span class="k">false</span> <span class="a">default_value</span>=[<span class="s">"item-1"</span>]<span class="t">&gt;</span>
+                <span class="t">&lt;AccordionItem</span> <span class="a">value</span>=<span class="s">"item-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionTrigger</span><span class="t">&gt;</span><span class="s">"Is it accessible ?"</span><span class="t">&lt;/AccordionTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionContent</span><span class="t">&gt;</span><span class="s">"Yes. It adheres to the WAI-ARIA design pattern."</span><span class="t">&lt;/AccordionContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AccordionItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;AccordionItem</span> <span class="a">value</span>=<span class="s">"item-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionTrigger</span><span class="t">&gt;</span><span class="s">"Is it styled?"</span><span class="t">&lt;/AccordionTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionContent</span><span class="t">&gt;</span>
+                        <span class="s">"Yes. It comes with default styles that matches the other components' aesthetic."</span>
+                    <span class="t">&lt;/AccordionContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AccordionItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;AccordionItem</span> <span class="a">value</span>=<span class="s">"item-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionTrigger</span><span class="t">&gt;</span><span class="s">"Is it animated?"</span><span class="t">&lt;/AccordionTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AccordionContent</span><span class="t">&gt;</span>
+                        <span class="s">"Yes. It's animated by default, but you can disable it if you prefer."</span>
+                    <span class="t">&lt;/AccordionContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AccordionItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Accordion</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

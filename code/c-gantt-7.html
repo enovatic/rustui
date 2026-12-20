@@ -1,0 +1,71 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">TimeZone</span>, use_today};
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> rollout() -&gt; <span class="t">Vec</span><span class="t">&lt;GanttResource</span><span class="t">&gt;</span> {
+    <span class="k">let</span> row = <span class="t">GanttResource</span>::new;
+    <span class="k">vec!</span>[
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"build"</span>,
+            <span class="s">"Build"</span>,
+            [row(<span class="s">"kickoff"</span>, <span class="s">"Kickoff"</span>), row(<span class="s">"api"</span>, <span class="s">"API work"</span>), row(<span class="s">"frontend"</span>, <span class="s">"Frontend"</span>), row(<span class="s">"qa"</span>, <span class="s">"QA pass"</span>)],
+        ),
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"rollout"</span>,
+            <span class="s">"Rollout"</span>,
+            [row(<span class="s">"staging"</span>, <span class="s">"Staging deploy"</span>), row(<span class="s">"signoff"</span>, <span class="s">"Sign-off"</span>), row(<span class="s">"live"</span>, <span class="s">"Go live"</span>)],
+        ),
+    ]
+}
+
+<span class="c">/// Bars around the current week. `after` lists the events to finish first: each one sends an arrow.</span>
+<span class="k">fn</span> bars(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">let</span> week = today.start_of_week(<span class="n">0</span>);
+    <span class="k">let</span> day = |offset: i64| <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(week.add_days(offset));
+    <span class="k">let</span> bar =
+        |row: &amp;str, title: &amp;str, (start, days): (i64, i64), color: &amp;str, after: &amp;[&amp;str], progress: <span class="t">Option</span><span class="t">&lt;f64</span><span class="t">&gt;</span>| {
+            <span class="t">ScheduleEvent</span> {
+                all_day: <span class="k">true</span>,
+                color: <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"var(--color-{color}-500)"</span>)),
+                resource_id: <span class="t">Some</span>(row.to_string()),
+                dependencies: after.iter().map(|id| id.to_string()).collect(),
+                progress,
+                ..<span class="t">ScheduleEvent</span>::new(<span class="k">format!</span>(<span class="s">"bar-{row}"</span>), title, day(start), day(start + days))
+            }
+        };
+    <span class="k">vec!</span>[
+        bar(<span class="s">"kickoff"</span>, <span class="s">"Kickoff"</span>, (-<span class="n">9</span>, <span class="n">2</span>), <span class="s">"blue"</span>, &amp;[], <span class="t">Some</span>(<span class="n">100.0</span>)),
+        bar(<span class="s">"api"</span>, <span class="s">"API work"</span>, (-<span class="n">7</span>, <span class="n">5</span>), <span class="s">"sky"</span>, &amp;[<span class="s">"bar-kickoff"</span>], <span class="t">Some</span>(<span class="n">80.0</span>)),
+        bar(<span class="s">"frontend"</span>, <span class="s">"Frontend"</span>, (-<span class="n">4</span>, <span class="n">5</span>), <span class="s">"violet"</span>, &amp;[<span class="s">"bar-kickoff"</span>], <span class="t">Some</span>(<span class="n">55.0</span>)),
+        <span class="c">// Waits for both tracks.</span>
+        bar(<span class="s">"qa"</span>, <span class="s">"QA pass"</span>, (<span class="n">2</span>, <span class="n">3</span>), <span class="s">"purple"</span>, &amp;[<span class="s">"bar-api"</span>, <span class="s">"bar-frontend"</span>], <span class="t">Some</span>(<span class="n">10.0</span>)),
+        bar(<span class="s">"staging"</span>, <span class="s">"Staging deploy"</span>, (<span class="n">5</span>, <span class="n">2</span>), <span class="s">"emerald"</span>, &amp;[<span class="s">"bar-qa"</span>], <span class="t">None</span>),
+        <span class="c">// An event without duration is a milestone, drawn as a diamond.</span>
+        bar(<span class="s">"signoff"</span>, <span class="s">"Sign-off"</span>, (<span class="n">8</span>, <span class="n">0</span>), <span class="s">"amber"</span>, &amp;[<span class="s">"bar-staging"</span>], <span class="t">None</span>),
+        bar(<span class="s">"live"</span>, <span class="s">"Go live"</span>, (<span class="n">9</span>, <span class="n">1</span>), <span class="s">"teal"</span>, &amp;[<span class="s">"bar-signoff"</span>], <span class="t">None</span>),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CGantt7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Gantt</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || bars(today.get()))
+                        <span class="a">resources</span>=rollout()
+                        <span class="a">default_scale</span>=<span class="t">GanttScale</span>::<span class="t">Month</span>
+                        <span class="a">schedule_mode</span>=<span class="t">GanttScheduleMode</span>::<span class="t">Single</span>
+                        <span class="a">tree_panel</span>=<span class="t">GanttTreePanel</span> { width: <span class="n">240.0</span>, ..<span class="t">GanttTreePanel</span>::default() }
+                        <span class="a">class</span>=<span class="s">"h-[480px] w-full"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;GanttNav</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;GanttView</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Gantt</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,176 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">struct</span> <span class="t">Advisory</span> {
+    id: &amp;'<span class="k">static</span> str,
+    package: &amp;'<span class="k">static</span> str,
+    version: &amp;'<span class="k">static</span> str,
+    is_high: bool,
+    kind: &amp;'<span class="k">static</span> str,
+    issue: &amp;'<span class="k">static</span> str,
+    <span class="c">/// D'apps/web au paquet vulnérable, avant puis après la correction.</span>
+    path: &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str],
+    fixed_path: &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str],
+    action: &amp;'<span class="k">static</span> str,
+    done: &amp;'<span class="k">static</span> str,
+    why: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">static</span> <span class="t">ADVISORIES</span>: [<span class="t">Advisory</span>; <span class="n">3</span>] = [
+    <span class="t">Advisory</span> {
+        id: <span class="s">"CVE-2024-45296"</span>,
+        package: <span class="s">"path-to-regexp"</span>,
+        version: <span class="s">"0.1.7"</span>,
+        is_high: <span class="k">true</span>,
+        kind: <span class="s">"ReDoS"</span>,
+        issue: <span class="s">"Backtracking regex in route parsing, fixed in 0.1.10"</span>,
+        path: &amp;[<span class="s">"express 4.19.2"</span>, <span class="s">"path-to-regexp 0.1.7"</span>],
+        fixed_path: &amp;[<span class="s">"express 4.20.0"</span>, <span class="s">"path-to-regexp 0.1.10"</span>],
+        action: <span class="s">"Upgrade express to 4.20.0"</span>,
+        done: <span class="s">"Upgraded express to 4.20.0"</span>,
+        why: <span class="s">"express 4.19.2 pins 0.1.7, so express itself has to move."</span>,
+    },
+    <span class="t">Advisory</span> {
+        id: <span class="s">"CVE-2024-4068"</span>,
+        package: <span class="s">"braces"</span>,
+        version: <span class="s">"3.0.2"</span>,
+        is_high: <span class="k">true</span>,
+        kind: <span class="s">"Memory exhaustion"</span>,
+        issue: <span class="s">"No limit on input length, fixed in 3.0.3"</span>,
+        path: &amp;[<span class="s">"lint-staged 15.2.2"</span>, <span class="s">"micromatch 4.0.5"</span>, <span class="s">"braces 3.0.2"</span>],
+        fixed_path: &amp;[<span class="s">"lint-staged 15.2.2"</span>, <span class="s">"micromatch 4.0.5"</span>, <span class="s">"braces 3.0.3"</span>],
+        action: <span class="s">"Update the lockfile"</span>,
+        done: <span class="s">"Updated braces to 3.0.3"</span>,
+        why: <span class="s">"micromatch asks for ^3.0.2, which already allows 3.0.3."</span>,
+    },
+    <span class="t">Advisory</span> {
+        id: <span class="s">"CVE-2024-55565"</span>,
+        package: <span class="s">"nanoid"</span>,
+        version: <span class="s">"3.3.7"</span>,
+        is_high: <span class="k">false</span>,
+        kind: <span class="s">"Predictable IDs"</span>,
+        issue: <span class="s">"Non-integer sizes weaken the output, fixed in 3.3.8"</span>,
+        path: &amp;[<span class="s">"postcss 8.4.38"</span>, <span class="s">"nanoid 3.3.7"</span>],
+        fixed_path: &amp;[<span class="s">"postcss 8.4.38"</span>, <span class="s">"nanoid 3.3.8"</span>],
+        action: <span class="s">"Update the lockfile"</span>,
+        done: <span class="s">"Updated nanoid to 3.3.8"</span>,
+        why: <span class="s">"postcss asks for ^3.3.7, which already allows 3.3.8."</span>,
+    },
+];
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">AdvisoryRow</span>(advisory: &amp;'<span class="k">static</span> <span class="t">Advisory</span>, fixed: <span class="t">RwSignal</span><span class="t">&lt;Vec</span>&lt;&amp;'<span class="k">static</span> str<span class="t">&gt;</span>&gt;) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> trigger_ref = <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> is_fixed = <span class="t">Memo</span>::new(<span class="k">move</span> |_| fixed.with(|fixed| fixed.contains(&amp;advisory.id)));
+    <span class="c">// Le bouton est dans le panneau qu'il change : le focus revient à la ligne.</span>
+    <span class="k">let</span> on_fix = <span class="k">move</span> |_| {
+        fixed.update(|fixed| fixed.push(advisory.id));
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(trigger) = trigger_ref.get_untracked() {
+            <span class="k">let</span> _ = trigger.focus();
+        }
+    };
+    <span class="k">let</span> icon =
+        <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> is_fixed.get() { lucide::<span class="t">SHIELD_CHECK_ICON</span> } <span class="k">else</span> { lucide::<span class="t">SHIELD_ALERT_ICON</span> });
+    <span class="k">let</span> title = <span class="k">move</span> || <span class="k">match</span> is_fixed.get() {
+        <span class="k">true</span> =&gt; advisory.done.to_string(),
+        <span class="k">false</span> =&gt; <span class="k">format!</span>(<span class="s">"{} in {} {}"</span>, advisory.kind, advisory.package, advisory.version),
+    };
+    <span class="k">let</span> severity = <span class="k">move</span> || {
+        <span class="k">let</span> (variant, label) = <span class="k">if</span> advisory.is_high {
+            (<span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span>, <span class="s">"high"</span>)
+        } <span class="k">else</span> {
+            (<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>, <span class="s">"moderate"</span>)
+        };
+        <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant<span class="t">&gt;</span>{label}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+    };
+    <span class="k">let</span> step = |step: &amp;'<span class="k">static</span> str| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CORNER_DOWN_RIGHT_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span>{step}<span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> path = <span class="k">move</span> || {
+        <span class="k">let</span> path = <span class="k">if</span> is_fixed.get() { advisory.fixed_path } <span class="k">else</span> { advisory.path };
+        path.iter().copied().map(step).collect_view()
+    };
+    <span class="k">let</span> remedy = <span class="k">move</span> || <span class="k">match</span> is_fixed.get() {
+        <span class="k">true</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;p</span><span class="t">&gt;</span>{advisory.why}<span class="t">&lt;/p</span><span class="t">&gt;</span> }.into_any(),
+        <span class="k">false</span> =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=on_fix<span class="t">&gt;</span>
+                    {advisory.action}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span>{advisory.id}<span class="t">&lt;/code</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;TraceCollapsible</span><span class="t">&gt;</span>
+            <span class="t">&lt;TraceCollapsibleTrigger</span> {..} <span class="a">node_ref</span>=trigger_ref<span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{title}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || (!is_fixed.get()).then(severity)}
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span><span class="t">&gt;</span>{advisory.issue} <span class="s">"."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"apps/web"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                        {path}
+                    <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    {remedy}
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace16</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> fixed = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::&lt;&amp;'<span class="k">static</span> str&gt;::new());
+    <span class="k">let</span> summary = <span class="k">move</span> || {
+        fixed.with(|fixed| {
+            <span class="k">let</span> open = || <span class="t">ADVISORIES</span>.iter().filter(|advisory| !fixed.contains(&amp;advisory.id));
+            <span class="k">match</span> open().count() {
+                <span class="n">0</span> =&gt; <span class="s">"all fixed"</span>.to_string(),
+                count =&gt; <span class="k">format!</span>(<span class="s">"{count} open, {} high"</span>, open().filter(|advisory| advisory.is_high).count()),
+            }
+        })
+    };
+    <span class="k">let</span> announcement = <span class="k">move</span> || {
+        <span class="k">let</span> last = fixed.with(|fixed| fixed.last().copied());
+        <span class="t">ADVISORIES</span>.iter().find(|advisory| <span class="t">Some</span>(advisory.id) == last).map(|advisory| advisory.done)
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PACKAGE_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Audited 1,284 dependencies"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{summary}<span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                {<span class="t">ADVISORIES</span>.iter().map(|advisory| <span class="k">view!</span> { <span class="t">&lt;AdvisoryRow</span> <span class="a">advisory</span>=advisory <span class="a">fixed</span>=fixed <span class="t">/&gt;</span> }).collect_view()}
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                {announcement}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

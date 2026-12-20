@@ -1,0 +1,361 @@
+<span class="k">use</span> js_sys::{<span class="t">Date</span>, <span class="t">JSON</span>};
+<span class="k">use</span> leptos::html::<span class="t">P</span>;
+<span class="k">use</span> leptos::leptos_dom::helpers::{<span class="t">AnimationFrameRequestHandle</span>, request_animation_frame_with_handle};
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::wasm_bindgen::<span class="t">JsCast</span>;
+<span class="k">use</span> leptos::web_sys::<span class="t">HtmlAnchorElement</span>;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Ink</span> {
+    label: &amp;'<span class="k">static</span> str,
+    <span class="c">/// `None` follows the theme's text color, so it stays legible in dark mode.</span>
+    color: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+    swatch: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">INKS</span>: [<span class="t">Ink</span>; <span class="n">3</span>] = [
+    <span class="t">Ink</span> { label: <span class="s">"Default"</span>, color: <span class="t">None</span>, swatch: <span class="s">"bg-foreground"</span> },
+    <span class="t">Ink</span> { label: <span class="s">"Blue"</span>, color: <span class="t">Some</span>(<span class="s">"#2563eb"</span>), swatch: <span class="s">"bg-blue-600"</span> },
+    <span class="t">Ink</span> { label: <span class="s">"Green"</span>, color: <span class="t">Some</span>(<span class="s">"#059669"</span>), swatch: <span class="s">"bg-emerald-600"</span> },
+];
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Weight</span> {
+    label: &amp;'<span class="k">static</span> str,
+    min: f64,
+    max: f64,
+    sample: f64,
+}
+
+<span class="k">const</span> <span class="t">WEIGHTS</span>: [<span class="t">Weight</span>; <span class="n">3</span>] = [
+    <span class="t">Weight</span> { label: <span class="s">"Fine"</span>, min: <span class="n">0.5</span>, max: <span class="n">1.8</span>, sample: <span class="n">1.0</span> },
+    <span class="t">Weight</span> { label: <span class="s">"Medium"</span>, min: <span class="n">0.8</span>, max: <span class="n">3.2</span>, sample: <span class="n">1.75</span> },
+    <span class="t">Weight</span> { label: <span class="s">"Bold"</span>, min: <span class="n">1.6</span>, max: <span class="n">5.5</span>, sample: <span class="n">2.75</span> },
+];
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Swatch</span>(<span class="a">#[prop(into)] class: Signal&lt;&amp;'static str&gt;) -&gt; impl IntoView {
+    view! {
+        &lt;span
+            aria-hidden="true"
+            class=move || cn!("ring-foreground/15 size-3.5 shrink-0 rounded-full ring-1 ring-inset", class.get())
+        /&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">Stroke</span>(<span class="a">#[prop(into)] width: Signal&lt;f64&gt;) -&gt; impl IntoView {
+    view! {
+        &lt;svg
+            aria-hidden="true"
+            viewBox="0 0 24 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width=move || width.get().to_string()
+            class="w-5 shrink-0"
+            inner_html=r#"&lt;path d="M2 8c3-5 6-5 9-1s7 4 11-3"&gt;&lt;/path&gt;"#
+        /&gt;
+    }
+}
+
+fn download(href: &amp;str, name: &amp;str) {
+    if let Ok(link) = document().create_element("a") {
+        let link: HtmlAnchorElement = link.unchecked_into();
+        link.set_href(href);
+        link.set_download(name);
+        link.click();
+    }
+}
+
+/// First `count` points of the drawing.
+fn first_points(strokes: &amp;[SignaturePadStroke], count: usize) -&gt; Vec&lt;SignaturePadStroke&gt; {
+    let mut left = count;
+    let mut partial = Vec::new();
+    for stroke in strokes {
+        if left == 0 {
+            break;
+        }
+        let points = stroke.points.iter().take(left).copied().collect();
+        partial.push(SignaturePadStroke { points, color: stroke.color.clone() });
+        left = left.saturating_sub(stroke.points.len());
+    }
+    partial
+}
+
+fn now() -&gt; String {
+    let options = JSON::parse(r#"{ "dateStyle": "medium", "timeStyle": "short" }"#).unwrap_or_default();
+    Date::new_0().to_locale_string("en-US", &amp;options).into()
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSignaturePad4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> ink = <span class="t">RwSignal</span>::new(<span class="t">INKS</span>[<span class="n">0</span>]);
+    <span class="k">let</span> weight = <span class="t">RwSignal</span>::new(<span class="t">WEIGHTS</span>[<span class="n">1</span>]);
+    <span class="k">let</span> strokes = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;SignaturePadStroke</span><span class="t">&gt;</span>::new());
+    <span class="c">// While set, the pad shows this partial copy instead of the real value.</span>
+    <span class="k">let</span> replay = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;Vec</span><span class="t">&lt;SignaturePadStroke</span><span class="t">&gt;</span>&gt;);
+    <span class="k">let</span> signed_at = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> frame = <span class="t">StoredValue</span>::new(<span class="t">None</span>::<span class="t">&lt;AnimationFrameRequestHandle</span><span class="t">&gt;</span>);
+    <span class="k">let</span> pad = <span class="t">SignaturePadApi</span>::new();
+
+    on_cleanup(<span class="k">move</span> || {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(frame) = frame.try_get_value().flatten() {
+            frame.cancel();
+        }
+    });
+
+    <span class="k">fn</span> step(
+        shown: usize,
+        per_frame: usize,
+        strokes: <span class="t">RwSignal</span><span class="t">&lt;Vec</span><span class="t">&lt;SignaturePadStroke</span><span class="t">&gt;</span>&gt;,
+        replay: <span class="t">RwSignal</span><span class="t">&lt;Option</span><span class="t">&lt;Vec</span><span class="t">&lt;SignaturePadStroke</span><span class="t">&gt;</span>&gt;&gt;,
+        frame: <span class="t">StoredValue</span><span class="t">&lt;Option</span><span class="t">&lt;AnimationFrameRequestHandle</span><span class="t">&gt;</span>&gt;,
+    ) {
+        <span class="k">let</span> next = <span class="k">move</span> || {
+            <span class="k">let</span> shown = shown + per_frame;
+            <span class="k">let</span> drawing = strokes.get_untracked();
+            <span class="k">if</span> shown &lt; drawing.iter().map(|stroke| stroke.points.len()).sum() {
+                replay.set(<span class="t">Some</span>(first_points(&amp;drawing, shown)));
+                step(shown, per_frame, strokes, replay, frame);
+            } <span class="k">else</span> {
+                replay.set(<span class="t">None</span>);
+            }
+        };
+        frame.set_value(request_animation_frame_with_handle(next).ok());
+    }
+    <span class="k">let</span> play_back = <span class="k">move</span> |_| {
+        <span class="k">let</span> still = window().match_media(<span class="s">"(prefers-reduced-motion: reduce)"</span>).ok().flatten();
+        <span class="k">if</span> still.is_some_and(|query| query.matches()) {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> total = strokes.read_untracked().iter().map(|stroke| stroke.points.len()).sum::<span class="t">&lt;usize</span><span class="t">&gt;</span>();
+        step(<span class="n">0</span>, total.div_ceil(<span class="n">80</span>).max(<span class="n">2</span>), strokes, replay, frame);
+    };
+
+    <span class="k">let</span> locked = <span class="t">Memo</span>::new(<span class="k">move</span> |_| signed_at.read().is_some() || replay.read().is_some());
+    <span class="k">let</span> empty = <span class="t">Memo</span>::new(<span class="k">move</span> |_| strokes.read().is_empty());
+    <span class="k">let</span> replaying = <span class="t">Memo</span>::new(<span class="k">move</span> |_| replay.read().is_some());
+
+    <span class="c">// Through the API, so a menu item outside the pad's parts can export it.</span>
+    <span class="c">// Paper-white PNG, so the file reads the same on any page.</span>
+    <span class="k">let</span> save = <span class="k">move</span> |format: <span class="t">SignaturePadFormat</span>| {
+        <span class="k">let</span> png = format == <span class="t">SignaturePadFormat</span>::<span class="t">Png</span>;
+        <span class="k">let</span> options =
+            <span class="t">SignaturePadExportOptions</span> { background: png.then(|| <span class="s">"#ffffff"</span>.to_string()), ..<span class="t">Default</span>::default() };
+        <span class="k">let</span> value = pad.serialize(format, &amp;options);
+        <span class="k">if</span> !value.is_empty() {
+            download(&amp;value, <span class="k">if</span> png { <span class="s">"signature.png"</span> } <span class="k">else</span> { <span class="s">"signature.svg"</span> });
+        }
+    };
+
+    <span class="k">let</span> edit = <span class="k">move</span> |_| {
+        signed_at.set(<span class="t">None</span>);
+        request_animation_frame(<span class="k">move</span> || pad.focus());
+    };
+    <span class="k">let</span> signed = <span class="t">NodeRef</span>::<span class="t">&lt;P</span><span class="t">&gt;</span>::new();
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(signed) = signed.get() {
+            <span class="k">let</span> _ = signed.focus();
+        }
+    });
+
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Statement of work"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="s">"Harbor &amp; Pine Design"</span>
+                        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 size-1 shrink-0 rounded-full"</span> <span class="t">/&gt;</span> <span class="s">"SOW-2041"</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                    <span class="c">// Up here, away from Sign statement, so a double click on it</span>
+                    <span class="c">// cannot land on Edit and reopen what was just signed.</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || signed_at.read().is_some()<span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">on:click</span>=edit<span class="t">&gt;</span>
+                                <span class="s">"Edit"</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                            <span class="k">if</span> signed_at.read().is_some() {
+                                <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>
+                            } <span class="k">else</span> {
+                                <span class="t">BadgeVariant</span>::<span class="t">Secondary</span>
+                            }
+                        })<span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">if</span> signed_at.read().is_some() { <span class="s">"Signed"</span> } <span class="k">else</span> { <span class="s">"Draft"</span> }}<span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="c">// Replay swaps in a partial copy; read_only keeps a stray stroke</span>
+                <span class="c">// from landing in it and being committed as the real value.</span>
+                <span class="t">&lt;SignaturePad</span>
+                    <span class="a">api</span>=pad
+                    <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || replay.get().unwrap_or_else(|| strokes.get()))
+                    <span class="a">on_value_change</span>=<span class="k">move</span> |next| strokes.set(next)
+                    <span class="a">color</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || ink.get().color.map(str::to_string))
+                    <span class="a">min_width</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || weight.get().min)
+                    <span class="a">max_width</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || weight.get().max)
+                    <span class="a">read_only</span>=locked
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;SignaturePadArea</span> <span class="a">label</span>=<span class="s">"Client signature"</span> <span class="a">class</span>=<span class="s">"h-44"</span><span class="t">&gt;</span>
+                        <span class="c">// Raised off the edge so the name below the line has room.</span>
+                        <span class="t">&lt;SignaturePadGuide</span> <span class="a">class</span>=<span class="s">"bottom-11"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;SignaturePadPlaceholder</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;p</span>
+                            <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                            <span class="a">class</span>=<span class="s">"text-muted-foreground pointer-events-none absolute start-6 bottom-4 text-xs"</span>
+                        <span class="t">&gt;</span>
+                            <span class="s">"Daniel Reyes, Client"</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SignaturePadArea</span><span class="t">&gt;</span>
+                    <span class="c">// One ghost row: each trigger shows its current choice and names</span>
+                    <span class="c">// it in the label, so the menus need no visible caption.</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1 pt-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuTrigger</span>
+                                <span class="a">disabled</span>=locked
+                                <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">IconSm</span>)
+                                    .attr(<span class="s">"aria-label"</span>, <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"Ink color, {}"</span>, ink.get().label)))
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Swatch</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || ink.get().swatch) <span class="t">/&gt;</span>
+                            <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Ink color"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuRadioGroup</span>
+                                        <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || ink.get().label.to_string())
+                                        <span class="a">on_value_change</span>=<span class="k">move</span> |value: <span class="t">String</span>| {
+                                            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(option) = <span class="t">INKS</span>.into_iter().find(|item| item.label == value) {
+                                                ink.set(option);
+                                            }
+                                        }
+                                    <span class="t">&gt;</span>
+                                        <span class="c">// A radio menu stays open by default.</span>
+                                        {<span class="t">INKS</span>
+                                            .map(|option| {
+                                                <span class="k">view!</span> {
+                                                    <span class="t">&lt;DropdownMenuRadioItem</span> <span class="a">value</span>=option.label <span class="a">close_on_click</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                                        <span class="t">&lt;Swatch</span> <span class="a">class</span>=option.swatch <span class="t">/&gt;</span>
+                                                        {option.label}
+                                                    <span class="t">&lt;/DropdownMenuRadioItem</span><span class="t">&gt;</span>
+                                                }
+                                            })
+                                            .collect_view()}
+                                    <span class="t">&lt;/DropdownMenuRadioGroup</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuTrigger</span>
+                                <span class="a">disabled</span>=locked
+                                <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">IconSm</span>)
+                                    .attr(
+                                        <span class="s">"aria-label"</span>,
+                                        <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"Line weight, {}"</span>, weight.get().label)),
+                                    )
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Stroke</span> <span class="a">width</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || weight.get().sample) <span class="t">/&gt;</span>
+                            <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Line weight"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuRadioGroup</span>
+                                        <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || weight.get().label.to_string())
+                                        <span class="a">on_value_change</span>=<span class="k">move</span> |value: <span class="t">String</span>| {
+                                            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(option) = <span class="t">WEIGHTS</span>.into_iter().find(|item| item.label == value) {
+                                                weight.set(option);
+                                            }
+                                        }
+                                    <span class="t">&gt;</span>
+                                        {<span class="t">WEIGHTS</span>
+                                            .map(|option| {
+                                                <span class="k">view!</span> {
+                                                    <span class="t">&lt;DropdownMenuRadioItem</span> <span class="a">value</span>=option.label <span class="a">close_on_click</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                                        <span class="t">&lt;Stroke</span> <span class="a">width</span>=option.sample <span class="t">/&gt;</span>
+                                                        {option.label}
+                                                    <span class="t">&lt;/DropdownMenuRadioItem</span><span class="t">&gt;</span>
+                                                }
+                                            })
+                                            .collect_view()}
+                                    <span class="t">&lt;/DropdownMenuRadioGroup</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Separator</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span> <span class="a">class</span>=<span class="s">"mx-1 my-auto h-4"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;SignaturePadUndo</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;SignaturePadRedo</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Replay signature"</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || empty.get() || locked.get())
+                            <span class="a">on:click</span>=play_back
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLAY_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SignaturePadClear</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuTrigger</span>
+                                <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || empty.get() || replaying.get())
+                                <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">IconSm</span>)
+                                    .attr(<span class="s">"aria-label"</span>, <span class="s">"Download signature"</span>)
+                                    .with_class(<span class="s">"ms-auto"</span>)
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Download as"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| save(<span class="t">SignaturePadFormat</span>::<span class="t">Png</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">IMAGE_ICON</span> <span class="t">/&gt;</span>
+                                        <span class="s">"PNG image"</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| save(<span class="t">SignaturePadFormat</span>::<span class="t">Svg</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PEN_TOOL_ICON</span> <span class="t">/&gt;</span>
+                                        <span class="s">"SVG vector"</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SignaturePad</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || <span class="k">match</span> signed_at.get() {
+                    <span class="t">Some</span>(date) =&gt; {
+                        <span class="k">view!</span> {
+                            <span class="t">&lt;p</span>
+                                <span class="a">node_ref</span>=signed
+                                <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                                <span class="a">role</span>=<span class="s">"status"</span>
+                                <span class="a">class</span>=<span class="s">"text-muted-foreground ms-auto flex items-center gap-1.5 text-sm outline-none"</span>
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_CHECK_ICON</span> <span class="a">class</span>=<span class="s">"text-success size-4"</span> <span class="t">/&gt;</span>
+                                <span class="s">"Signed "</span> {date}
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        }
+                            .into_any()
+                    }
+                    <span class="t">None</span> =&gt; {
+                        <span class="k">view!</span> {
+                            <span class="t">&lt;Button</span>
+                                <span class="a">class</span>=<span class="s">"ms-auto"</span>
+                                <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || empty.get() || replaying.get())
+                                <span class="a">on:click</span>=<span class="k">move</span> |_| signed_at.set(<span class="t">Some</span>(now()))
+                            <span class="t">&gt;</span>
+                                <span class="s">"Sign statement"</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        }
+                            .into_any()
+                    }
+                }}
+            <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

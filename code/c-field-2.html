@@ -1,0 +1,27 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CField2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"ticket-subject"</span><span class="t">&gt;</span><span class="s">"Subject"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Input</span> <span class="a">attr:id</span>=<span class="s">"ticket-subject"</span> <span class="a">attr:placeholder</span>=<span class="s">"Briefly describe the issue"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"Use a clear and descriptive subject line."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"ticket-message"</span><span class="t">&gt;</span><span class="s">"Message"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"0/500"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Textarea</span> <span class="a">attr:id</span>=<span class="s">"ticket-message"</span> <span class="a">attr:placeholder</span>=<span class="s">"Tell us more about your problem…"</span> <span class="a">class</span>=<span class="s">"min-h-[120px]"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                        <span class="s">"Include any relevant details to help us resolve your issue."</span>
+                    <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

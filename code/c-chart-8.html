@@ -1,0 +1,114 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> data() -&gt; <span class="t">Vec</span><span class="t">&lt;ChartRow</span><span class="t">&gt;</span> {
+    <span class="k">chart_rows!</span> {
+        month, desktop;
+        <span class="s">"Jan"</span>, <span class="n">340</span>;
+        <span class="s">"Feb"</span>, <span class="n">870</span>;
+        <span class="s">"Mar"</span>, <span class="n">510</span>;
+        <span class="s">"Apr"</span>, <span class="n">620</span>;
+        <span class="s">"May"</span>, <span class="n">450</span>;
+        <span class="s">"Jun"</span>, <span class="n">780</span>;
+        <span class="s">"Jul"</span>, <span class="n">390</span>;
+        <span class="s">"Aug"</span>, <span class="n">920</span>;
+        <span class="s">"Sep"</span>, <span class="n">640</span>;
+        <span class="s">"Oct"</span>, <span class="n">530</span>;
+        <span class="s">"Nov"</span>, <span class="n">800</span>;
+        <span class="s">"Dec"</span>, <span class="n">270</span>;
+    }
+}
+
+<span class="k">fn</span> config() -&gt; <span class="t">ChartConfig</span> {
+    <span class="t">ChartConfig</span>::new().entry(<span class="s">"desktop"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Desktop"</span>).color(<span class="s">"var(--chart-5)"</span>))
+}
+
+<span class="k">fn</span> bar_3d(bar: <span class="t">BarShape</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> <span class="t">BarShape</span> { x, y, width, height, fill, .. } = bar;
+    <span class="c">// Profondeur de la perspective, 15 pixels au plus.</span>
+    <span class="k">let</span> depth = (width * <span class="n">0.3</span>).min(<span class="n">15.0</span>);
+    <span class="k">let</span> side = [
+        (x + width + <span class="n">3.0</span>, y - <span class="n">3.0</span>),
+        (x + width + depth - <span class="n">3.0</span>, y - depth + <span class="n">3.0</span>),
+        (x + width + depth - <span class="n">3.0</span>, y + height - depth - <span class="n">3.0</span>),
+        (x + width + <span class="n">3.0</span>, y + height - <span class="n">3.0</span>),
+    ];
+    <span class="k">let</span> top = [
+        (x + <span class="n">3.0</span>, y - <span class="n">3.0</span>),
+        (x + width - <span class="n">3.0</span>, y - <span class="n">3.0</span>),
+        (x + width + depth - <span class="n">3.0</span>, y - depth + <span class="n">3.0</span>),
+        (x + depth + <span class="n">3.0</span>, y - depth + <span class="n">3.0</span>),
+    ];
+    <span class="k">let</span> points = |corners: [(f64, f64); <span class="n">4</span>]| corners.map(|(x, y)| <span class="k">format!</span>(<span class="s">"{x},{y}"</span>)).join(<span class="s">" "</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;g</span><span class="t">&gt;</span>
+            <span class="c">// Face arrière</span>
+            <span class="t">&lt;rect</span> <span class="a">x</span>=x + depth <span class="a">y</span>=y - depth <span class="a">width</span>=width <span class="a">height</span>=height <span class="a">fill</span>=fill.clone() <span class="a">opacity</span>=<span class="s">"0.6"</span> <span class="a">rx</span>=<span class="s">"3"</span> <span class="t">/&gt;</span>
+            <span class="c">// Côté droit</span>
+            <span class="t">&lt;polygon</span> <span class="a">points</span>=points(side) <span class="a">fill</span>=fill.clone() <span class="a">opacity</span>=<span class="s">"0.7"</span> <span class="t">/&gt;</span>
+            <span class="c">// Dessus</span>
+            <span class="t">&lt;polygon</span> <span class="a">points</span>=points(top) <span class="a">fill</span>=fill.clone() <span class="a">opacity</span>=<span class="s">"0.8"</span> <span class="t">/&gt;</span>
+            <span class="c">// Face avant</span>
+            <span class="t">&lt;rect</span> <span class="a">x</span>=x <span class="a">y</span>=y <span class="a">width</span>=width <span class="a">height</span>=height <span class="a">fill</span>=fill <span class="a">rx</span>=<span class="s">"3"</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/g</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> tooltip_title(month: <span class="t">String</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border/50 mb-0.5 flex flex-col gap-0.5 border-b pb-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-xs font-medium"</span><span class="t">&gt;</span>
+                {month} <span class="s">" 2024"</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> tooltip_row(item: <span class="t">ChartTooltipItem</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> label = config().label(&amp;item.name).unwrap_or(&amp;item.name).to_string();
+    <span class="k">let</span> amount = <span class="t">NumberFormat</span>::default().format(item.value.number().unwrap_or_default(), <span class="s">"en-US"</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-between gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"h-2.5 w-2.5 shrink-0 rounded-xs bg-(--color-bg)"</span> <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"--color-bg:var(--color-{})"</span>, item.name) <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold"</span><span class="t">&gt;</span>{amount}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CChart8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span>
+                    <span class="s">"Financial Forecast"</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span> <span class="a">class</span>=<span class="s">"ml-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRENDING_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="s">"+8.2%"</span>
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Projected vs actual revenue growth"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ChartContainer</span> <span class="a">config</span>=config()<span class="t">&gt;</span>
+                    <span class="t">&lt;BarChart</span> <span class="a">data</span>=data() <span class="a">margin</span>=<span class="t">ChartMargin</span>::new(<span class="n">40.0</span>, <span class="n">40.0</span>, <span class="n">20.0</span>, <span class="n">20.0</span>) <span class="a">bar_category_gap</span>=<span class="s">"20%"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;XAxis</span> <span class="a">data_key</span>=<span class="s">"month"</span> <span class="a">tick_line</span>=<span class="k">false</span> <span class="a">axis_line</span>=<span class="k">false</span> <span class="a">tick_margin</span>=<span class="n">12</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;ChartTooltip</span> <span class="a">cursor</span>=<span class="k">false</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartTooltipContent</span>
+                                <span class="a">indicator</span>=<span class="t">ChartIndicator</span>::<span class="t">Dot</span>
+                                <span class="a">class</span>=<span class="s">"min-w-40 gap-2.5"</span>
+                                <span class="a">label_formatter</span>=tooltip_title
+                                <span class="a">formatter</span>=tooltip_row
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartTooltip</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Bar</span> <span class="a">data_key</span>=<span class="s">"desktop"</span> <span class="a">fill</span>=<span class="s">"var(--color-desktop)"</span> <span class="a">shape</span>=bar_3d <span class="t">/&gt;</span>
+                    <span class="t">&lt;/BarChart</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ChartContainer</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

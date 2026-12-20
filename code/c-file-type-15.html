@@ -1,0 +1,60 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"@container mx-auto w-full max-w-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;ul</span> <span class="a">aria-label</span>=<span class="s">"Repository files"</span> <span class="a">class</span>=<span class="s">"grid gap-x-6 gap-y-3 @md:grid-cols-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">".env.local"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">".env.local"</span><span class="t">&gt;</span><span class="s">".env.local"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">".gitignore"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">".gitignore"</span><span class="t">&gt;</span><span class="s">".gitignore"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">".dockerignore"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">".dockerignore"</span><span class="t">&gt;</span><span class="s">".dockerignore"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"Dockerfile"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">"Dockerfile"</span><span class="t">&gt;</span><span class="s">"Dockerfile"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"Makefile"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">"Makefile"</span><span class="t">&gt;</span><span class="s">"Makefile"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"wrangler.toml"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">"wrangler.toml"</span><span class="t">&gt;</span><span class="s">"wrangler.toml"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"schema.prisma"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">"schema.prisma"</span><span class="t">&gt;</span><span class="s">"schema.prisma"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"main.tf"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">"main.tf"</span><span class="t">&gt;</span><span class="s">"main.tf"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"App.vue"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">"App.vue"</span><span class="t">&gt;</span><span class="s">"App.vue"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"schema.graphql"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">"schema.graphql"</span><span class="t">&gt;</span><span class="s">"schema.graphql"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"train.ipynb"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">"train.ipynb"</span><span class="t">&gt;</span><span class="s">"train.ipynb"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(<span class="s">"model.safetensors"</span>) <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm"</span> <span class="a">title</span>=<span class="s">"model.safetensors"</span><span class="t">&gt;</span><span class="s">"model.safetensors"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

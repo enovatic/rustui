@@ -1,0 +1,18 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInputGroup16</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputGroup</span> <span class="a">class</span>=<span class="s">"h-auto"</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupInput</span> <span class="a">attr:placeholder</span>=<span class="s">"First name"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">BlockStart</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupText</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"User Profile"</span><span class="t">&lt;/InputGroupText</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">INFO_ICON</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

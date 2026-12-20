@@ -1,0 +1,57 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> color = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"#2563eb"</span>.to_string()));
+    <span class="k">let</span> recent = <span class="t">RwSignal</span>::new([<span class="s">"#0f172a"</span>, <span class="s">"#e11d48"</span>, <span class="s">"#f59e0b"</span>, <span class="s">"#10b981"</span>].map(<span class="t">String</span>::from).to_vec());
+    <span class="k">let</span> keep = <span class="k">move</span> |next: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> <span class="t">Some</span>(next) = next <span class="k">else</span> { <span class="k">return</span> };
+        recent.update(|list| {
+            list.retain(|item| *item != next);
+            list.insert(<span class="n">0</span>, next);
+            list.truncate(<span class="n">8</span>);
+        });
+    };
+    <span class="k">let</span> presets = <span class="t">Signal</span>::derive(<span class="k">move</span> || recent.get().into_iter().map(<span class="t">ColorPickerPreset</span>::from).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="s">"brush-color-label"</span> <span class="a">html_for</span>=<span class="s">"brush-color"</span><span class="t">&gt;</span>
+                    <span class="s">"Brush color"</span>
+                <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="c">// `on_value_commit` fires once per pick, when a drag is released, so dragging across the area adds one</span>
+                <span class="c">// recent color, not hundreds.</span>
+                <span class="t">&lt;ColorPicker</span>
+                    <span class="a">id</span>=<span class="s">"brush-color"</span>
+                    <span class="a">value</span>=color
+                    <span class="a">on_value_change</span>=<span class="k">move</span> |next| color.set(next)
+                    <span class="a">on_value_commit</span>=keep
+                    <span class="a">labelled_by</span>=<span class="s">"brush-color-label"</span>
+                    <span class="a">described_by</span>=<span class="s">"brush-color-description"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;ColorPickerTrigger</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ColorPickerContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ColorPickerPanel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ColorPickerArea</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ColorPickerEyeDropper</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;ColorPickerSlider</span> <span class="a">channel</span>=<span class="t">ColorPickerChannel</span>::<span class="t">Hue</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ColorPickerFields</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">id</span>=<span class="s">"brush-recent-label"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>
+                                    <span class="s">"Recent"</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ColorPickerSwatches</span> <span class="a">colors</span>=presets <span class="a">attr:aria-labelledby</span>=<span class="s">"brush-recent-label"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ColorPickerPanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ColorPickerContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldDescription</span> <span class="a">attr:id</span>=<span class="s">"brush-color-description"</span><span class="t">&gt;</span>
+                    <span class="s">"Colors you pick are kept under Recent."</span>
+                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

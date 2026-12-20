@@ -1,0 +1,75 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CField10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldSet</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLegend</span> <span class="a">variant</span>=<span class="t">FieldLegendVariant</span>::<span class="t">Label</span><span class="t">&gt;</span><span class="s">"Notification Channels"</span><span class="t">&lt;/FieldLegend</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldGroup</span> <span class="a">class</span>=<span class="s">"gap-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"Push Notifications"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"Alerts sent to your device in real time."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="s">"notif-push"</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"Email Digest"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"A daily summary of activity sent to your inbox."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="s">"notif-email"</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"SMS Alerts"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"Text messages for critical notifications only."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="s">"notif-sms"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FieldSet</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;FieldSet</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLegend</span> <span class="a">variant</span>=<span class="t">FieldLegendVariant</span>::<span class="t">Label</span><span class="t">&gt;</span><span class="s">"Notify me about"</span><span class="t">&lt;/FieldLegend</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldGroup</span> <span class="a">class</span>=<span class="s">"gap-4"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Checkbox</span> <span class="a">id</span>=<span class="s">"notif-comments"</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"Comments"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span><span class="s">"When someone comments on your posts."</span><span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Checkbox</span> <span class="a">id</span>=<span class="s">"notif-mentions"</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"Mentions"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"When someone mentions you in a conversation."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Checkbox</span> <span class="a">id</span>=<span class="s">"notif-updates"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldTitle</span><span class="t">&gt;</span><span class="s">"Product Updates"</span><span class="t">&lt;/FieldTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"News about new features and improvements."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FieldSet</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

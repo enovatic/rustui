@@ -1,0 +1,18 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTooltip1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-fit"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Show Tooltip"</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span><span class="s">"Add to library"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

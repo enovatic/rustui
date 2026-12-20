@@ -1,0 +1,37 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimeline9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Timeline</span> <span class="a">default_value</span>=<span class="n">2.0</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span> <span class="a">class</span>=<span class="s">"w-full max-w-xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">1.0</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=horizontal]/timeline:mt-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=horizontal]/timeline:top-8"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span> <span class="a">class</span>=<span class="s">"mb-10"</span><span class="t">&gt;</span><span class="s">"Oct 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Kickoff"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=horizontal]/timeline:top-8"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span><span class="s">"Defining project goals and core team selection."</span><span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">2.0</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=horizontal]/timeline:mt-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=horizontal]/timeline:top-8"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span> <span class="a">class</span>=<span class="s">"mb-10"</span><span class="t">&gt;</span><span class="s">"Nov 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Discovery"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=horizontal]/timeline:top-8"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span><span class="s">"User research and requirements gathering phase."</span><span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;TimelineItem</span> <span class="a">step</span>=<span class="n">3.0</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=horizontal]/timeline:mt-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=horizontal]/timeline:top-8"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;TimelineDate</span> <span class="a">class</span>=<span class="s">"mb-10"</span><span class="t">&gt;</span><span class="s">"Dec 2024"</span><span class="t">&lt;/TimelineDate</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineTitle</span><span class="t">&gt;</span><span class="s">"Implementation"</span><span class="t">&lt;/TimelineTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TimelineIndicator</span> <span class="a">class</span>=<span class="s">"group-data-[orientation=horizontal]/timeline:top-8"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TimelineHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TimelineContent</span><span class="t">&gt;</span><span class="s">"Core development and sprint execution."</span><span class="t">&lt;/TimelineContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TimelineItem</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Timeline</span><span class="t">&gt;</span>
+    }
+}

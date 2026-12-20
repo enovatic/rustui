@@ -1,0 +1,175 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Status</span> {
+    <span class="t">Uploading</span>,
+    <span class="t">Done</span>,
+    <span class="t">Failed</span>,
+}
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">QueuedFile</span> {
+    name: &amp;'<span class="k">static</span> str,
+    <span class="c">/// Type MIME, connu même quand le nom ne dit rien d'utile.</span>
+    mime: &amp;'<span class="k">static</span> str,
+    size: u32,
+    progress: i32,
+    status: <span class="t">Status</span>,
+}
+
+<span class="k">const</span> <span class="t">QUEUE</span>: [<span class="t">QueuedFile</span>; <span class="n">4</span>] = [
+    <span class="t">QueuedFile</span> {
+        name: <span class="s">"vendor-contract-2027.pdf"</span>,
+        mime: <span class="s">"application/pdf"</span>,
+        size: <span class="n">2_140_000</span>,
+        progress: <span class="n">100</span>,
+        status: <span class="t">Status</span>::<span class="t">Done</span>,
+    },
+    <span class="t">QueuedFile</span> {
+        name: <span class="s">"q4-forecast.xlsx"</span>,
+        mime: <span class="s">"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"</span>,
+        size: <span class="n">1_460_000</span>,
+        progress: <span class="n">72</span>,
+        status: <span class="t">Status</span>::<span class="t">Uploading</span>,
+    },
+    <span class="t">QueuedFile</span> {
+        name: <span class="s">"onboarding-walkthrough.mov"</span>,
+        mime: <span class="s">"video/quicktime"</span>,
+        size: <span class="n">48_600_000</span>,
+        progress: <span class="n">18</span>,
+        status: <span class="t">Status</span>::<span class="t">Uploading</span>,
+    },
+    <span class="t">QueuedFile</span> {
+        name: <span class="s">"brand-assets.zip"</span>,
+        mime: <span class="s">"application/zip"</span>,
+        size: <span class="n">12_400_000</span>,
+        progress: <span class="n">38</span>,
+        status: <span class="t">Status</span>::<span class="t">Failed</span>,
+    },
+];
+
+<span class="c">/// Unités décimales, comme dans le Finder : la taille lue ici est celle vue en choisissant le fichier.</span>
+<span class="k">fn</span> format_size(bytes: u32) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> bytes {
+        <span class="n">0..1_000_000</span> =&gt; <span class="k">format!</span>(<span class="s">"{} KB"</span>, (f64::from(bytes) / <span class="n">1_000.0</span>).round()),
+        _ =&gt; <span class="k">format!</span>(<span class="s">"{:.1} MB"</span>, f64::from(bytes) / <span class="n">1_000_000.0</span>),
+    }
+}
+
+<span class="k">fn</span> state_view(file: <span class="t">QueuedFile</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> <span class="t">QueuedFile</span> { name, progress, status, .. } = file;
+    <span class="k">if</span> status == <span class="t">Status</span>::<span class="t">Uploading</span> {
+        <span class="k">return</span> <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-4 items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Progress</span> <span class="a">value</span>=f64::from(progress) <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"Uploading {name}"</span>) <span class="a">class</span>=<span class="s">"flex-1"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-8 text-right text-xs tabular-nums"</span><span class="t">&gt;</span>{progress} <span class="s">"%"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+        .into_any();
+    }
+    <span class="k">let</span> result = <span class="k">match</span> status {
+        <span class="t">Status</span>::<span class="t">Failed</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-destructive"</span><span class="t">&gt;</span><span class="s">"Failed at "</span> {progress} <span class="s">"%"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+        _ =&gt; <span class="s">"Uploaded"</span>.into_any(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-4"</span><span class="t">&gt;</span>
+            {format_size(file.size)}
+            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span> <span class="t">/&gt;</span>
+            {result}
+        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> files = <span class="t">RwSignal</span>::new(<span class="t">QUEUE</span>.to_vec());
+    <span class="k">let</span> summary_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">P</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> count = |files: &amp;[<span class="t">QueuedFile</span>], status| files.iter().filter(|file| file.status == status).count();
+    <span class="k">let</span> summary = <span class="k">move</span> || {
+        files.with(|files| {
+            <span class="k">let</span> failed = <span class="k">match</span> count(files, <span class="t">Status</span>::<span class="t">Failed</span>) {
+                <span class="n">0</span> =&gt; <span class="t">String</span>::new(),
+                failed =&gt; <span class="k">format!</span>(<span class="s">", {failed} failed"</span>),
+            };
+            <span class="k">match</span> files.len() {
+                <span class="n">0</span> =&gt; <span class="s">"No files in the queue."</span>.to_string(),
+                total =&gt; <span class="k">format!</span>(<span class="s">"{} of {total} uploaded{failed}"</span>, count(files, <span class="t">Status</span>::<span class="t">Done</span>)),
+            }
+        })
+    };
+    <span class="c">// Le bouton cliqué disparaît avec sa ligne : le focus passe d'abord au résumé, qui annonce le nouveau compte.</span>
+    <span class="k">let</span> change = <span class="k">move</span> |edit: &amp;<span class="k">dyn</span> <span class="t">Fn</span>(&amp;<span class="k">mut</span> <span class="t">Vec</span><span class="t">&lt;QueuedFile</span><span class="t">&gt;</span>)| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(summary) = summary_ref.get_untracked() {
+            <span class="k">let</span> _ = summary.focus();
+        }
+        files.update(|files| edit(files));
+    };
+    <span class="k">let</span> retry = <span class="k">move</span> |name| {
+        change(&amp;|files| {
+            <span class="k">for</span> file <span class="k">in</span> files.iter_mut().filter(|file| file.name == name) {
+                (file.progress, file.status) = (<span class="n">100</span>, <span class="t">Status</span>::<span class="t">Done</span>);
+            }
+        });
+    };
+    <span class="k">let</span> remove = <span class="k">move</span> |name| change(&amp;|files| files.retain(|file| file.name != name));
+    <span class="k">let</span> row = <span class="k">move</span> |file: <span class="t">QueuedFile</span>| {
+        <span class="k">let</span> name = file.name;
+        <span class="k">let</span> is_running = file.status == <span class="t">Status</span>::<span class="t">Uploading</span>;
+        <span class="k">let</span> removal = <span class="k">if</span> is_running { <span class="k">format!</span>(<span class="s">"Cancel upload of {name}"</span>) } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"Remove {name}"</span>) };
+        <span class="k">let</span> retry_button = <span class="k">move</span> || {
+            <span class="k">view!</span> {
+                <span class="t">&lt;Button</span>
+                    <span class="a">r#type</span>=<span class="s">"button"</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                    <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"Retry upload of {name}"</span>)
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| retry(name)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROTATE_CW_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            }
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;Item</span> <span class="a">attr:role</span>=<span class="s">"listitem"</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=get_file_type(file.mime) <span class="a">size</span>=<span class="t">FileTypeSize</span>::<span class="t">Sm</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"max-w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span> <span class="a">title</span>=name<span class="t">&gt;</span>
+                            {name}
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    {state_view(file)}
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                    {(file.status == <span class="t">Status</span>::<span class="t">Failed</span>).then(retry_button)}
+                    <span class="t">&lt;Button</span>
+                        <span class="a">r#type</span>=<span class="s">"button"</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                        <span class="a">attr:aria-label</span>=removal
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| remove(name)
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-md flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">node_ref</span>=summary_ref <span class="a">role</span>=<span class="s">"status"</span> <span class="a">tabindex</span>=<span class="s">"-1"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs outline-none"</span><span class="t">&gt;</span>
+                {summary}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || !files.with(<span class="t">Vec</span>::is_empty)<span class="t">&gt;</span>
+                <span class="t">&lt;ItemGroup</span> <span class="a">attr:aria-label</span>=<span class="s">"Upload queue"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || files.get() <span class="a">key</span>=|file| (file.name, file.progress) <span class="a">children</span>=row <span class="t">/&gt;</span>
+                <span class="t">&lt;/ItemGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

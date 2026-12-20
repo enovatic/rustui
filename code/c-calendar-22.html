@@ -1,0 +1,71 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Hours and minutes.</span>
+<span class="k">type</span> <span class="t">Time</span> = (u32, u32);
+
+<span class="k">const</span> <span class="t">YEAR</span>: i32 = <span class="n">2026</span>;
+<span class="k">const</span> <span class="t">EVENTS</span>: [(&amp;str, &amp;str, <span class="t">Time</span>, <span class="t">Time</span>, &amp;str); <span class="n">3</span>] = [
+    (<span class="s">"Product Launch"</span>, <span class="s">"Jan 24"</span>, (<span class="n">10</span>, <span class="n">0</span>), (<span class="n">11</span>, <span class="n">30</span>), <span class="s">"after:bg-green-500"</span>),
+    (<span class="s">"Weekly Standup"</span>, <span class="s">"Jan 28"</span>, (<span class="n">13</span>, <span class="n">0</span>), (<span class="n">13</span>, <span class="n">30</span>), <span class="s">"after:bg-yellow-500"</span>),
+    (<span class="s">"Code Review Session"</span>, <span class="s">"Jan 31"</span>, (<span class="n">15</span>, <span class="n">0</span>), (<span class="n">16</span>, <span class="n">0</span>), <span class="s">"after:bg-blue-500"</span>),
+];
+
+<span class="c">/// "1:30pm", or "13:30" where people use a 24-hour clock.</span>
+<span class="k">fn</span> clock((hour, minute): <span class="t">Time</span>, is_24_hour: bool) -&gt; <span class="t">String</span> {
+    <span class="k">if</span> is_24_hour {
+        <span class="k">return</span> <span class="k">format!</span>(<span class="s">"{hour}:{minute:02}"</span>);
+    }
+    <span class="k">let</span> (half, hour) = (<span class="k">if</span> hour &lt; <span class="n">12</span> { <span class="s">"am"</span> } <span class="k">else</span> { <span class="s">"pm"</span> }, <span class="k">if</span> hour % <span class="n">12</span> == <span class="n">0</span> { <span class="n">12</span> } <span class="k">else</span> { hour % <span class="n">12</span> });
+    <span class="k">if</span> minute == <span class="n">0</span> { <span class="k">format!</span>(<span class="s">"{hour}{half}"</span>) } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"{hour}:{minute:02}{half}"</span>) }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCalendar22</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> date = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="t">Date</span>::today()));
+    <span class="k">let</span> is_24_hour = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="t">Effect</span>::new(<span class="k">move</span> || {
+        <span class="k">let</span> language = window().navigator().language().unwrap_or_default();
+        <span class="k">let</span> now = js_sys::<span class="t">Date</span>::new_0().to_locale_time_string(&amp;language);
+        is_24_hour.set(!<span class="t">String</span>::from(now).contains('<span class="t">M</span>'));
+    });
+    <span class="k">let</span> event = <span class="k">move</span> |(title, day, from, to, color): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, <span class="t">Time</span>, <span class="t">Time</span>, &amp;'<span class="k">static</span> str)| {
+        <span class="k">let</span> time = <span class="k">move</span> || {
+            <span class="k">let</span> year = <span class="k">if</span> <span class="t">Date</span>::today().year() == <span class="t">YEAR</span> { <span class="t">String</span>::new() } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">", {YEAR}"</span>) };
+            <span class="k">format!</span>(<span class="s">"{day}, {} - {}{year}"</span>, clock(from, is_24_hour.get()), clock(to, is_24_hour.get()))
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">format!</span>(
+                <span class="s">"bg-muted relative p-2 pl-6 text-sm after:absolute after:inset-y-2 after:left-2 after:w-1 rounded-md after:rounded-full {color}"</span>,
+            )<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span>{title}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>{time}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-2xs py-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"px-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Calendar</span> <span class="a">selected</span>=date <span class="a">class</span>=<span class="s">"w-full bg-transparent p-0"</span> <span class="a">required</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"flex flex-col items-start gap-3 border-t px-4! pt-3! pb-0!"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-between px-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || date.get().map(|date| date.format(<span class="s">"MMMM d, yyyy"</span>))}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span>
+                        <span class="a">class</span>=<span class="s">"size-6"</span>
+                        <span class="a">attr:title</span>=<span class="s">"Add Event"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Add Event"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col gap-2"</span><span class="t">&gt;</span>{<span class="t">EVENTS</span>.map(event).collect_view()}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

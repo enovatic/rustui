@@ -1,0 +1,22 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CKbd5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">IconSm</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SAVE_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span> <span class="a">class</span>=<span class="s">"pr-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="s">"Save Changes "</span>
+                        <span class="t">&lt;Kbd</span><span class="t">&gt;</span><span class="s">"S"</span><span class="t">&lt;/Kbd</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

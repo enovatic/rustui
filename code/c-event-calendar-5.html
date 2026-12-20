@@ -1,0 +1,141 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">TimeZone</span>, use_today};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Client of an appointment.</span>
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">Client</span> {
+    name: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+    portrait: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+    service: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+}
+
+<span class="k">const</span> <span class="t">NEW_CLIENT</span>: <span class="t">Client</span> = <span class="t">Client</span> { name: <span class="s">"New appointment"</span>, initials: <span class="s">"+"</span>, portrait: <span class="t">None</span>, service: <span class="t">None</span> };
+
+<span class="c">/// A consultant's day, with gaps left open to book.</span>
+<span class="k">fn</span> appointments(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">let</span> appointment = |id: &amp;str, hour: i64, minutes: i64, color: &amp;str, client: <span class="t">Client</span>| {
+        <span class="k">let</span> start = <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(today).add_minutes(hour * <span class="n">60</span>);
+        <span class="t">ScheduleEvent</span> {
+            color: <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"var(--color-{color}-500)"</span>)),
+            data: <span class="t">Some</span>(<span class="t">ScheduleData</span>::new(client.clone())),
+            ..<span class="t">ScheduleEvent</span>::new(id, client.name, start, start.add_minutes(minutes))
+        }
+    };
+    <span class="k">let</span> client =
+        |name, initials, portrait, service| <span class="t">Client</span> { name, initials, portrait: <span class="t">Some</span>(portrait), service: <span class="t">Some</span>(service) };
+    <span class="k">vec!</span>[
+        appointment(<span class="s">"a1"</span>, <span class="n">9</span>, <span class="n">45</span>, <span class="s">"violet"</span>, client(<span class="s">"Dana Whitfield"</span>, <span class="s">"DW"</span>, <span class="s">"women/44"</span>, <span class="s">"Consultation"</span>)),
+        appointment(<span class="s">"a2"</span>, <span class="n">11</span>, <span class="n">45</span>, <span class="s">"sky"</span>, client(<span class="s">"Marco Reyes"</span>, <span class="s">"MR"</span>, <span class="s">"men/32"</span>, <span class="s">"Follow-up"</span>)),
+        appointment(<span class="s">"a3"</span>, <span class="n">14</span>, <span class="n">60</span>, <span class="s">"amber"</span>, client(<span class="s">"Priya Nair"</span>, <span class="s">"PN"</span>, <span class="s">"women/68"</span>, <span class="s">"Assessment"</span>)),
+        appointment(<span class="s">"a4"</span>, <span class="n">16</span>, <span class="n">45</span>, <span class="s">"rose"</span>, client(<span class="s">"Leon Fischer"</span>, <span class="s">"LF"</span>, <span class="s">"men/75"</span>, <span class="s">"Therapy"</span>)),
+    ]
+}
+
+<span class="c">/// The client, and the service when the block is tall enough for a second line.</span>
+<span class="k">fn</span> chip(state: <span class="t">EventCalendarEventState</span>) -&gt; <span class="t">Option</span><span class="t">&lt;AnyView</span><span class="t">&gt;</span> {
+    <span class="k">let</span> segment = state.segment.get();
+    <span class="k">let</span> client = segment.occurrence.event.data.as_ref()?.get::<span class="t">&lt;Client</span><span class="t">&gt;</span>()?.clone();
+    <span class="k">let</span> minutes = segment.minutes.map_or(<span class="n">0</span>, |(start, end)| end - start);
+    <span class="c">// Created inside `Avatar`, so that the initials give way once the image has loaded.</span>
+    <span class="k">let</span> portrait = <span class="k">move</span> || {
+        client.portrait.map(|portrait| {
+            <span class="k">let</span> src = <span class="k">format!</span>(<span class="s">"https://randomuser.me/api/portraits/{portrait}.jpg"</span>);
+            <span class="k">view!</span> { <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=src <span class="a">alt</span>=client.name <span class="t">/&gt;</span> }
+        })
+    };
+    <span class="k">let</span> service = client.service.filter(|_| minutes &gt;= <span class="n">45</span>).map(|service| {
+        <span class="k">let</span> class = <span class="s">"truncate ps-[1.625rem] text-[11px] font-medium text-(--ec-event-color)"</span>;
+        <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=class<span class="t">&gt;</span>{service}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+    });
+    <span class="k">let</span> content = <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex h-full w-full min-w-0 flex-col justify-start gap-0.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5 shrink-0"</span><span class="t">&gt;</span>
+                    {portrait}
+                    <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-(--ec-event-color)/25 text-[9px] font-semibold text-(--ec-event-color)"</span><span class="t">&gt;</span>
+                        {client.initials}
+                    <span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate font-medium"</span><span class="t">&gt;</span>{client.name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            {service}
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    };
+    <span class="t">Some</span>(content.into_any())
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEventCalendar5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> calendar = <span class="t">EventCalendarApi</span>::new();
+    <span class="k">let</span> booked = <span class="t">StoredValue</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> is_free = <span class="k">move</span> |start: <span class="t">Moment</span>, end: <span class="t">Moment</span>| calendar.overlapping(<span class="t">MomentRange</span>::new(start, end), <span class="t">None</span>).is_empty();
+    <span class="k">let</span> book = <span class="k">move</span> |start: <span class="t">Moment</span>, end: <span class="t">Moment</span>| {
+        <span class="k">let</span> id = booked.get_value();
+        booked.set_value(id + <span class="n">1</span>);
+        calendar.add_event(<span class="t">ScheduleEvent</span> {
+            color: <span class="t">Some</span>(<span class="s">"var(--color-emerald-500)"</span>.to_string()),
+            data: <span class="t">Some</span>(<span class="t">ScheduleData</span>::new(<span class="t">NEW_CLIENT</span>)),
+            ..<span class="t">ScheduleEvent</span>::new(<span class="k">format!</span>(<span class="s">"appt-{id}"</span>), <span class="t">NEW_CLIENT</span>.name, start, end)
+        });
+    };
+    <span class="k">let</span> book_slot = <span class="k">move</span> |slot: <span class="t">ScheduleSlot</span>| book(slot.start, slot.end);
+    <span class="k">let</span> can_book = <span class="k">move</span> |slot: <span class="t">ScheduleSlot</span>| is_free(slot.start, slot.end);
+    <span class="c">// First free 45 minutes between 9:00 and 18:00.</span>
+    <span class="k">let</span> add_appointment = <span class="k">move</span> |_| {
+        <span class="k">let</span> midnight = <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(today.get_untracked());
+        <span class="k">let</span> starts = (<span class="n">9</span> * <span class="n">60..</span>=<span class="n">18</span> * <span class="n">60</span> - <span class="n">45</span>).step_by(<span class="n">30</span>).map(|minutes| midnight.add_minutes(minutes));
+        <span class="k">let</span> free = untrack(|| starts.into_iter().find(|start| is_free(*start, start.add_minutes(<span class="n">45</span>))));
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(start) = free {
+            book(start, start.add_minutes(<span class="n">45</span>));
+            calendar.go_to(start);
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EventCalendar</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || appointments(today.get()))
+                        <span class="a">default_view</span>=<span class="t">CalendarView</span>::<span class="t">Day</span>
+                        <span class="a">day_start_hour</span>=<span class="n">9</span>
+                        <span class="a">day_end_hour</span>=<span class="n">18</span>
+                        <span class="a">interval</span>=<span class="n">30</span>
+                        <span class="a">snap_duration</span>=<span class="n">15</span>
+                        <span class="a">api</span>=calendar
+                        <span class="a">render_event</span>=chip
+                        <span class="c">// The calendar only reports the drawn slot: the appointment is created here.</span>
+                        <span class="a">on_select_slot</span>=book_slot
+                        <span class="a">can_select_slot</span>=can_book
+                        <span class="a">class</span>=<span class="s">"h-[600px] w-full"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 pe-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;EventCalendarNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;EventCalendarToolbar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span>
+                                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                                    <span class="a">on:click</span>=<span class="k">move</span> |_| calendar.set_view(<span class="t">CalendarView</span>::<span class="t">Agenda</span>)
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LIST_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Agenda"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=add_appointment<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"New appointment"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/EventCalendarToolbar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;EventCalendarContent</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/EventCalendar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground border-t px-4 py-3 text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"Drag across an open time to book an appointment. Slots that overlap an existing booking are blocked."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

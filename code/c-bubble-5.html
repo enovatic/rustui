@@ -1,0 +1,45 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CBubble5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-sm flex-col gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Default</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Why did checkout slow down last night?"</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+            <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Collapsible</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)<span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span><span class="t">&gt;</span>
+                                <span class="s">"Checkout slowed down at 21:40 because the connection pool hit its ceiling and every new request queued behind one that was already running."</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CollapsibleContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;p</span><span class="t">&gt;</span>
+                                        <span class="s">"The payments worker had retried a batch of 1,200 webhook deliveries after a processor timeout, and each retry opened a connection of its own."</span>
+                                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;p</span><span class="t">&gt;</span>
+                                        <span class="s">"We raised the pool to 60 and capped the worker at 8 concurrent deliveries. The p95 was back under 400ms four minutes later."</span>
+                                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;p</span><span class="t">&gt;</span>
+                                        <span class="s">"The follow up is a backoff on that worker, so a single processor timeout cannot turn into a retry storm again."</span>
+                                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CollapsibleTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Link</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>).with_class(<span class="s">"w-fit px-0"</span>)<span class="t">&gt;</span>
+                                {<span class="k">move</span> || <span class="k">if</span> open.get() { <span class="s">"Show less"</span> } <span class="k">else</span> { <span class="s">"Show more"</span> }}
+                                <span class="t">&lt;span</span> <span class="a">data-open</span>=<span class="k">move</span> || open.get().to_string() <span class="a">class</span>=<span class="s">"inline-flex transition-transform data-[open=true]:rotate-180"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/CollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

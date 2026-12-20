@@ -1,0 +1,123 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> current_step = <span class="t">RwSignal</span>::new(<span class="n">2</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Stepper</span> <span class="a">value</span>=current_step <span class="a">on_value_change</span>=<span class="k">move</span> |next| current_step.set(next) <span class="a">indicators</span>=<span class="t">StepIndicators</span>::default().completed(|| <span class="k">view!</span> {
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+            }).loading(|| <span class="k">view!</span> {
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOADER_CIRCLE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 animate-spin"</span> <span class="t">/&gt;</span>
+            }) class=<span class="s">"w-full max-w-xl space-y-8"</span>&gt;
+            <span class="t">&lt;StepperNav</span> <span class="a">class</span>=<span class="s">"gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">1</span> <span class="a">class</span>=<span class="s">"relative flex-1 items-start"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"flex grow flex-col items-start justify-center gap-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:border-border data-[state=inactive]:text-muted-foreground data-[state=completed]:bg-success size-8 border-2 data-[state=completed]:text-white data-[state=inactive]:bg-transparent"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOOK_USER_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/StepperIndicator</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-start gap-1"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-[10px] font-semibold uppercase"</span><span class="t">&gt;</span>
+                                <span class="s">"Step "</span>
+                                {<span class="s">"1"</span>}
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"group-data-[state=inactive]/step:text-muted-foreground text-start text-base font-semibold"</span><span class="t">&gt;</span>
+                                <span class="s">"User Details"</span>
+                            <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span> <span class="a">class</span>=<span class="s">"hidden group-data-[state=active]/step:inline-flex"</span><span class="t">&gt;</span>
+                                    <span class="s">"In Progress"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"hidden group-data-[state=completed]/step:inline-flex"</span><span class="t">&gt;</span>
+                                    <span class="s">"Completed"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Secondary</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hidden group-data-[state=inactive]/step:inline-flex"</span><span class="t">&gt;</span>
+                                    <span class="s">"Pending"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[state=completed]/step:bg-success absolute inset-x-0 start-9 top-4 m-0 group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem)] group-data-[orientation=horizontal]/stepper-nav:flex-none"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">2</span> <span class="a">class</span>=<span class="s">"relative flex-1 items-start"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"flex grow flex-col items-start justify-center gap-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:border-border data-[state=inactive]:text-muted-foreground data-[state=completed]:bg-success size-8 border-2 data-[state=completed]:text-white data-[state=inactive]:bg-transparent"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CREDIT_CARD_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/StepperIndicator</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-start gap-1"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-[10px] font-semibold uppercase"</span><span class="t">&gt;</span>
+                                <span class="s">"Step "</span>
+                                {<span class="s">"2"</span>}
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"group-data-[state=inactive]/step:text-muted-foreground text-start text-base font-semibold"</span><span class="t">&gt;</span>
+                                <span class="s">"Payment Info"</span>
+                            <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span> <span class="a">class</span>=<span class="s">"hidden group-data-[state=active]/step:inline-flex"</span><span class="t">&gt;</span>
+                                    <span class="s">"In Progress"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"hidden group-data-[state=completed]/step:inline-flex"</span><span class="t">&gt;</span>
+                                    <span class="s">"Completed"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Secondary</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hidden group-data-[state=inactive]/step:inline-flex"</span><span class="t">&gt;</span>
+                                    <span class="s">"Pending"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"group-data-[state=completed]/step:bg-success absolute inset-x-0 start-9 top-4 m-0 group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem)] group-data-[orientation=horizontal]/stepper-nav:flex-none"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">3</span> <span class="a">class</span>=<span class="s">"relative flex-1 items-start"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"flex grow flex-col items-start justify-center gap-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:border-border data-[state=inactive]:text-muted-foreground data-[state=completed]:bg-success size-8 border-2 data-[state=completed]:text-white data-[state=inactive]:bg-transparent"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOCK_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/StepperIndicator</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-start gap-1"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-[10px] font-semibold uppercase"</span><span class="t">&gt;</span>
+                                <span class="s">"Step "</span>
+                                {<span class="s">"3"</span>}
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"group-data-[state=inactive]/step:text-muted-foreground text-start text-base font-semibold"</span><span class="t">&gt;</span>
+                                <span class="s">"Auth OTP"</span>
+                            <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span> <span class="a">class</span>=<span class="s">"hidden group-data-[state=active]/step:inline-flex"</span><span class="t">&gt;</span>
+                                    <span class="s">"In Progress"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"hidden group-data-[state=completed]/step:inline-flex"</span><span class="t">&gt;</span>
+                                    <span class="s">"Completed"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Secondary</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hidden group-data-[state=inactive]/step:inline-flex"</span><span class="t">&gt;</span>
+                                    <span class="s">"Pending"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperNav</span><span class="t">&gt;</span>
+            <span class="t">&lt;StepperPanel</span> <span class="a">class</span>=<span class="s">"text-sm"</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">1</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+                    <span class="s">"User Details"</span>
+                    {<span class="s">" content"</span>}
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">2</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+                    <span class="s">"Payment Info"</span>
+                    {<span class="s">" content"</span>}
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">3</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+                    <span class="s">"Auth OTP"</span>
+                    {<span class="s">" content"</span>}
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperPanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=<span class="k">move</span> |_| current_step.set(current_step.get() - <span class="n">1</span>) <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current_step.get() == <span class="n">1</span>)<span class="t">&gt;</span>
+                    <span class="s">"Previous"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=<span class="k">move</span> |_| current_step.set(current_step.get() + <span class="n">1</span>) <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current_step.get() == <span class="n">3</span>)<span class="t">&gt;</span>
+                    <span class="s">"Next"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Stepper</span><span class="t">&gt;</span>
+    }
+}

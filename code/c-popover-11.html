@@ -1,0 +1,43 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CPopover11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> current_step = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-h-[100px] items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+                <span class="t">&lt;PopoverTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">COMPASS_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="s">"Feature Tour"</span>
+                <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;PopoverContent</span> <span class="a">class</span>=<span class="s">"w-72 gap-2 px-3 pt-3 pb-2"</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Top</span> <span class="a">side_offset</span>=<span class="n">8.0</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"leading-tight font-medium"</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || <span class="k">if</span> current_step.get() == <span class="n">0</span> { <span class="s">"Invite Your Team"</span> } <span class="k">else</span> <span class="k">if</span> current_step.get() == <span class="n">1</span> { <span class="s">"Create a Project"</span> } <span class="k">else</span> <span class="k">if</span> current_step.get() == <span class="n">2</span> { <span class="s">"Connect Integrations"</span> } <span class="k">else</span> { <span class="s">"Set Up Notifications"</span> }}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || <span class="k">if</span> current_step.get() == <span class="n">0</span> { <span class="s">"Add team members by email to collaborate on projects in real time. Assign roles and manage permissions from the team settings."</span> } <span class="k">else</span> <span class="k">if</span> current_step.get() == <span class="n">1</span> { <span class="s">"Set up your first project with a name, description, and timeline. Choose from templates or start from scratch."</span> } <span class="k">else</span> <span class="k">if</span> current_step.get() == <span class="n">2</span> { <span class="s">"Link tools like GitHub, Slack, and Figma to streamline your workflow and keep everything in sync."</span> } <span class="k">else</span> { <span class="s">"Customize which events trigger alerts — mentions, due dates, status changes, and deployment updates."</span> }}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || (current_step.get() + <span class="n">1</span>).to_string()}
+                            <span class="s">" of "</span>
+                            {<span class="s">"4"</span>}
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-0.5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">attr:aria-label</span>=<span class="s">"Previous step"</span> <span class="a">class</span>=<span class="s">"size-6"</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current_step.get() == <span class="n">0</span>) <span class="a">on:click</span>=<span class="k">move</span> |_| { <span class="k">if</span> current_step.get() <span class="t">&gt;</span> <span class="n">0</span> { current_step.set(current_step.get() - <span class="n">1</span>); } } size=<span class="t">ButtonSize</span>::<span class="t">Icon</span> variant=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>&gt;
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_LEFT_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span> <span class="a">attr:aria-label</span>=<span class="s">"Next step"</span> <span class="a">class</span>=<span class="s">"size-6"</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current_step.get() == <span class="n">3</span>) <span class="a">on:click</span>=<span class="k">move</span> |_| { <span class="k">if</span> current_step.get() &lt; <span class="n">3</span> { current_step.set(current_step.get() + <span class="n">1</span>); } } <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_RIGHT_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

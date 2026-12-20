@@ -1,0 +1,42 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CScrollArea5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="s">"rounded-2xl h-72 w-56 border data-has-overflow-x:py-2.5 data-has-overflow-y:px-2.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col items-center gap-4 py-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=1"</span> <span class="a">alt</span>=<span class="s">"Image 1"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=2"</span> <span class="a">alt</span>=<span class="s">"Image 2"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=3"</span> <span class="a">alt</span>=<span class="s">"Image 3"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=4"</span> <span class="a">alt</span>=<span class="s">"Image 4"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=5"</span> <span class="a">alt</span>=<span class="s">"Image 5"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=6"</span> <span class="a">alt</span>=<span class="s">"Image 6"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=7"</span> <span class="a">alt</span>=<span class="s">"Image 7"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=8"</span> <span class="a">alt</span>=<span class="s">"Image 8"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=9"</span> <span class="a">alt</span>=<span class="s">"Image 9"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-2xl relative h-36 w-full shrink-0 overflow-hidden border"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/400/300?random=10"</span> <span class="a">alt</span>=<span class="s">"Image 10"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+    }
+}

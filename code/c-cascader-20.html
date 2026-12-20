@@ -1,0 +1,329 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Account</span> {
+    <span class="t">Travel</span>,
+    <span class="t">Software</span>,
+    <span class="t">Marketing</span>,
+    <span class="t">People</span>,
+    <span class="t">Workplace</span>,
+    <span class="t">Hardware</span>,
+    <span class="t">Services</span>,
+    <span class="t">Logistics</span>,
+}
+
+<span class="k">impl</span> <span class="t">Account</span> {
+    <span class="k">fn</span> of(value: &amp;str) -&gt; <span class="t">Option</span><span class="t">&lt;Self</span><span class="t">&gt;</span> {
+        <span class="t">Some</span>(<span class="k">match</span> value.split('.').next()? {
+            <span class="s">"travel"</span> =&gt; <span class="t">Self</span>::<span class="t">Travel</span>,
+            <span class="s">"software"</span> =&gt; <span class="t">Self</span>::<span class="t">Software</span>,
+            <span class="s">"marketing"</span> =&gt; <span class="t">Self</span>::<span class="t">Marketing</span>,
+            <span class="s">"people"</span> =&gt; <span class="t">Self</span>::<span class="t">People</span>,
+            <span class="s">"workplace"</span> =&gt; <span class="t">Self</span>::<span class="t">Workplace</span>,
+            <span class="s">"hardware"</span> =&gt; <span class="t">Self</span>::<span class="t">Hardware</span>,
+            <span class="s">"services"</span> =&gt; <span class="t">Self</span>::<span class="t">Services</span>,
+            <span class="s">"logistics"</span> =&gt; <span class="t">Self</span>::<span class="t">Logistics</span>,
+            _ =&gt; <span class="k">return</span> <span class="t">None</span>,
+        })
+    }
+
+    <span class="k">fn</span> accent(<span class="k">self</span>) -&gt; (&amp;'<span class="k">static</span> str, <span class="t">IconData</span>) {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Travel</span> =&gt; {
+                (<span class="s">"text-sky-600! **:text-sky-600! dark:text-sky-400! dark:**:text-sky-400!"</span>, lucide::<span class="t">PLANE_ICON</span>)
+            }
+            <span class="t">Self</span>::<span class="t">Software</span> =&gt; (
+                <span class="s">"text-indigo-600! **:text-indigo-600! dark:text-indigo-400! dark:**:text-indigo-400!"</span>,
+                lucide::<span class="t">CODE_ICON</span>,
+            ),
+            <span class="t">Self</span>::<span class="t">Marketing</span> =&gt; (
+                <span class="s">"text-fuchsia-600! **:text-fuchsia-600! dark:text-fuchsia-400! dark:**:text-fuchsia-400!"</span>,
+                lucide::<span class="t">MEGAPHONE_ICON</span>,
+            ),
+            <span class="t">Self</span>::<span class="t">People</span> =&gt; (
+                <span class="s">"text-emerald-600! **:text-emerald-600! dark:text-emerald-400! dark:**:text-emerald-400!"</span>,
+                lucide::<span class="t">USERS_ICON</span>,
+            ),
+            <span class="t">Self</span>::<span class="t">Workplace</span> =&gt; (
+                <span class="s">"text-amber-600! **:text-amber-600! dark:text-amber-400! dark:**:text-amber-400!"</span>,
+                lucide::<span class="t">BUILDING2_ICON</span>,
+            ),
+            <span class="t">Self</span>::<span class="t">Hardware</span> =&gt; (
+                <span class="s">"text-violet-600! **:text-violet-600! dark:text-violet-400! dark:**:text-violet-400!"</span>,
+                lucide::<span class="t">LAPTOP_ICON</span>,
+            ),
+            <span class="t">Self</span>::<span class="t">Services</span> =&gt; (
+                <span class="s">"text-teal-600! **:text-teal-600! dark:text-teal-400! dark:**:text-teal-400!"</span>,
+                lucide::<span class="t">BRIEFCASE_BUSINESS_ICON</span>,
+            ),
+            <span class="t">Self</span>::<span class="t">Logistics</span> =&gt; {
+                (<span class="s">"text-rose-600! **:text-rose-600! dark:text-rose-400! dark:**:text-rose-400!"</span>, lucide::<span class="t">TRUCK_ICON</span>)
+            }
+        }
+    }
+}
+
+<span class="k">struct</span> <span class="t">Ledger</span> {
+    code: &amp;'<span class="k">static</span> str,
+}
+
+<span class="c">// La tuile choisie se marque d'elle-même, puisque la coche de la ligne est retirée.</span>
+<span class="k">const</span> <span class="t">TILE_SELECTED_CLASS</span>: &amp;str = <span class="s">"in-data-[selected]:border-current/45! in-data-[selected]:bg-current/10! in-data-[selected]:ring-2 in-data-[selected]:ring-current/25"</span>;
+
+<span class="k">fn</span> account_tile(account: <span class="t">Account</span>, size: <span class="t">IconTileSize</span>, class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (hue, glyph) = account.accent();
+    <span class="k">view!</span> {
+        <span class="t">&lt;IconTile</span> <span class="a">variant</span>=<span class="t">IconTileVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=size <span class="a">class</span>=<span class="k">cn!</span>(hue, class)<span class="t">&gt;</span>
+            <span class="t">&lt;Icon</span> <span class="a">icon</span>=glyph <span class="t">/&gt;</span>
+        <span class="t">&lt;/IconTile</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">// Toute la branche d'un compte porte sa tuile.</span>
+<span class="k">fn</span> account(name: <span class="t">Account</span>, <span class="k">mut</span> node: <span class="t">CascaderNode</span>) -&gt; <span class="t">CascaderNode</span> {
+    node.icon = <span class="t">Some</span>(<span class="t">ViewFn</span>::from(<span class="k">move</span> || account_tile(name, <span class="t">IconTileSize</span>::<span class="t">Sm</span>, <span class="t">TILE_SELECTED_CLASS</span>)));
+    node.children = node.children.into_iter().map(|child| account(name, child)).collect();
+    node
+}
+
+<span class="k">fn</span> accounts() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        account(
+            <span class="t">Account</span>::<span class="t">Travel</span>,
+            <span class="t">CascaderNode</span>::new(<span class="s">"travel"</span>, <span class="s">"Travel"</span>).description(<span class="s">"$38,900"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6100"</span> }).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"travel.airfare"</span>, <span class="s">"Airfare"</span>)
+                    .description(<span class="s">"$19,480"</span>)
+                    .data(<span class="t">Ledger</span> { code: <span class="s">"6110"</span> })
+                    .children([
+                        <span class="t">CascaderNode</span>::new(<span class="s">"travel.airfare.domestic"</span>, <span class="s">"Domestic"</span>)
+                            .description(<span class="s">"$6,400"</span>)
+                            .data(<span class="t">Ledger</span> { code: <span class="s">"6111"</span> }),
+                        <span class="t">CascaderNode</span>::new(<span class="s">"travel.airfare.international"</span>, <span class="s">"International"</span>)
+                            .description(<span class="s">"$11,900"</span>)
+                            .data(<span class="t">Ledger</span> { code: <span class="s">"6112"</span> }),
+                        <span class="t">CascaderNode</span>::new(<span class="s">"travel.airfare.changes"</span>, <span class="s">"Change fees"</span>)
+                            .description(<span class="s">"$1,180"</span>)
+                            .data(<span class="t">Ledger</span> { code: <span class="s">"6113"</span> }),
+                    ]),
+                <span class="t">CascaderNode</span>::new(<span class="s">"travel.lodging"</span>, <span class="s">"Lodging"</span>)
+                    .description(<span class="s">"$12,350"</span>)
+                    .data(<span class="t">Ledger</span> { code: <span class="s">"6120"</span> })
+                    .children([
+                        <span class="t">CascaderNode</span>::new(<span class="s">"travel.lodging.hotels"</span>, <span class="s">"Hotels"</span>)
+                            .description(<span class="s">"$9,240"</span>)
+                            .data(<span class="t">Ledger</span> { code: <span class="s">"6121"</span> }),
+                        <span class="t">CascaderNode</span>::new(<span class="s">"travel.lodging.rentals"</span>, <span class="s">"Short-term rentals"</span>)
+                            .description(<span class="s">"$3,110"</span>)
+                            .data(<span class="t">Ledger</span> { code: <span class="s">"6122"</span> }),
+                    ]),
+                <span class="t">CascaderNode</span>::new(<span class="s">"travel.ground"</span>, <span class="s">"Ground transport"</span>)
+                    .description(<span class="s">"$7,070"</span>)
+                    .data(<span class="t">Ledger</span> { code: <span class="s">"6130"</span> })
+                    .children([
+                        <span class="t">CascaderNode</span>::new(<span class="s">"travel.ground.rideshare"</span>, <span class="s">"Rideshare"</span>)
+                            .description(<span class="s">"$2,860"</span>)
+                            .data(<span class="t">Ledger</span> { code: <span class="s">"6131"</span> }),
+                        <span class="t">CascaderNode</span>::new(<span class="s">"travel.ground.rail"</span>, <span class="s">"Rail"</span>)
+                            .description(<span class="s">"$1,940"</span>)
+                            .data(<span class="t">Ledger</span> { code: <span class="s">"6132"</span> }),
+                        <span class="t">CascaderNode</span>::new(<span class="s">"travel.ground.rental"</span>, <span class="s">"Car rental"</span>)
+                            .description(<span class="s">"$2,270"</span>)
+                            .data(<span class="t">Ledger</span> { code: <span class="s">"6133"</span> }),
+                    ]),
+            ]),
+        ),
+        account(
+            <span class="t">Account</span>::<span class="t">Software</span>,
+            <span class="t">CascaderNode</span>::new(<span class="s">"software"</span>, <span class="s">"Software"</span>).description(<span class="s">"$22,230"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6200"</span> }).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"software.design"</span>, <span class="s">"Design tools"</span>)
+                    .description(<span class="s">"$4,320"</span>)
+                    .data(<span class="t">Ledger</span> { code: <span class="s">"6210"</span> }),
+                <span class="t">CascaderNode</span>::new(<span class="s">"software.developer"</span>, <span class="s">"Developer tools"</span>)
+                    .description(<span class="s">"$11,760"</span>)
+                    .data(<span class="t">Ledger</span> { code: <span class="s">"6220"</span> }),
+                <span class="t">CascaderNode</span>::new(<span class="s">"software.analytics"</span>, <span class="s">"Analytics"</span>)
+                    .description(<span class="s">"$6,150"</span>)
+                    .data(<span class="t">Ledger</span> { code: <span class="s">"6230"</span> }),
+            ]),
+        ),
+        account(
+            <span class="t">Account</span>::<span class="t">Marketing</span>,
+            <span class="t">CascaderNode</span>::new(<span class="s">"marketing"</span>, <span class="s">"Marketing"</span>).description(<span class="s">"$58,570"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6300"</span> }).children(
+                [
+                    <span class="t">CascaderNode</span>::new(<span class="s">"marketing.ads"</span>, <span class="s">"Paid advertising"</span>)
+                        .description(<span class="s">"$35,350"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6310"</span> })
+                        .children([
+                            <span class="t">CascaderNode</span>::new(<span class="s">"marketing.ads.search"</span>, <span class="s">"Search"</span>)
+                                .description(<span class="s">"$18,400"</span>)
+                                .data(<span class="t">Ledger</span> { code: <span class="s">"6311"</span> }),
+                            <span class="t">CascaderNode</span>::new(<span class="s">"marketing.ads.social"</span>, <span class="s">"Social"</span>)
+                                .description(<span class="s">"$12,650"</span>)
+                                .data(<span class="t">Ledger</span> { code: <span class="s">"6312"</span> }),
+                            <span class="t">CascaderNode</span>::new(<span class="s">"marketing.ads.display"</span>, <span class="s">"Display"</span>)
+                                .description(<span class="s">"$4,300"</span>)
+                                .data(<span class="t">Ledger</span> { code: <span class="s">"6313"</span> }),
+                        ]),
+                    <span class="t">CascaderNode</span>::new(<span class="s">"marketing.events"</span>, <span class="s">"Events"</span>)
+                        .description(<span class="s">"$15,800"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6320"</span> })
+                        .children([
+                            <span class="t">CascaderNode</span>::new(<span class="s">"marketing.events.conferences"</span>, <span class="s">"Conferences"</span>)
+                                .description(<span class="s">"$9,800"</span>)
+                                .data(<span class="t">Ledger</span> { code: <span class="s">"6321"</span> }),
+                            <span class="t">CascaderNode</span>::new(<span class="s">"marketing.events.sponsorships"</span>, <span class="s">"Sponsorships"</span>)
+                                .description(<span class="s">"$6,000"</span>)
+                                .data(<span class="t">Ledger</span> { code: <span class="s">"6322"</span> }),
+                        ]),
+                    <span class="t">CascaderNode</span>::new(<span class="s">"marketing.content"</span>, <span class="s">"Content"</span>)
+                        .description(<span class="s">"$7,420"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6330"</span> }),
+                ],
+            ),
+        ),
+        account(
+            <span class="t">Account</span>::<span class="t">People</span>,
+            <span class="t">CascaderNode</span>::new(<span class="s">"people"</span>, <span class="s">"People"</span>).description(<span class="s">"$279,950"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6400"</span> }).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"people.salaries"</span>, <span class="s">"Salaries"</span>).description(<span class="s">"$214,600"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6410"</span> }),
+                <span class="t">CascaderNode</span>::new(<span class="s">"people.contractors"</span>, <span class="s">"Contractors"</span>)
+                    .description(<span class="s">"$38,900"</span>)
+                    .data(<span class="t">Ledger</span> { code: <span class="s">"6420"</span> }),
+                <span class="t">CascaderNode</span>::new(<span class="s">"people.benefits"</span>, <span class="s">"Benefits"</span>).description(<span class="s">"$26,450"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6430"</span> }),
+            ]),
+        ),
+        account(
+            <span class="t">Account</span>::<span class="t">Workplace</span>,
+            <span class="t">CascaderNode</span>::new(<span class="s">"workplace"</span>, <span class="s">"Workplace"</span>).description(<span class="s">"$38,020"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6500"</span> }).children(
+                [
+                    <span class="t">CascaderNode</span>::new(<span class="s">"workplace.rent"</span>, <span class="s">"Rent"</span>).description(<span class="s">"$31,200"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6510"</span> }),
+                    <span class="t">CascaderNode</span>::new(<span class="s">"workplace.utilities"</span>, <span class="s">"Utilities"</span>)
+                        .description(<span class="s">"$4,180"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6520"</span> }),
+                    <span class="t">CascaderNode</span>::new(<span class="s">"workplace.supplies"</span>, <span class="s">"Supplies"</span>)
+                        .description(<span class="s">"$2,640"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6530"</span> }),
+                ],
+            ),
+        ),
+        account(
+            <span class="t">Account</span>::<span class="t">Hardware</span>,
+            <span class="t">CascaderNode</span>::new(<span class="s">"hardware"</span>, <span class="s">"Hardware"</span>).description(<span class="s">"$35,070"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6600"</span> }).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"hardware.laptops"</span>, <span class="s">"Laptops"</span>).description(<span class="s">"$24,300"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6610"</span> }),
+                <span class="t">CascaderNode</span>::new(<span class="s">"hardware.displays"</span>, <span class="s">"Displays"</span>).description(<span class="s">"$7,650"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6620"</span> }),
+                <span class="t">CascaderNode</span>::new(<span class="s">"hardware.peripherals"</span>, <span class="s">"Peripherals"</span>)
+                    .description(<span class="s">"$3,120"</span>)
+                    .data(<span class="t">Ledger</span> { code: <span class="s">"6630"</span> }),
+            ]),
+        ),
+        account(
+            <span class="t">Account</span>::<span class="t">Services</span>,
+            <span class="t">CascaderNode</span>::new(<span class="s">"services"</span>, <span class="s">"Professional services"</span>)
+                .description(<span class="s">"$38,550"</span>)
+                .data(<span class="t">Ledger</span> { code: <span class="s">"6700"</span> })
+                .children([
+                    <span class="t">CascaderNode</span>::new(<span class="s">"services.legal"</span>, <span class="s">"Legal"</span>).description(<span class="s">"$16,900"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6710"</span> }),
+                    <span class="t">CascaderNode</span>::new(<span class="s">"services.accounting"</span>, <span class="s">"Accounting"</span>)
+                        .description(<span class="s">"$12,400"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6720"</span> }),
+                    <span class="t">CascaderNode</span>::new(<span class="s">"services.consulting"</span>, <span class="s">"Consulting"</span>)
+                        .description(<span class="s">"$9,250"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6730"</span> }),
+                ]),
+        ),
+        account(
+            <span class="t">Account</span>::<span class="t">Logistics</span>,
+            <span class="t">CascaderNode</span>::new(<span class="s">"logistics"</span>, <span class="s">"Logistics"</span>).description(<span class="s">"$21,410"</span>).data(<span class="t">Ledger</span> { code: <span class="s">"6800"</span> }).children(
+                [
+                    <span class="t">CascaderNode</span>::new(<span class="s">"logistics.freight"</span>, <span class="s">"Freight"</span>)
+                        .description(<span class="s">"$12,900"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6810"</span> }),
+                    <span class="t">CascaderNode</span>::new(<span class="s">"logistics.courier"</span>, <span class="s">"Courier"</span>)
+                        .description(<span class="s">"$5,240"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6820"</span> }),
+                    <span class="t">CascaderNode</span>::new(<span class="s">"logistics.packaging"</span>, <span class="s">"Packaging"</span>)
+                        .description(<span class="s">"$3,270"</span>)
+                        .data(<span class="t">Ledger</span> { code: <span class="s">"6830"</span> }),
+                ],
+            ),
+        ),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader20</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> selected_account = <span class="k">move</span> || value.with(|value| <span class="k">if</span> value.is_empty() { <span class="t">None</span> } <span class="k">else</span> { <span class="t">Account</span>::of(value) });
+    <span class="k">let</span> render_label: <span class="t">CascaderItemView</span> = <span class="t">Arc</span>::new(|node, state| {
+        <span class="k">let</span> weight = <span class="k">if</span> state.selected { <span class="s">"font-semibold"</span> } <span class="k">else</span> { <span class="s">"font-medium"</span> };
+        <span class="k">let</span> code = node.data_as::<span class="t">&lt;Ledger</span><span class="t">&gt;</span>().map(|ledger| ledger.code);
+        <span class="t">Some</span>(
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"w-full truncate text-start"</span>, weight)<span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-full min-w-0 items-center gap-1.5 text-xs"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 tabular-nums"</span><span class="t">&gt;</span>
+                        <span class="c">// Un nombre de quatre chiffres seul n'apprend rien : le nom accessible dit ce qu'il est.</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"account code "</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        {code}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-border h-2.5 w-px shrink-0"</span><span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate tabular-nums"</span><span class="t">&gt;</span>{node.description.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any(),
+        )
+    });
+    <span class="k">let</span> trigger_class = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">cn!</span>(<span class="s">"w-full justify-between gap-2 font-normal"</span>, <span class="k">if</span> value.with(<span class="t">String</span>::is_empty) { <span class="s">""</span> } <span class="k">else</span> { <span class="s">"pe-8"</span> })
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span>
+                <span class="a">items</span>=accounts()
+                <span class="a">value</span>=value
+                <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)
+                <span class="a">selectable</span>=<span class="t">CascaderSelectable</span>::<span class="t">Any</span>
+                <span class="a">indicator</span>=<span class="k">false</span>
+                <span class="a">render_label</span>=render_label
+            <span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative w-80"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderTrigger</span>
+                        <span class="a">attr:aria-label</span>=<span class="s">"Expense account"</span>
+                        <span class="a">show_icon</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || value.with(<span class="t">String</span>::is_empty))
+                        <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(trigger_class)
+                    <span class="t">&gt;</span>
+                        {<span class="k">move</span> || selected_account().map(|account| account_tile(account, <span class="t">IconTileSize</span>::<span class="t">Xs</span>, <span class="s">""</span>))}
+                        <span class="c">// Le bouton n'a pas la hauteur de la tuile des lignes : le choix s'affiche sans icône.</span>
+                        <span class="t">&lt;CascaderValue</span> <span class="a">show_icon</span>=<span class="k">false</span> <span class="a">placeholder</span>=<span class="s">"Assign an expense account"</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || !value.with(<span class="t">String</span>::is_empty)<span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Clear account"</span>
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| value.set(<span class="t">String</span>::new())
+                            <span class="a">class</span>=<span class="s">"absolute end-1 top-1/2 -translate-y-1/2"</span>
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-80"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="a">placeholder</span>=<span class="s">"Search accounts..."</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

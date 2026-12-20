@@ -1,0 +1,126 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+
+<span class="c">// Une tuile de 32 px : la seule taille qui tient dans une ligne à deux lignes de texte.</span>
+<span class="k">fn</span> tile(glyph: rustui::icons::<span class="t">IconData</span>) -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(<span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="t">&lt;IconTile</span> <span class="a">variant</span>=<span class="t">IconTileVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">IconTileSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=glyph <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/IconTile</span><span class="t">&gt;</span>
+        }
+    })
+}
+
+<span class="k">fn</span> globe_icon() -&gt; <span class="t">ViewFn</span> {
+    tile(lucide::<span class="t">GLOBE_ICON</span>)
+}
+
+<span class="k">fn</span> pin_icon() -&gt; <span class="t">ViewFn</span> {
+    tile(lucide::<span class="t">MAP_PIN_ICON</span>)
+}
+
+<span class="k">fn</span> locations() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"us"</span>, <span class="s">"United States"</span>).icon(globe_icon()).description(<span class="s">"12 data centers"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"us.ca"</span>, <span class="s">"California"</span>).icon(pin_icon()).description(<span class="s">"3 regions"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"us.ca.sfo"</span>, <span class="s">"San Francisco"</span>).icon(pin_icon()).description(<span class="s">"us-west-1"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"us.ca.lax"</span>, <span class="s">"Los Angeles"</span>).icon(pin_icon()).description(<span class="s">"us-west-2"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"us.va"</span>, <span class="s">"Virginia"</span>)
+                .icon(pin_icon())
+                .description(<span class="s">"2 regions"</span>)
+                .children([<span class="t">CascaderNode</span>::new(<span class="s">"us.va.iad"</span>, <span class="s">"Ashburn"</span>).icon(pin_icon()).description(<span class="s">"us-east-1"</span>)]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"us.or"</span>, <span class="s">"Oregon"</span>)
+                .icon(pin_icon())
+                .description(<span class="s">"1 region"</span>)
+                .children([<span class="t">CascaderNode</span>::new(<span class="s">"us.or.pdx"</span>, <span class="s">"Portland"</span>).icon(pin_icon()).description(<span class="s">"us-west-3"</span>)]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"eu"</span>, <span class="s">"European Union"</span>).icon(globe_icon()).description(<span class="s">"8 data centers"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"eu.de"</span>, <span class="s">"Germany"</span>)
+                .icon(pin_icon())
+                .description(<span class="s">"1 region"</span>)
+                .children([<span class="t">CascaderNode</span>::new(<span class="s">"eu.de.fra"</span>, <span class="s">"Frankfurt"</span>).icon(pin_icon()).description(<span class="s">"eu-central-1"</span>)]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"eu.ie"</span>, <span class="s">"Ireland"</span>)
+                .icon(pin_icon())
+                .description(<span class="s">"1 region"</span>)
+                .children([<span class="t">CascaderNode</span>::new(<span class="s">"eu.ie.dub"</span>, <span class="s">"Dublin"</span>).icon(pin_icon()).description(<span class="s">"eu-west-1"</span>)]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"uk"</span>, <span class="s">"United Kingdom"</span>).icon(globe_icon()).description(<span class="s">"3 data centers"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"uk.eng"</span>, <span class="s">"England"</span>).icon(pin_icon()).description(<span class="s">"2 regions"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"uk.eng.lhr"</span>, <span class="s">"London"</span>).icon(pin_icon()).description(<span class="s">"eu-west-2"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"uk.eng.man"</span>, <span class="s">"Manchester"</span>).icon(pin_icon()).description(<span class="s">"eu-west-4"</span>),
+            ]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"ca"</span>, <span class="s">"Canada"</span>).icon(globe_icon()).description(<span class="s">"2 data centers"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"ca.on"</span>, <span class="s">"Ontario"</span>)
+                .icon(pin_icon())
+                .description(<span class="s">"1 region"</span>)
+                .children([<span class="t">CascaderNode</span>::new(<span class="s">"ca.on.yyz"</span>, <span class="s">"Toronto"</span>).icon(pin_icon()).description(<span class="s">"ca-central-1"</span>)]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"au"</span>, <span class="s">"Australia"</span>).icon(globe_icon()).description(<span class="s">"2 data centers"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"au.nsw"</span>, <span class="s">"New South Wales"</span>)
+                .icon(pin_icon())
+                .description(<span class="s">"1 region"</span>)
+                .children([<span class="t">CascaderNode</span>::new(<span class="s">"au.nsw.syd"</span>, <span class="s">"Sydney"</span>).icon(pin_icon()).description(<span class="s">"ap-southeast-2"</span>)]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"jp"</span>, <span class="s">"Japan"</span>).icon(globe_icon()).description(<span class="s">"4 data centers"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"jp.kanto"</span>, <span class="s">"Kanto"</span>)
+                .icon(pin_icon())
+                .description(<span class="s">"1 region"</span>)
+                .children([<span class="t">CascaderNode</span>::new(<span class="s">"jp.kanto.nrt"</span>, <span class="s">"Tokyo"</span>).icon(pin_icon()).description(<span class="s">"ap-northeast-1"</span>)]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"br"</span>, <span class="s">"Brazil"</span>).icon(globe_icon()).description(<span class="s">"1 data center"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"br.sp"</span>, <span class="s">"São Paulo state"</span>)
+                .icon(pin_icon())
+                .description(<span class="s">"1 region"</span>)
+                .children([<span class="t">CascaderNode</span>::new(<span class="s">"br.sp.gru"</span>, <span class="s">"São Paulo"</span>).icon(pin_icon()).description(<span class="s">"sa-east-1"</span>)]),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"cn"</span>, <span class="s">"China"</span>).icon(globe_icon()).description(<span class="s">"Requires a separate account"</span>).disabled(<span class="k">true</span>),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="c">// Seul le bloc du libellé change : la tuile, le chevron et la coche restent ceux de la ligne.</span>
+    <span class="k">let</span> render_label: <span class="t">CascaderItemView</span> = <span class="t">Arc</span>::new(|node, _| {
+        <span class="t">Some</span>(
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"w-full truncate text-start leading-tight"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {node.description.clone().map(|description| <span class="k">view!</span> {
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-full truncate text-start text-xs leading-tight"</span><span class="t">&gt;</span>{description}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                })}
+            }
+            .into_any(),
+        )
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span> <span class="a">items</span>=locations() <span class="a">value</span>=value <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next) <span class="a">render_label</span>=render_label<span class="t">&gt;</span>
+                <span class="t">&lt;CascaderTrigger</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Region"</span>
+                    <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                        .with_class(<span class="s">"w-72 justify-between gap-2 font-normal"</span>)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderValue</span> <span class="a">placeholder</span>=<span class="s">"Select a region"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-80"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

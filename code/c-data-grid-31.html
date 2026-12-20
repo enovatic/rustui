@@ -1,0 +1,848 @@
+<span class="k">use</span> leptos::ev::<span class="t">MouseEvent</span>;
+<span class="k">use</span> leptos::html::<span class="t">Div</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::tachys::html::node_ref::node_ref;
+<span class="k">use</span> leptos::wasm_bindgen::<span class="t">JsCast</span>;
+<span class="k">use</span> leptos::web_sys::{<span class="t">Element</span>, <span class="t">HtmlElement</span>, <span class="t">HtmlInputElement</span>, <span class="t">KeyboardEvent</span>, <span class="t">KeyboardEventInit</span>, <span class="t">MouseEventInit</span>};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::collections::{<span class="t">HashMap</span>, <span class="t">HashSet</span>};
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Product</span> {
+    id: <span class="t">String</span>,
+    sku: <span class="t">String</span>,
+    name: <span class="t">String</span>,
+    team: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+    <span class="c">/// ISO day, empty without a date.</span>
+    restock: <span class="t">String</span>,
+    stock: i64,
+    price: f64,
+    status: <span class="t">String</span>,
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Member</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    email: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">MEMBERS</span>: [<span class="t">Member</span>; <span class="n">10</span>] = [
+    <span class="t">Member</span> {
+        id: <span class="s">"1"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        email: <span class="s">"alex@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"AJ"</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"2"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        email: <span class="s">"sarah@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"SC"</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"3"</span>,
+        name: <span class="s">"Michael Rodriguez"</span>,
+        email: <span class="s">"michael@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"MR"</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"4"</span>,
+        name: <span class="s">"Emma Wilson"</span>,
+        email: <span class="s">"emma@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"EW"</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"5"</span>,
+        name: <span class="s">"David Kim"</span>,
+        email: <span class="s">"david@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"DK"</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"6"</span>,
+        name: <span class="s">"Aron Thompson"</span>,
+        email: <span class="s">"lisa@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"LT"</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"7"</span>,
+        name: <span class="s">"James Brown"</span>,
+        email: <span class="s">"james@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"JB"</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"8"</span>,
+        name: <span class="s">"Maria Garcia"</span>,
+        email: <span class="s">"maria@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"MG"</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"9"</span>,
+        name: <span class="s">"Nick Johnson"</span>,
+        email: <span class="s">"nick@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"NJ"</span>,
+    },
+    <span class="t">Member</span> {
+        id: <span class="s">"10"</span>,
+        name: <span class="s">"Liam Thompson"</span>,
+        email: <span class="s">"liam@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"LT"</span>,
+    },
+];
+
+<span class="k">const</span> <span class="t">STATUSES</span>: [(&amp;str, &amp;str); <span class="n">2</span>] = [(<span class="s">"active"</span>, <span class="s">"Active"</span>), (<span class="s">"archived"</span>, <span class="s">"Archived"</span>)];
+
+<span class="k">fn</span> products() -&gt; <span class="t">Vec</span><span class="t">&lt;Product</span><span class="t">&gt;</span> {
+    <span class="k">let</span> product = |id: &amp;str, sku: &amp;str, name: &amp;str, team: &amp;[&amp;str], restock: &amp;str, stock, price, status: &amp;str| <span class="t">Product</span> {
+        id: id.into(),
+        sku: sku.into(),
+        name: name.into(),
+        team: team.iter().map(<span class="t">ToString</span>::to_string).collect(),
+        restock: restock.into(),
+        stock,
+        price,
+        status: status.into(),
+    };
+    <span class="k">vec!</span>[
+        product(<span class="s">"1"</span>, <span class="s">"AU-1042"</span>, <span class="s">"Studio Headphones"</span>, &amp;[<span class="s">"1"</span>, <span class="s">"2"</span>], <span class="s">"2026-09-04"</span>, <span class="n">42</span>, <span class="n">189.0</span>, <span class="s">"active"</span>),
+        product(<span class="s">"2"</span>, <span class="s">"AU-1077"</span>, <span class="s">"Desktop Speakers"</span>, &amp;[<span class="s">"3"</span>], <span class="s">"2026-09-12"</span>, <span class="n">18</span>, <span class="n">129.5</span>, <span class="s">"active"</span>),
+        product(<span class="s">"3"</span>, <span class="s">"DS-2011"</span>, <span class="s">"27in 4K Monitor"</span>, &amp;[<span class="s">"2"</span>, <span class="s">"4"</span>, <span class="s">"5"</span>], <span class="s">"2026-10-01"</span>, <span class="n">7</span>, <span class="n">449.99</span>, <span class="s">"active"</span>),
+        product(<span class="s">"4"</span>, <span class="s">"DS-2048"</span>, <span class="s">"Portable Display"</span>, &amp;[], <span class="s">""</span>, <span class="n">25</span>, <span class="n">219.0</span>, <span class="s">"archived"</span>),
+        product(<span class="s">"5"</span>, <span class="s">"PE-3003"</span>, <span class="s">"Mechanical Keyboard"</span>, &amp;[<span class="s">"6"</span>], <span class="s">"2026-09-18"</span>, <span class="n">64</span>, <span class="n">139.0</span>, <span class="s">"active"</span>),
+        product(<span class="s">"6"</span>, <span class="s">"PE-3017"</span>, <span class="s">"Wireless Mouse"</span>, &amp;[<span class="s">"7"</span>, <span class="s">"8"</span>], <span class="s">"2026-09-25"</span>, <span class="n">120</span>, <span class="n">59.0</span>, <span class="s">"active"</span>),
+        product(<span class="s">"7"</span>, <span class="s">"PE-3050"</span>, <span class="s">"USB Microphone"</span>, &amp;[], <span class="s">""</span>, <span class="n">33</span>, <span class="n">99.0</span>, <span class="s">"archived"</span>),
+    ]
+}
+
+<span class="k">fn</span> member(id: &amp;str) -&gt; <span class="t">Option</span><span class="t">&lt;Member</span><span class="t">&gt;</span> {
+    <span class="t">MEMBERS</span>.into_iter().find(|member| member.id == id)
+}
+
+<span class="k">fn</span> names&lt;'a&gt;(team: <span class="k">impl</span> <span class="t">IntoIterator</span><span class="t">&lt;Item</span> = &amp;'a str<span class="t">&gt;</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> names: <span class="t">Vec</span>&lt;_&gt; = team.into_iter().filter_map(member).map(|member| member.name).collect();
+    names.join(<span class="s">", "</span>)
+}
+
+<span class="c">/// Reads a day however it was pasted.</span>
+<span class="k">fn</span> parse_day(raw: &amp;str) -&gt; <span class="t">Option</span><span class="t">&lt;Date</span><span class="t">&gt;</span> {
+    <span class="k">let</span> patterns = [<span class="s">"yyyy-MM-dd"</span>, <span class="s">"MMM d, yyyy"</span>, <span class="s">"MMMM d, yyyy"</span>, <span class="s">"M/d/yyyy"</span>, <span class="s">"d MMM yyyy"</span>];
+    patterns.into_iter().find_map(|pattern| <span class="t">Date</span>::parse(raw, pattern))
+}
+
+<span class="c">/// The number at the start of a text, once currency signs and spaces are gone.</span>
+<span class="k">fn</span> leading_number(raw: &amp;str, decimals: bool) -&gt; <span class="t">Option</span><span class="t">&lt;f64</span><span class="t">&gt;</span> {
+    <span class="k">let</span> kept: <span class="t">String</span> = raw.chars().filter(|c| c.is_ascii_digit() || *c == '-' || decimals &amp;&amp; *c == '.').collect();
+    <span class="k">let</span> <span class="k">mut</span> dots = <span class="n">0</span>;
+    <span class="k">let</span> end = kept.char_indices().find(|(at, c)| {
+        dots += usize::from(*c == '.');
+        *c == '-' &amp;&amp; *at &gt; <span class="n">0</span> || dots &gt; <span class="n">1</span>
+    });
+    kept[..end.map_or(kept.len(), |(at, _)| at)].parse().ok()
+}
+
+<span class="k">fn</span> cells(count: usize) -&gt; &amp;'<span class="k">static</span> str {
+    <span class="k">if</span> count == <span class="n">1</span> { <span class="s">"cell"</span> } <span class="k">else</span> { <span class="s">"cells"</span> }
+}
+
+<span class="k">impl</span> <span class="t">Product</span> {
+    <span class="k">fn</span> write(&amp;<span class="k">mut</span> <span class="k">self</span>, column: &amp;str, value: &amp;<span class="t">CellValue</span>) {
+        <span class="k">let</span> text = || value.to_string();
+        <span class="k">match</span> column {
+            <span class="s">"name"</span> =&gt; <span class="k">self</span>.name = text(),
+            <span class="s">"team"</span> =&gt; <span class="k">self</span>.team = value.items().iter().map(<span class="t">CellValue</span>::to_string).collect(),
+            <span class="s">"restock"</span> =&gt; <span class="k">self</span>.restock = text(),
+            <span class="s">"stock"</span> =&gt; <span class="k">self</span>.stock = value.as_number().unwrap_or_default() <span class="k">as</span> i64,
+            <span class="s">"price"</span> =&gt; <span class="k">self</span>.price = value.as_number().unwrap_or_default(),
+            <span class="s">"status"</span> =&gt; <span class="k">self</span>.status = text(),
+            _ =&gt; {}
+        }
+    }
+}
+
+<span class="c">/// The single write path: editors, paste, fill, cut, Delete and the status list all land here.</span>
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Store</span> {
+    products: <span class="t">RwSignal</span><span class="t">&lt;Vec</span><span class="t">&lt;Product</span><span class="t">&gt;</span>&gt;,
+    rows: <span class="t">RwSignal</span><span class="t">&lt;HashMap</span><span class="t">&lt;String</span>, <span class="t">DataGridRowStatus</span><span class="t">&gt;</span>&gt;,
+    touched: <span class="t">RwSignal</span><span class="t">&lt;HashSet</span>&lt;(<span class="t">String</span>, <span class="t">String</span>)<span class="t">&gt;</span>&gt;,
+    next_id: <span class="t">StoredValue</span><span class="t">&lt;usize</span><span class="t">&gt;</span>,
+}
+
+<span class="k">impl</span> <span class="t">Store</span> {
+    <span class="k">fn</span> write(<span class="k">self</span>, changes: <span class="t">Vec</span>&lt;(<span class="t">GridCell</span>, <span class="t">CellValue</span>)&gt;) {
+        <span class="k">if</span> changes.is_empty() {
+            <span class="k">return</span>;
+        }
+        <span class="k">self</span>.products.update(|products| {
+            <span class="k">for</span> (cell, value) <span class="k">in</span> &amp;changes {
+                <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(product) = products.iter_mut().find(|product| product.id == cell.row) {
+                    product.write(&amp;cell.column, value);
+                }
+            }
+        });
+        <span class="k">self</span>.rows.update(|rows| {
+            <span class="k">for</span> (cell, _) <span class="k">in</span> &amp;changes {
+                rows.entry(cell.row.clone()).or_insert(<span class="t">DataGridRowStatus</span>::<span class="t">Dirty</span>);
+            }
+        });
+        <span class="k">self</span>.touched.update(|touched| touched.extend(changes.into_iter().map(|(cell, _)| (cell.row, cell.column))));
+    }
+
+    <span class="k">fn</span> write_one(<span class="k">self</span>, row: &amp;str, column: &amp;str, value: <span class="k">impl</span> <span class="t">Into</span><span class="t">&lt;CellValue</span><span class="t">&gt;</span>) {
+        <span class="k">self</span>.write(<span class="k">vec!</span>[(<span class="t">GridCell</span>::new(row, column), value.into())]);
+    }
+
+    <span class="k">fn</span> new_id(<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">let</span> id = <span class="k">self</span>.next_id.get_value();
+        <span class="k">self</span>.next_id.set_value(id + <span class="n">1</span>);
+        <span class="k">format!</span>(<span class="s">"p{id}"</span>)
+    }
+
+    <span class="k">fn</span> insert(<span class="k">self</span>, at: usize, product: <span class="t">Product</span>) {
+        <span class="k">self</span>.rows.update(|rows| {
+            rows.insert(product.id.clone(), <span class="t">DataGridRowStatus</span>::<span class="t">New</span>);
+        });
+        <span class="k">self</span>.products.update(|products| products.insert(at, product));
+    }
+}
+
+<span class="c">/// One live toast per subject: the newest replaces the previous before it stacks.</span>
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Channel</span>(<span class="t">ToastManager</span>, <span class="t">StoredValue</span><span class="t">&lt;Option</span><span class="t">&lt;ToastKey</span><span class="t">&gt;</span>&gt;);
+
+<span class="k">impl</span> <span class="t">Channel</span> {
+    <span class="k">fn</span> say(<span class="k">self</span>, kind: <span class="t">ToastKind</span>, text: <span class="t">String</span>) {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(last) = <span class="k">self</span>.<span class="n">1.get_value</span>() {
+            <span class="k">self</span>.<span class="n">0.close</span>(last);
+        }
+        <span class="k">self</span>.<span class="n">1.set_value</span>(<span class="t">Some</span>(<span class="k">self</span>.<span class="n">0.add</span>(<span class="t">ToastMessage</span>::new().kind(kind).description(text))));
+    }
+}
+
+<span class="k">fn</span> status_badge(status: &amp;str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> + <span class="k">use</span>&lt;&gt; {
+    <span class="k">if</span> status == <span class="s">"active"</span> {
+        <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span><span class="t">&gt;</span><span class="s">"Active"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+    } <span class="k">else</span> {
+        <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span><span class="t">&gt;</span><span class="s">"Archived"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+    }
+}
+
+<span class="c">/// Avatar chips that fit the cell and make it grow. Typing filters the members.</span>
+<span class="k">fn</span> team_cell(row: <span class="t">Signal</span><span class="t">&lt;DataRow</span><span class="t">&lt;Product</span><span class="t">&gt;</span>&gt;, store: <span class="t">Store</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> anchor = use_combobox_anchor();
+    <span class="k">let</span> id = <span class="t">StoredValue</span>::new(row.with_untracked(|row| row.original().id.clone()));
+    <span class="k">let</span> team = <span class="t">Memo</span>::new(<span class="k">move</span> |_| row.with(|row| row.original().team.clone()));
+    <span class="k">let</span> change = <span class="k">move</span> |team: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span>| id.with_value(|id| store.write_one(id, <span class="s">"team"</span>, team));
+    <span class="k">let</span> chip = <span class="k">move</span> |id: <span class="t">String</span>| {
+        <span class="k">let</span> <span class="t">Member</span> { name, avatar, initials, .. } = member(&amp;id)?;
+        <span class="c">// The press must not bubble: the chip strip opens the list.</span>
+        <span class="k">let</span> remove = <span class="k">move</span> |ev: <span class="t">MouseEvent</span>| {
+            ev.stop_propagation();
+            change(team.get_untracked().into_iter().filter(|other| *other != id).collect());
+        };
+        <span class="t">Some</span>(<span class="k">view!</span> {
+            <span class="t">&lt;ComboboxChip</span> <span class="a">show_remove</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"rounded-none! border-0! bg-transparent! p-0!"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-3.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=avatar <span class="a">alt</span>=name <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[8px]"</span><span class="t">&gt;</span>{initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                    {name.split(' ').next()}
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span>
+                        <span class="a">class</span>=<span class="s">"size-3 hover:bg-transparent"</span>
+                        <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"Remove {name}"</span>)
+                        <span class="a">on:click</span>=remove
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ComboboxChip</span><span class="t">&gt;</span>
+        })
+    };
+    <span class="k">let</span> none = <span class="t">Memo</span>::new(<span class="k">move</span> |_| team.with(<span class="t">Vec</span>::is_empty));
+    <span class="k">let</span> input_class = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="c">// With chips, the field takes no room until it has the focus.</span>
+        <span class="k">let</span> class = <span class="k">if</span> none.get() {
+            <span class="s">"h-6 min-w-16 border-0! bg-transparent! p-0! shadow-none! outline-hidden!"</span>
+        } <span class="k">else</span> {
+            <span class="s">"h-6 w-0 min-w-0 flex-none border-0! bg-transparent! p-0! shadow-none! outline-hidden! focus:min-w-16 focus:flex-1"</span>
+        };
+        class.to_string()
+    });
+    <span class="k">let</span> option = |member: <span class="t">Member</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=member.id<span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=member.avatar <span class="a">alt</span>=member.name <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[9px]"</span><span class="t">&gt;</span>{member.initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                {member.name}
+            <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Combobox</span> <span class="a">multiple</span>=<span class="k">true</span> <span class="a">items</span>=<span class="t">MEMBERS</span>.map(|member| (member.id, member.name)) <span class="a">values</span>=team <span class="a">on_values_change</span>=change<span class="t">&gt;</span>
+            <span class="c">// The whole strip opens the list, so the grid cannot tell it is a control: the first click selects the</span>
+            <span class="c">// cell, the second opens the list.</span>
+            <span class="t">&lt;ComboboxChips</span>
+                <span class="a">anchor</span>=anchor
+                <span class="a">attr:data-cell-control</span>=<span class="s">""</span>
+                <span class="a">class</span>=<span class="s">"min-h-6! w-full rounded-none! border-0! bg-transparent! p-0! shadow-none! ring-0! outline-hidden!"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxValue</span> <span class="a">each</span>=chip <span class="t">/&gt;</span>
+                <span class="t">&lt;ComboboxChipsInput</span>
+                    <span class="a">attr:placeholder</span>=<span class="k">move</span> || <span class="k">if</span> none.get() { <span class="s">"No assignment"</span> } <span class="k">else</span> { <span class="s">""</span> }
+                    <span class="a">class</span>=input_class
+                <span class="t">/&gt;</span>
+            <span class="t">&lt;/ComboboxChips</span><span class="t">&gt;</span>
+            <span class="t">&lt;ComboboxContent</span> <span class="a">anchor</span>=anchor <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">side_offset</span>=<span class="n">8.0</span> <span class="a">class</span>=<span class="s">"w-56"</span><span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxInput</span> <span class="a">attr:placeholder</span>=<span class="s">"Search members"</span> <span class="a">show_trigger</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"m-1"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;ComboboxEmpty</span><span class="t">&gt;</span><span class="s">"No members found."</span><span class="t">&lt;/ComboboxEmpty</span><span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxList</span><span class="t">&gt;</span>{<span class="t">MEMBERS</span>.map(option).collect_view()}<span class="t">&lt;/ComboboxList</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ComboboxContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Combobox</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// The formatted day, which opens a calendar.</span>
+<span class="k">fn</span> date_cell(row: <span class="t">Signal</span><span class="t">&lt;DataRow</span><span class="t">&lt;Product</span><span class="t">&gt;</span>&gt;, store: <span class="t">Store</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> id = <span class="t">StoredValue</span>::new(row.with_untracked(|row| row.original().id.clone()));
+    <span class="k">let</span> date = <span class="t">Memo</span>::new(<span class="k">move</span> |_| row.with(|row| row.original().restock.parse::<span class="t">&lt;Date</span><span class="t">&gt;</span>().ok()));
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> offsets = <span class="t">RwSignal</span>::new((<span class="n">9.0</span>, -<span class="n">12.0</span>));
+    <span class="c">// The calendar sits exactly on the corner of the cell, whose padding holds the trigger.</span>
+    <span class="k">let</span> measure = <span class="k">move</span> |ev: <span class="t">MouseEvent</span>| {
+        <span class="k">let</span> trigger = ev.current_target().and_then(|target| target.dyn_into::<span class="t">&lt;Element</span><span class="t">&gt;</span>().ok());
+        <span class="k">let</span> cell = trigger.as_ref().and_then(|trigger| trigger.closest(<span class="s">"td"</span>).ok().flatten());
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>((trigger, cell)) = trigger.zip(cell).filter(|_| !open.get_untracked()) {
+            <span class="k">let</span> (trigger, cell) = (trigger.get_bounding_client_rect(), cell.get_bounding_client_rect());
+            offsets.set(((cell.bottom() - trigger.bottom()).round(), (cell.left() - trigger.left()).round()));
+        }
+    };
+    <span class="k">let</span> choose = <span class="k">move</span> |day: <span class="t">Option</span><span class="t">&lt;Date</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> day = day.map(|day| day.format(<span class="s">"yyyy-MM-dd"</span>)).unwrap_or_default();
+        id.with_value(|id| store.write_one(id, <span class="s">"restock"</span>, day));
+        open.set(<span class="k">false</span>);
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Popover</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)<span class="t">&gt;</span>
+            <span class="t">&lt;PopoverTrigger</span> <span class="a">class</span>=<span class="s">"flex min-h-6 w-full cursor-pointer items-center text-start"</span> <span class="a">on:click:capture</span>=measure<span class="t">&gt;</span>
+                {<span class="k">move</span> || <span class="k">match</span> date.get() {
+                    <span class="t">Some</span>(date) =&gt; date.format(<span class="s">"MMM d, yyyy"</span>).into_any(),
+                    <span class="t">None</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Pick date"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+                }}
+            <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverContent</span>
+                <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span>
+                <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Bottom</span>
+                <span class="a">side_offset</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || offsets.get().<span class="n">0</span>)
+                <span class="a">align_offset</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || offsets.get().<span class="n">1</span>)
+                <span class="a">class</span>=<span class="s">"w-auto p-0"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;Calendar</span>
+                    <span class="a">selected</span>=<span class="t">CalendarSelection</span>::single(date, choose)
+                    <span class="a">default_month</span>=date.get_untracked()
+                <span class="t">/&gt;</span>
+            <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// A list that reads as a plain value: its arrow only shows in the active cell.</span>
+<span class="k">fn</span> status_cell(row: <span class="t">Signal</span><span class="t">&lt;DataRow</span><span class="t">&lt;Product</span><span class="t">&gt;</span>&gt;, store: <span class="t">Store</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> id = <span class="t">StoredValue</span>::new(row.with_untracked(|row| row.original().id.clone()));
+    <span class="k">let</span> status = <span class="t">Memo</span>::new(<span class="k">move</span> |_| row.with(|row| row.original().status.clone()));
+    <span class="k">let</span> change = <span class="k">move</span> |status: <span class="t">String</span>| id.with_value(|id| store.write_one(id, <span class="s">"status"</span>, status));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Select</span> <span class="a">value</span>=status <span class="a">on_value_change</span>=change<span class="t">&gt;</span>
+            <span class="t">&lt;SelectTrigger</span>
+                <span class="a">size</span>=<span class="t">SelectSize</span>::<span class="t">Sm</span>
+                <span class="a">class</span>=<span class="s">"h-6 w-full border-0 bg-transparent px-1 shadow-none [&amp;_svg]:opacity-0 [&amp;_svg]:transition-opacity in-data-[cell-focused]:[&amp;_svg]:opacity-100"</span>
+                <span class="a">attr:aria-label</span>=<span class="s">"Status"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;SelectValue</span> <span class="a">view</span>=<span class="k">move</span> |_: <span class="t">Values</span>| status_badge(&amp;status.get()) <span class="t">/&gt;</span>
+            <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;SelectContent</span> <span class="a">align_item_with_trigger</span>=<span class="k">false</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">side_offset</span>=<span class="n">8.0</span><span class="t">&gt;</span>
+                {<span class="t">STATUSES</span>
+                    .map(|(value, _)| <span class="k">view!</span> { <span class="t">&lt;SelectItem</span> <span class="a">value</span>=value<span class="t">&gt;</span>{status_badge(value)}<span class="t">&lt;/SelectItem</span><span class="t">&gt;</span> })
+                    .collect_view()}
+            <span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> columns(store: <span class="t">Store</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;DataColumn</span><span class="t">&lt;Product</span><span class="t">&gt;</span>&gt; {
+    <span class="k">let</span> title =
+        |title: &amp;'<span class="k">static</span> str| <span class="k">move</span> |column: <span class="t">GridColumn</span>| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=title <span class="a">column</span>=column <span class="t">/&gt;</span> };
+    <span class="k">let</span> find_member = |needle: &amp;str| {
+        <span class="k">let</span> needle = needle.trim().to_lowercase();
+        <span class="k">let</span> is_it = |member: &amp;<span class="t">Member</span>| member.name.to_lowercase() == needle || member.email.to_lowercase() == needle;
+        <span class="t">MEMBERS</span>.into_iter().find(is_it).map(|member| member.id)
+    };
+    <span class="k">vec!</span>[
+        <span class="c">// Without `cell_edit`, the column can be copied but refuses a paste.</span>
+        <span class="t">DataColumn</span>::new(<span class="s">"sku"</span>, |product: &amp;<span class="t">Product</span>| product.sku.clone())
+            .header(<span class="s">"SKU"</span>)
+            .sortable(<span class="k">false</span>)
+            .size(<span class="n">90.0</span>)
+            .cell_class(<span class="s">"text-muted-foreground font-mono text-xs"</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |product: &amp;<span class="t">Product</span>| product.name.clone())
+            .header_view(title(<span class="s">"Product"</span>))
+            .header_title(<span class="s">"Product"</span>)
+            .cell_class(<span class="s">"font-medium"</span>)
+            .cell_edit(<span class="t">CellEdit</span>::text_area())
+            .size(<span class="n">180.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"team"</span>, |product: &amp;<span class="t">Product</span>| product.team.clone())
+            .header_view(title(<span class="s">"Team"</span>))
+            .header_title(<span class="s">"Team"</span>)
+            .sortable(<span class="k">false</span>)
+            .cell_live(<span class="k">move</span> |row| team_cell(row, store))
+            <span class="c">// The clipboard carries names.</span>
+            .cell_edit(
+                <span class="t">CellEdit</span>::new()
+                    .parse(<span class="k">move</span> |raw, _| <span class="t">Some</span>(raw.split(',').filter_map(find_member).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()))
+                    .format(|team, _| names(team.items().iter().filter_map(<span class="t">CellValue</span>::as_text)))
+                    .clear_value(<span class="t">Vec</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>::new()),
+            )
+            .size(<span class="n">230.0</span>)
+            .min_size(<span class="n">200.0</span>)
+            .auto_size(),
+        <span class="t">DataColumn</span>::new(<span class="s">"restock"</span>, |product: &amp;<span class="t">Product</span>| product.restock.clone())
+            .header_view(title(<span class="s">"Restock"</span>))
+            .header_title(<span class="s">"Restock"</span>)
+            .cell_live(<span class="k">move</span> |row| date_cell(row, store))
+            <span class="c">// The clipboard carries a readable day.</span>
+            .cell_edit(
+                <span class="t">CellEdit</span>::new()
+                    .parse(|raw, _| <span class="k">match</span> raw.trim() {
+                        <span class="s">""</span> =&gt; <span class="t">Some</span>(<span class="t">String</span>::new()),
+                        raw =&gt; parse_day(raw).map(|day| day.format(<span class="s">"yyyy-MM-dd"</span>)),
+                    })
+                    .format(|day, _| {
+                        <span class="k">let</span> day = day.as_text().and_then(|day| day.parse::<span class="t">&lt;Date</span><span class="t">&gt;</span>().ok());
+                        day.map(|day| day.format(<span class="s">"MMM d, yyyy"</span>)).unwrap_or_default()
+                    })
+                    .clear_value(<span class="s">""</span>),
+            )
+            .size(<span class="n">140.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"stock"</span>, |product: &amp;<span class="t">Product</span>| product.stock <span class="k">as</span> f64)
+            .header_view(title(<span class="s">"Stock"</span>))
+            .header_title(<span class="s">"Stock"</span>)
+            .header_class(<span class="s">"justify-end"</span>)
+            .cell_class(<span class="s">"text-end tabular-nums"</span>)
+            .cell_edit(
+                <span class="t">CellEdit</span>::text()
+                    .parse(|raw, _| leading_number(raw, <span class="k">false</span>).map(|stock| stock.max(<span class="n">0.0</span>)))
+                    .clear_value(<span class="n">0.0</span>),
+            )
+            .size(<span class="n">70.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"price"</span>, |product: &amp;<span class="t">Product</span>| product.price)
+            .header_view(title(<span class="s">"Price"</span>))
+            .header_title(<span class="s">"Price"</span>)
+            .header_class(<span class="s">"justify-end"</span>)
+            .cell_class(<span class="s">"text-end tabular-nums"</span>)
+            .cell(|row| <span class="k">format!</span>(<span class="s">"{:.2}"</span>, row.original().price))
+            .cell_edit(
+                <span class="t">CellEdit</span>::text()
+                    .parse(|raw, _| leading_number(raw, <span class="k">true</span>))
+                    .format(|price, _| price.as_number().map(|price| <span class="k">format!</span>(<span class="s">"{price:.2}"</span>)).unwrap_or_default())
+                    .clear_value(<span class="n">0.0</span>),
+            )
+            .size(<span class="n">80.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, |product: &amp;<span class="t">Product</span>| product.status.clone())
+            .header_view(title(<span class="s">"Status"</span>))
+            .header_title(<span class="s">"Status"</span>)
+            .cell_live(<span class="k">move</span> |row| status_cell(row, store))
+            .cell_edit(
+                <span class="t">CellEdit</span>::new()
+                    .parse(|raw, _| {
+                        <span class="k">let</span> raw = raw.trim().to_lowercase();
+                        <span class="t">STATUSES</span>.iter().find(|(value, label)| *value == raw || label.to_lowercase() == raw).map(|s| s.<span class="n">0</span>)
+                    })
+                    .format(|status, _| {
+                        <span class="k">let</span> known = <span class="t">STATUSES</span>.iter().find(|(value, _)| status.as_text() == <span class="t">Some</span>(*value));
+                        known.map_or_else(|| status.to_string(), |(_, label)| label.to_string())
+                    }),
+            )
+            .size(<span class="n">130.0</span>),
+    ]
+}
+
+<span class="c">/// Focuses and opens the control of the active cell, as a click would. Typing a letter must not do it.</span>
+<span class="k">fn</span> open_control(request: <span class="t">DataGridCellEditRequest</span>, card: <span class="t">NodeRef</span><span class="t">&lt;Div</span><span class="t">&gt;</span>) {
+    <span class="c">// Ordered: the field of the team comes after its remove buttons in the page, and must win.</span>
+    <span class="k">const</span> <span class="t">CONTROLS</span>: [&amp;str; <span class="n">4</span>] =
+        [<span class="s">"[data-slot=\"select-trigger\"]"</span>, <span class="s">"[data-slot=\"popover-trigger\"]"</span>, <span class="s">"input"</span>, <span class="s">"button"</span>];
+    <span class="k">if</span> request.initial_text.is_some() {
+        <span class="k">return</span>;
+    }
+    <span class="k">let</span> <span class="t">Some</span>(card) = card.get_untracked() <span class="k">else</span> { <span class="k">return</span> };
+    <span class="k">let</span> find = |control| card.query_selector(&amp;<span class="k">format!</span>(<span class="s">"td[data-cell-focused] {control}"</span>)).ok().flatten();
+    <span class="k">let</span> control = <span class="t">CONTROLS</span>.into_iter().find_map(find).and_then(|control| control.dyn_into::<span class="t">&lt;HtmlElement</span><span class="t">&gt;</span>().ok());
+    <span class="k">let</span> <span class="t">Some</span>(control) = control <span class="k">else</span> { <span class="k">return</span> };
+    <span class="k">let</span> _ = control.focus();
+    control.click();
+    <span class="c">// The team list opens from its field with the down arrow, not with a click made by code.</span>
+    <span class="k">if</span> control.is_instance_of::<span class="t">&lt;HtmlInputElement</span><span class="t">&gt;</span>() {
+        <span class="k">let</span> init = <span class="t">KeyboardEventInit</span>::new();
+        init.set_bubbles(<span class="k">true</span>);
+        init.set_cancelable(<span class="k">true</span>);
+        init.set_key(<span class="s">"ArrowDown"</span>);
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(down) = <span class="t">KeyboardEvent</span>::new_with_keyboard_event_init_dict(<span class="s">"keydown"</span>, &amp;init) {
+            <span class="k">let</span> _ = control.dispatch_event(&amp;down);
+        }
+    }
+}
+
+<span class="c">/// Messages at the top of the screen: new ones slide in from above, older ones peek below.</span>
+<span class="k">fn</span> toaster(toasts: <span class="t">ToastManager</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> one = <span class="k">move</span> |key: <span class="t">ToastKey</span>| {
+        <span class="k">let</span> icon = <span class="k">move</span> || {
+            <span class="k">let</span> icon = <span class="k">match</span> toasts.kind(key)? {
+                <span class="t">ToastKind</span>::<span class="t">Info</span> =&gt; lucide::<span class="t">INFO_ICON</span>,
+                <span class="t">ToastKind</span>::<span class="t">Error</span> =&gt; lucide::<span class="t">CIRCLE_ALERT_ICON</span>,
+                _ =&gt; <span class="k">return</span> <span class="t">None</span>,
+            };
+            <span class="t">Some</span>(<span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"shrink-0 [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*='size-'])]:size-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            })
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;ToastRoot</span>
+                <span class="a">toast</span>=key
+                <span class="a">class</span>=<span class="s">"top-0 bottom-auto origin-top [--offset-y:calc(var(--toast-offset-y)+calc(var(--toast-index)*var(--gap))+var(--toast-swipe-movement-y))] [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height))))_scale(var(--scale))] data-starting-style:[transform:translateY(-150%)] [&amp;[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(-150%)]"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;ToastContent</span><span class="t">&gt;</span>
+                    {icon}
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ToastTitle</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;ToastDescription</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ToastClose</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ToastContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ToastRoot</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;ToastProvider</span> <span class="a">manager</span>=toasts<span class="t">&gt;</span>
+            <span class="t">&lt;ToastPortal</span><span class="t">&gt;</span>
+                <span class="t">&lt;ToastViewport</span> <span class="a">class</span>=<span class="s">"top-4 bottom-auto sm:left-4 sm:mx-auto sm:w-auto"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || toasts.keys() <span class="a">key</span>=|key| *key <span class="a">children</span>=one <span class="t">/&gt;</span>
+                <span class="t">&lt;/ToastViewport</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ToastPortal</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ToastProvider</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Says how many cells are selected, in one message that follows the gesture.</span>
+<span class="k">fn</span> announce_selection(selection: <span class="t">RwSignal</span><span class="t">&lt;DataGridCellSnapshot</span><span class="t">&gt;</span>, toasts: <span class="t">ToastManager</span>) {
+    <span class="k">let</span> shown = <span class="t">StoredValue</span>::new(<span class="t">None</span>::&lt;(<span class="t">ToastKey</span>, f64)&gt;);
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> <span class="t">DataGridCellSnapshot</span> { active, visible_count, .. } = selection.get();
+        <span class="k">let</span> <span class="t">Some</span>(active) = active.filter(|_| visible_count &gt;= <span class="n">2</span>) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> (rows, columns) = (active.bottom - active.top + <span class="n">1</span>, active.right - active.left + <span class="n">1</span>);
+        <span class="k">let</span> text = <span class="k">format!</span>(<span class="s">"Selected {rows} x {columns} ({visible_count} cells)"</span>);
+        <span class="k">let</span> message = <span class="t">ToastMessage</span>::new().description(text);
+        <span class="k">let</span> now = js_sys::<span class="t">Date</span>::now();
+        <span class="c">// Still open: it is updated. Otherwise it must have timed out.</span>
+        <span class="k">let</span> key = <span class="k">match</span> shown.get_value().filter(|(_, at)| now - at &lt; <span class="n">1400.0</span>) {
+            <span class="t">Some</span>((key, _)) =&gt; {
+                toasts.update(key, message);
+                key
+            }
+            <span class="t">None</span> =&gt; toasts.add(message.timeout(<span class="t">Duration</span>::from_millis(<span class="n">1500</span>))),
+        };
+        shown.set_value(<span class="t">Some</span>((key, now)));
+    });
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid31</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// Lookups stay in this grid: an active cell keeps its mark when the focus leaves the page.</span>
+    <span class="k">let</span> card = <span class="t">NodeRef</span>::<span class="t">&lt;Div</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> api = <span class="t">DataGridCellSelectionApi</span>::new();
+    <span class="k">let</span> toasts = <span class="t">ToastManager</span>::new();
+    <span class="k">let</span> copies = <span class="t">Channel</span>(toasts, <span class="t">StoredValue</span>::new(<span class="t">None</span>));
+    <span class="k">let</span> refusals = <span class="t">Channel</span>(toasts, <span class="t">StoredValue</span>::new(<span class="t">None</span>));
+    <span class="k">let</span> clipboard = use_clipboard(<span class="t">Duration</span>::from_secs(<span class="n">2</span>));
+    <span class="k">let</span> store = <span class="t">Store</span> {
+        products: <span class="t">RwSignal</span>::new(products()),
+        rows: <span class="t">RwSignal</span>::new(<span class="t">HashMap</span>::new()),
+        touched: <span class="t">RwSignal</span>::new(<span class="t">HashSet</span>::new()),
+        next_id: <span class="t">StoredValue</span>::new(products().len() + <span class="n">1</span>),
+    };
+    <span class="k">let</span> selection = <span class="t">RwSignal</span>::new(<span class="t">DataGridCellSnapshot</span>::default());
+    announce_selection(selection, toasts);
+    <span class="c">// Every edit replaces the rows: without `keep_page`, it would go back to the first page.</span>
+    <span class="k">let</span> table =
+        <span class="t">DataTable</span>::builder(columns(store), store.products).row_id(|product| product.id.clone()).keep_page().build();
+    <span class="k">let</span> count = <span class="t">Memo</span>::new(<span class="k">move</span> |_| store.products.with(<span class="t">Vec</span>::len));
+
+    <span class="k">let</span> write = <span class="k">move</span> |change: <span class="t">DataGridCellsChange</span>| {
+        <span class="k">let</span> <span class="t">DataGridCellsChange</span> { changes, rejected, .. } = change;
+        store.write(
+            changes.into_iter().map(|change| (<span class="t">GridCell</span>::new(change.row.id(), change.column), change.value)).collect(),
+        );
+        <span class="k">if</span> !rejected.is_empty() {
+            <span class="k">let</span> values = <span class="k">if</span> rejected.len() == <span class="n">1</span> { <span class="s">"value"</span> } <span class="k">else</span> { <span class="s">"values"</span> };
+            refusals.say(<span class="t">ToastKind</span>::<span class="t">Error</span>, <span class="k">format!</span>(<span class="s">"{} {values} could not be applied"</span>, rejected.len()));
+        }
+    };
+    <span class="k">let</span> find =
+        <span class="k">move</span> |id: &amp;str| store.products.with(|products| products.iter().find(|product| product.id == id).cloned());
+
+    <span class="c">// A new row lands at the end. The grid goes to its page and waits for it, so that typing works at once.</span>
+    <span class="k">let</span> add_row = <span class="k">move</span> |_| {
+        <span class="k">let</span> id = store.new_id();
+        <span class="k">let</span> at = count.get_untracked();
+        <span class="k">let</span> product = <span class="t">Product</span> {
+            id: id.clone(),
+            sku: <span class="k">format!</span>(<span class="s">"PR-{:0&gt;4}"</span>, &amp;id[<span class="n">1..</span>]),
+            name: <span class="t">String</span>::new(),
+            team: <span class="t">Vec</span>::new(),
+            restock: <span class="t">String</span>::new(),
+            stock: <span class="n">0</span>,
+            price: <span class="n">0.0</span>,
+            status: <span class="s">"active"</span>.into(),
+        };
+        store.insert(at, product);
+        table.set_page(at / table.pagination().get_untracked().size);
+        api.focus_cell(<span class="t">GridCell</span>::new(id, <span class="s">"name"</span>));
+    };
+    <span class="k">let</span> duplicate_row = <span class="k">move</span> |row: &amp;str| {
+        <span class="k">let</span> at = store.products.with_untracked(|products| products.iter().position(|product| product.id == row));
+        <span class="k">let</span> <span class="t">Some</span>((at, source)) = at.zip(untrack(|| find(row))) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> id = store.new_id();
+        store.insert(at + <span class="n">1</span>, <span class="t">Product</span> { id: id.clone(), name: <span class="k">format!</span>(<span class="s">"{} copy"</span>, source.name), ..source });
+        api.focus_cell(<span class="t">GridCell</span>::new(id, <span class="s">"name"</span>));
+    };
+    <span class="k">let</span> copy_row = <span class="k">move</span> |row: &amp;str| {
+        <span class="k">let</span> <span class="t">Some</span>(product) = untrack(|| find(row)) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> <span class="t">Product</span> { name, team, restock, stock, price, status, .. } = product;
+        <span class="k">let</span> team = names(team.iter().map(<span class="t">String</span>::as_str));
+        clipboard.copy(<span class="k">format!</span>(<span class="s">"{name}\t{team}\t{restock}\t{stock}\t{price:.2}\t{status}"</span>));
+        copies.say(<span class="t">ToastKind</span>::<span class="t">Info</span>, <span class="s">"Row copied to clipboard"</span>.into());
+    };
+    <span class="k">let</span> delete_row = <span class="k">move</span> |row: &amp;str| {
+        store.products.update(|products| products.retain(|product| product.id != row));
+        <span class="c">// The row may have been the only one of the last page.</span>
+        <span class="k">let</span> last = table.page_count().saturating_sub(<span class="n">1</span>);
+        table.set_page(table.pagination().get_untracked().page.min(last));
+    };
+    <span class="k">let</span> copy_selection = <span class="k">move</span> |_| {
+        <span class="k">let</span> <span class="t">Some</span>(copy) = api.selected_cells() <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> count = copy.cells.iter().map(<span class="t">Vec</span>::len).sum();
+        clipboard.copy(copy.text);
+        copies.say(<span class="t">ToastKind</span>::<span class="t">Info</span>, <span class="k">format!</span>(<span class="s">"Copied {count} {} to clipboard"</span>, cells(count)));
+    };
+    <span class="k">let</span> clear_selection = <span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(change) = api.cleared_cells() {
+            write(change);
+        }
+    };
+
+    <span class="c">// One menu for the whole grid: the press tells which cell it is about.</span>
+    <span class="k">let</span> pressed = <span class="t">RwSignal</span>::new(<span class="t">None</span>::&lt;(<span class="t">String</span>, <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span>)&gt;);
+    <span class="k">let</span> pressed_row = <span class="k">move</span> || pressed.get_untracked().map(|(row, _)| row);
+    <span class="k">let</span> retargeted = <span class="t">StoredValue</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> press = <span class="k">move</span> |ev: <span class="t">MouseEvent</span>| {
+        <span class="k">if</span> retargeted.get_value() {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> <span class="t">Some</span>(target) = ev.target().and_then(|target| target.dyn_into::<span class="t">&lt;Element</span><span class="t">&gt;</span>().ok()) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> closest = |selector| target.closest(selector).ok().flatten();
+        <span class="c">// No menu over headers and empty space.</span>
+        <span class="k">let</span> <span class="t">Some</span>(row) = closest(<span class="s">"tr[data-row-id]"</span>) <span class="k">else</span> { <span class="k">return</span> ev.stop_propagation() };
+        <span class="k">let</span> cell = closest(<span class="s">"td[data-col-id]"</span>);
+        <span class="k">let</span> id = row.get_attribute(<span class="s">"data-row-id"</span>).unwrap_or_default();
+        <span class="k">let</span> column = cell.as_ref().and_then(|cell| cell.get_attribute(<span class="s">"data-col-id"</span>));
+        pressed.set(<span class="t">Some</span>((id.clone(), column.clone())));
+        <span class="k">let</span> _ = row.set_attribute(<span class="s">"data-context-open"</span>, <span class="s">""</span>);
+        <span class="c">// As in a spreadsheet, the press selects its cell unless it lands inside a selection.</span>
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(column) = column
+            &amp;&amp; !cell.is_some_and(|cell| cell.has_attribute(<span class="s">"data-cell-selected"</span>))
+        {
+            table.focus_cell(<span class="t">GridCell</span>::new(id, column));
+        }
+        <span class="c">// A control would keep the press for itself: it is sent again to the menu.</span>
+        <span class="k">const</span> <span class="t">CONTROLS</span>: &amp;str =
+            <span class="s">"button, a, input, select, textarea, [contenteditable], [role=\"combobox\"], [role=\"checkbox\"]"</span>;
+        <span class="k">if</span> closest(<span class="t">CONTROLS</span>).is_some() {
+            ev.prevent_default();
+            ev.stop_propagation();
+            <span class="k">let</span> init = <span class="t">MouseEventInit</span>::new();
+            init.set_bubbles(<span class="k">true</span>);
+            init.set_cancelable(<span class="k">true</span>);
+            init.set_client_x(ev.client_x());
+            init.set_client_y(ev.client_y());
+            <span class="k">let</span> again = <span class="t">MouseEvent</span>::new_with_mouse_event_init_dict(<span class="s">"contextmenu"</span>, &amp;init);
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>((again, trigger)) = again.ok().zip(ev.current_target()) {
+                <span class="c">// Once this listener has returned: it cannot run inside itself.</span>
+                queue_microtask(<span class="k">move</span> || {
+                    retargeted.set_value(<span class="k">true</span>);
+                    <span class="k">let</span> _ = trigger.dispatch_event(&amp;again);
+                    retargeted.set_value(<span class="k">false</span>);
+                });
+            }
+        }
+    };
+    <span class="k">let</span> menu_toggled = <span class="k">move</span> |open: bool| {
+        <span class="k">if</span> open {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> marked = card.get_untracked().and_then(|card| card.query_selector(<span class="s">"[data-context-open]"</span>).ok().flatten());
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(row) = marked {
+            <span class="k">let</span> _ = row.remove_attribute(<span class="s">"data-context-open"</span>);
+        }
+    };
+    <span class="k">let</span> edit_pressed = <span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>((row, <span class="t">Some</span>(column))) = pressed.get_untracked() {
+            api.edit_cell(<span class="t">GridCell</span>::new(row, column));
+        }
+    };
+    <span class="k">let</span> deleting = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> deleting_text = <span class="k">move</span> || {
+        <span class="k">let</span> name = deleting.get().and_then(|id| find(&amp;id)).map(|product| product.name).filter(|name| !name.is_empty());
+        name.map_or_else(
+            || <span class="s">"The row is removed from the grid."</span>.into(),
+            |name| <span class="k">format!</span>(<span class="s">"\"{name}\" is removed from the grid."</span>),
+        )
+    };
+    <span class="k">let</span> confirm_delete = <span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(row) = deleting.get_untracked() {
+            delete_row(&amp;row);
+        }
+        deleting.set(<span class="t">None</span>);
+    };
+
+    <span class="k">let</span> layout = <span class="t">DataGridLayout</span> {
+        dense: <span class="k">true</span>,
+        cell_selection: <span class="k">true</span>,
+        cell_fill_handle: <span class="t">Some</span>(<span class="t">DataGridFillHandle</span>::<span class="t">Square</span>),
+        cell_border: <span class="k">true</span>,
+        columns_resizable: <span class="k">true</span>,
+        columns_pinnable: <span class="k">true</span>,
+        ..<span class="t">Default</span>::default()
+    };
+    <span class="k">let</span> classes = <span class="t">DataGridClasses</span> {
+        edge_cell: <span class="s">"first:ps-4 last:pe-4 [&amp;:has(+[data-slot=data-grid-table-fill-body-cell]:last-child)]:pe-4 [&amp;:has(+[data-slot=data-grid-table-fill-head-cell]:last-child)]:pe-4"</span>.into(),
+        <span class="c">// The row the open menu is about.</span>
+        body_row: <span class="s">"data-[context-open]:bg-muted/50 data-[context-open]:[&amp;&gt;td[data-pinned]]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--data-grid-surface,var(--card)))]"</span>.into(),
+        ..<span class="t">Default</span>::default()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span>
+            <span class="a">table</span>=table
+            <span class="a">record_count</span>=count
+            <span class="a">layout</span>=layout
+            <span class="a">classes</span>=classes
+            <span class="a">on_cells_change</span>=write
+            <span class="a">on_cell_edit_request</span>=<span class="k">move</span> |request| open_control(request, card)
+            <span class="a">on_cell_selection_change</span>=<span class="k">move</span> |snapshot| selection.set(snapshot)
+            <span class="a">on_cells_copy</span>=<span class="k">move</span> |copy: <span class="t">DataGridCellsCopy</span>| {
+                <span class="k">let</span> count = copy.cells.iter().map(<span class="t">Vec</span>::len).sum();
+                <span class="k">let</span> done = <span class="k">if</span> copy.cut { <span class="s">"Cut"</span> } <span class="k">else</span> { <span class="s">"Copied"</span> };
+                copies.say(<span class="t">ToastKind</span>::<span class="t">Info</span>, <span class="k">format!</span>(<span class="s">"{done} {count} {} to clipboard"</span>, cells(count)));
+            }
+            <span class="a">row_status</span>=<span class="k">move</span> |row: <span class="t">GridRow</span>| store.rows.with(|rows| rows.get(row.id()).copied())
+            <span class="a">cell_status</span>=<span class="k">move</span> |(row, column): (<span class="t">GridRow</span>, <span class="t">String</span>)| {
+                <span class="k">let</span> cell = (row.id().to_string(), column);
+                store.touched.with(|touched| touched.contains(&amp;cell).then_some(<span class="t">DataGridCellStatus</span>::<span class="t">Dirty</span>))
+            }
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full gap-3 py-3.5"</span> {..node_ref::<span class="t">&lt;Div</span>, _<span class="t">&gt;</span>(card)}&gt;
+                <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"items-center px-3.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Products"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=add_row<span class="t">&gt;</span>
+                            <span class="s">"Add row"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;ContextMenu</span> <span class="a">on_open_change</span>=menu_toggled<span class="t">&gt;</span>
+                    <span class="t">&lt;ContextMenuTrigger</span> <span class="a">on:contextmenu:capture</span>=press<span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridContainer</span> <span class="a">class</span>=<span class="s">"border-y"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DataGridCellSelection</span> <span class="a">api</span>=api <span class="t">/&gt;</span>
+                        <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ContextMenuTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ContextMenuContent</span> <span class="a">class</span>=<span class="s">"w-44"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ContextMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuLabel</span><span class="t">&gt;</span><span class="s">"Cell"</span><span class="t">&lt;/ContextMenuLabel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuItem</span> <span class="a">on:click</span>=edit_pressed<span class="t">&gt;</span><span class="s">"Edit cell"</span><span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuItem</span> <span class="a">on:click</span>=copy_selection<span class="t">&gt;</span><span class="s">"Copy"</span><span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuItem</span> <span class="a">on:click</span>=clear_selection<span class="t">&gt;</span><span class="s">"Clear"</span><span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ContextMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ContextMenuSeparator</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;ContextMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuLabel</span><span class="t">&gt;</span><span class="s">"Row"</span><span class="t">&lt;/ContextMenuLabel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                                <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(row) = pressed_row() {
+                                    duplicate_row(&amp;row);
+                                }
+                            }<span class="t">&gt;</span><span class="s">"Duplicate"</span><span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                                <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(row) = pressed_row() {
+                                    copy_row(&amp;row);
+                                }
+                            }<span class="t">&gt;</span><span class="s">"Copy row"</span><span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuItem</span>
+                                <span class="a">class</span>=<span class="s">"text-destructive"</span>
+                                <span class="a">on:click</span>=<span class="k">move</span> |_| deleting.set(pressed_row())
+                            <span class="t">&gt;</span>
+                                <span class="s">"Delete row"</span>
+                            <span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ContextMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ContextMenuContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ContextMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"border-none bg-transparent! px-3.5 py-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridPagination</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;AlertDialog</span>
+                <span class="a">open</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || deleting.with(<span class="t">Option</span>::is_some))
+                <span class="a">on_open_change</span>=<span class="k">move</span> |open: bool| {
+                    <span class="k">if</span> !open {
+                        deleting.set(<span class="t">None</span>);
+                    }
+                }
+            <span class="t">&gt;</span>
+                <span class="t">&lt;AlertDialogContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertDialogTitle</span><span class="t">&gt;</span><span class="s">"Delete this row?"</span><span class="t">&lt;/AlertDialogTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertDialogDescription</span><span class="t">&gt;</span>
+                            {deleting_text} <span class="s">" "</span> <span class="s">"This cannot be undone."</span>
+                        <span class="t">&lt;/AlertDialogDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AlertDialogHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertDialogCancel</span><span class="t">&gt;</span><span class="s">"Cancel"</span><span class="t">&lt;/AlertDialogCancel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AlertDialogAction</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Destructive</span> <span class="a">on:click</span>=confirm_delete<span class="t">&gt;</span>
+                            <span class="s">"Delete"</span>
+                        <span class="t">&lt;/AlertDialogAction</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AlertDialogFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AlertDialogContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/AlertDialog</span><span class="t">&gt;</span>
+            {toaster(toasts)}
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

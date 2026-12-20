@@ -1,0 +1,233 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCombobox16</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Combobox</span> <span class="a">items</span>=[<span class="s">"Alex Johnson"</span>, <span class="s">"Sarah Chen"</span>, <span class="s">"Michael Rodriguez"</span>, <span class="s">"Emma Wilson"</span>, <span class="s">"David Kim"</span>, <span class="s">"Aron Thompson"</span>, <span class="s">"James Brown"</span>, <span class="s">"Maria Garcia"</span>, <span class="s">"Nick Johnson"</span>, <span class="s">"Liam Thompson"</span>] <span class="a">default_value</span>=<span class="s">"Alex Johnson"</span><span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full justify-between font-normal"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxValue</span> <span class="a">view</span>=|chosen: <span class="t">Values</span>| <span class="k">match</span> chosen.first() {
+                            <span class="s">"Alex Johnson"</span> =<span class="t">&gt;</span> <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Alex Johnson"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"AJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Alex Johnson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            <span class="s">"Sarah Chen"</span> =&gt; <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sarah Chen"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"SC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Sarah Chen"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            <span class="s">"Michael Rodriguez"</span> =&gt; <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Michael Rodriguez"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MR"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Michael Rodriguez"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            <span class="s">"Emma Wilson"</span> =&gt; <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Emma Wilson"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"EW"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Emma Wilson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            <span class="s">"David Kim"</span> =&gt; <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"David Kim"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"DK"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"David Kim"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            <span class="s">"Aron Thompson"</span> =&gt; <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Aron Thompson"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"LT"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Aron Thompson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            <span class="s">"James Brown"</span> =&gt; <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"James Brown"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"JB"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"James Brown"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            <span class="s">"Maria Garcia"</span> =&gt; <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Maria Garcia"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MG"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Maria Garcia"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            <span class="s">"Nick Johnson"</span> =&gt; <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Nick Johnson"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"NJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Nick Johnson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            <span class="s">"Liam Thompson"</span> =&gt; <span class="k">view!</span> {
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Liam Thompson"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"LT"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"Liam Thompson"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any(),
+                            _ =&gt; <span class="s">""</span>.into_any(),
+                        } <span class="t">/&gt;</span>
+                <span class="t">&lt;/ComboboxTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxContent</span> <span class="a">class</span>=<span class="s">"max-w-(--anchor-width) min-w-(--anchor-width)"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxInput</span> <span class="a">show_trigger</span>=<span class="k">false</span> <span class="a">attr:placeholder</span>=<span class="s">"Search members..."</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ComboboxEmpty</span><span class="t">&gt;</span><span class="s">"No members found."</span><span class="t">&lt;/ComboboxEmpty</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"Alex Johnson"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Alex Johnson"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"AJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"Alex Johnson"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Software Engineer"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"Sarah Chen"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sarah Chen"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"SC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"Sarah Chen"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Product Manager"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"Michael Rodriguez"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Michael Rodriguez"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MR"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"Michael Rodriguez"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"UX Designer"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"Emma Wilson"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Emma Wilson"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"EW"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"Emma Wilson"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Technical Lead"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"David Kim"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"David Kim"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"DK"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"David Kim"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"CTO"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"Aron Thompson"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Aron Thompson"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"LT"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"Aron Thompson"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Software Engineer"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"James Brown"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"James Brown"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"JB"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"James Brown"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Product Manager"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"Maria Garcia"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Maria Garcia"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MG"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"Maria Garcia"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"UX Designer"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"Nick Johnson"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Nick Johnson"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"NJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"Nick Johnson"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Technical Lead"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=<span class="s">"Liam Thompson"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Item</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Liam Thompson"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"LT"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemTitle</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"Liam Thompson"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"CTO"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ComboboxList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ComboboxContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Combobox</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,95 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Time slots, and whether they are still available.</span>
+<span class="k">const</span> <span class="t">SLOTS</span>: [(&amp;str, bool); <span class="n">18</span>] = [
+    (<span class="s">"09:00"</span>, <span class="k">false</span>),
+    (<span class="s">"09:30"</span>, <span class="k">false</span>),
+    (<span class="s">"10:00"</span>, <span class="k">true</span>),
+    (<span class="s">"10:30"</span>, <span class="k">true</span>),
+    (<span class="s">"11:00"</span>, <span class="k">true</span>),
+    (<span class="s">"11:30"</span>, <span class="k">true</span>),
+    (<span class="s">"12:00"</span>, <span class="k">false</span>),
+    (<span class="s">"12:30"</span>, <span class="k">true</span>),
+    (<span class="s">"13:00"</span>, <span class="k">true</span>),
+    (<span class="s">"13:30"</span>, <span class="k">true</span>),
+    (<span class="s">"14:00"</span>, <span class="k">true</span>),
+    (<span class="s">"14:30"</span>, <span class="k">false</span>),
+    (<span class="s">"15:00"</span>, <span class="k">false</span>),
+    (<span class="s">"15:30"</span>, <span class="k">true</span>),
+    (<span class="s">"16:00"</span>, <span class="k">true</span>),
+    (<span class="s">"16:30"</span>, <span class="k">true</span>),
+    (<span class="s">"17:00"</span>, <span class="k">true</span>),
+    (<span class="s">"17:30"</span>, <span class="k">true</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCalendar27</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = <span class="t">Date</span>::today();
+    <span class="k">let</span> date = <span class="t">RwSignal</span>::new(today);
+    <span class="k">let</span> time = <span class="t">RwSignal</span>::new(<span class="t">None</span>::&lt;&amp;str&gt;);
+    <span class="k">let</span> selected = <span class="t">CalendarSelection</span>::single(<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="t">Some</span>(date.get())), <span class="k">move</span> |new| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(new) = new {
+            date.set(new);
+            time.set(<span class="t">None</span>);
+        }
+    });
+    <span class="k">let</span> slot = <span class="k">move</span> |(slot, is_available): (&amp;'<span class="k">static</span> str, bool)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span>
+                <span class="a">class</span>=<span class="s">"w-full"</span>
+                <span class="a">disabled</span>=!is_available
+                <span class="a">on:click</span>=<span class="k">move</span> |_| time.set(<span class="t">Some</span>(slot))
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                <span class="a">variant</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                    <span class="k">if</span> time.get() == <span class="t">Some</span>(slot) { <span class="t">ButtonVariant</span>::<span class="t">Default</span> } <span class="k">else</span> { <span class="t">ButtonVariant</span>::<span class="t">Outline</span> }
+                })
+            <span class="t">&gt;</span>
+                {slot}
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">class</span>=<span class="s">"group/pick-date w-60 justify-between"</span>
+                    <span class="a">attr:id</span>=<span class="s">"c-calendar-27-field"</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="c">// A button inside a button is split in two by the browser.</span>
+                    <span class="a">render</span>=<span class="t">As</span>::span()
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-muted-foreground"</span><span class="t">&gt;</span>{<span class="k">move</span> || date.get().format(<span class="s">"LLL dd, y"</span>)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span>
+                        <span class="a">icon</span>=lucide::<span class="t">CALENDAR_ICON</span>
+                        <span class="a">class</span>=<span class="s">"text-muted-foreground/80 group-hover:text-foreground shrink-0 transition-colors"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-auto p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex max-sm:flex-col"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Calendar</span> <span class="a">selected</span>=selected <span class="a">disabled</span>=<span class="k">vec!</span>[<span class="t">DateMatcher</span>::<span class="t">Before</span>(today)] <span class="t">/&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative w-full max-sm:h-48 sm:w-40"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"absolute inset-0 py-4 max-sm:border-t"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="s">"h-full sm:border-s"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex h-5 shrink-0 items-center px-5"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{<span class="k">move</span> || date.get().format(<span class="s">"EEEE, d"</span>)}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid gap-1.5 px-5 max-sm:grid-cols-2"</span><span class="t">&gt;</span>
+                                                {<span class="t">SLOTS</span>.map(slot).collect_view()}
+                                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+    }
+}

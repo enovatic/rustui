@@ -1,0 +1,13 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAspectRatio2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AspectRatio</span> <span class="a">ratio</span>=<span class="n">1.3333333333333333</span> <span class="a">class</span>=<span class="s">"bg-muted rounded-xl overflow-hidden border"</span><span class="t">&gt;</span>
+                <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"https://picsum.photos/1000/800?grayscale&amp;random=2"</span> <span class="a">alt</span>=<span class="s">"4:3"</span> <span class="a">width</span>=<span class="s">"1000"</span> <span class="a">height</span>=<span class="s">"800"</span> <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/AspectRatio</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

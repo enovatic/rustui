@@ -1,0 +1,77 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType13</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"mx-auto grid w-fit grid-cols-3 gap-x-8 gap-y-6"</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOCK_ICON</span> <span class="t">/&gt;</span>
+                        } attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOCK_ICON</span> <span class="t">/&gt;</span>
+                        } variant=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Locked PDF"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"docx"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SHIELD_CHECK_ICON</span> <span class="t">/&gt;</span>
+                        } attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"docx"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SHIELD_CHECK_ICON</span> <span class="t">/&gt;</span>
+                        } variant=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Verified DOCX"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"xlsx"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LINK_ICON</span> <span class="t">/&gt;</span>
+                        } attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"xlsx"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LINK_ICON</span> <span class="t">/&gt;</span>
+                        } variant=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Shared XLSX"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"png"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">STAR_ICON</span> <span class="t">/&gt;</span>
+                        } attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"png"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">STAR_ICON</span> <span class="t">/&gt;</span>
+                        } variant=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Starred PNG"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"fig"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">EYE_OFF_ICON</span> <span class="t">/&gt;</span>
+                        } attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"fig"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">EYE_OFF_ICON</span> <span class="t">/&gt;</span>
+                        } variant=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Hidden FIG"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"zip"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOUD_UPLOAD_ICON</span> <span class="t">/&gt;</span>
+                        } attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"zip"</span> <span class="a">icon</span>=|| <span class="k">view!</span> {
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOUD_UPLOAD_ICON</span> <span class="t">/&gt;</span>
+                        } variant=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> attr:aria-hidden=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Uploading ZIP"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+    }
+}

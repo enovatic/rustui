@@ -1,0 +1,139 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper17</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> current = <span class="t">RwSignal</span>::new(<span class="n">4</span>);
+    <span class="k">let</span> prev_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> next_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Stepper</span> <span class="a">value</span>=current <span class="a">on_value_change</span>=<span class="k">move</span> |next| current.set(next) <span class="a">indicators</span>=<span class="t">StepIndicators</span>::default().completed(|| <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-success flex size-3 items-center justify-center rounded-full text-white"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-2.5"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }).inactive(|| <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-ring/80 flex size-3 items-center justify-center rounded-full text-white"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DASHED_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-2"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }).loading(|| <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"relative flex size-4 items-center justify-center"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;svg</span> <span class="a">viewBox</span>=<span class="s">"0 0 16 16"</span> <span class="a">fill</span>=<span class="s">"none"</span> <span class="a">stroke-width</span>=<span class="s">"1"</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"absolute inset-0 size-full"</span> <span class="a">inner_html</span>={r##<span class="s">"&lt;circle cx="</span><span class="n">8</span><span class="s">" cy="</span><span class="n">8</span><span class="s">" r="</span><span class="n">7</span><span class="s">" pathLength="</span><span class="n">44</span><span class="s">" stroke-dasharray="</span><span class="n">3</span> <span class="n">1</span><span class="s">" class="</span>stroke-ring/<span class="n">50</span><span class="s">" /&gt;&lt;circle cx="</span><span class="n">8</span><span class="s">" cy="</span><span class="n">8</span><span class="s">" r="</span><span class="n">7</span><span class="s">" pathLength="</span><span class="n">44</span><span class="s">" stroke-width="</span><span class="n">2</span><span class="s">" stroke-linecap="</span>round<span class="s">" stroke-dasharray="</span><span class="n">15</span> <span class="n">29</span><span class="s">" class="</span>stroke-success origin-center motion-safe:animate-spin<span class="s">" /&gt;"</span>##} <span class="t">/&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-ring/80 size-2.5 rounded-full"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }) class=<span class="s">"max-w-60 space-y-6"</span> attr:aria-label=<span class="s">"Workspace setup"</span>&gt;
+            <span class="t">&lt;StepperNav</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">1</span> <span class="a">loading</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperTrigger</span> <span class="a">attr:aria-label</span>=<span class="s">"Step 1: Account"</span> <span class="a">class</span>=<span class="s">"relative after:absolute after:-inset-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-ring/80 data-[state=completed]:border-success size-4 border bg-transparent data-[state=active]:border-0 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"from-ring/80 to-ring/80 data-[state=completed]:from-success bg-transparent bg-linear-to-r to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.375rem_0.1875rem] mask-repeat-space group-data-[orientation=horizontal]/stepper-nav:h-0.75 rtl:bg-linear-to-l"</span>, <span class="k">if</span> <span class="n">2</span> &lt; current.get() { <span class="s">"to-success"</span> } <span class="k">else</span> { <span class="s">"data-[state=completed]:to-ring"</span> })) <span class="t">/&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">2</span> <span class="a">loading</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperTrigger</span> <span class="a">attr:aria-label</span>=<span class="s">"Step 2: Workspace"</span> <span class="a">class</span>=<span class="s">"relative after:absolute after:-inset-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-ring/80 data-[state=completed]:border-success size-4 border bg-transparent data-[state=active]:border-0 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"from-ring/80 to-ring/80 data-[state=completed]:from-success bg-transparent bg-linear-to-r to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.375rem_0.1875rem] mask-repeat-space group-data-[orientation=horizontal]/stepper-nav:h-0.75 rtl:bg-linear-to-l"</span>, <span class="k">if</span> <span class="n">3</span> &lt; current.get() { <span class="s">"to-success"</span> } <span class="k">else</span> { <span class="s">"data-[state=completed]:to-ring"</span> })) <span class="t">/&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">3</span> <span class="a">loading</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperTrigger</span> <span class="a">attr:aria-label</span>=<span class="s">"Step 3: Team"</span> <span class="a">class</span>=<span class="s">"relative after:absolute after:-inset-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-ring/80 data-[state=completed]:border-success size-4 border bg-transparent data-[state=active]:border-0 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"from-ring/80 to-ring/80 data-[state=completed]:from-success bg-transparent bg-linear-to-r to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.375rem_0.1875rem] mask-repeat-space group-data-[orientation=horizontal]/stepper-nav:h-0.75 rtl:bg-linear-to-l"</span>, <span class="k">if</span> <span class="n">4</span> &lt; current.get() { <span class="s">"to-success"</span> } <span class="k">else</span> { <span class="s">"data-[state=completed]:to-ring"</span> })) <span class="t">/&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">4</span> <span class="a">loading</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperTrigger</span> <span class="a">attr:aria-label</span>=<span class="s">"Step 4: Billing"</span> <span class="a">class</span>=<span class="s">"relative after:absolute after:-inset-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-ring/80 data-[state=completed]:border-success size-4 border bg-transparent data-[state=active]:border-0 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"from-ring/80 to-ring/80 data-[state=completed]:from-success bg-transparent bg-linear-to-r to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.375rem_0.1875rem] mask-repeat-space group-data-[orientation=horizontal]/stepper-nav:h-0.75 rtl:bg-linear-to-l"</span>, <span class="k">if</span> <span class="n">5</span> &lt; current.get() { <span class="s">"to-success"</span> } <span class="k">else</span> { <span class="s">"data-[state=completed]:to-ring"</span> })) <span class="t">/&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">5</span> <span class="a">loading</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperTrigger</span> <span class="a">tabindex</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> current.get() <span class="t">&gt;</span> <span class="n">5</span> { <span class="t">Some</span>(<span class="n">0</span>) } <span class="k">else</span> { <span class="t">None</span> }) attr:aria-label=<span class="s">"Step 5: Review"</span> class=<span class="s">"relative after:absolute after:-inset-1"</span>&gt;
+                        <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-ring/80 data-[state=completed]:border-success size-4 border bg-transparent data-[state=active]:border-0 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperNav</span><span class="t">&gt;</span>
+            <span class="t">&lt;StepperPanel</span> <span class="a">class</span>=<span class="s">"text-center"</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">1</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"Step "</span>
+                        {<span class="s">"1"</span>}
+                        {<span class="s">" of "</span>}
+                        {<span class="s">"5"</span>}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Account"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Create your login"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">2</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"Step "</span>
+                        {<span class="s">"2"</span>}
+                        {<span class="s">" of "</span>}
+                        {<span class="s">"5"</span>}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Workspace"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Name your workspace"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">3</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"Step "</span>
+                        {<span class="s">"3"</span>}
+                        {<span class="s">" of "</span>}
+                        {<span class="s">"5"</span>}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Team"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Invite your teammates"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">4</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"Step "</span>
+                        {<span class="s">"4"</span>}
+                        {<span class="s">" of "</span>}
+                        {<span class="s">"5"</span>}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Billing"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Choose a plan"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">5</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"Step "</span>
+                        {<span class="s">"5"</span>}
+                        {<span class="s">" of "</span>}
+                        {<span class="s">"5"</span>}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Review"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Confirm and launch"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">6</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                        <span class="s">"All "</span>
+                        {<span class="s">"5"</span>}
+                        {<span class="s">" steps done"</span>}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Workspace ready"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Setup is complete and your team can sign in."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-3 flex justify-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() == <span class="n">1</span>) <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                            <span class="k">let</span> step = current.get() - <span class="n">1</span>;
+                            current.set(step);
+                            <span class="k">if</span> step == <span class="n">1</span> { <span class="k">let</span> _ = next_ref.get_untracked().map(|el| el.focus()); }
+                            <span class="k">if</span> step <span class="t">&gt;</span> <span class="n">5</span> { <span class="k">let</span> _ = prev_ref.get_untracked().map(|el| el.focus()); }
+                        } {..} node_ref=prev_ref&gt;
+                        <span class="s">"Previous"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() <span class="t">&gt;</span> <span class="n">5</span>) on:click=<span class="k">move</span> |_| {
+                            <span class="k">let</span> step = current.get() + <span class="n">1</span>;
+                            current.set(step);
+                            <span class="k">if</span> step == <span class="n">1</span> { <span class="k">let</span> _ = next_ref.get_untracked().map(|el| el.focus()); }
+                            <span class="k">if</span> step &gt; <span class="n">5</span> { <span class="k">let</span> _ = prev_ref.get_untracked().map(|el| el.focus()); }
+                        } {..} node_ref=next_ref&gt;
+                        <span class="s">"Next"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperPanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Stepper</span><span class="t">&gt;</span>
+    }
+}

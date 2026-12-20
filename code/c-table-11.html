@@ -1,0 +1,251 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTable11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-2xl flex-col"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Table</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span><span class="t">&gt;</span><span class="s">"Product"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span><span class="t">&gt;</span><span class="s">"Category"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span><span class="t">&gt;</span><span class="s">"Stock"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"text-right"</span><span class="t">&gt;</span><span class="s">"Price"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"w-10"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TableHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableBody</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted flex size-9 shrink-0 items-center justify-center rounded-sm"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PACKAGE_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Ergonomic Desk Chair"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                                        <span class="s">"FRN-001"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Furniture"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="s">"In Stock"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"("</span>
+                                    {<span class="s">"124"</span>}
+                                    {<span class="s">")"</span>}
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"$549.00"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">Icon</span>).with_class(<span class="s">"size-8"</span>)<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Open menu"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Edit"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Restock"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                                        <span class="s">"Archive"</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted flex size-9 shrink-0 items-center justify-center rounded-sm"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PACKAGE_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>
+                                        <span class="s">"Wireless Noise-Canceling Headphones"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                                        <span class="s">"AUD-042"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Audio"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="s">"Low Stock"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"("</span>
+                                    {<span class="s">"8"</span>}
+                                    {<span class="s">")"</span>}
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"$349.99"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">Icon</span>).with_class(<span class="s">"size-8"</span>)<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Open menu"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Edit"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Restock"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                                        <span class="s">"Archive"</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted flex size-9 shrink-0 items-center justify-center rounded-sm"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PACKAGE_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">r#"4K Ultra HD Monitor 32""#</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                                        <span class="s">"DSP-019"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Displays"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="s">"Out of Stock"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"("</span>
+                                    {<span class="s">"0"</span>}
+                                    {<span class="s">")"</span>}
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"$799.00"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">Icon</span>).with_class(<span class="s">"size-8"</span>)<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Open menu"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Edit"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Restock"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                                        <span class="s">"Archive"</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted flex size-9 shrink-0 items-center justify-center rounded-sm"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PACKAGE_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Mechanical Keyboard RGB"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                                        <span class="s">"INP-087"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Input"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="s">"In Stock"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"("</span>
+                                    {<span class="s">"56"</span>}
+                                    {<span class="s">")"</span>}
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"$179.99"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">Icon</span>).with_class(<span class="s">"size-8"</span>)<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Open menu"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Edit"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Restock"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                                        <span class="s">"Archive"</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted flex size-9 shrink-0 items-center justify-center rounded-sm"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PACKAGE_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"USB-C Docking Station"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate font-mono text-xs"</span><span class="t">&gt;</span>
+                                        <span class="s">"ACC-033"</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Accessories"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                    <span class="s">"Low Stock"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                                    <span class="s">"("</span>
+                                    {<span class="s">"3"</span>}
+                                    {<span class="s">")"</span>}
+                                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"text-right text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"$249.00"</span><span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TableCell</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">Icon</span>).with_class(<span class="s">"size-8"</span>)<span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MORE_HORIZONTAL_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Open menu"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Edit"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Restock"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                                        <span class="s">"Archive"</span>
+                                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TableBody</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Table</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

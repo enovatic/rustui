@@ -1,0 +1,314 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Valeur, libellé et couleur d'une option.</span>
+<span class="k">type</span> <span class="t">Tones</span> = &amp;'<span class="k">static</span> [(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)];
+
+<span class="k">const</span> <span class="t">STATUSES</span>: <span class="t">Tones</span> = &amp;[
+    (<span class="s">"todo"</span>, <span class="s">"To do"</span>, <span class="s">"bg-zinc-400"</span>),
+    (<span class="s">"in-progress"</span>, <span class="s">"In progress"</span>, <span class="s">"bg-amber-500"</span>),
+    (<span class="s">"blocked"</span>, <span class="s">"Blocked"</span>, <span class="s">"bg-destructive"</span>),
+    (<span class="s">"done"</span>, <span class="s">"Done"</span>, <span class="s">"bg-emerald-500"</span>),
+];
+
+<span class="c">/// Du froid au chaud : l'ordre se lit sans les mots.</span>
+<span class="k">const</span> <span class="t">PRIORITIES</span>: <span class="t">Tones</span> = &amp;[
+    (<span class="s">"low"</span>, <span class="s">"Low"</span>, <span class="s">"bg-emerald-500"</span>),
+    (<span class="s">"medium"</span>, <span class="s">"Medium"</span>, <span class="s">"bg-yellow-500"</span>),
+    (<span class="s">"high"</span>, <span class="s">"High"</span>, <span class="s">"bg-orange-500"</span>),
+    (<span class="s">"urgent"</span>, <span class="s">"Urgent"</span>, <span class="s">"bg-rose-500"</span>),
+];
+
+<span class="k">const</span> <span class="t">TEAM</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">6</span>] = [
+    (<span class="s">"ada"</span>, <span class="s">"Ada Lovelace"</span>, <span class="s">"women/1"</span>),
+    (<span class="s">"grace"</span>, <span class="s">"Grace Hopper"</span>, <span class="s">"women/2"</span>),
+    (<span class="s">"alan"</span>, <span class="s">"Alan Turing"</span>, <span class="s">"men/3"</span>),
+    (<span class="s">"katherine"</span>, <span class="s">"Katherine Johnson"</span>, <span class="s">"women/4"</span>),
+    (<span class="s">"edsger"</span>, <span class="s">"Edsger Dijkstra"</span>, <span class="s">"men/5"</span>),
+    (<span class="s">"barbara"</span>, <span class="s">"Barbara Liskov"</span>, <span class="s">"women/6"</span>),
+];
+
+<span class="k">const</span> <span class="t">LABELS</span>: [(&amp;str, &amp;str); <span class="n">4</span>] =
+    [(<span class="s">"bug"</span>, <span class="s">"Bug"</span>), (<span class="s">"feature"</span>, <span class="s">"Feature"</span>), (<span class="s">"chore"</span>, <span class="s">"Chore"</span>), (<span class="s">"regression"</span>, <span class="s">"Regression"</span>)];
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Dot</span>(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-2 shrink-0 rounded-full"</span>, class) <span class="t">/&gt;</span> }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Person</span>(img: &amp;'<span class="k">static</span> str, name: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> initials = name.split(' ').filter_map(|part| part.chars().next()).collect::<span class="t">&lt;String</span><span class="t">&gt;</span>();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://randomuser.me/api/portraits/{img}.jpg"</span>) <span class="a">alt</span>=name <span class="t">/&gt;</span>
+            <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span>{initials.clone()}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Une pastille et son nom, ou les pastilles empilées et leur nombre.</span>
+<span class="k">fn</span> stacked_dots(options: &amp;[<span class="t">FilterOption</span>], tones: <span class="t">Tones</span>, empty: &amp;'<span class="k">static</span> str) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> tone = |option: &amp;<span class="t">FilterOption</span>| {
+        tones.iter().find(|(value, _, _)| *value == option.value).map_or(<span class="s">"bg-muted-foreground"</span>, |(_, _, tone)| tone)
+    };
+    <span class="k">match</span> options {
+        [] =&gt; empty.into_any(),
+        [only] =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Dot</span> <span class="a">class</span>=tone(only) <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{only.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        many =&gt; {
+            <span class="k">let</span> dots = many
+                .iter()
+                .take(<span class="n">4</span>)
+                .map(|option| {
+                    <span class="k">let</span> class = <span class="k">cn!</span>(<span class="s">"ring-background -ml-1 size-2.5 rounded-full ring-2 first:ml-0"</span>, tone(option));
+                    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=class <span class="t">/&gt;</span> }
+                })
+                .collect_view();
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center"</span><span class="t">&gt;</span>{dots}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{many.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    }
+}
+
+<span class="c">/// Les trois premiers visages, puis le nom s'il n'y en a qu'un, ou leur nombre.</span>
+<span class="k">fn</span> stacked_people(options: &amp;[<span class="t">FilterOption</span>]) -&gt; <span class="t">AnyView</span> {
+    <span class="k">if</span> options.is_empty() {
+        <span class="k">return</span> <span class="s">"anyone"</span>.into_any();
+    }
+    <span class="k">let</span> faces = options
+        .iter()
+        .take(<span class="n">3</span>)
+        .filter_map(|option| <span class="t">TEAM</span>.into_iter().find(|(value, _, _)| *value == option.value))
+        .map(|(_, name, img)| <span class="k">view!</span> { <span class="t">&lt;Person</span> <span class="a">img</span>=img <span class="a">name</span>=name <span class="t">/&gt;</span> })
+        .collect_view();
+    <span class="k">let</span> summary = <span class="k">match</span> options {
+        [only] =&gt; <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{only.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+        many =&gt; <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{many.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;AvatarGroup</span><span class="t">&gt;</span>{faces}<span class="t">&lt;/AvatarGroup</span><span class="t">&gt;</span>
+            {summary}
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="c">/// `column` est le nom du champ dans la base : le composant ne le lit pas, mais `describe` s'en sert.</span>
+<span class="k">fn</span> schema() -&gt; <span class="t">Vec</span><span class="t">&lt;FilterField</span><span class="t">&gt;</span> {
+    <span class="k">let</span> dots = |tones: <span class="t">Tones</span>| {
+        tones
+            .iter()
+            .map(|&amp;(value, label, tone)| <span class="t">FilterOption</span>::new(value, label).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Dot</span> <span class="a">class</span>=tone <span class="t">/&gt;</span> }))
+    };
+    <span class="k">vec!</span>[
+        <span class="t">FilterField</span>::new(<span class="s">"title"</span>, <span class="s">"Title"</span>).column(<span class="s">"subject"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TYPE_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"status"</span>, <span class="s">"Status"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is_any_of"</span>)
+            .options(dots(<span class="t">STATUSES</span>))
+            .column(<span class="s">"state"</span>)
+            .render_value(|display| stacked_dots(&amp;display.options, <span class="t">STATUSES</span>, <span class="s">"any status"</span>))
+            .searchable(<span class="k">false</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DOT_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"labels"</span>, <span class="s">"Labels"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Multiselect</span>)
+            .options(<span class="t">LABELS</span>.map(|(value, label)| <span class="t">FilterOption</span>::new(value, label)))
+            .column(<span class="s">"label_slugs"</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TAGS_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"priority"</span>, <span class="s">"Priority"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is_any_of"</span>)
+            .searchable(<span class="k">false</span>)
+            .options(dots(<span class="t">PRIORITIES</span>))
+            .column(<span class="s">"priority"</span>)
+            .render_value(|display| stacked_dots(&amp;display.options, <span class="t">PRIORITIES</span>, <span class="s">"any priority"</span>))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SIGNAL_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"assignee"</span>, <span class="s">"Assignee"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Multiselect</span>)
+            .placeholder(<span class="s">"Search people..."</span>)
+            .class(<span class="s">"w-56"</span>)
+            .options(<span class="t">TEAM</span>.map(|(value, name, img)| {
+                <span class="t">FilterOption</span>::new(value, name).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Person</span> <span class="a">img</span>=img <span class="a">name</span>=name <span class="t">/&gt;</span> })
+            }))
+            .column(<span class="s">"assignee_ids"</span>)
+            .pin_selected(<span class="k">true</span>)
+            .sort_selected(<span class="t">FilterSortSelected</span>::<span class="t">Label</span>)
+            .render_value(|display| stacked_people(&amp;display.options))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ROUND_CHECK_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"estimate"</span>, <span class="s">"Estimate"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Number</span>)
+            .default_operator(<span class="s">"lte"</span>)
+            .column(<span class="s">"story_points"</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">HASH_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="c">// Une branche n'a pas de colonne : ce sont ses feuilles qui en ont une.</span>
+        <span class="t">FilterField</span>::new(<span class="s">"repo"</span>, <span class="s">"Repository"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FOLDER_GIT2_ICON</span> <span class="t">/&gt;</span> }).fields([
+            <span class="t">FilterField</span>::new(<span class="s">"name"</span>, <span class="s">"Name"</span>).column(<span class="s">"repository_name"</span>),
+            <span class="t">FilterField</span>::new(<span class="s">"branch"</span>, <span class="s">"Branch"</span>).column(<span class="s">"repository_branch"</span>),
+            <span class="t">FilterField</span>::new(<span class="s">"stars"</span>, <span class="s">"Stars"</span>).value_type(<span class="t">FilterValueType</span>::<span class="t">Number</span>).column(<span class="s">"repository_stars"</span>),
+        ]),
+    ]
+}
+
+<span class="c">/// Une requête que des puces ne peuvent pas écrire : le terme du milieu est un groupe « ou ».</span>
+<span class="k">fn</span> seed() -&gt; <span class="t">FilterQuery</span> {
+    <span class="t">FilterQuery</span>::new([
+        <span class="t">FilterNode</span>::from(<span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"status"</span>], <span class="s">"is_any_of"</span>).value([<span class="s">"in-progress"</span>, <span class="s">"blocked"</span>])),
+        <span class="t">FilterNode</span>::from(<span class="t">FilterGroup</span>::nested(
+            <span class="s">"seed-group"</span>,
+            <span class="t">FilterCombinator</span>::<span class="t">Or</span>,
+            [
+                <span class="t">FilterRule</span>::new(<span class="s">"seed-2"</span>, [<span class="s">"estimate"</span>], <span class="s">"between"</span>).value([<span class="n">3</span>, <span class="n">8</span>]),
+                <span class="t">FilterRule</span>::new(<span class="s">"seed-3"</span>, [<span class="s">"title"</span>], <span class="s">"contains"</span>).value(<span class="s">"migration"</span>),
+            ],
+        )),
+        <span class="t">FilterNode</span>::from(<span class="t">FilterRule</span>::new(<span class="s">"seed-4"</span>, [<span class="s">"repo"</span>, <span class="s">"stars"</span>], <span class="s">"gte"</span>).value(<span class="n">100</span>)),
+    ])
+}
+
+<span class="c">/// Deux niveaux : un « et » dans un « ou ».</span>
+<span class="k">fn</span> deep() -&gt; <span class="t">FilterQuery</span> {
+    <span class="k">let</span> inner = <span class="t">FilterGroup</span>::nested(
+        <span class="s">"deep-inner"</span>,
+        <span class="t">FilterCombinator</span>::<span class="t">And</span>,
+        [
+            <span class="t">FilterRule</span>::new(<span class="s">"deep-3"</span>, [<span class="s">"estimate"</span>], <span class="s">"gte"</span>).value(<span class="n">8</span>),
+            <span class="t">FilterRule</span>::new(<span class="s">"deep-4"</span>, [<span class="s">"repo"</span>, <span class="s">"branch"</span>], <span class="s">"starts_with"</span>).value(<span class="s">"release/"</span>),
+        ],
+    );
+    <span class="k">let</span> outer = <span class="t">FilterGroup</span>::nested(
+        <span class="s">"deep-outer"</span>,
+        <span class="t">FilterCombinator</span>::<span class="t">Or</span>,
+        [<span class="t">FilterNode</span>::from(<span class="t">FilterRule</span>::new(<span class="s">"deep-2"</span>, [<span class="s">"status"</span>], <span class="s">"is"</span>).value(<span class="s">"blocked"</span>)), <span class="t">FilterNode</span>::from(inner)],
+    );
+    <span class="t">FilterQuery</span>::new([
+        <span class="t">FilterNode</span>::from(<span class="t">FilterRule</span>::new(<span class="s">"deep-1"</span>, [<span class="s">"labels"</span>], <span class="s">"has_any_of"</span>).value([<span class="s">"bug"</span>, <span class="s">"regression"</span>])),
+        <span class="t">FilterNode</span>::from(outer),
+    ])
+}
+
+<span class="k">fn</span> operator_text(operator: &amp;str) -&gt; &amp;str {
+    <span class="k">match</span> operator {
+        <span class="s">"not_contains"</span> =&gt; <span class="s">"does not contain"</span>,
+        <span class="s">"starts_with"</span> =&gt; <span class="s">"starts with"</span>,
+        <span class="s">"ends_with"</span> =&gt; <span class="s">"ends with"</span>,
+        <span class="s">"is_not"</span> =&gt; <span class="s">"is not"</span>,
+        <span class="s">"empty"</span> =&gt; <span class="s">"is empty"</span>,
+        <span class="s">"not_empty"</span> =&gt; <span class="s">"is not empty"</span>,
+        <span class="s">"eq"</span> =&gt; <span class="s">"="</span>,
+        <span class="s">"neq"</span> =&gt; <span class="s">"!="</span>,
+        <span class="s">"gt"</span> =&gt; <span class="s">"&gt;"</span>,
+        <span class="s">"gte"</span> =&gt; <span class="s">"&gt;="</span>,
+        <span class="s">"lt"</span> =&gt; <span class="s">"&lt;"</span>,
+        <span class="s">"lte"</span> =&gt; <span class="s">"&lt;="</span>,
+        <span class="s">"not_between"</span> =&gt; <span class="s">"not between"</span>,
+        <span class="s">"is_any_of"</span> =&gt; <span class="s">"is any of"</span>,
+        <span class="s">"is_none_of"</span> =&gt; <span class="s">"is none of"</span>,
+        <span class="s">"has_any_of"</span> =&gt; <span class="s">"has any of"</span>,
+        <span class="s">"has_all_of"</span> =&gt; <span class="s">"has all of"</span>,
+        <span class="s">"has_none_of"</span> =&gt; <span class="s">"has none of"</span>,
+        other =&gt; other,
+    }
+}
+
+<span class="c">/// Nom de colonne du champ visé. Un champ disparu du schéma garde son chemin.</span>
+<span class="k">fn</span> column_of(fields: &amp;[<span class="t">FilterField</span>], path: &amp;[<span class="t">String</span>]) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> <span class="k">mut</span> ids = path.iter();
+    <span class="k">let</span> root = ids.next().and_then(|id| fields.iter().find(|field| field.id == *id));
+    <span class="k">let</span> leaf = ids.try_fold(root, |field, id| <span class="t">Some</span>(field?.fields.iter().find(|child| child.id == *id).map(|f| &amp;**f)));
+    leaf.flatten().and_then(|field| field.column.clone()).unwrap_or_else(|| path.join(<span class="s">"."</span>))
+}
+
+<span class="k">fn</span> describe_value(value: &amp;<span class="t">FilterValue</span>) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> value {
+        <span class="t">FilterValue</span>::<span class="t">Number</span>(_) | <span class="t">FilterValue</span>::<span class="t">Bool</span>(_) =&gt; value.to_string(),
+        _ =&gt; <span class="k">format!</span>(<span class="s">"'{value}'"</span>),
+    }
+}
+
+<span class="k">fn</span> describe_rule(fields: &amp;[<span class="t">FilterField</span>], rule: &amp;<span class="t">FilterRule</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> column = column_of(fields, &amp;rule.path);
+    <span class="c">// Une règle existe dès que son champ est choisi, avant sa condition.</span>
+    <span class="k">if</span> !rule.is_complete() {
+        <span class="k">return</span> <span class="k">format!</span>(<span class="s">"{column} ..."</span>);
+    }
+    <span class="k">let</span> word = operator_text(&amp;rule.operator);
+    <span class="k">let</span> values = rule.value.to_values().iter().map(describe_value).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="k">let</span> text = <span class="k">match</span> (rule.operator.as_str(), values.as_slice()) {
+        (_, []) =&gt; <span class="k">format!</span>(<span class="s">"{column} {word}"</span>),
+        (<span class="s">"between"</span> | <span class="s">"not_between"</span>, [from, to]) =&gt; <span class="k">format!</span>(<span class="s">"{column} {word} {from} and {to}"</span>),
+        (_, [only]) =&gt; <span class="k">format!</span>(<span class="s">"{column} {word} {only}"</span>),
+        _ =&gt; <span class="k">format!</span>(<span class="s">"{column} {word} ({})"</span>, values.join(<span class="s">", "</span>)),
+    };
+    <span class="k">if</span> rule.negated { <span class="k">format!</span>(<span class="s">"NOT ({text})"</span>) } <span class="k">else</span> { text }
+}
+
+<span class="c">/// La requête en une ligne. Chaque groupe garde ses parenthèses : on voit où s'arrête le « ou ».</span>
+<span class="k">fn</span> describe(fields: &amp;[<span class="t">FilterField</span>], group: &amp;<span class="t">FilterGroup</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> terms = group.rules.iter().map(|node| <span class="k">match</span> node {
+        <span class="t">FilterNode</span>::<span class="t">Rule</span>(rule) =&gt; describe_rule(fields, rule),
+        <span class="t">FilterNode</span>::<span class="t">Group</span>(group) =&gt; <span class="k">match</span> describe(fields, group) {
+            inner <span class="k">if</span> inner.is_empty() =&gt; inner,
+            inner =&gt; <span class="k">format!</span>(<span class="s">"({inner})"</span>),
+        },
+    });
+    <span class="k">let</span> joiner = <span class="k">match</span> group.combinator {
+        <span class="t">FilterCombinator</span>::<span class="t">And</span> =&gt; <span class="s">" AND "</span>,
+        <span class="t">FilterCombinator</span>::<span class="t">Or</span> =&gt; <span class="s">" OR "</span>,
+    };
+    terms.filter(|term| !term.is_empty()).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(joiner)
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> fields = <span class="t">StoredValue</span>::new(schema());
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(seed());
+    <span class="k">let</span> expression = <span class="k">move</span> || {
+        <span class="k">let</span> text = fields.with_value(|fields| query.with(|query| describe(fields, query)));
+        <span class="k">if</span> text.is_empty() { <span class="s">"everything"</span>.to_string() } <span class="k">else</span> { text }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Filters</span>
+                        <span class="a">variant</span>=<span class="t">FiltersVariant</span>::<span class="t">Advanced</span>
+                        <span class="a">advanced_mode</span>=<span class="t">FiltersAdvancedMode</span>::<span class="t">Inline</span>
+                        <span class="a">reorderable</span>=<span class="k">true</span>
+                        <span class="a">fields</span>=fields.get_value()
+                        <span class="a">query</span>=query
+                        <span class="a">on_query_change</span>=<span class="k">move</span> |change: <span class="t">FilterChange</span>| query.set(change.query)
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=<span class="k">move</span> |_| query.set(deep())<span class="t">&gt;</span>
+                        <span class="s">"Nest two levels"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=<span class="k">move</span> |_| query.set(seed())<span class="t">&gt;</span>
+                        <span class="s">"Reset"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ms-auto text-sm tabular-nums"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || query.with(<span class="t">FilterQuery</span>::count_rules)} <span class="s">" rules"</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"bg-muted dark:bg-muted/60 block w-full overflow-x-auto rounded-md border p-3 text-xs"</span><span class="t">&gt;</span>
+                    {expression}
+                <span class="t">&lt;/code</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

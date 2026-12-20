@@ -1,0 +1,26 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">COLORS</span>: [&amp;str; <span class="n">5</span>] = [
+    <span class="s">"**:data-[slot=progress-indicator]:bg-green-500"</span>,
+    <span class="s">"**:data-[slot=progress-indicator]:bg-yellow-500"</span>,
+    <span class="s">"**:data-[slot=progress-indicator]:bg-fuchsia-500"</span>,
+    <span class="s">"**:data-[slot=progress-indicator]:bg-indigo-500"</span>,
+    <span class="s">"**:data-[slot=progress-indicator]:bg-violet-500"</span>,
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CProgress8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> progress = <span class="t">RwSignal</span>::new(<span class="n">45.0</span>);
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(<span class="k">move</span> || progress.set(<span class="n">75.0</span>), <span class="t">Duration</span>::from_millis(<span class="n">500</span>)) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-xs flex-col gap-6"</span><span class="t">&gt;</span>
+            {<span class="t">COLORS</span>.map(|color| <span class="k">view!</span> { <span class="t">&lt;Progress</span> <span class="a">value</span>=progress <span class="a">class</span>=color <span class="t">/&gt;</span> }).collect_view()}
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

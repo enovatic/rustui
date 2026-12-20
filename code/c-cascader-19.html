@@ -1,0 +1,176 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+
+<span class="k">struct</span> <span class="t">Marker</span> {
+    dot: &amp;'<span class="k">static</span> str,
+    hint: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+}
+
+<span class="k">fn</span> marker(dot: &amp;'<span class="k">static</span> str) -&gt; <span class="t">Marker</span> {
+    <span class="t">Marker</span> { dot, hint: <span class="t">None</span> }
+}
+
+<span class="k">fn</span> hinted(dot: &amp;'<span class="k">static</span> str, hint: &amp;'<span class="k">static</span> str) -&gt; <span class="t">Marker</span> {
+    <span class="t">Marker</span> { dot, hint: <span class="t">Some</span>(hint) }
+}
+
+<span class="k">fn</span> workflow() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"status"</span>, <span class="s">"Status"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"status.backlog"</span>, <span class="s">"Backlog"</span>).data(marker(<span class="s">"bg-slate-400 dark:bg-slate-500"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"status.todo"</span>, <span class="s">"Todo"</span>).data(marker(<span class="s">"bg-sky-500 dark:bg-sky-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"status.in-progress"</span>, <span class="s">"In progress"</span>).data(marker(<span class="s">"bg-amber-500 dark:bg-amber-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"status.in-review"</span>, <span class="s">"In review"</span>).data(marker(<span class="s">"bg-violet-500 dark:bg-violet-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"status.done"</span>, <span class="s">"Done"</span>).data(marker(<span class="s">"bg-emerald-500 dark:bg-emerald-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"status.cancelled"</span>, <span class="s">"Cancelled"</span>).data(marker(<span class="s">"bg-zinc-400 dark:bg-zinc-500"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"priority"</span>, <span class="s">"Priority"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"priority.urgent"</span>, <span class="s">"Urgent"</span>).data(hinted(<span class="s">"bg-rose-500 dark:bg-rose-400"</span>, <span class="s">"Same day"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"priority.high"</span>, <span class="s">"High"</span>).data(hinted(<span class="s">"bg-orange-500 dark:bg-orange-400"</span>, <span class="s">"This week"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"priority.medium"</span>, <span class="s">"Medium"</span>)
+                .data(hinted(<span class="s">"bg-yellow-500 dark:bg-yellow-400"</span>, <span class="s">"This sprint"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"priority.low"</span>, <span class="s">"Low"</span>).data(hinted(<span class="s">"bg-teal-500 dark:bg-teal-400"</span>, <span class="s">"When it fits"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"priority.none"</span>, <span class="s">"No priority"</span>).data(marker(<span class="s">"bg-slate-400 dark:bg-slate-500"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"type"</span>, <span class="s">"Type"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"type.feature"</span>, <span class="s">"Feature"</span>).data(marker(<span class="s">"bg-indigo-500 dark:bg-indigo-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"type.bug"</span>, <span class="s">"Bug"</span>).data(marker(<span class="s">"bg-red-500 dark:bg-red-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"type.chore"</span>, <span class="s">"Chore"</span>).data(marker(<span class="s">"bg-stone-400 dark:bg-stone-500"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"type.docs"</span>, <span class="s">"Documentation"</span>).data(marker(<span class="s">"bg-cyan-500 dark:bg-cyan-400"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"severity"</span>, <span class="s">"Severity"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"severity.s1"</span>, <span class="s">"S1 - outage"</span>).data(marker(<span class="s">"bg-rose-600 dark:bg-rose-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"severity.s2"</span>, <span class="s">"S2 - degraded"</span>).data(marker(<span class="s">"bg-orange-500 dark:bg-orange-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"severity.s3"</span>, <span class="s">"S3 - minor"</span>).data(marker(<span class="s">"bg-amber-500 dark:bg-amber-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"severity.s4"</span>, <span class="s">"S4 - cosmetic"</span>).data(marker(<span class="s">"bg-lime-500 dark:bg-lime-400"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"effort"</span>, <span class="s">"Effort"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"effort.xs"</span>, <span class="s">"XS"</span>).data(marker(<span class="s">"bg-emerald-500 dark:bg-emerald-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"effort.s"</span>, <span class="s">"S"</span>).data(marker(<span class="s">"bg-teal-500 dark:bg-teal-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"effort.m"</span>, <span class="s">"M"</span>).data(marker(<span class="s">"bg-sky-500 dark:bg-sky-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"effort.l"</span>, <span class="s">"L"</span>).data(marker(<span class="s">"bg-violet-500 dark:bg-violet-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"effort.xl"</span>, <span class="s">"XL"</span>).data(marker(<span class="s">"bg-fuchsia-500 dark:bg-fuchsia-400"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"stage"</span>, <span class="s">"Release stage"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"stage.alpha"</span>, <span class="s">"Alpha"</span>).data(marker(<span class="s">"bg-purple-500 dark:bg-purple-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"stage.beta"</span>, <span class="s">"Beta"</span>).data(marker(<span class="s">"bg-blue-500 dark:bg-blue-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"stage.ga"</span>, <span class="s">"General availability"</span>).data(marker(<span class="s">"bg-green-500 dark:bg-green-400"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"risk"</span>, <span class="s">"Risk"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"risk.blocked"</span>, <span class="s">"Blocked"</span>).data(marker(<span class="s">"bg-red-500 dark:bg-red-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"risk.at-risk"</span>, <span class="s">"At risk"</span>).data(marker(<span class="s">"bg-amber-500 dark:bg-amber-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"risk.on-track"</span>, <span class="s">"On track"</span>).data(marker(<span class="s">"bg-emerald-500 dark:bg-emerald-400"</span>)),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"confidence"</span>, <span class="s">"Confidence"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"confidence.high"</span>, <span class="s">"High"</span>).data(marker(<span class="s">"bg-emerald-500 dark:bg-emerald-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"confidence.medium"</span>, <span class="s">"Medium"</span>).data(marker(<span class="s">"bg-yellow-500 dark:bg-yellow-400"</span>)),
+            <span class="t">CascaderNode</span>::new(<span class="s">"confidence.low"</span>, <span class="s">"Low"</span>).data(marker(<span class="s">"bg-rose-500 dark:bg-rose-400"</span>)),
+        ]),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">WorkflowValue</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selection = use_cascader_selection();
+    <span class="k">move</span> || {
+        <span class="k">let</span> <span class="t">Some</span>(first) = selection.first() <span class="k">else</span> {
+            <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Set a field"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any();
+        };
+        <span class="k">let</span> group = selection.first_path().into_iter().next().map(|group| group.label);
+        <span class="k">let</span> dot = first.data_as::<span class="t">&lt;Marker</span><span class="t">&gt;</span>().map(|marker| marker.dot).unwrap_or(<span class="s">"undefined"</span>);
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"inline-flex min-w-0 items-center gap-2 leading-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">format!</span>(<span class="s">"size-2 shrink-0 rounded-full {dot}"</span>)<span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 truncate"</span><span class="t">&gt;</span>{first.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate text-xs"</span><span class="t">&gt;</span>{group}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ResetAction</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selection = use_cascader_selection();
+    <span class="k">view!</span> {
+        <span class="t">&lt;CascaderAction</span>
+            <span class="a">icon</span>=<span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROTATE_CCW_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+            disabled=<span class="t">Signal</span>::derive(<span class="k">move</span> || selection.is_empty())
+            on_select=<span class="k">move</span> |()| selection.clear()
+        &gt;
+            <span class="s">"Reset selection"</span>
+        <span class="t">&lt;/CascaderAction</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader19</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> render_label: <span class="t">CascaderItemView</span> = <span class="t">Arc</span>::new(|node, state| {
+        <span class="k">if</span> state.branch {
+            <span class="k">return</span> <span class="t">Some</span>(
+                <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"w-full truncate text-start font-medium"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+            );
+        }
+        <span class="k">let</span> marker = node.data_as::<span class="t">&lt;Marker</span><span class="t">&gt;</span>();
+        <span class="k">let</span> dot = marker.map(|marker| marker.dot).unwrap_or(<span class="s">"undefined"</span>);
+        <span class="k">let</span> hint = marker.and_then(|marker| marker.hint);
+        <span class="t">Some</span>(
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-full min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">format!</span>(<span class="s">"size-2 shrink-0 rounded-full {dot}"</span>)<span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate text-start"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    {hint.map(|hint| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs"</span><span class="t">&gt;</span>{hint}<span class="t">&lt;/span</span><span class="t">&gt;</span> })}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any(),
+        )
+    });
+    <span class="k">let</span> trigger_class = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">cn!</span>(<span class="s">"w-full justify-between gap-2 font-normal"</span>, <span class="k">if</span> value.with(<span class="t">String</span>::is_empty) { <span class="s">""</span> } <span class="k">else</span> { <span class="s">"pe-8"</span> })
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span> <span class="a">items</span>=workflow() <span class="a">value</span>=value <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next) <span class="a">render_label</span>=render_label<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative w-72"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderTrigger</span>
+                        <span class="a">attr:aria-label</span>=<span class="s">"Workflow field"</span>
+                        <span class="a">show_icon</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || value.with(<span class="t">String</span>::is_empty))
+                        <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(trigger_class)
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;WorkflowValue</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || !value.with(<span class="t">String</span>::is_empty)<span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Reset field"</span>
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| value.set(<span class="t">String</span>::new())
+                            <span class="a">class</span>=<span class="s">"absolute end-1 top-1/2 -translate-y-1/2"</span>
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-72"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderFooter</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ResetAction</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

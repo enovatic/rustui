@@ -1,0 +1,206 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">DOMAIN</span>: &amp;str = <span class="s">"mail.northwind.dev"</span>;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Record</span> {
+    label: &amp;'<span class="k">static</span> str,
+    kind: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    value: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">RECORDS</span>: [<span class="t">Record</span>; <span class="n">3</span>] = [
+    <span class="t">Record</span> { label: <span class="s">"SPF"</span>, kind: <span class="s">"TXT"</span>, name: <span class="s">"mail"</span>, value: <span class="s">"v=spf1 include:_spf.mailer.dev ~all"</span> },
+    <span class="t">Record</span> { label: <span class="s">"DKIM"</span>, kind: <span class="s">"CNAME"</span>, name: <span class="s">"k1._domainkey.mail"</span>, value: <span class="s">"k1.dkim.mailer.dev"</span> },
+    <span class="t">Record</span> {
+        label: <span class="s">"DMARC"</span>,
+        kind: <span class="s">"TXT"</span>,
+        name: <span class="s">"_dmarc.mail"</span>,
+        value: <span class="s">"v=DMARC1; p=none; rua=mailto:dmarc@northwind.dev"</span>,
+    },
+];
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Phase</span> {
+    <span class="t">Checking</span>,
+    <span class="t">Partial</span>,
+    <span class="t">Rechecking</span>,
+    <span class="t">Ready</span>,
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace21</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> phase = <span class="t">RwSignal</span>::new(<span class="t">Phase</span>::<span class="t">Checking</span>);
+    <span class="k">let</span> status_ref = <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">P</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> clipboard = use_clipboard(<span class="t">Duration</span>::from_millis(<span class="n">1500</span>));
+    <span class="k">let</span> last_copied = <span class="t">RwSignal</span>::new(<span class="t">None</span>::&lt;&amp;'<span class="k">static</span> str&gt;);
+    <span class="c">// Sans accès au presse-papiers, rien n'est annoncé ; la valeur entière reste dans l'infobulle de la cellule.</span>
+    <span class="k">let</span> copied = <span class="k">move</span> || last_copied.get().filter(|_| clipboard.copied());
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> next = <span class="k">match</span> phase.get() {
+            <span class="t">Phase</span>::<span class="t">Checking</span> =&gt; <span class="t">Phase</span>::<span class="t">Partial</span>,
+            <span class="t">Phase</span>::<span class="t">Rechecking</span> =&gt; <span class="t">Phase</span>::<span class="t">Ready</span>,
+            _ =&gt; <span class="k">return</span>,
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(<span class="k">move</span> || phase.set(next), <span class="t">Duration</span>::from_millis(<span class="n">1600</span>)) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">let</span> is_checking = <span class="k">move</span> || <span class="k">matches!</span>(phase.get(), <span class="t">Phase</span>::<span class="t">Checking</span> | <span class="t">Phase</span>::<span class="t">Rechecking</span>);
+    <span class="k">let</span> on_recheck = <span class="k">move</span> |_| {
+        phase.set(<span class="t">Phase</span>::<span class="t">Rechecking</span>);
+        <span class="c">// Le bouton se désactive : le focus passe à la ligne d'état.</span>
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(status) = status_ref.get_untracked() {
+            <span class="k">let</span> _ = status.focus();
+        }
+    };
+    <span class="k">let</span> table_row = <span class="k">move</span> |<span class="t">Record</span> { label, kind, name, value }: <span class="t">Record</span>| {
+        <span class="k">let</span> on_copy = <span class="k">move</span> |_| {
+            last_copied.set(<span class="t">Some</span>(label));
+            clipboard.copy(value);
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"py-1.5"</span><span class="t">&gt;</span>{kind}<span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"py-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"block truncate text-xs"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"py-1.5"</span> <span class="a">attr:title</span>=value<span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"block truncate text-xs"</span><span class="t">&gt;</span>{value}<span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"py-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                        <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"Copy the {label} value"</span>)
+                        <span class="a">on:click</span>=on_copy
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                            <span class="k">if</span> copied() == <span class="t">Some</span>(label) { lucide::<span class="t">CHECK_ICON</span> } <span class="k">else</span> { lucide::<span class="t">COPY_ICON</span> }
+                        }) <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> check_row = <span class="k">move</span> |(index, <span class="t">Record</span> { label, name, .. }): (usize, <span class="t">Record</span>)| {
+        <span class="c">// Deux des trois enregistrements répondent à la première vérification.</span>
+        <span class="k">let</span> is_found = <span class="k">move</span> || <span class="k">match</span> phase.get() {
+            <span class="t">Phase</span>::<span class="t">Partial</span> =&gt; index &lt; <span class="n">2</span>,
+            phase =&gt; phase == <span class="t">Phase</span>::<span class="t">Ready</span>,
+        };
+        <span class="k">let</span> status = <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">match</span> (is_checking(), is_found()) {
+            (<span class="k">true</span>, _) =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Pending</span>),
+            (_, <span class="k">true</span>) =&gt; <span class="t">None</span>,
+            _ =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Error</span>),
+        });
+        <span class="k">let</span> title = <span class="k">move</span> || <span class="k">match</span> (is_checking(), is_found()) {
+            (<span class="k">true</span>, _) =&gt; <span class="k">format!</span>(<span class="s">"Look up {label}"</span>),
+            (_, <span class="k">true</span>) =&gt; <span class="k">format!</span>(<span class="s">"{label} resolves"</span>),
+            _ =&gt; <span class="k">format!</span>(<span class="s">"{label} not found on {name}"</span>),
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceLine</span> <span class="a">status</span>=status<span class="t">&gt;</span>
+                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{title}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> check_status = <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">match</span> phase.get() {
+        <span class="t">Phase</span>::<span class="t">Checking</span> | <span class="t">Phase</span>::<span class="t">Rechecking</span> =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>),
+        <span class="t">Phase</span>::<span class="t">Partial</span> =&gt; <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Error</span>),
+        <span class="t">Phase</span>::<span class="t">Ready</span> =&gt; <span class="t">None</span>,
+    });
+    <span class="k">let</span> is_ready = <span class="k">move</span> || phase.get() == <span class="t">Phase</span>::<span class="t">Ready</span>;
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LIST_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Add "</span> {<span class="t">RECORDS</span>.len()} <span class="s">" records at your DNS provider"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Table</span> <span class="a">class</span>=<span class="s">"table-fixed"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;TableHeader</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"h-8 w-16"</span><span class="t">&gt;</span><span class="s">"Type"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"h-8 w-28"</span><span class="t">&gt;</span><span class="s">"Name"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"h-8"</span><span class="t">&gt;</span><span class="s">"Value"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"h-8 w-9"</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Copy"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/TableHeader</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;TableBody</span><span class="t">&gt;</span>{<span class="t">RECORDS</span>.map(table_row).collect_view()}<span class="t">&lt;/TableBody</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Table</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=check_status<span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEARCH_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || <span class="k">match</span> phase.get() {
+                                    <span class="t">Phase</span>::<span class="t">Checking</span> | <span class="t">Phase</span>::<span class="t">Rechecking</span> =&gt; <span class="s">"Checking DNS for the records"</span>,
+                                    <span class="t">Phase</span>::<span class="t">Ready</span> =&gt; <span class="s">"Verified all 3 records"</span>,
+                                    <span class="t">Phase</span>::<span class="t">Partial</span> =&gt; <span class="s">"Found 2 of 3 records, DMARC is missing"</span>,
+                                }}
+                            <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{<span class="t">RECORDS</span>.into_iter().enumerate().map(check_row).collect_view()}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || (!is_ready()).then_some(<span class="t">TraceLineStatus</span>::<span class="t">Pending</span>))<span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEND_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{} {DOMAIN}"</span>, <span class="k">if</span> is_ready() { <span class="s">"Ready to send from"</span> } <span class="k">else</span> { <span class="s">"Start sending from"</span> })}
+                    <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || phase.get() != <span class="t">Phase</span>::<span class="t">Partial</span>)
+                    <span class="a">on:click</span>=on_recheck
+                <span class="t">&gt;</span>
+                    <span class="s">"Check DNS again"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span>
+                    <span class="a">node_ref</span>=status_ref
+                    <span class="a">role</span>=<span class="s">"status"</span>
+                    <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                    <span class="a">class</span>=<span class="s">"text-muted-foreground min-w-0 text-xs outline-none"</span>
+                <span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">match</span> phase.get() {
+                        <span class="t">Phase</span>::<span class="t">Checking</span> | <span class="t">Phase</span>::<span class="t">Rechecking</span> =&gt; <span class="s">"Checking"</span>,
+                        <span class="t">Phase</span>::<span class="t">Partial</span> =&gt; <span class="s">"DNS changes can take up to an hour"</span>,
+                        <span class="t">Phase</span>::<span class="t">Ready</span> =&gt; <span class="s">"Domain verified"</span>,
+                    }}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || copied().map(|label| <span class="k">format!</span>(<span class="s">"Copied the {label} value"</span>))}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

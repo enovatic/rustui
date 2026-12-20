@@ -1,0 +1,28 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSonner4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-3 gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast(<span class="s">"Default notification"</span>).show(); }<span class="t">&gt;</span>
+                <span class="s">"Default"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast::success(<span class="s">"Operation completed"</span>).classes(<span class="t">ToastClasses</span> { icon: <span class="s">"text-green-500"</span>.into(), ..<span class="t">ToastClasses</span>::default() }).show(); }<span class="t">&gt;</span>
+                <span class="s">"Success"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast::error(<span class="s">"Operation failed"</span>).classes(<span class="t">ToastClasses</span> { icon: <span class="s">"text-destructive"</span>.into(), ..<span class="t">ToastClasses</span>::default() }).show(); }<span class="t">&gt;</span>
+                <span class="s">"Error"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast::warning(<span class="s">"Proceed with caution"</span>).classes(<span class="t">ToastClasses</span> { icon: <span class="s">"text-yellow-500"</span>.into(), ..<span class="t">ToastClasses</span>::default() }).show(); }<span class="t">&gt;</span>
+                <span class="s">"Warning"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast::info(<span class="s">"System update available"</span>).classes(<span class="t">ToastClasses</span> { icon: <span class="s">"text-violet-500"</span>.into(), ..<span class="t">ToastClasses</span>::default() }).show(); }<span class="t">&gt;</span>
+                <span class="s">"Info"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| { toast::loading(<span class="s">"Processing..."</span>).show(); }<span class="t">&gt;</span>
+                <span class="s">"Loading"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

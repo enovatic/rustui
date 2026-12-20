@@ -1,0 +1,447 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::<span class="t">HtmlImageElement</span>;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Kind</span> {
+    <span class="t">Department</span>,
+    <span class="t">Team</span>,
+    <span class="t">Member</span>,
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Unit</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    kind: <span class="t">Kind</span>,
+    role: &amp;'<span class="k">static</span> str,
+    active: bool,
+    avatar: &amp;'<span class="k">static</span> str,
+    flag: &amp;'<span class="k">static</span> str,
+    location: &amp;'<span class="k">static</span> str,
+    children: &amp;'<span class="k">static</span> [<span class="t">Unit</span>],
+}
+
+<span class="k">const</span> <span class="k">fn</span> group(id: &amp;'<span class="k">static</span> str, name: &amp;'<span class="k">static</span> str, kind: <span class="t">Kind</span>, children: &amp;'<span class="k">static</span> [<span class="t">Unit</span>]) -&gt; <span class="t">Unit</span> {
+    <span class="t">Unit</span> { id, name, kind, role: <span class="s">""</span>, active: <span class="k">true</span>, avatar: <span class="s">""</span>, flag: <span class="s">""</span>, location: <span class="s">""</span>, children }
+}
+
+<span class="k">const</span> <span class="k">fn</span> member(
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    role: &amp;'<span class="k">static</span> str,
+    active: bool,
+    avatar: &amp;'<span class="k">static</span> str,
+    flag: &amp;'<span class="k">static</span> str,
+    location: &amp;'<span class="k">static</span> str,
+) -&gt; <span class="t">Unit</span> {
+    <span class="t">Unit</span> { id, name, kind: <span class="t">Kind</span>::<span class="t">Member</span>, role, active, avatar, flag, location, children: &amp;[] }
+}
+
+<span class="k">static</span> <span class="t">COMPANY</span>: [<span class="t">Unit</span>; <span class="n">5</span>] = [
+    group(
+        <span class="s">"eng"</span>,
+        <span class="s">"Engineering"</span>,
+        <span class="t">Kind</span>::<span class="t">Department</span>,
+        &amp;[
+            group(
+                <span class="s">"eng-platform"</span>,
+                <span class="s">"Platform"</span>,
+                <span class="t">Kind</span>::<span class="t">Team</span>,
+                &amp;[
+                    member(
+                        <span class="s">"eng-platform-1"</span>,
+                        <span class="s">"Alex Johnson"</span>,
+                        <span class="s">"Staff Engineer"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"us"</span>,
+                        <span class="s">"United States"</span>,
+                    ),
+                    member(
+                        <span class="s">"eng-platform-2"</span>,
+                        <span class="s">"Sarah Chen"</span>,
+                        <span class="s">"Senior Engineer"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"gb"</span>,
+                        <span class="s">"United Kingdom"</span>,
+                    ),
+                    member(
+                        <span class="s">"eng-platform-3"</span>,
+                        <span class="s">"Michael Rodriguez"</span>,
+                        <span class="s">"Frontend Engineer"</span>,
+                        <span class="k">false</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"ca"</span>,
+                        <span class="s">"Canada"</span>,
+                    ),
+                ],
+            ),
+            group(
+                <span class="s">"eng-mobile"</span>,
+                <span class="s">"Mobile"</span>,
+                <span class="t">Kind</span>::<span class="t">Team</span>,
+                &amp;[
+                    member(
+                        <span class="s">"eng-mobile-1"</span>,
+                        <span class="s">"Emma Wilson"</span>,
+                        <span class="s">"iOS Engineer"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"au"</span>,
+                        <span class="s">"Australia"</span>,
+                    ),
+                    member(
+                        <span class="s">"eng-mobile-2"</span>,
+                        <span class="s">"David Kim"</span>,
+                        <span class="s">"Android Engineer"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"de"</span>,
+                        <span class="s">"Germany"</span>,
+                    ),
+                ],
+            ),
+        ],
+    ),
+    group(
+        <span class="s">"design"</span>,
+        <span class="s">"Design"</span>,
+        <span class="t">Kind</span>::<span class="t">Department</span>,
+        &amp;[
+            group(
+                <span class="s">"design-product"</span>,
+                <span class="s">"Product Design"</span>,
+                <span class="t">Kind</span>::<span class="t">Team</span>,
+                &amp;[
+                    member(
+                        <span class="s">"design-product-1"</span>,
+                        <span class="s">"Aron Thompson"</span>,
+                        <span class="s">"Design Lead"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"my"</span>,
+                        <span class="s">"Malaysia"</span>,
+                    ),
+                    member(
+                        <span class="s">"design-product-2"</span>,
+                        <span class="s">"Maria Garcia"</span>,
+                        <span class="s">"Product Designer"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"jp"</span>,
+                        <span class="s">"Japan"</span>,
+                    ),
+                    member(
+                        <span class="s">"design-product-3"</span>,
+                        <span class="s">"James Brown"</span>,
+                        <span class="s">"UX Researcher"</span>,
+                        <span class="k">false</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"es"</span>,
+                        <span class="s">"Spain"</span>,
+                    ),
+                ],
+            ),
+            group(
+                <span class="s">"design-brand"</span>,
+                <span class="s">"Brand"</span>,
+                <span class="t">Kind</span>::<span class="t">Team</span>,
+                &amp;[
+                    member(
+                        <span class="s">"design-brand-1"</span>,
+                        <span class="s">"Nick Johnson"</span>,
+                        <span class="s">"Brand Designer"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"fr"</span>,
+                        <span class="s">"France"</span>,
+                    ),
+                    member(
+                        <span class="s">"design-brand-2"</span>,
+                        <span class="s">"Liam Thompson"</span>,
+                        <span class="s">"Motion Designer"</span>,
+                        <span class="k">false</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"it"</span>,
+                        <span class="s">"Italy"</span>,
+                    ),
+                ],
+            ),
+        ],
+    ),
+    group(
+        <span class="s">"marketing"</span>,
+        <span class="s">"Marketing"</span>,
+        <span class="t">Kind</span>::<span class="t">Department</span>,
+        &amp;[
+            group(
+                <span class="s">"marketing-growth"</span>,
+                <span class="s">"Growth"</span>,
+                <span class="t">Kind</span>::<span class="t">Team</span>,
+                &amp;[
+                    member(
+                        <span class="s">"marketing-growth-1"</span>,
+                        <span class="s">"Olivia Martin"</span>,
+                        <span class="s">"Growth Lead"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"us"</span>,
+                        <span class="s">"United States"</span>,
+                    ),
+                    member(
+                        <span class="s">"marketing-growth-2"</span>,
+                        <span class="s">"Ethan Clark"</span>,
+                        <span class="s">"Performance Marketer"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"ca"</span>,
+                        <span class="s">"Canada"</span>,
+                    ),
+                ],
+            ),
+            group(
+                <span class="s">"marketing-content"</span>,
+                <span class="s">"Content"</span>,
+                <span class="t">Kind</span>::<span class="t">Team</span>,
+                &amp;[
+                    member(
+                        <span class="s">"marketing-content-1"</span>,
+                        <span class="s">"Sofia Rossi"</span>,
+                        <span class="s">"Content Lead"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"it"</span>,
+                        <span class="s">"Italy"</span>,
+                    ),
+                    member(
+                        <span class="s">"marketing-content-2"</span>,
+                        <span class="s">"Lucas Meyer"</span>,
+                        <span class="s">"Copywriter"</span>,
+                        <span class="k">false</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"de"</span>,
+                        <span class="s">"Germany"</span>,
+                    ),
+                ],
+            ),
+        ],
+    ),
+    group(
+        <span class="s">"operations"</span>,
+        <span class="s">"Operations"</span>,
+        <span class="t">Kind</span>::<span class="t">Department</span>,
+        &amp;[
+            group(
+                <span class="s">"operations-finance"</span>,
+                <span class="s">"Finance"</span>,
+                <span class="t">Kind</span>::<span class="t">Team</span>,
+                &amp;[
+                    member(
+                        <span class="s">"operations-finance-1"</span>,
+                        <span class="s">"Grace Lee"</span>,
+                        <span class="s">"Finance Lead"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"kr"</span>,
+                        <span class="s">"South Korea"</span>,
+                    ),
+                    member(
+                        <span class="s">"operations-finance-2"</span>,
+                        <span class="s">"Daniel Novak"</span>,
+                        <span class="s">"Accountant"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"cz"</span>,
+                        <span class="s">"Czechia"</span>,
+                    ),
+                ],
+            ),
+            group(
+                <span class="s">"operations-people"</span>,
+                <span class="s">"People"</span>,
+                <span class="t">Kind</span>::<span class="t">Team</span>,
+                &amp;[
+                    member(
+                        <span class="s">"operations-people-1"</span>,
+                        <span class="s">"Chloe Dubois"</span>,
+                        <span class="s">"People Lead"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"fr"</span>,
+                        <span class="s">"France"</span>,
+                    ),
+                    member(
+                        <span class="s">"operations-people-2"</span>,
+                        <span class="s">"Ryan Walsh"</span>,
+                        <span class="s">"Recruiter"</span>,
+                        <span class="k">true</span>,
+                        <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                        <span class="s">"ie"</span>,
+                        <span class="s">"Ireland"</span>,
+                    ),
+                ],
+            ),
+        ],
+    ),
+    group(
+        <span class="s">"sales"</span>,
+        <span class="s">"Sales"</span>,
+        <span class="t">Kind</span>::<span class="t">Department</span>,
+        &amp;[group(
+            <span class="s">"sales-accounts"</span>,
+            <span class="s">"Accounts"</span>,
+            <span class="t">Kind</span>::<span class="t">Team</span>,
+            &amp;[
+                member(
+                    <span class="s">"sales-accounts-1"</span>,
+                    <span class="s">"Mia Park"</span>,
+                    <span class="s">"Account Executive"</span>,
+                    <span class="k">true</span>,
+                    <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    <span class="s">"kr"</span>,
+                    <span class="s">"South Korea"</span>,
+                ),
+                member(
+                    <span class="s">"sales-accounts-2"</span>,
+                    <span class="s">"Noah Fischer"</span>,
+                    <span class="s">"Account Manager"</span>,
+                    <span class="k">false</span>,
+                    <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    <span class="s">"at"</span>,
+                    <span class="s">"Austria"</span>,
+                ),
+            ],
+        )],
+    ),
+];
+
+<span class="k">impl</span> <span class="t">Unit</span> {
+    <span class="c">/// Missing on departments and teams: they sort last.</span>
+    <span class="k">fn</span> own<span class="t">&lt;T</span><span class="t">&gt;</span>(<span class="k">self</span>, value: <span class="t">T</span>) -&gt; <span class="t">Option</span><span class="t">&lt;T</span><span class="t">&gt;</span> {
+        (<span class="k">self</span>.kind == <span class="t">Kind</span>::<span class="t">Member</span>).then_some(value)
+    }
+
+    <span class="k">fn</span> initials(<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">self</span>.name.split(' ').filter_map(|word| word.chars().next()).collect()
+    }
+
+    <span class="k">fn</span> flag_url(<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">format!</span>(<span class="s">"https://flagcdn.com/{}.svg"</span>, <span class="k">self</span>.flag)
+    }
+}
+
+<span class="c">/// Collapsed rows are not in the page, so their images would load, and pop in, only when a branch opens.</span>
+<span class="c">/// Loading them once beforehand keeps the opening steady.</span>
+<span class="k">fn</span> load_images(units: &amp;[<span class="t">Unit</span>]) {
+    <span class="k">for</span> unit <span class="k">in</span> units {
+        <span class="k">if</span> unit.kind == <span class="t">Kind</span>::<span class="t">Member</span>
+            &amp;&amp; <span class="k">let</span> (<span class="t">Ok</span>(avatar), <span class="t">Ok</span>(flag)) = (<span class="t">HtmlImageElement</span>::new(), <span class="t">HtmlImageElement</span>::new())
+        {
+            avatar.set_src(unit.avatar);
+            flag.set_src(&amp;unit.flag_url());
+        }
+        load_images(unit.children);
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid30</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="t">Effect</span>::new(|| load_images(&amp;<span class="t">COMPANY</span>));
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |unit: &amp;<span class="t">Unit</span>| unit.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Name"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> unit = *row.original();
+                <span class="k">let</span> name = <span class="k">if</span> unit.kind == <span class="t">Kind</span>::<span class="t">Member</span> {
+                    <span class="k">view!</span> {
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=unit.avatar <span class="a">alt</span>=unit.name <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{unit.initials()}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;a</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">class</span>=<span class="s">"text-foreground hover:text-primary font-medium"</span><span class="t">&gt;</span>{unit.name}<span class="t">&lt;/a</span><span class="t">&gt;</span>
+                    }
+                    .into_any()
+                } <span class="k">else</span> {
+                    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{unit.name}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any()
+                };
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTableRowExpand</span> <span class="a">row</span>=row <span class="a">class</span>=<span class="s">"-ms-1.5 -me-1"</span> <span class="t">/&gt;</span>
+                        {name}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .min_size(<span class="n">260.0</span>)
+            .hideable(<span class="k">false</span>)
+            .auto_size(),
+        <span class="t">DataColumn</span>::new(<span class="s">"role"</span>, |unit: &amp;<span class="t">Unit</span>| unit.own(unit.role))
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Role"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> unit = *row.original();
+                <span class="k">let</span> role = <span class="k">match</span> unit.kind {
+                    <span class="t">Kind</span>::<span class="t">Department</span> =&gt; <span class="s">"Department"</span>,
+                    <span class="t">Kind</span>::<span class="t">Team</span> =&gt; <span class="s">"Team"</span>,
+                    <span class="t">Kind</span>::<span class="t">Member</span> =&gt; unit.role,
+                };
+                <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{role}<span class="t">&lt;/div</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">180.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"location"</span>, |unit: &amp;<span class="t">Unit</span>| unit.own(unit.location))
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Location"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> unit = *row.original();
+                <span class="k">if</span> unit.kind == <span class="t">Kind</span>::<span class="t">Member</span> {
+                    <span class="k">view!</span> {
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;img</span> <span class="a">src</span>=unit.flag_url() <span class="a">alt</span>=unit.flag <span class="a">class</span>=<span class="s">"size-4 rounded-full object-cover"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{unit.location}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    }
+                    .into_any()
+                } <span class="k">else</span> {
+                    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"-"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any()
+                }
+            })
+            .size(<span class="n">180.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, |unit: &amp;<span class="t">Unit</span>| <span class="k">if</span> unit.active { <span class="s">"active"</span> } <span class="k">else</span> { <span class="s">"inactive"</span> })
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Status"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> (variant, label) = <span class="k">if</span> row.original().active {
+                    (<span class="t">BadgeVariant</span>::<span class="t">SuccessOutline</span>, <span class="s">"Active"</span>)
+                } <span class="k">else</span> {
+                    (<span class="t">BadgeVariant</span>::<span class="t">WarningOutline</span>, <span class="s">"Inactive"</span>)
+                };
+                <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant<span class="t">&gt;</span>{label}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">130.0</span>),
+    ];
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, <span class="t">COMPANY</span>.to_vec())
+        .row_id(|unit| unit.id.to_string())
+        .sub_rows(|unit| unit.children.to_vec())
+        .page_size(<span class="n">4</span>)
+        .expanded(<span class="t">Expanded</span>::rows([<span class="s">"eng"</span>, <span class="s">"eng-platform"</span>]))
+        .keep_children_with_parent()
+        .build();
+    <span class="k">let</span> layout = <span class="t">DataGridLayout</span> {
+        columns_resizable: <span class="k">true</span>,
+        columns_movable: <span class="k">true</span>,
+        columns_visibility: <span class="k">true</span>,
+        ..<span class="t">Default</span>::default()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span> <span class="a">table</span>=table <span class="a">record_count</span>=<span class="t">COMPANY</span>.len() <span class="a">layout</span>=layout<span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full space-y-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"overflow-hidden p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridContainer</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridPagination</span> <span class="a">sizes</span>=<span class="k">vec!</span>[<span class="n">4</span>, <span class="n">8</span>, <span class="n">16</span>] <span class="t">/&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

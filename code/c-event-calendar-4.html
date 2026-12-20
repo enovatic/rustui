@@ -1,0 +1,173 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">TimeZone</span>, use_today};
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// One source for the color of the bars, the icon and the legend.</span>
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">enum</span> <span class="t">Track</span> {
+    <span class="t">Design</span>,
+    <span class="t">Engineering</span>,
+    <span class="t">Marketing</span>,
+    <span class="t">Product</span>,
+}
+
+<span class="k">impl</span> <span class="t">Track</span> {
+    <span class="k">const</span> <span class="t">ALL</span>: [<span class="t">Self</span>; <span class="n">4</span>] = [<span class="t">Self</span>::<span class="t">Design</span>, <span class="t">Self</span>::<span class="t">Engineering</span>, <span class="t">Self</span>::<span class="t">Marketing</span>, <span class="t">Self</span>::<span class="t">Product</span>];
+
+    <span class="k">const</span> <span class="k">fn</span> label(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Design</span> =&gt; <span class="s">"Design"</span>,
+            <span class="t">Self</span>::<span class="t">Engineering</span> =&gt; <span class="s">"Engineering"</span>,
+            <span class="t">Self</span>::<span class="t">Marketing</span> =&gt; <span class="s">"Marketing"</span>,
+            <span class="t">Self</span>::<span class="t">Product</span> =&gt; <span class="s">"Product"</span>,
+        }
+    }
+
+    <span class="k">const</span> <span class="k">fn</span> color(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Design</span> =&gt; <span class="s">"var(--color-violet-500)"</span>,
+            <span class="t">Self</span>::<span class="t">Engineering</span> =&gt; <span class="s">"var(--color-sky-500)"</span>,
+            <span class="t">Self</span>::<span class="t">Marketing</span> =&gt; <span class="s">"var(--color-orange-500)"</span>,
+            <span class="t">Self</span>::<span class="t">Product</span> =&gt; <span class="s">"var(--color-teal-500)"</span>,
+        }
+    }
+
+    <span class="k">const</span> <span class="k">fn</span> icon(<span class="k">self</span>) -&gt; <span class="t">IconData</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Design</span> =&gt; lucide::<span class="t">PALETTE_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Engineering</span> =&gt; lucide::<span class="t">CODE_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Marketing</span> =&gt; lucide::<span class="t">MEGAPHONE_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Product</span> =&gt; lucide::<span class="t">COMPASS_ICON</span>,
+        }
+    }
+}
+
+<span class="c">/// Whole days, from the first one up to the one after the last.</span>
+<span class="k">fn</span> project(id: &amp;str, title: &amp;str, start: <span class="t">Date</span>, days: i64, track: <span class="t">Track</span>) -&gt; <span class="t">ScheduleEvent</span> {
+    <span class="k">let</span> at = |offset: i64| <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(start.add_days(offset));
+    <span class="t">ScheduleEvent</span> {
+        all_day: <span class="k">true</span>,
+        color: <span class="t">Some</span>(track.color().to_string()),
+        data: <span class="t">Some</span>(<span class="t">ScheduleData</span>::new(track)),
+        ..<span class="t">ScheduleEvent</span>::new(id, title, at(<span class="n">0</span>), at(days))
+    }
+}
+
+<span class="c">/// A month of work. Days count from this week's Monday.</span>
+<span class="k">fn</span> projects(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">let</span> week = today.start_of_week(<span class="n">1</span>);
+    <span class="k">let</span> span = |id, title, start: i64, end: i64, track| project(id, title, week.add_days(start), end - start, track);
+    <span class="k">vec!</span>[
+        span(<span class="s">"onboarding"</span>, <span class="s">"Onboarding revamp"</span>, -<span class="n">2</span>, <span class="n">1</span>, <span class="t">Track</span>::<span class="t">Product</span>),
+        span(<span class="s">"design-sprint"</span>, <span class="s">"Design sprint"</span>, <span class="n">1</span>, <span class="n">4</span>, <span class="t">Track</span>::<span class="t">Design</span>),
+        span(<span class="s">"api-migration"</span>, <span class="s">"API migration"</span>, <span class="n">2</span>, <span class="n">6</span>, <span class="t">Track</span>::<span class="t">Engineering</span>),
+        span(<span class="s">"user-research"</span>, <span class="s">"User research"</span>, <span class="n">3</span>, <span class="n">5</span>, <span class="t">Track</span>::<span class="t">Product</span>),
+        span(<span class="s">"brand-refresh"</span>, <span class="s">"Brand refresh"</span>, <span class="n">8</span>, <span class="n">10</span>, <span class="t">Track</span>::<span class="t">Design</span>),
+        span(<span class="s">"launch"</span>, <span class="s">"Launch campaign"</span>, <span class="n">9</span>, <span class="n">13</span>, <span class="t">Track</span>::<span class="t">Marketing</span>),
+        span(<span class="s">"roadmap"</span>, <span class="s">"Roadmap review"</span>, <span class="n">15</span>, <span class="n">16</span>, <span class="t">Track</span>::<span class="t">Engineering</span>),
+    ]
+}
+
+<span class="c">/// Title and track of an event.</span>
+<span class="k">fn</span> facts(state: <span class="t">EventCalendarEventState</span>) -&gt; <span class="t">Option</span>&lt;(<span class="t">String</span>, <span class="t">Track</span>)&gt; {
+    <span class="k">let</span> event = state.segment.get().occurrence.event;
+    <span class="k">let</span> track = *event.data.as_ref()?.get::<span class="t">&lt;Track</span><span class="t">&gt;</span>()?;
+    <span class="t">Some</span>((event.title.clone(), track))
+}
+
+<span class="k">fn</span> chip(state: <span class="t">EventCalendarEventState</span>) -&gt; <span class="t">Option</span><span class="t">&lt;AnyView</span><span class="t">&gt;</span> {
+    <span class="k">let</span> (title, track) = facts(state)?;
+    <span class="k">let</span> content = <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-full min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex shrink-0 text-(--ec-event-color)"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=track.icon() <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate font-medium"</span><span class="t">&gt;</span>{title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    };
+    <span class="t">Some</span>(content.into_any())
+}
+
+<span class="k">fn</span> tooltip(state: <span class="t">EventCalendarEventState</span>) -&gt; <span class="t">Option</span><span class="t">&lt;AnyView</span><span class="t">&gt;</span> {
+    <span class="k">let</span> (title, track) = facts(state)?;
+    <span class="k">let</span> content = <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-0.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span>{title}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>{track.label()}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    };
+    <span class="t">Some</span>(content.into_any())
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEventCalendar4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> calendar = <span class="t">EventCalendarApi</span>::new();
+    <span class="k">let</span> added = <span class="t">StoredValue</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> add = <span class="k">move</span> |id: &amp;str, title: &amp;str, days: i64, track: <span class="t">Track</span>| {
+        <span class="k">let</span> count = added.get_value();
+        added.set_value(count + <span class="n">1</span>);
+        <span class="k">let</span> event = project(&amp;<span class="k">format!</span>(<span class="s">"{id}-{count}"</span>), title, today.get_untracked(), days, track);
+        <span class="k">let</span> start = event.start;
+        calendar.add_event(event);
+        calendar.go_to(start);
+    };
+    <span class="k">let</span> legend = |track: <span class="t">Track</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span>
+                    <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                    <span class="a">class</span>=<span class="s">"size-2 rounded-full"</span>
+                    <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"background-color:{}"</span>, track.color())
+                <span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {track.label()}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EventCalendar</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || projects(today.get()))
+                        <span class="a">default_view</span>=<span class="t">CalendarView</span>::<span class="t">Month</span>
+                        <span class="a">week_starts_on</span>=<span class="n">1</span>
+                        <span class="a">api</span>=calendar
+                        <span class="a">render_event</span>=chip
+                        <span class="a">render_event_tooltip</span>=tooltip
+                        <span class="a">event_tooltip</span>=<span class="t">EventCalendarTooltip</span>::default()
+                        <span class="c">// Projects move and stretch, but a stray drag must not create one.</span>
+                        <span class="a">default_interactions</span>=<span class="t">ScheduleInteractions</span> { select_slot: <span class="k">false</span>, ..<span class="t">Default</span>::default() }
+                        <span class="a">class</span>=<span class="s">"h-[640px] w-full"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 pe-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;EventCalendarNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span> <span class="a">view_switcher</span>=<span class="k">false</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;EventCalendarToolbar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span>
+                                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                                    <span class="a">on:click</span>=<span class="k">move</span> |_| add(<span class="s">"milestone"</span>, <span class="s">"Milestone"</span>, <span class="n">1</span>, <span class="t">Track</span>::<span class="t">Product</span>)
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FLAG_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Milestone"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Button</span>
+                                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                                    <span class="a">on:click</span>=<span class="k">move</span> |_| add(<span class="s">"project"</span>, <span class="s">"New project"</span>, <span class="n">3</span>, <span class="t">Track</span>::<span class="t">Design</span>)
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                                    <span class="s">"New project"</span>
+                                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/EventCalendarToolbar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;EventCalendarContent</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/EventCalendar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-3 text-xs"</span><span class="t">&gt;</span>
+                        {<span class="t">Track</span>::<span class="t">ALL</span>.map(legend).collect_view()}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

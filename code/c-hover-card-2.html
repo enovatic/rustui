@@ -1,0 +1,100 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CHoverCard2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-3 gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;HoverCard</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardTrigger</span> <span class="a">delay</span>=<span class="n">100.0</span> <span class="a">close_delay</span>=<span class="n">100.0</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"flex-1 capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"inline start"</span>
+                <span class="t">&lt;/HoverCardTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">InlineStart</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"Hover Card"</span><span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                            <span class="s">"This hover card appears on the "</span>
+                            {<span class="s">"inline start"</span>}
+                            {<span class="s">" side of the trigger."</span>}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/HoverCardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/HoverCard</span><span class="t">&gt;</span>
+            <span class="t">&lt;HoverCard</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardTrigger</span> <span class="a">delay</span>=<span class="n">100.0</span> <span class="a">close_delay</span>=<span class="n">100.0</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"flex-1 capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"left"</span>
+                <span class="t">&lt;/HoverCardTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Left</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"Hover Card"</span><span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                            <span class="s">"This hover card appears on the "</span>
+                            {<span class="s">"left"</span>}
+                            {<span class="s">" side of the trigger."</span>}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/HoverCardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/HoverCard</span><span class="t">&gt;</span>
+            <span class="t">&lt;HoverCard</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardTrigger</span> <span class="a">delay</span>=<span class="n">100.0</span> <span class="a">close_delay</span>=<span class="n">100.0</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"flex-1 capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"top"</span>
+                <span class="t">&lt;/HoverCardTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Top</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"Hover Card"</span><span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                            <span class="s">"This hover card appears on the "</span>
+                            {<span class="s">"top"</span>}
+                            {<span class="s">" side of the trigger."</span>}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/HoverCardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/HoverCard</span><span class="t">&gt;</span>
+            <span class="t">&lt;HoverCard</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardTrigger</span> <span class="a">delay</span>=<span class="n">100.0</span> <span class="a">close_delay</span>=<span class="n">100.0</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"flex-1 capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"bottom"</span>
+                <span class="t">&lt;/HoverCardTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Bottom</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"Hover Card"</span><span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                            <span class="s">"This hover card appears on the "</span>
+                            {<span class="s">"bottom"</span>}
+                            {<span class="s">" side of the trigger."</span>}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/HoverCardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/HoverCard</span><span class="t">&gt;</span>
+            <span class="t">&lt;HoverCard</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardTrigger</span> <span class="a">delay</span>=<span class="n">100.0</span> <span class="a">close_delay</span>=<span class="n">100.0</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"flex-1 capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"right"</span>
+                <span class="t">&lt;/HoverCardTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Right</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"Hover Card"</span><span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                            <span class="s">"This hover card appears on the "</span>
+                            {<span class="s">"right"</span>}
+                            {<span class="s">" side of the trigger."</span>}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/HoverCardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/HoverCard</span><span class="t">&gt;</span>
+            <span class="t">&lt;HoverCard</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardTrigger</span> <span class="a">delay</span>=<span class="n">100.0</span> <span class="a">close_delay</span>=<span class="n">100.0</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"flex-1 capitalize"</span>)<span class="t">&gt;</span>
+                    <span class="s">"inline end"</span>
+                <span class="t">&lt;/HoverCardTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;HoverCardContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;h4</span> <span class="a">class</span>=<span class="s">"font-medium"</span><span class="t">&gt;</span><span class="s">"Hover Card"</span><span class="t">&lt;/h4</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>
+                            <span class="s">"This hover card appears on the "</span>
+                            {<span class="s">"inline end"</span>}
+                            {<span class="s">" side of the trigger."</span>}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/HoverCardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/HoverCard</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

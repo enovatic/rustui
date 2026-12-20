@@ -1,0 +1,460 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">DateLocale</span>, <span class="t">TimeZone</span>, locale, use_today};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">// ------------------------------------------------------------------ data</span>
+
+<span class="c">/// Task tree. The Launch rows and "Release prep" start empty: click or drag on them to schedule the task.</span>
+<span class="k">fn</span> tasks() -&gt; <span class="t">Vec</span><span class="t">&lt;GanttResource</span><span class="t">&gt;</span> {
+    <span class="k">let</span> row = <span class="t">GanttResource</span>::new;
+    <span class="k">vec!</span>[
+        <span class="t">GanttResource</span>::group(<span class="s">"planning"</span>, <span class="s">"Planning"</span>, [row(<span class="s">"brief"</span>, <span class="s">"Project brief"</span>), row(<span class="s">"scope"</span>, <span class="s">"Scope review"</span>)]),
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"design"</span>,
+            <span class="s">"Design"</span>,
+            [row(<span class="s">"wireframes"</span>, <span class="s">"Wireframes"</span>), row(<span class="s">"visual-design"</span>, <span class="s">"Visual design"</span>)],
+        ),
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"build"</span>,
+            <span class="s">"Build"</span>,
+            [
+                row(<span class="s">"frontend"</span>, <span class="s">"Frontend"</span>),
+                row(<span class="s">"backend"</span>, <span class="s">"Backend"</span>),
+                row(<span class="s">"qa"</span>, <span class="s">"QA pass"</span>),
+                row(<span class="s">"release-prep"</span>, <span class="s">"Release prep"</span>),
+            ],
+        ),
+        <span class="t">GanttResource</span>::group(
+            <span class="s">"launch"</span>,
+            <span class="s">"Launch"</span>,
+            [row(<span class="s">"docs"</span>, <span class="s">"Docs"</span>), row(<span class="s">"marketing-site"</span>, <span class="s">"Marketing site"</span>), row(<span class="s">"announcement"</span>, <span class="s">"Announcement"</span>)],
+        ),
+    ]
+}
+
+<span class="c">/// Bars around the current week. `start` counts days from its Sunday.</span>
+<span class="k">fn</span> bars(today: <span class="t">Date</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+    <span class="k">let</span> week = today.start_of_week(<span class="n">0</span>);
+    <span class="k">let</span> day = |offset: i64| <span class="t">TimeZone</span>::<span class="t">LOCAL</span>.midnight(week.add_days(offset));
+    <span class="k">let</span> bar = |row: &amp;str, title: &amp;str, start: i64, days: i64, color: &amp;str, progress: <span class="t">Option</span><span class="t">&lt;f64</span><span class="t">&gt;</span>| <span class="t">ScheduleEvent</span> {
+        all_day: <span class="k">true</span>,
+        color: <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"var(--color-{color}-500)"</span>)),
+        resource_id: <span class="t">Some</span>(row.to_string()),
+        progress,
+        ..<span class="t">ScheduleEvent</span>::new(<span class="k">format!</span>(<span class="s">"bar-{row}"</span>), title, day(start), day(start + days))
+    };
+    <span class="k">vec!</span>[
+        bar(<span class="s">"brief"</span>, <span class="s">"Project brief"</span>, -<span class="n">9</span>, <span class="n">3</span>, <span class="s">"blue"</span>, <span class="t">Some</span>(<span class="n">100.0</span>)),
+        bar(<span class="s">"scope"</span>, <span class="s">"Scope review"</span>, -<span class="n">6</span>, <span class="n">2</span>, <span class="s">"sky"</span>, <span class="t">Some</span>(<span class="n">100.0</span>)),
+        bar(<span class="s">"wireframes"</span>, <span class="s">"Wireframes"</span>, -<span class="n">4</span>, <span class="n">4</span>, <span class="s">"violet"</span>, <span class="t">Some</span>(<span class="n">80.0</span>)),
+        bar(<span class="s">"visual-design"</span>, <span class="s">"Visual design"</span>, <span class="n">0</span>, <span class="n">5</span>, <span class="s">"purple"</span>, <span class="t">Some</span>(<span class="n">35.0</span>)),
+        bar(<span class="s">"frontend"</span>, <span class="s">"Frontend"</span>, <span class="n">3</span>, <span class="n">7</span>, <span class="s">"emerald"</span>, <span class="t">Some</span>(<span class="n">10.0</span>)),
+        bar(<span class="s">"backend"</span>, <span class="s">"Backend"</span>, <span class="n">5</span>, <span class="n">6</span>, <span class="s">"teal"</span>, <span class="t">None</span>),
+        bar(<span class="s">"qa"</span>, <span class="s">"QA pass"</span>, <span class="n">12</span>, <span class="n">4</span>, <span class="s">"amber"</span>, <span class="t">None</span>),
+    ]
+}
+
+<span class="c">// ------------------------------------------------------------------ languages and time zones</span>
+
+<span class="k">const</span> <span class="t">LANGUAGES</span>: [(&amp;str, &amp;str); <span class="n">6</span>] =
+    [(<span class="s">"en"</span>, <span class="s">"English"</span>), (<span class="s">"de"</span>, <span class="s">"Deutsch"</span>), (<span class="s">"fr"</span>, <span class="s">"Français"</span>), (<span class="s">"es"</span>, <span class="s">"Español"</span>), (<span class="s">"ja"</span>, <span class="s">"日本語"</span>), (<span class="s">"ar"</span>, <span class="s">"العربية"</span>)];
+
+<span class="c">/// Dates of the language, and the labels it doesn't cover. It also gives the first day of the week.</span>
+<span class="k">fn</span> language(id: &amp;str) -&gt; (&amp;'<span class="k">static</span> <span class="t">DateLocale</span>, <span class="t">GanttLabels</span>) {
+    <span class="k">let</span> labels = |today, schedule_hint, reorder, scales| <span class="t">GanttLabels</span> {
+        today,
+        schedule_hint,
+        reorder,
+        scales,
+        ..<span class="t">GanttLabels</span>::default()
+    };
+    <span class="k">match</span> id {
+        <span class="s">"de"</span> =&gt; (
+            &amp;locale::<span class="t">DE</span>,
+            labels(<span class="s">"Heute"</span>, <span class="s">"Zum Planen klicken"</span>, <span class="s">"Neu anordnen"</span>, [<span class="s">"Tag"</span>, <span class="s">"Woche"</span>, <span class="s">"Monat"</span>, <span class="s">"Quartal"</span>, <span class="s">"Jahr"</span>]),
+        ),
+        <span class="s">"fr"</span> =&gt; (
+            &amp;locale::<span class="t">FR</span>,
+            labels(
+                <span class="s">"Aujourd'hui"</span>,
+                <span class="s">"Cliquer pour planifier"</span>,
+                <span class="s">"Réorganiser"</span>,
+                [<span class="s">"Jour"</span>, <span class="s">"Semaine"</span>, <span class="s">"Mois"</span>, <span class="s">"Trimestre"</span>, <span class="s">"Année"</span>],
+            ),
+        ),
+        <span class="s">"es"</span> =&gt; (
+            &amp;locale::<span class="t">ES</span>,
+            labels(<span class="s">"Hoy"</span>, <span class="s">"Clic para programar"</span>, <span class="s">"Reordenar"</span>, [<span class="s">"Día"</span>, <span class="s">"Semana"</span>, <span class="s">"Mes"</span>, <span class="s">"Trimestre"</span>, <span class="s">"Año"</span>]),
+        ),
+        <span class="s">"ja"</span> =&gt; (&amp;locale::<span class="t">JA</span>, labels(<span class="s">"今日"</span>, <span class="s">"クリックして予定を追加"</span>, <span class="s">"並べ替え"</span>, [<span class="s">"日"</span>, <span class="s">"週"</span>, <span class="s">"月"</span>, <span class="s">"四半期"</span>, <span class="s">"年"</span>])),
+        <span class="s">"ar"</span> =&gt; {
+            (&amp;locale::<span class="t">AR</span>, labels(<span class="s">"اليوم"</span>, <span class="s">"انقر لإضافة جدول"</span>, <span class="s">"إعادة ترتيب"</span>, [<span class="s">"يوم"</span>, <span class="s">"أسبوع"</span>, <span class="s">"شهر"</span>, <span class="s">"ربع سنوي"</span>, <span class="s">"سنة"</span>]))
+        }
+        _ =&gt; (&amp;locale::<span class="t">EN_US</span>, <span class="t">GanttLabels</span>::default()),
+    }
+}
+
+<span class="c">/// Each option gives its id, its label and the name of its zone.</span>
+<span class="k">const</span> <span class="t">TIME_ZONES</span>: [(&amp;str, &amp;str, <span class="t">Option</span>&lt;&amp;str&gt;); <span class="n">5</span>] = [
+    (<span class="s">"local"</span>, <span class="s">"Browser"</span>, <span class="t">None</span>),
+    (<span class="s">"ny"</span>, <span class="s">"New York"</span>, <span class="t">Some</span>(<span class="s">"America/New_York"</span>)),
+    (<span class="s">"london"</span>, <span class="s">"London"</span>, <span class="t">Some</span>(<span class="s">"Europe/London"</span>)),
+    (<span class="s">"tokyo"</span>, <span class="s">"Tokyo"</span>, <span class="t">Some</span>(<span class="s">"Asia/Tokyo"</span>)),
+    (<span class="s">"kolkata"</span>, <span class="s">"Kolkata"</span>, <span class="t">Some</span>(<span class="s">"Asia/Kolkata"</span>)),
+];
+
+<span class="k">fn</span> time_zone(id: &amp;str) -&gt; <span class="t">TimeZone</span> {
+    <span class="k">let</span> name = <span class="t">TIME_ZONES</span>.iter().find(|(zone, ..)| *zone == id).and_then(|(.., name)| *name);
+    name.and_then(<span class="t">TimeZone</span>::named).unwrap_or(<span class="t">TimeZone</span>::<span class="t">LOCAL</span>)
+}
+
+<span class="c">// ------------------------------------------------------------------ settings</span>
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Settings</span> {
+    row_checkboxes: bool,
+    summary_bars: bool,
+    zoom_control: bool,
+    offscreen_indicators: bool,
+    infinite_scroll: bool,
+    now_indicator: bool,
+    off_days: bool,
+    drag_create: bool,
+    schedule_hint: bool,
+    bar_label: <span class="t">String</span>,
+    lines: <span class="t">String</span>,
+    interactions: <span class="t">ScheduleInteractions</span>,
+    language: <span class="t">String</span>,
+    time_zone: <span class="t">String</span>,
+}
+
+<span class="k">impl</span> <span class="t">Default</span> <span class="k">for</span> <span class="t">Settings</span> {
+    <span class="k">fn</span> default() -&gt; <span class="t">Self</span> {
+        <span class="t">Self</span> {
+            row_checkboxes: <span class="k">true</span>,
+            summary_bars: <span class="k">true</span>,
+            zoom_control: <span class="k">true</span>,
+            offscreen_indicators: <span class="k">true</span>,
+            infinite_scroll: <span class="k">true</span>,
+            now_indicator: <span class="k">true</span>,
+            off_days: <span class="k">false</span>,
+            drag_create: <span class="k">true</span>,
+            schedule_hint: <span class="k">true</span>,
+            bar_label: <span class="s">"inside"</span>.to_string(),
+            lines: <span class="s">"vertical"</span>.to_string(),
+            interactions: <span class="t">ScheduleInteractions</span>::default(),
+            language: <span class="s">"en"</span>.to_string(),
+            time_zone: <span class="s">"local"</span>.to_string(),
+        }
+    }
+}
+
+<span class="c">/// Points to one setting, to read it or to change it.</span>
+<span class="k">type</span> <span class="t">Field</span><span class="t">&lt;T</span><span class="t">&gt;</span> = <span class="k">fn</span>(&amp;<span class="k">mut</span> <span class="t">Settings</span>) -&gt; &amp;<span class="k">mut</span> <span class="t">T</span>;
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">SettingSwitch</span>(
+    settings: <span class="t">RwSignal</span><span class="t">&lt;Settings</span><span class="t">&gt;</span>,
+    <span class="a">#[prop(into)] id: String,
+    label: &amp;'static str,
+    field: Field&lt;bool&gt;,
+) -&gt; impl IntoView {
+    view! {
+        &lt;div class="flex items-center justify-between gap-4 py-1"&gt;
+            &lt;Label html_for=id.clone() class="font-normal"&gt;
+                {label}
+            &lt;/Label&gt;
+            &lt;Switch
+                id=id
+                checked=Signal::derive(move || *field(&amp;mut settings.get()))
+                on_checked_change=move |checked| settings.update(|settings| *field(settings) = checked)
+            /&gt;
+        &lt;/div&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">SettingRadio</span>(
+    settings: <span class="t">RwSignal</span><span class="t">&lt;Settings</span><span class="t">&gt;</span>,
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    options: <span class="t">Vec</span>&lt;(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)&gt;,
+    field: <span class="t">Field</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> radio = <span class="k">move</span> |(value, label): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| {
+        <span class="k">let</span> id = <span class="k">format!</span>(<span class="s">"{id}-{value}"</span>);
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 py-0.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;RadioGroupItem</span> <span class="a">value</span>=value <span class="a">id</span>=id.clone() <span class="t">/&gt;</span>
+                <span class="t">&lt;Label</span> <span class="a">html_for</span>=id <span class="a">class</span>=<span class="s">"font-normal"</span><span class="t">&gt;</span>
+                    {label}
+                <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;RadioGroup</span>
+                <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || field(&amp;<span class="k">mut</span> settings.get()).clone())
+                <span class="a">on_value_change</span>=<span class="k">move</span> |value| settings.update(|settings| *field(settings) = value)
+            <span class="t">&gt;</span>
+                {options.into_iter().map(radio).collect_view()}
+            <span class="t">&lt;/RadioGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">SettingSelect</span>(
+    settings: <span class="t">RwSignal</span><span class="t">&lt;Settings</span><span class="t">&gt;</span>,
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    options: <span class="t">Vec</span>&lt;(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)&gt;,
+    field: <span class="t">Field</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> choices = options.clone();
+    <span class="k">let</span> item = |(value, label): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| <span class="k">view!</span> { <span class="t">&lt;SelectItem</span> <span class="a">value</span>=value<span class="t">&gt;</span>{label}<span class="t">&lt;/SelectItem</span><span class="t">&gt;</span> };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-4 py-1"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Label</span> <span class="a">html_for</span>=id <span class="a">class</span>=<span class="s">"font-normal"</span><span class="t">&gt;</span>
+                {label}
+            <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+            <span class="c">// `items` gives the label to show for the current value.</span>
+            <span class="t">&lt;Select</span>
+                <span class="a">items</span>=options
+                <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || field(&amp;<span class="k">mut</span> settings.get()).clone())
+                <span class="a">on_value_change</span>=<span class="k">move</span> |value| settings.update(|settings| *field(settings) = value)
+            <span class="t">&gt;</span>
+                <span class="t">&lt;SelectTrigger</span> <span class="a">id</span>=id <span class="a">size</span>=<span class="t">SelectSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-36"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SelectValue</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;SelectContent</span><span class="t">&gt;</span>{choices.iter().copied().map(item).collect_view()}<span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">SettingsMenu</span>(settings: <span class="t">RwSignal</span><span class="t">&lt;Settings</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> zones = || <span class="t">TIME_ZONES</span>.iter().map(|(id, label, _)| (*id, *label)).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="k">view!</span> {
+        <span class="t">&lt;Popover</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SETTINGS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                <span class="s">"Settings"</span>
+            <span class="t">&lt;/PopoverTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;PopoverContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span> <span class="a">class</span>=<span class="s">"w-80 p-0"</span><span class="t">&gt;</span>
+                <span class="c">// One tab per group of settings, so that the menu never has to scroll.</span>
+                <span class="t">&lt;Tabs</span> <span class="a">default_value</span>=<span class="s">"display"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-b p-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TabsList</span> <span class="a">class</span>=<span class="s">"grid w-full grid-cols-4"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"display"</span><span class="t">&gt;</span><span class="s">"Display"</span><span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"behavior"</span><span class="t">&gt;</span><span class="s">"Behavior"</span><span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"style"</span><span class="t">&gt;</span><span class="s">"Style"</span><span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"region"</span><span class="t">&gt;</span><span class="s">"Region"</span><span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TabsList</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"display"</span> <span class="a">class</span>=<span class="s">"space-y-0.5 p-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-row-checkboxes"</span>
+                            <span class="a">label</span>=<span class="s">"Row checkboxes"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.row_checkboxes
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-summary-bars"</span>
+                            <span class="a">label</span>=<span class="s">"Summary bars"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.summary_bars
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-zoom-control"</span>
+                            <span class="a">label</span>=<span class="s">"Zoom control"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.zoom_control
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-offscreen-chips"</span>
+                            <span class="a">label</span>=<span class="s">"Off-screen chips"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.offscreen_indicators
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-infinite-scroll"</span>
+                            <span class="a">label</span>=<span class="s">"Infinite scroll"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.infinite_scroll
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-now-indicator"</span>
+                            <span class="a">label</span>=<span class="s">"Now indicator"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.now_indicator
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-off-days"</span>
+                            <span class="a">label</span>=<span class="s">"Mark off days"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.off_days
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"behavior"</span> <span class="a">class</span>=<span class="s">"space-y-0.5 p-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-drag"</span>
+                            <span class="a">label</span>=<span class="s">"Drag to move"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.interactions.drag
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-resize"</span>
+                            <span class="a">label</span>=<span class="s">"Resize"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.interactions.resize
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-select-slot"</span>
+                            <span class="a">label</span>=<span class="s">"Select slot"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.interactions.select_slot
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-drag-create"</span>
+                            <span class="a">label</span>=<span class="s">"Drag to create"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.drag_create
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSwitch</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-schedule-hint"</span>
+                            <span class="a">label</span>=<span class="s">"Schedule hint"</span>
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.schedule_hint
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"style"</span> <span class="a">class</span>=<span class="s">"space-y-4 p-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SettingRadio</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-label"</span>
+                            <span class="a">label</span>=<span class="s">"Bar label"</span>
+                            <span class="a">options</span>=<span class="k">vec!</span>[(<span class="s">"inside"</span>, <span class="s">"Inside"</span>), (<span class="s">"outside"</span>, <span class="s">"Outside"</span>), (<span class="s">"auto"</span>, <span class="s">"Auto"</span>)]
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.bar_label
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingRadio</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-lines"</span>
+                            <span class="a">label</span>=<span class="s">"Grid lines"</span>
+                            <span class="a">options</span>=<span class="k">vec!</span>[(<span class="s">"vertical"</span>, <span class="s">"Vertical"</span>), (<span class="s">"both"</span>, <span class="s">"Both"</span>), (<span class="s">"none"</span>, <span class="s">"None"</span>)]
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.lines
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TabsContent</span> <span class="a">value</span>=<span class="s">"region"</span> <span class="a">class</span>=<span class="s">"space-y-2 p-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SettingSelect</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-language"</span>
+                            <span class="a">label</span>=<span class="s">"Language"</span>
+                            <span class="a">options</span>=<span class="t">LANGUAGES</span>.to_vec()
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.language
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;SettingSelect</span>
+                            <span class="a">settings</span>=settings
+                            <span class="a">id</span>=<span class="s">"gantt1-timezone"</span>
+                            <span class="a">label</span>=<span class="s">"Time zone"</span>
+                            <span class="a">options</span>=zones()
+                            <span class="a">field</span>=|settings| &amp;<span class="k">mut</span> settings.time_zone
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs leading-relaxed"</span><span class="t">&gt;</span>
+                            <span class="s">"Language switches the date-fns locale, the scale names, and the week start. Time zone re-anchors every bar. Arabic also flips the chart to right-to-left."</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Tabs</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-t p-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">class</span>=<span class="s">"w-full"</span>
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| settings.set(<span class="t">Settings</span>::default())
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROTATE_CCW_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                        <span class="s">"Reset to defaults"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PopoverContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Popover</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">// ------------------------------------------------------------------ chart</span>
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CGantt1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> today = use_today();
+    <span class="k">let</span> gantt = <span class="t">GanttApi</span>::new();
+    <span class="k">let</span> settings = <span class="t">RwSignal</span>::new(<span class="t">Settings</span>::default());
+    <span class="k">let</span> on = <span class="k">move</span> |field: <span class="t">Field</span><span class="t">&lt;bool</span><span class="t">&gt;</span>| <span class="t">Signal</span>::derive(<span class="k">move</span> || *field(&amp;<span class="k">mut</span> settings.get()));
+    <span class="k">let</span> words = <span class="t">Signal</span>::derive(<span class="k">move</span> || language(&amp;settings.get().language));
+    <span class="k">let</span> bar_label = <span class="k">move</span> || <span class="k">match</span> settings.get().bar_label.as_str() {
+        <span class="s">"outside"</span> =&gt; <span class="t">GanttBarLabel</span>::<span class="t">Outside</span>,
+        <span class="s">"auto"</span> =&gt; <span class="t">GanttBarLabel</span>::<span class="t">Auto</span>,
+        _ =&gt; <span class="t">GanttBarLabel</span>::<span class="t">Inside</span>,
+    };
+    <span class="k">let</span> lines = <span class="k">move</span> || <span class="k">match</span> settings.get().lines.as_str() {
+        <span class="s">"both"</span> =&gt; <span class="t">GanttLines</span>::<span class="t">BOTH</span>,
+        <span class="s">"none"</span> =&gt; <span class="t">GanttLines</span>::<span class="t">NONE</span>,
+        _ =&gt; <span class="t">GanttLines</span>::<span class="t">VERTICAL</span>,
+    };
+
+    <span class="c">// A row holds one task: only the empty ones can be scheduled.</span>
+    <span class="k">let</span> is_free = <span class="k">move</span> |slot: <span class="t">ScheduleSlot</span>| !gantt.events().iter().any(|event| event.resource_id == slot.resource_id);
+    <span class="k">let</span> schedule = <span class="k">move</span> |slot: <span class="t">ScheduleSlot</span>| {
+        <span class="k">let</span> <span class="t">Some</span>(id) = slot.resource_id <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> title = <span class="t">GanttResource</span>::find(&amp;tasks(), &amp;id).map(|task| task.title.clone()).unwrap_or_default();
+        gantt.add_event(<span class="t">ScheduleEvent</span> {
+            all_day: <span class="k">true</span>,
+            color: <span class="t">Some</span>(<span class="s">"var(--color-indigo-500)"</span>.to_string()),
+            resource_id: <span class="t">Some</span>(id.clone()),
+            ..<span class="t">ScheduleEvent</span>::new(<span class="k">format!</span>(<span class="s">"scheduled-{id}"</span>), title, slot.start, slot.end)
+        });
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full p-4"</span> <span class="a">dir</span>=<span class="k">move</span> || <span class="k">if</span> settings.get().language == <span class="s">"ar"</span> { <span class="s">"rtl"</span> } <span class="k">else</span> { <span class="s">"ltr"</span> }<span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Gantt</span>
+                        <span class="a">default_events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || bars(today.get()))
+                        <span class="a">resources</span>=tasks()
+                        <span class="a">default_scale</span>=<span class="t">GanttScale</span>::<span class="t">Month</span>
+                        <span class="a">api</span>=gantt
+                        <span class="a">locale</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || words.get().<span class="n">0</span>)
+                        <span class="a">labels</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || words.get().<span class="n">1</span>)
+                        <span class="a">time_zone</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || time_zone(&amp;settings.get().time_zone))
+                        <span class="a">tree_panel</span>=<span class="t">GanttTreePanel</span> { width: <span class="n">200.0</span>, ..<span class="t">GanttTreePanel</span>::default() }
+                        <span class="a">row_checkboxes</span>=on(|settings| &amp;<span class="k">mut</span> settings.row_checkboxes)
+                        <span class="a">summary_bars</span>=on(|settings| &amp;<span class="k">mut</span> settings.summary_bars)
+                        <span class="a">zoom_control</span>=on(|settings| &amp;<span class="k">mut</span> settings.zoom_control)
+                        <span class="a">offscreen_indicators</span>=on(|settings| &amp;<span class="k">mut</span> settings.offscreen_indicators)
+                        <span class="a">infinite_scroll</span>=on(|settings| &amp;<span class="k">mut</span> settings.infinite_scroll)
+                        <span class="a">now_indicator</span>=on(|settings| &amp;<span class="k">mut</span> settings.now_indicator)
+                        <span class="a">off_days</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="t">OffDays</span>::from(settings.get().off_days))
+                        <span class="a">drag_create</span>=on(|settings| &amp;<span class="k">mut</span> settings.drag_create)
+                        <span class="a">schedule_hint</span>=on(|settings| &amp;<span class="k">mut</span> settings.schedule_hint)
+                        <span class="a">bar_label</span>=<span class="t">Signal</span>::derive(bar_label)
+                        <span class="a">timeline_lines</span>=<span class="t">Signal</span>::derive(lines)
+                        <span class="a">interactions</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || settings.get().interactions)
+                        <span class="a">can_select_slot</span>=is_free
+                        <span class="a">on_select_slot</span>=schedule
+                        <span class="a">class</span>=<span class="s">"h-[520px] w-full"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 border-b pe-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;GanttNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 border-b-0"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;GanttToolbar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SettingsMenu</span> <span class="a">settings</span>=settings <span class="t">/&gt;</span>
+                            <span class="t">&lt;/GanttToolbar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;GanttView</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Gantt</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

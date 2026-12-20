@@ -1,0 +1,71 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDropdownMenu8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> notifications_email = <span class="t">RwSignal</span>::new(<span class="k">true</span>);
+    <span class="k">let</span> theme = <span class="t">RwSignal</span>::new(<span class="s">"light"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-fit"</span>)<span class="t">&gt;</span>
+                    <span class="s">"Complex Menu"</span>
+                <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuContent</span> <span class="a">class</span>=<span class="s">"w-56"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"File"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"New File"</span>
+                            <span class="t">&lt;DropdownMenuShortcut</span><span class="t">&gt;</span><span class="s">"⌘N"</span><span class="t">&lt;/DropdownMenuShortcut</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuSub</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuSubTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FOLDER_OPEN_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Open Recent"</span>
+                            <span class="t">&lt;/DropdownMenuSubTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuPortal</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuSubContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Project Alpha"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Project Beta"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Browse…"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuSubContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuPortal</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuSub</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuLabel</span><span class="t">&gt;</span><span class="s">"Appearance"</span><span class="t">&lt;/DropdownMenuLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuSub</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuSubTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PALETTE_ICON</span> <span class="t">/&gt;</span>
+                                <span class="s">"Theme"</span>
+                            <span class="t">&lt;/DropdownMenuSubTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuPortal</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuSubContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;DropdownMenuRadioGroup</span> <span class="a">value</span>=theme <span class="a">on_value_change</span>=<span class="k">move</span> |next| theme.set(next)<span class="t">&gt;</span>
+                                        <span class="t">&lt;DropdownMenuRadioItem</span> <span class="a">value</span>=<span class="s">"light"</span><span class="t">&gt;</span><span class="s">"Light"</span><span class="t">&lt;/DropdownMenuRadioItem</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;DropdownMenuRadioItem</span> <span class="a">value</span>=<span class="s">"dark"</span><span class="t">&gt;</span><span class="s">"Dark"</span><span class="t">&lt;/DropdownMenuRadioItem</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;DropdownMenuRadioItem</span> <span class="a">value</span>=<span class="s">"system"</span><span class="t">&gt;</span><span class="s">"System"</span><span class="t">&lt;/DropdownMenuRadioItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/DropdownMenuRadioGroup</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/DropdownMenuSubContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuPortal</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuSub</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuCheckboxItem</span> <span class="a">checked</span>=notifications_email <span class="a">on_checked_change</span>=<span class="k">move</span> |next| notifications_email.set(next)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MAIL_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"Email Notifications"</span>
+                        <span class="t">&lt;/DropdownMenuCheckboxItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenuSeparator</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;DropdownMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRASH_ICON</span> <span class="t">/&gt;</span>
+                        <span class="s">"Delete"</span>
+                        <span class="t">&lt;DropdownMenuShortcut</span><span class="t">&gt;</span><span class="s">"⌘⌫"</span><span class="t">&lt;/DropdownMenuShortcut</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,178 @@
+<span class="k">use</span> futures::channel::oneshot;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">Person</span> {
+    value: <span class="t">String</span>,
+    name: <span class="t">String</span>,
+    img: <span class="t">String</span>,
+}
+
+<span class="k">const</span> <span class="t">TEAM</span>: [(&amp;str, &amp;str, &amp;str, &amp;str); <span class="n">8</span>] = [
+    (<span class="s">"ada"</span>, <span class="s">"Ada Lovelace"</span>, <span class="s">"women/1"</span>, <span class="s">"Engineering"</span>),
+    (<span class="s">"grace"</span>, <span class="s">"Grace Hopper"</span>, <span class="s">"women/2"</span>, <span class="s">"Engineering"</span>),
+    (<span class="s">"alan"</span>, <span class="s">"Alan Turing"</span>, <span class="s">"men/3"</span>, <span class="s">"Research"</span>),
+    (<span class="s">"katherine"</span>, <span class="s">"Katherine Johnson"</span>, <span class="s">"women/4"</span>, <span class="s">"Research"</span>),
+    (<span class="s">"edsger"</span>, <span class="s">"Edsger Dijkstra"</span>, <span class="s">"men/5"</span>, <span class="s">"Platform"</span>),
+    (<span class="s">"barbara"</span>, <span class="s">"Barbara Liskov"</span>, <span class="s">"women/6"</span>, <span class="s">"Platform"</span>),
+    (<span class="s">"tim"</span>, <span class="s">"Tim Berners-Lee"</span>, <span class="s">"men/7"</span>, <span class="s">"Design"</span>),
+    (<span class="s">"margaret"</span>, <span class="s">"Margaret Hamilton"</span>, <span class="s">"women/8"</span>, <span class="s">"Design"</span>),
+];
+
+<span class="c">/// Annuaire de 5 000 personnes, resté sur le serveur.</span>
+<span class="k">fn</span> directory() -&gt; <span class="k">impl</span> <span class="t">Iterator</span><span class="t">&lt;Item</span> = <span class="t">Person</span><span class="t">&gt;</span> {
+    (<span class="n">0..5000</span>).map(|index| <span class="t">Person</span> {
+        value: <span class="k">format!</span>(<span class="s">"u-{index}"</span>),
+        name: <span class="k">format!</span>(<span class="s">"Contact {}"</span>, index + <span class="n">1</span>),
+        img: <span class="k">format!</span>(<span class="s">"{}/{}"</span>, <span class="k">if</span> index % <span class="n">2</span> == <span class="n">0</span> { <span class="s">"women"</span> } <span class="k">else</span> { <span class="s">"men"</span> }, index % <span class="n">90</span>),
+    })
+}
+
+<span class="k">async</span> <span class="k">fn</span> wait(milliseconds: u64) {
+    <span class="k">let</span> (done, wait) = oneshot::channel();
+    set_timeout(<span class="k">move</span> || _ = done.send(()), <span class="t">Duration</span>::from_millis(milliseconds));
+    _ = wait.<span class="k">await</span>;
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Face</span>(img: <span class="t">String</span>, <span class="a">#[prop(into)] name: String) -&gt; impl IntoView {
+    let initials = name.split(' ').filter_map(|part| part.chars().next()).collect::&lt;String&gt;();
+    view! {
+        &lt;Avatar class="size-5"&gt;
+            &lt;AvatarImage src=format!("https://randomuser.me/api/portraits/{img}.jpg") alt=name /&gt;
+            &lt;AvatarFallback class="text-[10px]"&gt;{initials.clone()}&lt;/AvatarFallback&gt;
+        &lt;/Avatar&gt;
+    }
+}
+
+/// La personne entière suit l'option : la puce y retrouve le visage sans autre recherche.
+fn to_option(person: Person) -&gt; FilterOption {
+    let Person { value, name, img } = person.clone();
+    FilterOption::new(value, name.clone())
+        .icon(move || view! { &lt;Face img=img.clone() name=name.clone() /&gt; })
+        .data(person)
+}
+
+/// Une page de 25 contacts.
+async fn search_directory(query: String, cursor: Option&lt;String&gt;) -&gt; Result&lt;FilterLoadResult, String&gt; {
+    wait(280).await;
+    let needle = query.trim().to_lowercase();
+    let matches = directory().filter(|person| person.name.to_lowercase().contains(&amp;needle)).collect::&lt;Vec&lt;_&gt;&gt;();
+    let start = cursor.and_then(|cursor| cursor.parse().ok()).unwrap_or(0);
+    let next = start + 25;
+    let more = (next &lt; matches.len()).then(|| next.to_string());
+    let page = matches.into_iter().skip(start).take(25).map(to_option).collect::&lt;Vec&lt;_&gt;&gt;();
+    Ok(FilterLoadResult::new(page).next_cursor(more))
+}
+
+/// Noms d'identifiants enregistrés, que personne n'a encore cherchés.
+async fn fetch_people(ids: Vec&lt;String&gt;) -&gt; Result&lt;Vec&lt;FilterOption&gt;, String&gt; {
+    wait(240).await;
+    Ok(directory().filter(|person| ids.contains(&amp;person.value)).map(to_option).collect())
+}
+
+/// Trois visages au plus, puis le nombre de ceux qui restent.
+fn stacked_faces(options: &amp;[FilterOption]) -&gt; AnyView {
+    let people = options.iter().filter_map(|option| option.data_as::&lt;Person&gt;().cloned()).collect::&lt;Vec&lt;_&gt;&gt;();
+    let face = |person: &amp;Person| view! { &lt;Face img=person.img.clone() name=person.name.clone() /&gt; };
+    match &amp;people[..] {
+        [] =&gt; "anyone".into_any(),
+        [only] =&gt; view! {
+            &lt;span class="flex items-center gap-1.5"&gt;
+                {face(only)}
+                {only.name.clone()}
+            &lt;/span&gt;
+        }
+        .into_any(),
+        many =&gt; {
+            let overflow = many.len().saturating_sub(3);
+            let faces = many.iter().take(3).map(face).collect_view();
+            view! {
+                &lt;span class="flex items-center gap-1.5"&gt;
+                    &lt;AvatarGroup class="-space-x-1 *:data-[slot=avatar]:size-4"&gt;
+                        {faces}
+                    &lt;/AvatarGroup&gt;
+                    {(overflow &gt; 0)
+                        .then(|| {
+                            view! {
+                                &lt;span class="text-muted-foreground text-xs tabular-nums"&gt;"+" {overflow}&lt;/span&gt;
+                            }
+                        })}
+                &lt;/span&gt;
+            }
+            .into_any()
+        }
+    }
+}
+
+fn schema() -&gt; Vec&lt;FilterField&gt; {
+    vec![
+        FilterField::new("assignee", "Assignee")
+            .value_type(FilterValueType::Multiselect)
+            .class("w-56")
+            .options(TEAM.map(|(value, name, img, role)| {
+                let person = Person { value: value.to_string(), name: name.to_string(), img: img.to_string() };
+                to_option(person).description(role)
+            }))
+            .render_value(|display| stacked_faces(&amp;display.options))
+            .icon(|| view! { &lt;Icon icon=lucide::USER_ROUND_CHECK_ICON /&gt; }),
+        FilterField::new("contact", "Contact")
+            .value_type(FilterValueType::Select)
+            .default_operator("is_any_of")
+            .placeholder("Search 5,000 contacts...")
+            .load_options(|query, context| search_directory(query, context.cursor))
+            .resolve_values(fetch_people)
+            .render_value(|display| {
+                // Les identifiants sont là avant les noms : le nombre fait patienter.
+                if !display.values.is_empty() &amp;&amp; display.options.is_empty() {
+                    return (display.labels.value_count)(display.values.len()).into_any();
+                }
+                stacked_faces(&amp;display.options)
+            })
+            .icon(|| view! { &lt;Icon icon=lucide::BOOK_USER_ICON /&gt; }),
+        FilterField::new("company", "Company").icon(|| view! { &lt;Icon icon=lucide::BUILDING2_ICON /&gt; }),
+    ]</span>
+}
+
+<span class="k">fn</span> seed() -&gt; <span class="t">FilterQuery</span> {
+    <span class="t">FilterQuery</span>::new([<span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"assignee"</span>], <span class="s">"has_any_of"</span>).value(<span class="k">vec!</span>[
+        <span class="s">"ada"</span>,
+        <span class="s">"grace"</span>,
+        <span class="s">"alan"</span>,
+        <span class="s">"katherine"</span>,
+    ])])
+}
+
+<span class="c">/// Une vue enregistrée ne contient que des identifiants.</span>
+<span class="k">fn</span> saved_view() -&gt; <span class="t">FilterQuery</span> {
+    <span class="t">FilterQuery</span>::new([
+        <span class="t">FilterRule</span>::new(<span class="s">"saved-1"</span>, [<span class="s">"assignee"</span>], <span class="s">"has_any_of"</span>).value(<span class="k">vec!</span>[<span class="s">"edsger"</span>, <span class="s">"barbara"</span>, <span class="s">"tim"</span>]),
+        <span class="t">FilterRule</span>::new(<span class="s">"saved-2"</span>, [<span class="s">"contact"</span>], <span class="s">"is_any_of"</span>).value(<span class="k">vec!</span>[<span class="s">"u-41"</span>, <span class="s">"u-1200"</span>, <span class="s">"u-3311"</span>, <span class="s">"u-4802"</span>]),
+    ])
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(seed());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Filters</span>
+                <span class="a">fields</span>=schema()
+                <span class="a">query</span>=query
+                <span class="a">on_query_change</span>=<span class="k">move</span> |change: <span class="t">FilterChange</span>| query.set(change.query)
+                <span class="a">show_clear</span>=<span class="k">true</span>
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=<span class="k">move</span> |_| query.set(saved_view())<span class="t">&gt;</span>
+                    <span class="s">"Restore saved view"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">on:click</span>=<span class="k">move</span> |_| query.set(seed())<span class="t">&gt;</span>
+                    <span class="s">"Reset"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

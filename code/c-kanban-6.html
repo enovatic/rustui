@@ -1,0 +1,169 @@
+<span class="k">use</span> futures::channel::oneshot;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Priority</span> {
+    <span class="t">Low</span>,
+    <span class="t">Medium</span>,
+    <span class="t">High</span>,
+}
+
+<span class="k">impl</span> <span class="t">Priority</span> {
+    <span class="k">fn</span> name(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Low</span> =&gt; <span class="s">"low"</span>,
+            <span class="t">Self</span>::<span class="t">Medium</span> =&gt; <span class="s">"medium"</span>,
+            <span class="t">Self</span>::<span class="t">High</span> =&gt; <span class="s">"high"</span>,
+        }
+    }
+
+    <span class="k">fn</span> color(<span class="k">self</span>) -&gt; <span class="t">BadgeVariant</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Low</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>,
+            <span class="t">Self</span>::<span class="t">Medium</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span>,
+            <span class="t">Self</span>::<span class="t">High</span> =&gt; <span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span>,
+        }
+    }
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Task</span> {
+    id: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    priority: <span class="t">Priority</span>,
+}
+
+<span class="k">fn</span> board() -&gt; <span class="t">KanbanColumns</span><span class="t">&lt;Task</span><span class="t">&gt;</span> {
+    <span class="k">let</span> task = |id, title, priority| <span class="t">Task</span> { id, title, priority };
+    <span class="k">vec!</span>[
+        (
+            <span class="s">"todo"</span>.to_string(),
+            <span class="k">vec!</span>[
+                task(<span class="s">"1"</span>, <span class="s">"Add authentication"</span>, <span class="t">Priority</span>::<span class="t">High</span>),
+                task(<span class="s">"2"</span>, <span class="s">"Create API endpoints"</span>, <span class="t">Priority</span>::<span class="t">Medium</span>),
+                task(<span class="s">"3"</span>, <span class="s">"Write documentation"</span>, <span class="t">Priority</span>::<span class="t">Low</span>),
+            ],
+        ),
+        (
+            <span class="s">"inProgress"</span>.to_string(),
+            <span class="k">vec!</span>[
+                task(<span class="s">"4"</span>, <span class="s">"Design system updates"</span>, <span class="t">Priority</span>::<span class="t">High</span>),
+                task(<span class="s">"5"</span>, <span class="s">"Implement dark mode"</span>, <span class="t">Priority</span>::<span class="t">Medium</span>),
+            ],
+        ),
+        (<span class="s">"done"</span>.to_string(), <span class="k">vec!</span>[task(<span class="s">"6"</span>, <span class="s">"Setup project"</span>, <span class="t">Priority</span>::<span class="t">Low</span>)]),
+    ]
+}
+
+<span class="k">fn</span> column_title(id: &amp;str) -&gt; &amp;'<span class="k">static</span> str {
+    <span class="k">match</span> id {
+        <span class="s">"todo"</span> =&gt; <span class="s">"To Do"</span>,
+        <span class="s">"inProgress"</span> =&gt; <span class="s">"In Progress"</span>,
+        _ =&gt; <span class="s">"Done"</span>,
+    }
+}
+
+<span class="c">/// Simulated backend. Replace it with a call to your server.</span>
+<span class="c">/// It refuses about one save in four, so that the rollback is easy to see.</span>
+<span class="k">async</span> <span class="k">fn</span> persist_board() -&gt; <span class="t">Result</span>&lt;(), &amp;'<span class="k">static</span> str&gt; {
+    <span class="k">let</span> (answer, answered) = oneshot::channel();
+    <span class="k">let</span> reply = <span class="k">move</span> || {
+        <span class="k">let</span> _ = answer.send(<span class="k">if</span> js_sys::<span class="t">Math</span>::random() &lt; <span class="n">0.25</span> { <span class="t">Err</span>(<span class="s">"Network error"</span>) } <span class="k">else</span> { <span class="t">Ok</span>(()) });
+    };
+    set_timeout(reply, <span class="t">Duration</span>::from_millis(<span class="n">700</span>));
+    answered.<span class="k">await</span>.unwrap_or(<span class="t">Err</span>(<span class="s">"Network error"</span>))
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">TaskCard</span>(task: <span class="t">Task</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;KanbanItem</span> <span class="a">value</span>=task.id<span class="t">&gt;</span>
+            <span class="t">&lt;KanbanItemHandle</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"line-clamp-1 text-sm font-medium"</span><span class="t">&gt;</span>{task.title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span>
+                            <span class="a">variant</span>=task.priority.color()
+                            <span class="a">class</span>=<span class="s">"pointer-events-none h-5 shrink-0 rounded-sm px-1.5 text-xs capitalize"</span>
+                        <span class="t">&gt;</span>
+                            {task.priority.name()}
+                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            <span class="t">&lt;/KanbanItemHandle</span><span class="t">&gt;</span>
+        <span class="t">&lt;/KanbanItem</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">TaskColumn</span>(id: <span class="t">String</span>, <span class="a">#[prop(into)] tasks: Signal&lt;Vec&lt;Task&gt;&gt;) -&gt; impl IntoView {
+    let title = column_title(&amp;id);
+    view! {
+        &lt;KanbanColumn value=id.clone()&gt;
+            &lt;Card class="mb-2.5"&gt;
+                &lt;CardHeader class="flex items-center justify-between"&gt;
+                    &lt;div class="flex items-center gap-2.5"&gt;
+                        &lt;span class="text-sm font-semibold"&gt;{title}&lt;/span&gt;
+                        &lt;Badge variant=BadgeVariant::Outline&gt;{move || tasks.read().len()}&lt;/Badge&gt;
+                    &lt;/div&gt;
+                    &lt;KanbanColumnHandle render=button_as(ButtonVariant::Ghost, ButtonSize::IconXs)&gt;
+                        &lt;Icon icon=lucide::GRIP_VERTICAL_ICON /&gt;
+                    &lt;/KanbanColumnHandle&gt;
+                &lt;/CardHeader&gt;
+                &lt;CardContent&gt;
+                    &lt;KanbanColumnContent value=id class="flex flex-col gap-2.5"&gt;
+                        &lt;For each=move || tasks.get() key=|task| task.id let:task&gt;
+                            &lt;TaskCard task /&gt;
+                        &lt;/For&gt;
+                    &lt;/KanbanColumnContent&gt;
+                &lt;/CardContent&gt;
+            &lt;/Card&gt;
+        &lt;/KanbanColumn&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CKanban6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="t">RwSignal</span>::new(board());
+    <span class="k">let</span> tasks_of = <span class="k">move</span> |id: <span class="t">String</span>| {
+        <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+            columns.with(|columns| {
+                <span class="k">let</span> column = columns.iter().find(|(column, _)| *column == id);
+                column.map(|(_, tasks)| tasks.clone()).unwrap_or_default()
+            })
+        })
+    };
+    <span class="c">// Called once per drag, never during the preview. The board already shows the new order:</span>
+    <span class="c">// `previous_value` is all that is needed to roll back.</span>
+    <span class="k">let</span> save = <span class="k">move</span> |commit: <span class="t">KanbanCommit</span><span class="t">&lt;Task</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> label = <span class="k">match</span> commit.kind {
+            <span class="t">KanbanKind</span>::<span class="t">Column</span> =&gt; <span class="k">format!</span>(<span class="s">"Reordered \"{}\""</span>, column_title(&amp;commit.active_container)),
+            <span class="t">KanbanKind</span>::<span class="t">Item</span> =&gt; <span class="k">format!</span>(<span class="s">"Moved to \"{}\""</span>, column_title(&amp;commit.over_container)),
+        };
+        toast::promise(persist_board(), toast::loading(<span class="s">"Saving board..."</span>), <span class="k">move</span> |answer| <span class="k">match</span> answer {
+            <span class="t">Ok</span>(()) =&gt; toast::success(label),
+            <span class="t">Err</span>(_) =&gt; {
+                columns.set(commit.previous_value);
+                toast::error(<span class="s">"Could not save. Board restored."</span>)
+            }
+        });
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Kanban</span>
+            <span class="a">value</span>=columns
+            <span class="a">on_value_change</span>=<span class="k">move</span> |next| columns.set(next)
+            <span class="a">get_item_value</span>=|task: &amp;<span class="t">Task</span>| task.id.to_string()
+            <span class="a">on_value_commit</span>=save
+        <span class="t">&gt;</span>
+            <span class="t">&lt;KanbanBoard</span> <span class="a">class</span>=<span class="s">"grid auto-rows-fr grid-cols-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || columns.get() <span class="a">key</span>=|(id, _)| id.clone() <span class="k">let</span>((id, _))<span class="t">&gt;</span>
+                    <span class="t">&lt;TaskColumn</span> <span class="a">id</span>=id.clone() <span class="a">tasks</span>=tasks_of(id) <span class="t">/&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/KanbanBoard</span><span class="t">&gt;</span>
+            <span class="t">&lt;KanbanOverlay</span> <span class="a">class</span>=<span class="s">"bg-muted/10 rounded-md border-2 border-dashed"</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/Kanban</span><span class="t">&gt;</span>
+    }
+}

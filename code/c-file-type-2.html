@@ -1,0 +1,50 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFileType2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-fit flex-col gap-5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs capitalize"</span><span class="t">&gt;</span><span class="s">"outline"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Outline</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"docx"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Outline</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"xlsx"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Outline</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"jpg"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Outline</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"zip"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Outline</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs capitalize"</span><span class="t">&gt;</span><span class="s">"solid"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"docx"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"xlsx"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"jpg"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"zip"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Solid</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs capitalize"</span><span class="t">&gt;</span><span class="s">"light"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"docx"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"xlsx"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"jpg"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"zip"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Light</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs capitalize"</span><span class="t">&gt;</span><span class="s">"mono"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"pdf"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Mono</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"docx"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Mono</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"xlsx"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Mono</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"jpg"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Mono</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;FileType</span> <span class="a">r#type</span>=<span class="s">"zip"</span> <span class="a">variant</span>=<span class="t">FileTypeVariant</span>::<span class="t">Mono</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

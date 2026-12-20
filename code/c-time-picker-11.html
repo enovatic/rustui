@@ -1,0 +1,144 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">PickerLocale</span> {
+    lang: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    dir: &amp;'<span class="k">static</span> str,
+    hour_cycle: <span class="t">TimePickerHourCycle</span>,
+    period_position: <span class="t">TimePickerPeriodPosition</span>,
+    labels: <span class="t">TimePickerLabels</span>,
+}
+
+<span class="k">const</span> <span class="t">LOCALES</span>: [<span class="t">PickerLocale</span>; <span class="n">4</span>] = [
+    <span class="t">PickerLocale</span> {
+        lang: <span class="s">"en"</span>,
+        name: <span class="s">"English"</span>,
+        dir: <span class="s">"ltr"</span>,
+        hour_cycle: <span class="t">TimePickerHourCycle</span>::<span class="t">H12</span>,
+        period_position: <span class="t">TimePickerPeriodPosition</span>::<span class="t">End</span>,
+        labels: <span class="t">DEFAULT_TIME_PICKER_LABELS</span>,
+    },
+    <span class="t">PickerLocale</span> {
+        lang: <span class="s">"de"</span>,
+        name: <span class="s">"Deutsch"</span>,
+        dir: <span class="s">"ltr"</span>,
+        <span class="c">// A 24-hour clock has no period column, so `period`, `am` and `pm` are left out.</span>
+        hour_cycle: <span class="t">TimePickerHourCycle</span>::<span class="t">H24</span>,
+        period_position: <span class="t">TimePickerPeriodPosition</span>::<span class="t">End</span>,
+        labels: <span class="t">TimePickerLabels</span> {
+            placeholder: <span class="s">"Uhrzeit wählen"</span>,
+            hour: <span class="s">"Stunde"</span>,
+            minute: <span class="s">"Minute"</span>,
+            second: <span class="s">"Sekunde"</span>,
+            now: <span class="s">"Jetzt"</span>,
+            clear: <span class="s">"Löschen"</span>,
+            confirm: <span class="s">"OK"</span>,
+            panel: <span class="s">"Uhrzeit wählen"</span>,
+            open_picker: <span class="s">"Zeitauswahl öffnen"</span>,
+            ..<span class="t">DEFAULT_TIME_PICKER_LABELS</span>
+        },
+    },
+    <span class="t">PickerLocale</span> {
+        lang: <span class="s">"zh"</span>,
+        name: <span class="s">"中文"</span>,
+        dir: <span class="s">"ltr"</span>,
+        hour_cycle: <span class="t">TimePickerHourCycle</span>::<span class="t">H12</span>,
+        <span class="c">// 上午 and 下午 come before the time, so the period column leads.</span>
+        period_position: <span class="t">TimePickerPeriodPosition</span>::<span class="t">Start</span>,
+        labels: <span class="t">TimePickerLabels</span> {
+            placeholder: <span class="s">"选择时间"</span>,
+            hour: <span class="s">"时"</span>,
+            minute: <span class="s">"分"</span>,
+            second: <span class="s">"秒"</span>,
+            period: <span class="s">"上午/下午"</span>,
+            am: <span class="s">"上午"</span>,
+            pm: <span class="s">"下午"</span>,
+            now: <span class="s">"现在"</span>,
+            clear: <span class="s">"清除"</span>,
+            confirm: <span class="s">"确定"</span>,
+            panel: <span class="s">"选择时间"</span>,
+            open_picker: <span class="s">"打开时间选择器"</span>,
+            ..<span class="t">DEFAULT_TIME_PICKER_LABELS</span>
+        },
+    },
+    <span class="t">PickerLocale</span> {
+        lang: <span class="s">"ar"</span>,
+        name: <span class="s">"العربية"</span>,
+        dir: <span class="s">"rtl"</span>,
+        hour_cycle: <span class="t">TimePickerHourCycle</span>::<span class="t">H12</span>,
+        period_position: <span class="t">TimePickerPeriodPosition</span>::<span class="t">End</span>,
+        labels: <span class="t">TimePickerLabels</span> {
+            placeholder: <span class="s">"اختر الوقت"</span>,
+            hour: <span class="s">"الساعة"</span>,
+            minute: <span class="s">"الدقيقة"</span>,
+            second: <span class="s">"الثانية"</span>,
+            period: <span class="s">"ص/م"</span>,
+            am: <span class="s">"ص"</span>,
+            pm: <span class="s">"م"</span>,
+            now: <span class="s">"الآن"</span>,
+            clear: <span class="s">"مسح"</span>,
+            confirm: <span class="s">"تم"</span>,
+            panel: <span class="s">"اختر الوقت"</span>,
+            open_picker: <span class="s">"فتح منتقي الوقت"</span>,
+            format_segment: arabic_digits,
+            ..<span class="t">DEFAULT_TIME_PICKER_LABELS</span>
+        },
+    },
+];
+
+<span class="c">/// Column typeahead accepts both digit sets.</span>
+<span class="k">fn</span> arabic_digits(value: u32, _: <span class="t">TimePickerUnit</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> arabic = |digit: char| digit.to_digit(<span class="n">10</span>).and_then(|digit| char::from_u32(<span class="n">0x660</span> + digit)).unwrap_or(digit);
+    <span class="k">format!</span>(<span class="s">"{value:02}"</span>).chars().map(arabic).collect()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimePicker11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// One value for every tab: the language changes the labels and the clock, never the stored `HH:mm`.</span>
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"14:30"</span>.to_string()));
+    <span class="k">let</span> status = <span class="k">move</span> || <span class="k">match</span> value.get() {
+        <span class="t">Some</span>(value) =&gt; <span class="k">format!</span>(<span class="s">"Stored as {value} in every language"</span>),
+        <span class="t">None</span> =&gt; <span class="s">"No time stored"</span>.to_string(),
+    };
+    <span class="c">// Each tab names its language in that language; `lang` lets a screen reader pronounce it.</span>
+    <span class="k">let</span> tab = |locale: <span class="t">PickerLocale</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=locale.lang <span class="a">attr:lang</span>=locale.lang<span class="t">&gt;</span>
+                {locale.name}
+            <span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> panel = <span class="k">move</span> |locale: <span class="t">PickerLocale</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TabsContent</span> <span class="a">value</span>=locale.lang<span class="t">&gt;</span>
+                <span class="c">// Arabic mirrors the header and footer; the columns keep hour first.</span>
+                <span class="t">&lt;div</span> <span class="a">dir</span>=locale.dir <span class="a">lang</span>=locale.lang<span class="t">&gt;</span>
+                    <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-fit py-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TimePicker</span>
+                            <span class="a">value</span>=value
+                            <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)
+                            <span class="a">hour_cycle</span>=locale.hour_cycle
+                            <span class="a">period_position</span>=locale.period_position
+                            <span class="a">labels</span>=locale.labels
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;TimePickerPanel</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/TimePicker</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TabsContent</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-sm flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tabs</span> <span class="a">default_value</span>=<span class="s">"en"</span><span class="t">&gt;</span>
+                <span class="t">&lt;TabsList</span><span class="t">&gt;</span>{<span class="t">LOCALES</span>.into_iter().map(tab).collect_view()}<span class="t">&lt;/TabsList</span><span class="t">&gt;</span>
+                {<span class="t">LOCALES</span>.into_iter().map(panel).collect_view()}
+            <span class="t">&lt;/Tabs</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                {status}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

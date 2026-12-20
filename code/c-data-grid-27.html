@@ -1,0 +1,140 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">User</span> {
+    id: <span class="t">String</span>,
+    name: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    department: &amp;'<span class="k">static</span> str,
+    status: &amp;'<span class="k">static</span> str,
+    balance: f64,
+}
+
+<span class="k">const</span> <span class="t">AVATARS</span>: [&amp;str; <span class="n">6</span>] = [
+    <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+    <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+];
+
+<span class="k">const</span> <span class="t">NAMES</span>: [&amp;str; <span class="n">10</span>] = [
+    <span class="s">"Alex Johnson"</span>,
+    <span class="s">"Sarah Chen"</span>,
+    <span class="s">"Michael Rodriguez"</span>,
+    <span class="s">"Emma Wilson"</span>,
+    <span class="s">"David Kim"</span>,
+    <span class="s">"Aron Thompson"</span>,
+    <span class="s">"James Brown"</span>,
+    <span class="s">"Maria Garcia"</span>,
+    <span class="s">"Nick Johnson"</span>,
+    <span class="s">"Liam Thompson"</span>,
+];
+
+<span class="k">const</span> <span class="t">DEPARTMENTS</span>: [&amp;str; <span class="n">8</span>] =
+    [<span class="s">"Engineering"</span>, <span class="s">"Marketing"</span>, <span class="s">"Design"</span>, <span class="s">"Sales"</span>, <span class="s">"Finance"</span>, <span class="s">"Operations"</span>, <span class="s">"Legal"</span>, <span class="s">"Support"</span>];
+
+<span class="k">const</span> <span class="t">STATUSES</span>: [&amp;str; <span class="n">3</span>] = [<span class="s">"Active"</span>, <span class="s">"Inactive"</span>, <span class="s">"Pending"</span>];
+<span class="k">const</span> <span class="t">ROWS</span>: usize = <span class="n">200</span>;
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="k">fn</span> money(amount: f64) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> format = <span class="t">NumberFormat</span> { minimum_fraction_digits: <span class="t">Some</span>(<span class="n">2</span>), ..<span class="t">Default</span>::default() };
+    format.format(amount, <span class="s">"en-US"</span>)
+}
+
+<span class="c">/// Spreads the amounts without a random generator: the server and the browser must agree.</span>
+<span class="k">fn</span> balance(index: usize) -&gt; f64 {
+    <span class="k">let</span> part = (index * <span class="n">7919</span> % <span class="n">10007</span>) <span class="k">as</span> f64 / <span class="n">10007.0</span>;
+    ((part * <span class="n">9000.0</span> + <span class="n">1000.0</span>) * <span class="n">100.0</span>).round() / <span class="n">100.0</span>
+}
+
+<span class="k">fn</span> user(index: usize) -&gt; <span class="t">User</span> {
+    <span class="t">User</span> {
+        id: (index + <span class="n">1</span>).to_string(),
+        name: <span class="t">NAMES</span>[index % <span class="t">NAMES</span>.len()],
+        avatar: <span class="t">AVATARS</span>[index % <span class="t">AVATARS</span>.len()],
+        department: <span class="t">DEPARTMENTS</span>[index % <span class="t">DEPARTMENTS</span>.len()],
+        status: <span class="t">STATUSES</span>[index % <span class="t">STATUSES</span>.len()],
+        balance: balance(index),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid27</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"id"</span>, |user: &amp;<span class="t">User</span>| user.id.clone())
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"#"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>{row.original().id.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+            .size(<span class="n">70.0</span>)
+            .sortable(<span class="k">false</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |user: &amp;<span class="t">User</span>| user.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"User"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> (name, avatar) = (row.original().name, row.original().avatar);
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-7"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=avatar <span class="a">alt</span>=name <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .min_size(<span class="n">150.0</span>)
+            .auto_size(),
+        <span class="t">DataColumn</span>::new(<span class="s">"department"</span>, |user: &amp;<span class="t">User</span>| user.department)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Department"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .size(<span class="n">150.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, |user: &amp;<span class="t">User</span>| user.status)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Status"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">match</span> row.original().status {
+                <span class="s">"Active"</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessOutline</span><span class="t">&gt;</span><span class="s">"Active"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span> },
+                <span class="s">"Inactive"</span> =&gt; <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">InfoOutline</span><span class="t">&gt;</span><span class="s">"Inactive"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span> },
+                _ =&gt; <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningOutline</span><span class="t">&gt;</span><span class="s">"Pending"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span> },
+            })
+            .size(<span class="n">120.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"balance"</span>, |user: &amp;<span class="t">User</span>| user.balance)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Balance"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span><span class="s">"$"</span>{money(row.original().balance)}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+            .size(<span class="n">140.0</span>),
+    ];
+    <span class="k">let</span> users: <span class="t">Vec</span><span class="t">&lt;User</span><span class="t">&gt;</span> = (<span class="n">0..ROWS</span>).map(user).collect();
+    <span class="c">// Every row is handed to the table at once, which then only renders the visible ones.</span>
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, users).row_id(|user| user.id.clone()).manual_pagination().build();
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span>
+            <span class="a">table</span>=table
+            <span class="a">record_count</span>=<span class="t">ROWS</span>
+            <span class="a">layout</span>=<span class="t">DataGridLayout</span> { columns_resizable: <span class="k">true</span>, header_sticky: <span class="k">true</span>, ..<span class="t">Default</span>::default() }
+            <span class="a">classes</span>=<span class="t">DataGridClasses</span> {
+                header_sticky: <span class="s">"sticky top-0 z-10 bg-muted/90 backdrop-blur-xs"</span>.into(),
+                ..<span class="t">Default</span>::default()
+            }
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full gap-0 p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-3 px-4 py-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Virtualized Directory"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">REFRESH_CW_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"Refresh"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"border-t p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridScrollArea</span> <span class="a">class</span>=<span class="s">"h-[480px]"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTableVirtual</span> <span class="a">estimate_size</span>=<span class="n">49.0</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,67 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CContextMenu10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-center p-12"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Dialog</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                    <span class="s">"Open Dialog"</span>
+                <span class="t">&lt;/DialogTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogTitle</span><span class="t">&gt;</span><span class="s">"Context Menu Example"</span><span class="t">&lt;/DialogTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogDescription</span><span class="t">&gt;</span>
+                            <span class="s">"Right click on the area below to see the context menu."</span>
+                        <span class="t">&lt;/DialogDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DialogHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ContextMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ContextMenuTrigger</span> <span class="a">class</span>=<span class="s">"text-muted-foreground rounded-lg flex aspect-[2/0.5] w-full items-center justify-center border border-dashed text-sm"</span><span class="t">&gt;</span>
+                            <span class="s">"Right click here"</span>
+                        <span class="t">&lt;/ContextMenuTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ContextMenuContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuGroup</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ContextMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">COPY_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Copy"</span>
+                                <span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ContextMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SCISSORS_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Cut"</span>
+                                <span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ContextMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLIPBOARD_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Paste"</span>
+                                <span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/ContextMenuGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuSeparator</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;ContextMenuSub</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ContextMenuSubTrigger</span><span class="t">&gt;</span><span class="s">"More Options"</span><span class="t">&lt;/ContextMenuSubTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ContextMenuSubContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ContextMenuGroup</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;ContextMenuItem</span><span class="t">&gt;</span><span class="s">"Save Page..."</span><span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;ContextMenuItem</span><span class="t">&gt;</span><span class="s">"Create Shortcut..."</span><span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;ContextMenuItem</span><span class="t">&gt;</span><span class="s">"Name Window..."</span><span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/ContextMenuGroup</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;ContextMenuSeparator</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;ContextMenuGroup</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;ContextMenuItem</span><span class="t">&gt;</span><span class="s">"Developer Tools"</span><span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/ContextMenuGroup</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/ContextMenuSubContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/ContextMenuSub</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ContextMenuSeparator</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;ContextMenuGroup</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ContextMenuItem</span> <span class="a">variant</span>=<span class="t">MenuItemVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRASH_ICON</span> <span class="t">/&gt;</span>
+                                    <span class="s">"Delete"</span>
+                                <span class="t">&lt;/ContextMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/ContextMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ContextMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ContextMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DialogContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Dialog</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

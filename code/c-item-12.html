@@ -1,0 +1,78 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CItem12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-md flex-col"</span><span class="t">&gt;</span>
+            <span class="t">&lt;ItemGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sarah Chen"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"SC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Sarah Chen"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"mr-1 align-text-top"</span><span class="t">&gt;</span>
+                                    <span class="s">"deployed"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="s">"v2.4.1 to production"</span>
+                            <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"5 min ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Marcus Johnson"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MJ"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Marcus Johnson"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">InfoLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"mr-1 align-text-top"</span><span class="t">&gt;</span>
+                                    <span class="s">"merged"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="s">"feat/dark-mode into main"</span>
+                            <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"32 min ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemMedia</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                                <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Emily Park"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"EP"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Emily Park"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"mr-1 align-text-top"</span><span class="t">&gt;</span>
+                                    <span class="s">"opened"</span>
+                                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                <span class="s">"issue #284: Fix mobile nav"</span>
+                            <span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs whitespace-nowrap"</span><span class="t">&gt;</span><span class="s">"1 hour ago"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ItemGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

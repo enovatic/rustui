@@ -1,0 +1,44 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmpty16</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Empty</span> <span class="a">class</span>=<span class="s">"py-12"</span><span class="t">&gt;</span>
+                <span class="t">&lt;EmptyHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyMedia</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative h-32 w-56"</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/50 dark:bg-muted/25 border-border/40 absolute right-6 bottom-4 left-6 flex h-12 items-center gap-2.5 rounded-lg border px-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/10 size-5 shrink-0 rounded"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/10 h-2 w-full rounded"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/8 h-2 w-2/3 rounded"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/70 dark:bg-muted/40 border-border/50 absolute right-3 bottom-8 left-3 flex h-12 items-center gap-2.5 rounded-lg border px-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/12 size-5 shrink-0 rounded"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-1 flex-col gap-1"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/12 h-2 w-full rounded"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/10 h-2 w-3/4 rounded"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background border-border absolute inset-x-0 bottom-12 flex h-14 items-center gap-3 rounded-lg border px-3.5 shadow-sm"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted size-7 shrink-0 rounded"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-1 flex-col gap-1.5"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted h-2.5 w-full rounded"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted/70 h-2 w-3/5 rounded"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"from-background/0 to-background pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-b"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/EmptyMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyTitle</span><span class="t">&gt;</span><span class="s">"Looking for something?"</span><span class="t">&lt;/EmptyTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;EmptyDescription</span><span class="t">&gt;</span>
+                        <span class="s">"Type a keyword and we'll search through files, folders, #tags, and transcripts."</span>
+                    <span class="t">&lt;/EmptyDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/EmptyHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Empty</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

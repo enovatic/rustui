@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic schedule · RustUI</title>
+<meta name="description" content="A day of appointments, one column per practitioner, with the waiting room and the patients who want to come sooner.">
+<meta name="theme-color" content="rgb(12 47 76)">
+<link rel="icon" href="/rustui/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="/rustui/dashboards/clinic/">
+<link rel="alternate" hreflang="fr" href="/rustui/fr/tableaux-de-bord/clinic/">
+<link rel="preload" href="/rustui/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const g=k=>{try{return localStorage.getItem(k)}catch{}};let s=g("rustui-style"),t=g("rustui-theme");{try{localStorage.setItem("rustui-lang","en")}catch{}}if(!["nova","vega","maia","lyra","mira","luma","sera","rhea"].includes(s))s="nova";const c=document.documentElement.classList;c.add("style-"+s);if(t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)c.add("dark");document.write('<link rel="stylesheet" href="/rustui/css/'+s+'.css">')})();var __RESOLVED_RESOURCES=[],__SERIALIZED_ERRORS=[],__INCOMPLETE_CHUNKS=[];</script>
+<noscript><link rel="stylesheet" href="/rustui/css/nova.css"><style>[data-js]{display:none!important}</style></noscript>
+<script type="module">import start from "/rustui/wasm/rustui_site.js"; start();</script>
+</head>
+<body><a href="#main" class="bg-background sr-only z-50 rounded-md border px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content<!></a><header class="dark bg-champ text-foreground sticky top-0 z-40"><div class="mx-auto flex h-15 w-full max-w-[92rem] items-center gap-2 px-4 sm:px-6 lg:px-8"><a href="/rustui/" aria-label="RustUI, home" class="flex items-center gap-2.5 text-xl font-bold tracking-tight"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6"><path fill="#e2a83b" d="M0 0h10v24H0z"/><path fill="#e2a83b" d="M13 0h11v11H13z"/><path fill="#c4512d" d="M13 14h11v10H13z"/></svg>RustUI<!><!></a><nav aria-label="Site" class="ml-5 flex items-center gap-1 max-lg:hidden"><a href="/rustui/dashboards/" aria-current="page" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Dashboards<!></a><a href="/rustui/components/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Components<!></a><a href="/rustui/installation/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Installation<!></a><a href="/rustui/mcp/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">MCP server<!></a><!><!></nav><div class="ml-auto flex items-center gap-1"><div data-js><div data-island="toolbar" data-arg="" class=""><div class="flex items-center gap-1.5"><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-outline cn-button-size-sm text-foreground/80 min-w-44 justify-start font-normal max-lg:hidden"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-search"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>Search<kbd data-slot="kbd" class="cn-kbd pointer-events-none inline-flex items-center justify-center select-none text-foreground/80 ml-auto bg-white/12!">Ctrl K<!></kbd><!><!></button><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm lg:hidden" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-search"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><!></button><div data-slot="dialog-header" class="cn-dialog-header flex flex-col sr-only"><h2 data-slot="dialog-title" class="cn-dialog-title cn-font-heading">Search the site<!></h2><p data-slot="dialog-description" class="cn-dialog-description">Pages, components and examples<!></p><!><!></div><!><!><!><div data-slot="native-select-wrapper" data-size="sm" class="cn-native-select-wrapper group/native-select relative has-[select:disabled]:opacity-50 w-24 max-sm:hidden"><select data-slot="native-select" data-size="sm" aria-label="Visual style of the site" class="cn-native-select outline-none disabled:pointer-events-none disabled:cursor-not-allowed"><option data-slot="native-select-option" value="nova" selected class="bg-[Canvas] text-[CanvasText]">Nova<!></option><option data-slot="native-select-option" value="vega" class="bg-[Canvas] text-[CanvasText]">Vega<!></option><option data-slot="native-select-option" value="maia" class="bg-[Canvas] text-[CanvasText]">Maia<!></option><option data-slot="native-select-option" value="lyra" class="bg-[Canvas] text-[CanvasText]">Lyra<!></option><option data-slot="native-select-option" value="mira" class="bg-[Canvas] text-[CanvasText]">Mira<!></option><option data-slot="native-select-option" value="luma" class="bg-[Canvas] text-[CanvasText]">Luma<!></option><option data-slot="native-select-option" value="sera" class="bg-[Canvas] text-[CanvasText]">Sera<!></option><option data-slot="native-select-option" value="rhea" class="bg-[Canvas] text-[CanvasText]">Rhea<!></option><!><!></select><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-slot="native-select-icon" class="lucide lucide-chevron-down cn-native-select-icon pointer-events-none absolute select-none"><path d="m6 9 6 6 6-6"></path></svg><!><!></div><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm" aria-label="Switch to dark theme"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-moon"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><!></button><!><!></div><!></div><!></div><a href="/rustui/fr/tableaux-de-bord/clinic/" hreflang="fr" lang="fr" class="text-foreground/80 hover:text-foreground rounded-sm px-2 py-2 text-sm underline-offset-4 hover:underline"><span class="max-sm:sr-only">Français<!></span><span aria-hidden="true" class="uppercase sm:hidden">fr<!></span><!><!></a><div data-js><div data-island="menu" data-arg="" class=""><button data-slot="sheet-trigger" type="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" data-base-ui-click-trigger="" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm lg:hidden" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-menu"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><!></button><!><!><!></div><!></div><!><!></div><!><!></div><!></header><main id="main" tabindex="-1" class="outline-none"><div class="cadre flex flex-col gap-12 py-10 lg:py-12"><div class="flex flex-col gap-6"><nav aria-label="breadcrumb" data-slot="breadcrumb" class="cn-breadcrumb"><ol data-slot="breadcrumb-list" class="cn-breadcrumb-list flex flex-wrap items-center wrap-break-word"><li data-slot="breadcrumb-item" class="cn-breadcrumb-item inline-flex items-center"><a data-slot="breadcrumb-link" href="/rustui/dashboards/" class="cn-breadcrumb-link">Dashboards<!></a><!></li><li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" class="cn-breadcrumb-separator"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-chevron-right cn-rtl-flip"><path d="m9 18 6-6-6-6"></path></svg><!></li><li data-slot="breadcrumb-item" class="cn-breadcrumb-item inline-flex items-center"><span data-slot="breadcrumb-page" role="link" aria-disabled="true" aria-current="page" class="cn-breadcrumb-page">Clinic schedule<!></span><!></li><!><!></ol><!></nav><header class="flex flex-col gap-3"><h1 class="titre">Clinic schedule<!></h1><p class="text-muted-foreground max-w-[62ch] text-lg leading-relaxed">A day of appointments, one column per practitioner, with the waiting room and the patients who want to come sooner.<!></p><!><!></header><!><!></div><div data-island="preview" data-arg="clinic" class=""><div class="flex flex-col gap-3"><div class="flex flex-wrap items-center justify-between gap-3"><div role="group" data-slot="toggle-group" data-variant="outline" data-spacing="2" data-orientation="horizontal" aria-orientation="horizontal" aria-label="Preview width" class="cn-toggle-group group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] data-vertical:flex-col data-vertical:items-stretch max-md:hidden" style="--gap:2;"><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="true" aria-disabled="false" data-pressed="" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-monitor"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>Computer<!><!></button><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="false" aria-disabled="false" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-tablet"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"></rect><line x1="12" x2="12.01" y1="18" y2="18"></line></svg>Tablet<!><!></button><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="false" aria-disabled="false" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-smartphone"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>Phone<!><!></button><!><!></div><a href="/rustui/preview/en/clinic/" target="_blank" class="lien font-medium">Open full screen<!></a><!><!></div><div class="bg-muted rounded-xl border max-md:hidden"><iframe src="/rustui/preview/en/clinic/" title="Clinic schedule" loading="lazy" class="bg-background mx-auto block h-[min(54rem,84dvh)] min-h-136 w-full max-w-full rounded-[calc(var(--radius-xl)-1px)] transition-[width] duration-300 ease-out motion-reduce:transition-none"></iframe><!></div><a href="/rustui/preview/en/clinic/" class="block overflow-hidden rounded-xl border md:hidden"><img src="/rustui/shots/en-clinic-phone-light.webp" alt="Clinic schedule" width="780" height="1360" loading="lazy" class="h-auto w-full dark:hidden"><img src="/rustui/shots/en-clinic-phone-dark.webp" alt="Clinic schedule" width="780" height="1360" loading="lazy" class="h-auto w-full hidden dark:block"><!><!></a><!><!></div><!></div><section class="grid gap-x-12 gap-y-8 lg:grid-cols-12"><div class="flex min-w-0 flex-col gap-8 lg:col-span-4"><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">What it does<!></h2><ul class="text-muted-foreground flex list-disc flex-col gap-1.5 pl-5 leading-relaxed"><li>Move an appointment: a slot already taken is refused<!></li><li>Follow a patient from arrival to the end of the session<!></li><li>Give the first free slot to someone who is waiting for one<!></li><!><!></ul><!><!></div><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">Components used<!></h2><ul class="flex flex-wrap gap-x-4 gap-y-1.5"><li><a href="/rustui/components/button/" class="lien">Button<!></a><!></li><li><a href="/rustui/components/input/" class="lien">Input<!></a><!></li><li><a href="/rustui/components/select/" class="lien">Select<!></a><!></li><li><a href="/rustui/components/field/" class="lien">Field<!></a><!></li><li><a href="/rustui/components/dialog/" class="lien">Dialog<!></a><!></li><li><a href="/rustui/components/sheet/" class="lien">Sheet<!></a><!></li><li><a href="/rustui/components/event-calendar/" class="lien">Event calendar<!></a><!></li><li><a href="/rustui/components/alert/" class="lien">Alert<!></a><!></li><li><a href="/rustui/components/sonner/" class="lien">Sonner<!></a><!></li><li><a href="/rustui/components/progress/" class="lien">Progress<!></a><!></li><!><!></ul><!><!></div><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">Put it in your project<!></h2><p class="text-muted-foreground max-w-[52ch] leading-relaxed">Once the library is <a href="/rustui/installation/" class="lien">installed<!></a>, save this file in <code class="font-mono text-[0.875em]">src/clinic.rs<!></code> and render its public component. It needs nothing else.<!><!></p><div data-slot="frame" data-spacing="sm" id="usage" class="relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius) style-vega:[--frame-radius:var(--radius-xl)] style-nova:[--frame-radius:var(--radius-xl)] style-lyra:[--frame-radius:0px] style-maia:[--frame-radius:var(--radius-2xl)] style-mira:[--frame-radius:var(--radius-lg)] style-luma:[--frame-radius:var(--radius-4xl)] style-sera:[--frame-radius:0px] style-rhea:[--frame-radius:min(var(--radius-4xl),24px)] [--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)] [--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px] [--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))] style-luma:[--frame-gap:--spacing(1)] style-luma:[--frame-px:--spacing(1)] style-luma:[--frame-py:--spacing(1.25)] style-luma:[--frame-panel-header-gap:--spacing(1.5)] style-luma:[--frame-panel-footer-gap:--spacing(1.5)] style-luma:[--frame-panel-py-adjust:--spacing(0.5)] style-luma:[--frame-panel-header-py-adjust:--spacing(1)] style-luma:[--frame-panel-footer-py-adjust:--spacing(1)] [--frame-panel-bg:var(--color-card)] [--frame-panel-border-color:var(--color-border)] [--frame-border-color:var(--color-border)] [--frame-panel-radius:calc(var(--frame-radius)-var(--frame-px)-1px)] border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-px-base:--spacing(3)] [--frame-panel-py-base:--spacing(3.5)] [--frame-panel-header-px-base:--spacing(3)] [--frame-panel-header-py-base:--spacing(1.5)] [--frame-panel-footer-px-base:--spacing(3)] [--frame-panel-footer-py-base:--spacing(1.5)] data-[spacing=sm]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-0.5 data-[spacing=default]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-1 data-[spacing=lg]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-2"><header data-slot="frame-panel-header" class="flex px-(--frame-panel-header-px) py-(--frame-panel-header-py) flex-row items-center justify-between gap-3"><div data-slot="frame-panel-title" class="text-sm font-medium">src/main.rs<!></div><div data-js class="-my-1"><div data-island="copy" data-arg="usage" class=""><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span aria-live="polite">Copy<!></span><span class="sr-only"> this code<!></span><!><!></button><!></div><!></div><!><!></header><div data-slot="frame-panel" class="relative overflow-hidden rounded-(--frame-panel-radius) border border-(--frame-panel-border-color) bg-(--frame-panel-bg) bg-clip-padding shadow-xs grow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--frame-panel-radius)-1px)] before:shadow-black/5 dark:bg-clip-border dark:before:shadow-white/5 px-(--frame-panel-px) py-(--frame-panel-py) p-0!"><pre tabindex="0" role="region" aria-label="Code: src/main.rs" class="code scrollbar overflow-x-auto bg-transparent!"><code><span class="k">mod</span> clinic;
+
+<span class="k">fn</span> main() {
+    leptos::mount::mount_to_body(clinic::<span class="t">Clinic</span>);
+}</code><!></pre><!></div><!><!></div><!><!></div><!><!></div><div class="min-w-0 lg:col-span-8"><div data-slot="frame" data-spacing="sm" id="code-clinic" class="relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius) style-vega:[--frame-radius:var(--radius-xl)] style-nova:[--frame-radius:var(--radius-xl)] style-lyra:[--frame-radius:0px] style-maia:[--frame-radius:var(--radius-2xl)] style-mira:[--frame-radius:var(--radius-lg)] style-luma:[--frame-radius:var(--radius-4xl)] style-sera:[--frame-radius:0px] style-rhea:[--frame-radius:min(var(--radius-4xl),24px)] [--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)] [--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px] [--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))] style-luma:[--frame-gap:--spacing(1)] style-luma:[--frame-px:--spacing(1)] style-luma:[--frame-py:--spacing(1.25)] style-luma:[--frame-panel-header-gap:--spacing(1.5)] style-luma:[--frame-panel-footer-gap:--spacing(1.5)] style-luma:[--frame-panel-py-adjust:--spacing(0.5)] style-luma:[--frame-panel-header-py-adjust:--spacing(1)] style-luma:[--frame-panel-footer-py-adjust:--spacing(1)] [--frame-panel-bg:var(--color-card)] [--frame-panel-border-color:var(--color-border)] [--frame-border-color:var(--color-border)] [--frame-panel-radius:calc(var(--frame-radius)-var(--frame-px)-1px)] border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-px-base:--spacing(3)] [--frame-panel-py-base:--spacing(3.5)] [--frame-panel-header-px-base:--spacing(3)] [--frame-panel-header-py-base:--spacing(1.5)] [--frame-panel-footer-px-base:--spacing(3)] [--frame-panel-footer-py-base:--spacing(1.5)] data-[spacing=sm]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-0.5 data-[spacing=default]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-1 data-[spacing=lg]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-2"><header data-slot="frame-panel-header" class="flex px-(--frame-panel-header-px) py-(--frame-panel-header-py) flex-row items-center justify-between gap-3"><div data-slot="frame-panel-title" class="text-sm font-medium">clinic.rs<span class="text-muted-foreground ml-2 font-normal">1009 lines<!></span><!><!></div><div data-js class="-my-1"><div data-island="copy" data-arg="code-clinic" class=""><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span aria-live="polite">Copy<!></span><span class="sr-only"> this code<!></span><!><!></button><!></div><!></div><!><!></header><div data-slot="frame-panel" class="relative overflow-hidden rounded-(--frame-panel-radius) border border-(--frame-panel-border-color) bg-(--frame-panel-bg) bg-clip-padding shadow-xs grow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--frame-panel-radius)-1px)] before:shadow-black/5 dark:bg-clip-border dark:before:shadow-white/5 px-(--frame-panel-px) py-(--frame-panel-py) p-0!"><pre tabindex="0" role="region" aria-label="Code of the dashboard" class="code scrollbar max-h-160 overflow-auto bg-transparent!"><code><span class="c">//! Clinic schedule: one column per practitioner, who is waiting, and the first free slot for those who want to come sooner.</span>
+
+<span class="k">use</span> leptos::ev::{<span class="t">MouseEvent</span>, <span class="t">SubmitEvent</span>};
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::date::{<span class="t">Date</span>, <span class="t">DateLocale</span>, <span class="t">Moment</span>, <span class="t">TimeZone</span>, locale, use_now};
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="k">static</span> <span class="t">DATES</span>: &amp;<span class="t">DateLocale</span> = &amp;locale::<span class="t">EN_US</span>;
+<span class="k">const</span> <span class="t">ZONE</span>: <span class="t">TimeZone</span> = <span class="t">TimeZone</span>::<span class="t">LOCAL</span>;
+<span class="c">/// Opening hours, Monday to Friday.</span>
+<span class="k">const</span> <span class="t">OPENS</span>: i64 = <span class="n">8</span>;
+<span class="k">const</span> <span class="t">CLOSES</span>: i64 = <span class="n">18</span>;
+<span class="c">/// Appointments start every quarter of an hour.</span>
+<span class="k">const</span> <span class="t">STEP</span>: i64 = <span class="n">15</span>;
+
+<span class="k">fn</span> calendar_labels() -&gt; <span class="t">EventCalendarLabels</span> {
+    <span class="t">EventCalendarLabels</span> {
+        today: <span class="s">"Today"</span>,
+        previous: <span class="s">"Previous"</span>,
+        next: <span class="s">"Next"</span>,
+        all_day: <span class="s">"All day"</span>,
+        no_events: <span class="s">"No appointment"</span>,
+        select_view: <span class="s">"View"</span>,
+        go_to_date: <span class="s">"Go to date"</span>,
+        drop_not_allowed: <span class="s">"Already taken"</span>,
+        views: [<span class="s">"Month"</span>, <span class="s">"Week"</span>, <span class="s">"Day"</span>, <span class="s">""</span>, <span class="s">"List"</span>, <span class="s">"Practitioners"</span>],
+        day_title: <span class="s">"EEEE d MMMM"</span>,
+        month_title: <span class="s">"MMMM yyyy"</span>,
+        time_grid_day_header: <span class="s">"EEE d"</span>,
+        time_gutter: <span class="s">"HH:mm"</span>,
+        time_gutter_minute: <span class="s">"HH:mm"</span>,
+        event_time: <span class="s">"HH:mm"</span>,
+        ..<span class="t">EventCalendarLabels</span>::default()
+    }
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq, Eq)]</span>
+<span class="k">enum</span> <span class="t">State</span> {
+    <span class="t">Booked</span>,
+    <span class="t">Arrived</span>,
+    <span class="t">InSession</span>,
+    <span class="t">Done</span>,
+    <span class="t">Missed</span>,
+}
+
+<span class="k">impl</span> <span class="t">State</span> {
+    <span class="k">const</span> <span class="t">ALL</span>: [<span class="t">Self</span>; <span class="n">5</span>] = [<span class="t">Self</span>::<span class="t">Arrived</span>, <span class="t">Self</span>::<span class="t">InSession</span>, <span class="t">Self</span>::<span class="t">Booked</span>, <span class="t">Self</span>::<span class="t">Done</span>, <span class="t">Self</span>::<span class="t">Missed</span>];
+
+    <span class="k">fn</span> label(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Booked</span> =&gt; <span class="s">"To come"</span>,
+            <span class="t">Self</span>::<span class="t">Arrived</span> =&gt; <span class="s">"Waiting"</span>,
+            <span class="t">Self</span>::<span class="t">InSession</span> =&gt; <span class="s">"In session"</span>,
+            <span class="t">Self</span>::<span class="t">Done</span> =&gt; <span class="s">"Done"</span>,
+            <span class="t">Self</span>::<span class="t">Missed</span> =&gt; <span class="s">"Did not come"</span>,
+        }
+    }
+
+    <span class="k">fn</span> color(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Booked</span> =&gt; <span class="s">"var(--color-sky-600)"</span>,
+            <span class="t">Self</span>::<span class="t">Arrived</span> =&gt; <span class="s">"var(--color-amber-500)"</span>,
+            <span class="t">Self</span>::<span class="t">InSession</span> =&gt; <span class="s">"var(--color-emerald-600)"</span>,
+            <span class="t">Self</span>::<span class="t">Done</span> =&gt; <span class="s">"var(--color-stone-400)"</span>,
+            <span class="t">Self</span>::<span class="t">Missed</span> =&gt; <span class="s">"var(--color-rose-600)"</span>,
+        }
+    }
+
+    <span class="k">fn</span> icon(<span class="k">self</span>) -&gt; <span class="t">IconData</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Booked</span> =&gt; lucide::<span class="t">CLOCK_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Arrived</span> =&gt; lucide::<span class="t">ARMCHAIR_ICON</span>,
+            <span class="t">Self</span>::<span class="t">InSession</span> =&gt; lucide::<span class="t">ACTIVITY_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Done</span> =&gt; lucide::<span class="t">CHECK_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Missed</span> =&gt; lucide::<span class="t">USER_X2_ICON</span>,
+        }
+    }
+
+    <span class="c">/// The usual next step, and the button that takes it.</span>
+    <span class="k">fn</span> next(<span class="k">self</span>) -&gt; <span class="t">Option</span>&lt;(<span class="t">Self</span>, &amp;'<span class="k">static</span> str)&gt; {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Booked</span> =&gt; <span class="t">Some</span>((<span class="t">Self</span>::<span class="t">Arrived</span>, <span class="s">"Has arrived"</span>)),
+            <span class="t">Self</span>::<span class="t">Arrived</span> =&gt; <span class="t">Some</span>((<span class="t">Self</span>::<span class="t">InSession</span>, <span class="s">"Start the session"</span>)),
+            <span class="t">Self</span>::<span class="t">InSession</span> =&gt; <span class="t">Some</span>((<span class="t">Self</span>::<span class="t">Done</span>, <span class="s">"End the session"</span>)),
+            <span class="t">Self</span>::<span class="t">Done</span> | <span class="t">Self</span>::<span class="t">Missed</span> =&gt; <span class="t">None</span>,
+        }
+    }
+}
+
+<span class="k">struct</span> <span class="t">Practitioner</span> {
+    name: &amp;'<span class="k">static</span> str,
+    first_name: &amp;'<span class="k">static</span> str,
+    <span class="c">/// Time off, every day: title, start and length in minutes.</span>
+    away: &amp;'<span class="k">static</span> [(&amp;'<span class="k">static</span> str, i64, i64)],
+}
+
+<span class="k">const</span> <span class="t">TEAM</span>: [<span class="t">Practitioner</span>; <span class="n">4</span>] = [
+    <span class="t">Practitioner</span> { name: <span class="s">"Élise Charlier"</span>, first_name: <span class="s">"Élise"</span>, away: &amp;[(<span class="s">"Lunch"</span>, <span class="n">720</span>, <span class="n">60</span>)] },
+    <span class="t">Practitioner</span> { name: <span class="s">"Mehdi Saïdi"</span>, first_name: <span class="s">"Mehdi"</span>, away: &amp;[(<span class="s">"Lunch"</span>, <span class="n">750</span>, <span class="n">60</span>)] },
+    <span class="t">Practitioner</span> { name: <span class="s">"Nora Janssens"</span>, first_name: <span class="s">"Nora"</span>, away: &amp;[(<span class="s">"Lunch"</span>, <span class="n">735</span>, <span class="n">60</span>)] },
+    <span class="t">Practitioner</span> { name: <span class="s">"Tom Verhaegen"</span>, first_name: <span class="s">"Tom"</span>, away: &amp;[(<span class="s">"Lunch"</span>, <span class="n">720</span>, <span class="n">60</span>), (<span class="s">"School visits"</span>, <span class="n">870</span>, <span class="n">210</span>)] },
+];
+
+<span class="c">/// Name and length in minutes.</span>
+<span class="k">const</span> <span class="t">TREATMENTS</span>: [(&amp;str, i64); <span class="n">7</span>] = [
+    (<span class="s">"First assessment"</span>, <span class="n">45</span>),
+    (<span class="s">"Back pain"</span>, <span class="n">30</span>),
+    (<span class="s">"Knee rehabilitation"</span>, <span class="n">45</span>),
+    (<span class="s">"Shoulder rehabilitation"</span>, <span class="n">45</span>),
+    (<span class="s">"Lymphatic drainage"</span>, <span class="n">60</span>),
+    (<span class="s">"After surgery"</span>, <span class="n">45</span>),
+    (<span class="s">"Breathing exercises"</span>, <span class="n">30</span>),
+];
+
+<span class="c">/// The day: practitioner, start in minutes, treatment, patient, and sessions used out of those prescribed.</span>
+<span class="k">const</span> <span class="t">DAY</span>: [(usize, i64, usize, &amp;str, (u32, u32)); <span class="n">27</span>] = [
+    (<span class="n">0</span>, <span class="n">480</span>, <span class="n">2</span>, <span class="s">"Inès Lambert"</span>, (<span class="n">5</span>, <span class="n">9</span>)),
+    (<span class="n">0</span>, <span class="n">540</span>, <span class="n">5</span>, <span class="s">"Karel De Smet"</span>, (<span class="n">2</span>, <span class="n">18</span>)),
+    (<span class="n">0</span>, <span class="n">600</span>, <span class="n">2</span>, <span class="s">"Oscar Petit"</span>, (<span class="n">9</span>, <span class="n">9</span>)),
+    (<span class="n">0</span>, <span class="n">660</span>, <span class="n">0</span>, <span class="s">"Salma Idrissi"</span>, (<span class="n">1</span>, <span class="n">9</span>)),
+    (<span class="n">0</span>, <span class="n">795</span>, <span class="n">2</span>, <span class="s">"Hugo Marchal"</span>, (<span class="n">3</span>, <span class="n">9</span>)),
+    (<span class="n">0</span>, <span class="n">855</span>, <span class="n">3</span>, <span class="s">"Anneke Bos"</span>, (<span class="n">7</span>, <span class="n">9</span>)),
+    (<span class="n">0</span>, <span class="n">930</span>, <span class="n">5</span>, <span class="s">"Paul Nguyen"</span>, (<span class="n">11</span>, <span class="n">18</span>)),
+    (<span class="n">0</span>, <span class="n">990</span>, <span class="n">0</span>, <span class="s">"Mila Kovac"</span>, (<span class="n">1</span>, <span class="n">9</span>)),
+    (<span class="n">1</span>, <span class="n">480</span>, <span class="n">1</span>, <span class="s">"Dries Aerts"</span>, (<span class="n">4</span>, <span class="n">9</span>)),
+    (<span class="n">1</span>, <span class="n">510</span>, <span class="n">1</span>, <span class="s">"Fatou Diallo"</span>, (<span class="n">6</span>, <span class="n">9</span>)),
+    (<span class="n">1</span>, <span class="n">555</span>, <span class="n">0</span>, <span class="s">"Laurent Gilles"</span>, (<span class="n">1</span>, <span class="n">9</span>)),
+    (<span class="n">1</span>, <span class="n">600</span>, <span class="n">1</span>, <span class="s">"Eva Martens"</span>, (<span class="n">8</span>, <span class="n">9</span>)),
+    (<span class="n">1</span>, <span class="n">645</span>, <span class="n">1</span>, <span class="s">"Yanis Amrani"</span>, (<span class="n">2</span>, <span class="n">9</span>)),
+    (<span class="n">1</span>, <span class="n">690</span>, <span class="n">3</span>, <span class="s">"Martine Dupuis"</span>, (<span class="n">9</span>, <span class="n">9</span>)),
+    (<span class="n">1</span>, <span class="n">840</span>, <span class="n">1</span>, <span class="s">"Jonas Willems"</span>, (<span class="n">3</span>, <span class="n">9</span>)),
+    (<span class="n">1</span>, <span class="n">870</span>, <span class="n">1</span>, <span class="s">"Rosa Ferrari"</span>, (<span class="n">5</span>, <span class="n">9</span>)),
+    (<span class="n">1</span>, <span class="n">930</span>, <span class="n">3</span>, <span class="s">"Simon Leclercq"</span>, (<span class="n">1</span>, <span class="n">9</span>)),
+    (<span class="n">2</span>, <span class="n">510</span>, <span class="n">4</span>, <span class="s">"Brigitte Moens"</span>, (<span class="n">12</span>, <span class="n">30</span>)),
+    (<span class="n">2</span>, <span class="n">585</span>, <span class="n">4</span>, <span class="s">"Claire Dubois"</span>, (<span class="n">21</span>, <span class="n">30</span>)),
+    (<span class="n">2</span>, <span class="n">660</span>, <span class="n">4</span>, <span class="s">"Hanna Peeters"</span>, (<span class="n">30</span>, <span class="n">30</span>)),
+    (<span class="n">2</span>, <span class="n">810</span>, <span class="n">4</span>, <span class="s">"Samira Tahiri"</span>, (<span class="n">8</span>, <span class="n">30</span>)),
+    (<span class="n">2</span>, <span class="n">900</span>, <span class="n">4</span>, <span class="s">"Godelieve Maes"</span>, (<span class="n">17</span>, <span class="n">30</span>)),
+    (<span class="n">3</span>, <span class="n">540</span>, <span class="n">6</span>, <span class="s">"Léon Fontaine"</span>, (<span class="n">4</span>, <span class="n">9</span>)),
+    (<span class="n">3</span>, <span class="n">570</span>, <span class="n">6</span>, <span class="s">"Nina Baert"</span>, (<span class="n">6</span>, <span class="n">9</span>)),
+    (<span class="n">3</span>, <span class="n">615</span>, <span class="n">2</span>, <span class="s">"Adam Rousseau"</span>, (<span class="n">2</span>, <span class="n">9</span>)),
+    (<span class="n">3</span>, <span class="n">675</span>, <span class="n">6</span>, <span class="s">"Juliette Simon"</span>, (<span class="n">7</span>, <span class="n">9</span>)),
+    (<span class="n">3</span>, <span class="n">795</span>, <span class="n">5</span>, <span class="s">"Wim Claeys"</span>, (<span class="n">14</span>, <span class="n">18</span>)),
+];
+<span class="c">/// Index in `DAY` of the patient who did not come.</span>
+<span class="k">const</span> <span class="t">ABSENT</span>: usize = <span class="n">23</span>;
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Appointment</span> {
+    id: u32,
+    patient: <span class="t">String</span>,
+    <span class="c">/// Index in `TREATMENTS`.</span>
+    treatment: usize,
+    <span class="c">/// Index in `TEAM`.</span>
+    with: usize,
+    start: <span class="t">Moment</span>,
+    minutes: i64,
+    <span class="c">/// Sessions used, this one included, out of those prescribed.</span>
+    sessions: (u32, u32),
+    state: <span class="t">State</span>,
+    arrived: <span class="t">Option</span><span class="t">&lt;Moment</span><span class="t">&gt;</span>,
+}
+
+<span class="k">impl</span> <span class="t">Appointment</span> {
+    <span class="k">fn</span> range(&amp;<span class="k">self</span>) -&gt; <span class="t">MomentRange</span> {
+        <span class="t">MomentRange</span>::new(<span class="k">self</span>.start, <span class="k">self</span>.start.add_minutes(<span class="k">self</span>.minutes))
+    }
+
+    <span class="k">fn</span> event(&amp;<span class="k">self</span>) -&gt; <span class="t">ScheduleEvent</span> {
+        <span class="k">let</span> <span class="t">MomentRange</span> { start, end } = <span class="k">self</span>.range();
+        <span class="t">ScheduleEvent</span> {
+            color: <span class="t">Some</span>(<span class="k">self</span>.state.color().to_string()),
+            resource_id: <span class="t">Some</span>(<span class="k">self</span>.with.to_string()),
+            <span class="c">// What has begun no longer moves.</span>
+            read_only: <span class="k">self</span>.state != <span class="t">State</span>::<span class="t">Booked</span>,
+            data: <span class="t">Some</span>(<span class="t">ScheduleData</span>::new(<span class="k">self</span>.clone())),
+            ..<span class="t">ScheduleEvent</span>::new(<span class="k">self</span>.id.to_string(), <span class="k">self</span>.patient.as_str(), start, end)
+        }
+    }
+}
+
+<span class="c">/// A patient who would like to come sooner, with the usual practitioner.</span>
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Request</span> {
+    patient: &amp;'<span class="k">static</span> str,
+    treatment: usize,
+    with: usize,
+    sessions: (u32, u32),
+}
+
+<span class="k">const</span> <span class="t">REQUESTS</span>: [<span class="t">Request</span>; <span class="n">3</span>] = [
+    <span class="t">Request</span> { patient: <span class="s">"Lucie Franssen"</span>, treatment: <span class="n">1</span>, with: <span class="n">1</span>, sessions: (<span class="n">3</span>, <span class="n">9</span>) },
+    <span class="t">Request</span> { patient: <span class="s">"Omar Kaddouri"</span>, treatment: <span class="n">2</span>, with: <span class="n">0</span>, sessions: (<span class="n">6</span>, <span class="n">9</span>) },
+    <span class="t">Request</span> { patient: <span class="s">"Greta Nys"</span>, treatment: <span class="n">4</span>, with: <span class="n">2</span>, sessions: (<span class="n">10</span>, <span class="n">30</span>) },
+];
+
+<span class="k">fn</span> hour(moment: <span class="t">Moment</span>) -&gt; <span class="t">String</span> {
+    <span class="t">ZONE</span>.wall(moment).format_in(<span class="s">"HH:mm"</span>, <span class="t">DATES</span>)
+}
+
+<span class="c">/// The hour alone today, with the day before it otherwise.</span>
+<span class="k">fn</span> when(moment: <span class="t">Moment</span>, now: <span class="t">Moment</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> pattern = <span class="k">if</span> <span class="t">ZONE</span>.date(moment) == <span class="t">ZONE</span>.date(now) { <span class="s">"HH:mm"</span> } <span class="k">else</span> { <span class="s">"EEE d, HH:mm"</span> };
+    <span class="t">ZONE</span>.wall(moment).format_in(pattern, <span class="t">DATES</span>)
+}
+
+<span class="k">fn</span> duration(minutes: i64) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> (minutes / <span class="n">60</span>, minutes % <span class="n">60</span>) {
+        (<span class="n">0</span>, minutes) =&gt; <span class="k">format!</span>(<span class="s">"{minutes} min"</span>),
+        (hours, <span class="n">0</span>) =&gt; <span class="k">format!</span>(<span class="s">"{hours} h"</span>),
+        (hours, minutes) =&gt; <span class="k">format!</span>(<span class="s">"{hours} h {minutes:02}"</span>),
+    }
+}
+
+<span class="k">fn</span> is_open(day: <span class="t">Date</span>) -&gt; bool {
+    (<span class="n">1..</span>=<span class="n">5</span>).contains(&amp;day.weekday())
+}
+
+<span class="c">/// Today follows the clock: what is over is done and the next patients are waiting. When the clinic is closed, the</span>
+<span class="c">/// sample day stops at 10:40. The other days of this week and the next are booked too, with a few gaps.</span>
+<span class="k">fn</span> sample(now: <span class="t">Moment</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;Appointment</span><span class="t">&gt;</span> {
+    <span class="k">let</span> today = <span class="t">ZONE</span>.date(now);
+    <span class="k">let</span> elapsed = now.minutes_since(<span class="t">ZONE</span>.midnight(today));
+    <span class="k">let</span> clock = <span class="k">if</span> (<span class="t">OPENS</span> * <span class="n">60..CLOSES</span> * <span class="n">60</span>).contains(&amp;elapsed) { elapsed } <span class="k">else</span> { <span class="n">640</span> };
+    <span class="k">let</span> <span class="k">mut</span> appointments = <span class="t">Vec</span>::new();
+    <span class="k">for</span> offset <span class="k">in</span> <span class="n">0..12</span> {
+        <span class="k">let</span> day = today.start_of_week(<span class="n">1</span>).add_days(offset);
+        <span class="k">if</span> day != today &amp;&amp; !is_open(day) {
+            continue;
+        }
+        <span class="k">let</span> shift = offset <span class="k">as</span> usize;
+        <span class="k">for</span> (index, (with, start, treatment, patient, sessions)) <span class="k">in</span> <span class="t">DAY</span>.into_iter().enumerate() {
+            <span class="k">if</span> day != today &amp;&amp; (index + shift).is_multiple_of(<span class="n">4</span>) {
+                continue;
+            }
+            <span class="k">let</span> patient = <span class="k">if</span> day == today { patient } <span class="k">else</span> { <span class="t">DAY</span>[(index + shift * <span class="n">5</span>) % <span class="t">DAY</span>.len()].<span class="n">3</span> };
+            <span class="k">let</span> minutes = <span class="t">TREATMENTS</span>[treatment].<span class="n">1</span>;
+            <span class="c">// People arrive 20 to 31 minutes early.</span>
+            <span class="k">let</span> arrival = start - <span class="n">20</span> - (index <span class="k">as</span> i64 * <span class="n">7</span>) % <span class="n">12</span>;
+            <span class="k">let</span> state = <span class="k">if</span> day &lt; today {
+                <span class="t">State</span>::<span class="t">Done</span>
+            } <span class="k">else</span> <span class="k">if</span> day &gt; today {
+                <span class="t">State</span>::<span class="t">Booked</span>
+            } <span class="k">else</span> <span class="k">if</span> index == <span class="t">ABSENT</span> &amp;&amp; start &lt;= clock {
+                <span class="t">State</span>::<span class="t">Missed</span>
+            } <span class="k">else</span> <span class="k">if</span> start + minutes &lt;= clock {
+                <span class="t">State</span>::<span class="t">Done</span>
+            } <span class="k">else</span> <span class="k">if</span> start &lt;= clock {
+                <span class="t">State</span>::<span class="t">InSession</span>
+            } <span class="k">else</span> <span class="k">if</span> arrival &lt;= clock {
+                <span class="t">State</span>::<span class="t">Arrived</span>
+            } <span class="k">else</span> {
+                <span class="t">State</span>::<span class="t">Booked</span>
+            };
+            appointments.push(<span class="t">Appointment</span> {
+                id: appointments.len() <span class="k">as</span> u32,
+                patient: patient.to_string(),
+                treatment,
+                with,
+                start: <span class="t">ZONE</span>.midnight(day).add_minutes(start),
+                minutes,
+                sessions,
+                state,
+                arrived: (state == <span class="t">State</span>::<span class="t">Arrived</span>).then(|| now.add_minutes(arrival - clock)),
+            });
+        }
+    }
+    appointments
+}
+
+<span class="c">/// Lunches and visits of a practitioner, on one day.</span>
+<span class="k">fn</span> away(with: usize, day: <span class="t">Date</span>) -&gt; <span class="t">Vec</span>&lt;(&amp;'<span class="k">static</span> str, <span class="t">MomentRange</span>)&gt; {
+    <span class="k">let</span> midnight = <span class="t">ZONE</span>.midnight(day);
+    <span class="k">let</span> absence = |(title, start, minutes): &amp;(&amp;'<span class="k">static</span> str, i64, i64)| {
+        <span class="k">let</span> start = midnight.add_minutes(*start);
+        (*title, <span class="t">MomentRange</span>::new(start, start.add_minutes(*minutes)))
+    };
+    <span class="t">TEAM</span>[with].away.iter().map(absence).collect()
+}
+
+<span class="c">/// A new appointment being written.</span>
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Draft</span> {
+    patient: <span class="t">String</span>,
+    treatment: usize,
+    with: usize,
+    start: <span class="t">Option</span><span class="t">&lt;Moment</span><span class="t">&gt;</span>,
+    day: <span class="t">Date</span>,
+}
+
+<span class="c">/// The appointments and what is open on top of them.</span>
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Desk</span> {
+    now: <span class="t">Signal</span><span class="t">&lt;Moment</span><span class="t">&gt;</span>,
+    appointments: <span class="t">RwSignal</span><span class="t">&lt;Vec</span><span class="t">&lt;Appointment</span><span class="t">&gt;</span>&gt;,
+    requests: <span class="t">RwSignal</span><span class="t">&lt;Vec</span><span class="t">&lt;Request</span><span class="t">&gt;</span>&gt;,
+    opened: <span class="t">RwSignal</span><span class="t">&lt;Option</span><span class="t">&lt;u32</span><span class="t">&gt;</span>&gt;,
+    draft: <span class="t">RwSignal</span><span class="t">&lt;Draft</span><span class="t">&gt;</span>,
+    writing: <span class="t">RwSignal</span><span class="t">&lt;bool</span><span class="t">&gt;</span>,
+    <span class="c">/// "all" or an index in `TEAM`.</span>
+    shown: <span class="t">RwSignal</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+}
+
+<span class="k">impl</span> <span class="t">Desk</span> {
+    <span class="k">fn</span> new(now: <span class="t">Signal</span><span class="t">&lt;Moment</span><span class="t">&gt;</span>) -&gt; <span class="t">Self</span> {
+        <span class="k">let</span> start = now.get_untracked();
+        <span class="k">let</span> draft = <span class="t">Draft</span> { patient: <span class="t">String</span>::new(), treatment: <span class="n">0</span>, with: <span class="n">0</span>, start: <span class="t">None</span>, day: <span class="t">ZONE</span>.date(start) };
+        <span class="t">Self</span> {
+            now,
+            appointments: <span class="t">RwSignal</span>::new(sample(start)),
+            requests: <span class="t">RwSignal</span>::new(<span class="t">REQUESTS</span>.to_vec()),
+            opened: <span class="t">RwSignal</span>::new(<span class="t">None</span>),
+            draft: <span class="t">RwSignal</span>::new(draft),
+            writing: <span class="t">RwSignal</span>::new(<span class="k">false</span>),
+            shown: <span class="t">RwSignal</span>::new(<span class="s">"all"</span>.to_string()),
+        }
+    }
+
+    <span class="k">fn</span> change(<span class="k">self</span>, id: u32, change: <span class="k">impl</span> <span class="t">FnOnce</span>(&amp;<span class="k">mut</span> <span class="t">Appointment</span>)) {
+        <span class="k">self</span>.appointments.update(|appointments| {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(appointment) = appointments.iter_mut().find(|appointment| appointment.id == id) {
+                change(appointment);
+            }
+        });
+    }
+
+    <span class="k">fn</span> set_state(<span class="k">self</span>, id: u32, state: <span class="t">State</span>) {
+        <span class="k">let</span> now = <span class="k">self</span>.now.get_untracked();
+        <span class="k">self</span>.change(id, |appointment| {
+            appointment.state = state;
+            appointment.arrived = (state == <span class="t">State</span>::<span class="t">Arrived</span>).then_some(now);
+        });
+    }
+
+    <span class="c">/// Whether a practitioner can take this slot, the appointment `except` put aside.</span>
+    <span class="k">fn</span> is_free(<span class="k">self</span>, with: usize, slot: <span class="t">MomentRange</span>, except: <span class="t">Option</span><span class="t">&lt;u32</span><span class="t">&gt;</span>) -&gt; bool {
+        <span class="k">let</span> day = <span class="t">ZONE</span>.date(slot.start);
+        <span class="k">let</span> midnight = <span class="t">ZONE</span>.midnight(day);
+        <span class="k">let</span> taken = |one: &amp;<span class="t">Appointment</span>| one.with == with &amp;&amp; <span class="t">Some</span>(one.id) != except &amp;&amp; one.range().overlaps(slot);
+        slot.start &gt;= midnight.add_minutes(<span class="t">OPENS</span> * <span class="n">60</span>)
+            &amp;&amp; slot.end &lt;= midnight.add_minutes(<span class="t">CLOSES</span> * <span class="n">60</span>)
+            &amp;&amp; !away(with, day).iter().any(|(_, range)| range.overlaps(slot))
+            &amp;&amp; !<span class="k">self</span>.appointments.read().iter().any(taken)
+    }
+
+    <span class="c">/// Free starts of one day, from now on.</span>
+    <span class="k">fn</span> free_starts(<span class="k">self</span>, with: usize, day: <span class="t">Date</span>, minutes: i64) -&gt; <span class="t">Vec</span><span class="t">&lt;Moment</span><span class="t">&gt;</span> {
+        <span class="k">let</span> (now, midnight) = (<span class="k">self</span>.now.get(), <span class="t">ZONE</span>.midnight(day));
+        <span class="k">let</span> starts = (<span class="t">OPENS</span> * <span class="n">60..CLOSES</span> * <span class="n">60</span>).step_by(<span class="t">STEP</span> <span class="k">as</span> usize).map(|start| midnight.add_minutes(start));
+        <span class="k">let</span> is_free = |start: &amp;<span class="t">Moment</span>| {
+            *start &gt;= now &amp;&amp; <span class="k">self</span>.is_free(with, <span class="t">MomentRange</span>::new(*start, start.add_minutes(minutes)), <span class="t">None</span>)
+        };
+        starts.filter(is_free).collect()
+    }
+
+    <span class="c">/// First free start in the next two weeks.</span>
+    <span class="k">fn</span> first_free(<span class="k">self</span>, with: usize, minutes: i64) -&gt; <span class="t">Option</span><span class="t">&lt;Moment</span><span class="t">&gt;</span> {
+        <span class="k">let</span> today = <span class="t">ZONE</span>.date(<span class="k">self</span>.now.get());
+        <span class="k">let</span> <span class="k">mut</span> days = (<span class="n">0..14</span>).map(|offset| today.add_days(offset)).filter(|day| is_open(*day));
+        days.find_map(|day| <span class="k">self</span>.free_starts(with, day, minutes).first().copied())
+    }
+
+    <span class="k">fn</span> add(<span class="k">self</span>, patient: <span class="t">String</span>, treatment: usize, with: usize, start: <span class="t">Moment</span>, sessions: (u32, u32)) -&gt; u32 {
+        <span class="k">let</span> id = <span class="k">self</span>.appointments.read_untracked().iter().map(|one| one.id + <span class="n">1</span>).max().unwrap_or(<span class="n">0</span>);
+        <span class="k">let</span> minutes = <span class="t">TREATMENTS</span>[treatment].<span class="n">1</span>;
+        <span class="k">let</span> state = <span class="t">State</span>::<span class="t">Booked</span>;
+        <span class="k">let</span> added = <span class="t">Appointment</span> { id, patient, treatment, with, start, minutes, sessions, state, arrived: <span class="t">None</span> };
+        <span class="k">self</span>.appointments.update(|appointments| appointments.push(added));
+        id
+    }
+
+    <span class="k">fn</span> remove(<span class="k">self</span>, id: u32) -&gt; <span class="t">Option</span><span class="t">&lt;Appointment</span><span class="t">&gt;</span> {
+        <span class="k">let</span> <span class="k">mut</span> removed = <span class="t">None</span>;
+        <span class="k">self</span>.appointments.update(|appointments| {
+            <span class="k">let</span> index = appointments.iter().position(|one| one.id == id);
+            removed = index.map(|index| appointments.remove(index));
+        });
+        removed
+    }
+
+    <span class="k">fn</span> write(<span class="k">self</span>, with: usize, day: <span class="t">Date</span>, start: <span class="t">Option</span><span class="t">&lt;Moment</span><span class="t">&gt;</span>) {
+        <span class="k">self</span>.draft.set(<span class="t">Draft</span> { patient: <span class="t">String</span>::new(), treatment: <span class="n">0</span>, with, start, day });
+        <span class="k">self</span>.writing.set(<span class="k">true</span>);
+    }
+
+    <span class="c">/// What the calendar shows: lunches, visits and appointments.</span>
+    <span class="k">fn</span> events(<span class="k">self</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span> {
+        <span class="k">let</span> shown = <span class="k">self</span>.shown.get();
+        <span class="k">let</span> is_shown = |with: usize| shown == <span class="s">"all"</span> || shown == with.to_string();
+        <span class="k">let</span> monday = <span class="t">ZONE</span>.date(<span class="k">self</span>.now.get()).start_of_week(<span class="n">1</span>);
+        <span class="k">let</span> <span class="k">mut</span> events = <span class="t">Vec</span>::new();
+        <span class="k">for</span> with <span class="k">in</span> (<span class="n">0..TEAM.len</span>()).filter(|with| is_shown(*with)) {
+            <span class="k">for</span> day <span class="k">in</span> (-<span class="n">7..21</span>).map(|offset| monday.add_days(offset)).filter(|day| is_open(*day)) {
+                <span class="k">for</span> (index, (title, range)) <span class="k">in</span> away(with, day).into_iter().enumerate() {
+                    <span class="k">let</span> id = <span class="k">format!</span>(<span class="s">"away-{with}-{index}-{}"</span>, day.format(<span class="s">"yyyy-MM-dd"</span>));
+                    events.push(<span class="t">ScheduleEvent</span> {
+                        color: <span class="t">Some</span>(<span class="s">"var(--muted-foreground)"</span>.to_string()),
+                        resource_id: <span class="t">Some</span>(with.to_string()),
+                        read_only: <span class="k">true</span>,
+                        ..<span class="t">ScheduleEvent</span>::new(id, title, range.start, range.end)
+                    });
+                }
+            }
+        }
+        <span class="k">let</span> appointments = <span class="k">self</span>.appointments.read();
+        events.extend(appointments.iter().filter(|one| is_shown(one.with)).map(<span class="t">Appointment</span>::event));
+        events
+    }
+
+    <span class="c">/// Takes over the new times of the appointments moved in the calendar.</span>
+    <span class="k">fn</span> follow(<span class="k">self</span>, events: &amp;[<span class="t">ScheduleEvent</span>]) {
+        <span class="k">self</span>.appointments.update(|appointments| {
+            <span class="k">for</span> appointment <span class="k">in</span> appointments {
+                <span class="k">let</span> id = appointment.id.to_string();
+                <span class="k">let</span> <span class="t">Some</span>(event) = events.iter().find(|event| event.id == id) <span class="k">else</span> { continue };
+                appointment.start = event.start;
+                appointment.minutes = event.end.minutes_since(event.start);
+                <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(with) = event.resource_id.as_ref().and_then(|with| with.parse().ok()) {
+                    appointment.with = with;
+                }
+            }
+        });
+    }
+}
+
+<span class="k">const</span> <span class="t">CHIP</span>: &amp;str = <span class="s">"bg-[color-mix(in_oklab,var(--ec-event-color)_15%,var(--background))] \
+    hover:bg-[color-mix(in_oklab,var(--ec-event-color)_25%,var(--background))] \
+    dark:bg-[color-mix(in_oklab,var(--ec-event-color)_25%,var(--background))] \
+    dark:hover:bg-[color-mix(in_oklab,var(--ec-event-color)_35%,var(--background))]"</span>;
+
+<span class="c">/// The patient, then the treatment when the block is tall enough.</span>
+<span class="k">fn</span> chip(state: <span class="t">EventCalendarEventState</span>) -&gt; <span class="t">Option</span><span class="t">&lt;AnyView</span><span class="t">&gt;</span> {
+    <span class="k">let</span> segment = state.segment.get();
+    <span class="k">let</span> appointment = segment.occurrence.event.data.as_ref()?.get::<span class="t">&lt;Appointment</span><span class="t">&gt;</span>()?.clone();
+    <span class="k">let</span> is_tall = appointment.minutes &gt;= <span class="n">45</span>;
+    <span class="k">let</span> treatment = is_tall.then(|| {
+        <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-[11px] opacity-80"</span><span class="t">&gt;</span>{<span class="t">TREATMENTS</span>[appointment.treatment].<span class="n">0</span>}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+    });
+    <span class="k">let</span> content = <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"flex size-full min-w-0 flex-col"</span>, <span class="k">if</span> is_tall { <span class="s">""</span> } <span class="k">else</span> { <span class="s">"justify-center"</span> })<span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=appointment.state.icon() <span class="a">class</span>=<span class="s">"size-3 shrink-0 text-(--ec-event-color)"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>{appointment.state.label()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate font-medium"</span><span class="t">&gt;</span>{appointment.patient}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"ms-auto shrink-0 text-[11px] tabular-nums opacity-80 max-sm:hidden"</span><span class="t">&gt;</span>{hour(appointment.start)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            {treatment}
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    };
+    <span class="t">Some</span>(content.into_any())
+}
+
+<span class="c">/// How the day is going. The dots are the legend of the schedule.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">DayCounts</span>(desk: <span class="t">Desk</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> count = <span class="k">move</span> |state: <span class="t">State</span>| {
+        <span class="k">let</span> today = <span class="t">ZONE</span>.date(desk.now.get());
+        <span class="k">let</span> is_counted = |one: &amp;&amp;<span class="t">Appointment</span>| one.state == state &amp;&amp; <span class="t">ZONE</span>.date(one.start) == today;
+        desk.appointments.read().iter().filter(is_counted).count()
+    };
+    <span class="k">let</span> figure = <span class="k">move</span> |state: <span class="t">State</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex items-center gap-1.5 text-sm"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"size-2 shrink-0 rounded-full"</span> <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"background-color:{}"</span>, state.color())<span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold tabular-nums"</span><span class="t">&gt;</span>{<span class="k">move</span> || count(state)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {state.label()}
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;ul</span> <span class="a">aria-label</span>=<span class="s">"Today's appointments"</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-x-5 gap-y-1"</span><span class="t">&gt;</span>
+            {<span class="t">State</span>::<span class="t">ALL</span>.map(figure).collect_view()}
+        <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">WaitingRoom</span>(desk: <span class="t">Desk</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> waiting = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> appointments = desk.appointments.read();
+        <span class="k">let</span> <span class="k">mut</span> waiting: <span class="t">Vec</span>&lt;_&gt; = appointments.iter().filter(|one| one.state == <span class="t">State</span>::<span class="t">Arrived</span>).cloned().collect();
+        waiting.sort_by_key(|one| one.start);
+        waiting
+    });
+    <span class="k">let</span> row = <span class="k">move</span> |one: <span class="t">Appointment</span>| {
+        <span class="k">let</span> (id, start, arrived) = (one.id, one.start, one.arrived);
+        <span class="k">let</span> waited = <span class="k">move</span> || arrived.map_or(<span class="n">0</span>, |arrived| desk.now.get().minutes_since(arrived).max(<span class="n">0</span>));
+        <span class="k">let</span> call = <span class="k">format!</span>(<span class="s">"Call in {}"</span>, one.patient);
+        <span class="k">view!</span> {
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 py-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;button</span>
+                    <span class="a">type</span>=<span class="s">"button"</span>
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| desk.opened.set(<span class="t">Some</span>(id))
+                    <span class="a">class</span>=<span class="s">"focus-visible:ring-ring/50 min-w-0 flex-1 rounded-sm text-start outline-none focus-visible:ring-3"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"block truncate text-sm font-medium"</span><span class="t">&gt;</span>{one.patient}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground block truncate text-xs"</span><span class="t">&gt;</span>
+                        {<span class="k">format!</span>(<span class="s">"{}, {}"</span>, hour(start), <span class="t">TEAM</span>[one.with].name)}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/button</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs tabular-nums"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{} min"</span>, waited())}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">attr:aria-label</span>=call
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| desk.set_state(id, <span class="t">State</span>::<span class="t">InSession</span>)
+                <span class="t">&gt;</span>
+                    <span class="s">"Call in"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;section</span> <span class="a">aria-label</span>=<span class="s">"Waiting room"</span><span class="t">&gt;</span>
+            <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"Waiting room"</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || {
+                <span class="k">let</span> waiting = waiting.get();
+                <span class="k">if</span> waiting.is_empty() {
+                    <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground py-3 text-sm"</span><span class="t">&gt;</span><span class="s">"Nobody is waiting."</span><span class="t">&lt;/p</span><span class="t">&gt;</span> }.into_any();
+                }
+                <span class="k">view!</span> { <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"divide-y"</span><span class="t">&gt;</span>{waiting.into_iter().map(row).collect_view()}<span class="t">&lt;/ul</span><span class="t">&gt;</span> }.into_any()
+            }}
+        <span class="t">&lt;/section</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Patients who want to come sooner. The slot offered follows the schedule: a cancellation shows up at once.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Requests</span>(desk: <span class="t">Desk</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> book = <span class="k">move</span> |request: &amp;<span class="t">Request</span>, start: <span class="t">Moment</span>| {
+        <span class="k">let</span> <span class="t">Request</span> { patient, treatment, with, sessions } = *request;
+        <span class="k">let</span> id = desk.add(patient.to_string(), treatment, with, start, sessions);
+        <span class="k">let</span> before = desk.requests.get_untracked();
+        desk.requests.update(|requests| requests.retain(|one| one.patient != patient));
+        toast::success(<span class="k">format!</span>(<span class="s">"{patient} is booked: {}"</span>, when(start, desk.now.get_untracked())))
+            .action(<span class="s">"Undo"</span>, <span class="k">move</span> |_| {
+                desk.remove(id);
+                desk.requests.set(before.clone());
+            })
+            .show();
+    };
+    <span class="k">let</span> row = <span class="k">move</span> |request: <span class="t">Request</span>| {
+        <span class="k">let</span> <span class="t">Request</span> { patient, treatment, with, .. } = request;
+        <span class="k">let</span> (name, minutes) = <span class="t">TREATMENTS</span>[treatment];
+        <span class="k">let</span> free = <span class="t">Memo</span>::new(<span class="k">move</span> |_| desk.first_free(with, minutes));
+        <span class="k">let</span> action = <span class="k">move</span> || {
+            <span class="k">let</span> <span class="t">Some</span>(start) = free.get() <span class="k">else</span> {
+                <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Full for two weeks"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any();
+            };
+            <span class="k">let</span> label = <span class="k">format!</span>(<span class="s">"Book {}"</span>, when(start, desk.now.get()));
+            <span class="k">let</span> full_label = <span class="k">format!</span>(<span class="s">"{label}, {patient}"</span>);
+            <span class="k">let</span> request = request.clone();
+            <span class="k">view!</span> {
+                <span class="t">&lt;Button</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">class</span>=<span class="s">"tabular-nums"</span>
+                    <span class="a">attr:aria-label</span>=full_label
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| book(&amp;request, start)
+                <span class="t">&gt;</span>
+                    {label}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3 py-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"block truncate text-sm font-medium"</span><span class="t">&gt;</span>{patient}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground block truncate text-xs"</span><span class="t">&gt;</span>
+                        {<span class="k">format!</span>(<span class="s">"{name}, {}"</span>, <span class="t">TEAM</span>[with].first_name)}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {action}
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;section</span> <span class="a">aria-label</span>=<span class="s">"Would like to come sooner"</span><span class="t">&gt;</span>
+            <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"text-sm font-semibold"</span><span class="t">&gt;</span><span class="s">"Would like to come sooner"</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || {
+                <span class="k">let</span> requests = desk.requests.get();
+                <span class="k">if</span> requests.is_empty() {
+                    <span class="k">let</span> text = <span class="s">"Everyone has an appointment."</span>;
+                    <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground py-3 text-sm"</span><span class="t">&gt;</span>{text}<span class="t">&lt;/p</span><span class="t">&gt;</span> }.into_any();
+                }
+                <span class="k">view!</span> { <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"divide-y"</span><span class="t">&gt;</span>{requests.into_iter().map(row).collect_view()}<span class="t">&lt;/ul</span><span class="t">&gt;</span> }.into_any()
+            }}
+        <span class="t">&lt;/section</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// The team, as the choices of a list.</span>
+<span class="k">fn</span> team() -&gt; <span class="t">Vec</span>&lt;(<span class="t">String</span>, <span class="t">String</span>)&gt; {
+    <span class="t">TEAM</span>.iter().enumerate().map(|(index, one)| (index.to_string(), one.name.to_string())).collect()
+}
+
+<span class="k">fn</span> choice((value, label): (<span class="t">String</span>, <span class="t">String</span>)) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;SelectItem</span> <span class="a">value</span>=value<span class="t">&gt;</span>{label}<span class="t">&lt;/SelectItem</span><span class="t">&gt;</span> }
+}
+
+<span class="c">/// One appointment: where the prescription stands, who takes it and what happens next.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">AppointmentSheet</span>(desk: <span class="t">Desk</span>, one: <span class="t">Appointment</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (id, state, range, with) = (one.id, one.state, one.range(), one.with);
+    <span class="k">let</span> (used, prescribed) = one.sessions;
+    <span class="k">let</span> last = (used == prescribed).then(|| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Alert</span> <span class="a">variant</span>=<span class="t">AlertVariant</span>::<span class="t">Warning</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;AlertTitle</span><span class="t">&gt;</span><span class="s">"Last prescribed session"</span><span class="t">&lt;/AlertTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;AlertDescription</span><span class="t">&gt;</span><span class="s">"Ask for a new prescription before booking the next one."</span><span class="t">&lt;/AlertDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Alert</span><span class="t">&gt;</span>
+        }
+    });
+    <span class="c">// A colleague who already has someone at that time cannot be chosen.</span>
+    <span class="k">let</span> colleague = <span class="k">move</span> |(value, name): (<span class="t">String</span>, <span class="t">String</span>)| {
+        <span class="k">let</span> index: usize = value.parse().unwrap_or(with);
+        <span class="k">let</span> busy = index != with &amp;&amp; !untrack(|| desk.is_free(index, range, <span class="t">Some</span>(id)));
+        <span class="k">let</span> label = <span class="k">if</span> busy { <span class="k">format!</span>(<span class="s">"{name} (busy)"</span>) } <span class="k">else</span> { name };
+        <span class="k">view!</span> { <span class="t">&lt;SelectItem</span> <span class="a">value</span>=value <span class="a">disabled</span>=busy<span class="t">&gt;</span>{label}<span class="t">&lt;/SelectItem</span><span class="t">&gt;</span> }
+    };
+    <span class="k">let</span> cancel = <span class="k">move</span> |_| {
+        desk.opened.set(<span class="t">None</span>);
+        <span class="k">let</span> <span class="t">Some</span>(removed) = desk.remove(id) <span class="k">else</span> { <span class="k">return</span> };
+        toast::success(<span class="k">format!</span>(<span class="s">"{}: appointment cancelled"</span>, removed.patient))
+            .action(<span class="s">"Undo"</span>, <span class="k">move</span> |_| desk.appointments.update(|all| all.push(removed.clone())))
+            .show();
+    };
+    <span class="k">let</span> next = state.next().map(|(next, label)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span> <span class="a">on:click</span>=<span class="k">move</span> |_| desk.set_state(id, next)<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=next.icon() <span class="t">/&gt;</span>
+                {label}
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+    });
+    <span class="k">let</span> others = <span class="k">if</span> state == <span class="t">State</span>::<span class="t">Booked</span> {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=<span class="k">move</span> |_| desk.set_state(id, <span class="t">State</span>::<span class="t">Missed</span>)<span class="t">&gt;</span>
+                <span class="s">"Did not come"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">class</span>=<span class="s">"text-destructive"</span> <span class="a">on:click</span>=cancel<span class="t">&gt;</span>
+                <span class="s">"Cancel the appointment"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    } <span class="k">else</span> {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=<span class="k">move</span> |_| desk.set_state(id, <span class="t">State</span>::<span class="t">Booked</span>)<span class="t">&gt;</span>
+                <span class="s">"Back to booked"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;SheetHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;SheetTitle</span><span class="t">&gt;</span>{one.patient}<span class="t">&lt;/SheetTitle</span><span class="t">&gt;</span>
+            <span class="t">&lt;SheetDescription</span><span class="t">&gt;</span>
+                {<span class="k">format!</span>(<span class="s">"{}, {}"</span>, when(range.start, desk.now.get_untracked()), duration(one.minutes))}
+            <span class="t">&lt;/SheetDescription</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SheetHeader</span><span class="t">&gt;</span>
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex-1 space-y-6 overflow-y-auto px-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 text-sm"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"size-2 rounded-full"</span> <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"background-color:{}"</span>, state.color())<span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {state.label()}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;Progress</span> <span class="a">value</span>=f64::from(used) / f64::from(prescribed) * <span class="n">100.0</span><span class="t">&gt;</span>
+                <span class="t">&lt;ProgressLabel</span><span class="t">&gt;</span>{<span class="t">TREATMENTS</span>[one.treatment].<span class="n">0</span>}<span class="t">&lt;/ProgressLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ms-auto text-sm tabular-nums"</span><span class="t">&gt;</span>
+                    {<span class="k">format!</span>(<span class="s">"Session {used} of {prescribed}"</span>)}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Progress</span><span class="t">&gt;</span>
+            {last}
+            <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"clinic-with"</span><span class="t">&gt;</span><span class="s">"Practitioner"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;Select</span>
+                    <span class="a">items</span>=team()
+                    <span class="a">value</span>=with.to_string()
+                    <span class="a">disabled</span>=state != <span class="t">State</span>::<span class="t">Booked</span>
+                    <span class="a">on_value_change</span>=<span class="k">move</span> |value: <span class="t">String</span>| {
+                        desk.change(id, |one| one.with = value.parse().unwrap_or(one.with));
+                    }
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;SelectTrigger</span> <span class="a">id</span>=<span class="s">"clinic-with"</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SelectValue</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SelectContent</span><span class="t">&gt;</span>{team().into_iter().map(colleague).collect_view()}<span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;SheetFooter</span><span class="t">&gt;</span>{next} {others}<span class="t">&lt;/SheetFooter</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// The appointment opened from the schedule or from the waiting room.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Details</span>(desk: <span class="t">Desk</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> found = <span class="t">Memo</span>::new(<span class="k">move</span> |last: <span class="t">Option</span>&lt;&amp;<span class="t">Option</span><span class="t">&lt;Appointment</span><span class="t">&gt;</span>&gt;| {
+        <span class="k">let</span> id = desk.opened.get();
+        <span class="k">let</span> appointments = desk.appointments.read();
+        <span class="k">let</span> found = id.and_then(|id| appointments.iter().find(|one| one.id == id).cloned());
+        <span class="c">// The sheet keeps its content while it closes.</span>
+        found.or_else(|| last.cloned().flatten())
+    });
+    <span class="k">let</span> close = <span class="k">move</span> |open: bool| {
+        <span class="k">if</span> !open {
+            desk.opened.set(<span class="t">None</span>);
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Sheet</span> <span class="a">open</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || desk.opened.read().is_some()) <span class="a">on_open_change</span>=close<span class="t">&gt;</span>
+            <span class="t">&lt;SheetContent</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || found.get().map(|one| <span class="k">view!</span> { <span class="t">&lt;AppointmentSheet</span> <span class="a">desk</span>=desk <span class="a">one</span>=one <span class="t">/&gt;</span> })}
+            <span class="t">&lt;/SheetContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Sheet</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// New appointment. Only the free times of the practitioner are offered.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">BookingForm</span>(desk: <span class="t">Desk</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> draft = desk.draft;
+    <span class="k">let</span> starts = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> draft = draft.get();
+        desk.free_starts(draft.with, draft.day, <span class="t">TREATMENTS</span>[draft.treatment].<span class="n">1</span>)
+    });
+    <span class="c">// The time asked for if it is free, the first one of the day otherwise.</span>
+    <span class="k">let</span> start = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> (asked, starts) = (draft.read().start, starts.read());
+        asked.filter(|asked| starts.contains(asked)).or_else(|| starts.first().copied())
+    });
+    <span class="k">let</span> incomplete = <span class="t">Signal</span>::derive(<span class="k">move</span> || draft.read().patient.trim().is_empty() || start.get().is_none());
+    <span class="k">let</span> save = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">let</span> written = draft.get_untracked();
+        <span class="k">let</span> patient = written.patient.trim().to_string();
+        <span class="k">let</span> <span class="t">Some</span>(start) = start.get_untracked().filter(|_| !patient.is_empty()) <span class="k">else</span> { <span class="k">return</span> };
+        toast::success(<span class="k">format!</span>(<span class="s">"{patient} is booked: {}"</span>, when(start, desk.now.get_untracked()))).show();
+        desk.add(patient, written.treatment, written.with, start, (<span class="n">1</span>, <span class="n">9</span>));
+        desk.writing.set(<span class="k">false</span>);
+    };
+    <span class="k">let</span> day = <span class="k">move</span> || <span class="t">ZONE</span>.wall(<span class="t">ZONE</span>.midnight(draft.read().day)).format_in(<span class="s">"EEEE d MMMM"</span>, <span class="t">DATES</span>);
+    <span class="k">let</span> treatments = || {
+        <span class="k">let</span> choice =
+            |(index, (name, minutes)): (usize, (&amp;str, i64))| (index.to_string(), <span class="k">format!</span>(<span class="s">"{name}, {minutes} min"</span>));
+        <span class="t">TREATMENTS</span>.into_iter().enumerate().map(choice).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+    };
+    <span class="k">let</span> times = <span class="t">Signal</span>::derive(<span class="k">move</span> || starts.get().into_iter().map(|at| (at.to_iso(), hour(at))).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;());
+    <span class="k">let</span> pick_time = <span class="k">move</span> |value: <span class="t">String</span>| {
+        <span class="k">let</span> picked = starts.get_untracked().into_iter().find(|at| at.to_iso() == value);
+        draft.update(|draft| draft.start = picked);
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;form</span> <span class="a">on:submit</span>=save <span class="a">class</span>=<span class="s">"contents"</span><span class="t">&gt;</span>
+            <span class="t">&lt;DialogHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogTitle</span><span class="t">&gt;</span><span class="s">"New appointment"</span><span class="t">&lt;/DialogTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogDescription</span><span class="t">&gt;</span>{day}<span class="t">&lt;/DialogDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DialogHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"clinic-patient"</span><span class="t">&gt;</span><span class="s">"Patient"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Input</span>
+                        <span class="a">attr:id</span>=<span class="s">"clinic-patient"</span>
+                        <span class="a">attr:autocomplete</span>=<span class="s">"off"</span>
+                        <span class="a">attr:placeholder</span>=<span class="s">"First and last name"</span>
+                        <span class="a">prop:value</span>=<span class="k">move</span> || draft.read().patient.clone()
+                        <span class="a">on:input</span>=<span class="k">move</span> |ev| draft.update(|draft| draft.patient = event_target_value(&amp;ev))
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"clinic-treatment"</span><span class="t">&gt;</span><span class="s">"Treatment"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Select</span>
+                        <span class="a">items</span>=treatments()
+                        <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || draft.read().treatment.to_string())
+                        <span class="a">on_value_change</span>=<span class="k">move</span> |value: <span class="t">String</span>| {
+                            draft.update(|draft| draft.treatment = value.parse().unwrap_or(<span class="n">0</span>));
+                        }
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;SelectTrigger</span> <span class="a">id</span>=<span class="s">"clinic-treatment"</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SelectValue</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SelectContent</span><span class="t">&gt;</span>{treatments().into_iter().map(choice).collect_view()}<span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-[1fr_7rem] gap-4"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"clinic-person"</span><span class="t">&gt;</span><span class="s">"Practitioner"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Select</span>
+                            <span class="a">items</span>=team()
+                            <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || draft.read().with.to_string())
+                            <span class="a">on_value_change</span>=<span class="k">move</span> |value: <span class="t">String</span>| {
+                                draft.update(|draft| draft.with = value.parse().unwrap_or(<span class="n">0</span>));
+                            }
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;SelectTrigger</span> <span class="a">id</span>=<span class="s">"clinic-person"</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SelectValue</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SelectContent</span><span class="t">&gt;</span>{team().into_iter().map(choice).collect_view()}<span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"clinic-time"</span><span class="t">&gt;</span><span class="s">"Time"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Select</span>
+                            <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || start.get().map(<span class="t">Moment</span>::to_iso).unwrap_or_default())
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || starts.read().is_empty())
+                            <span class="a">on_value_change</span>=pick_time
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;SelectTrigger</span> <span class="a">id</span>=<span class="s">"clinic-time"</span> <span class="a">class</span>=<span class="s">"w-full tabular-nums"</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || start.get().map_or_else(|| <span class="s">"Full"</span>.to_string(), hour)}
+                            <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SelectContent</span> <span class="a">class</span>=<span class="s">"max-h-64"</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || times.get().into_iter().map(choice).collect_view()}
+                            <span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;DialogFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">attr:r#type</span>=<span class="s">"submit"</span> <span class="a">disabled</span>=incomplete<span class="t">&gt;</span>
+                    <span class="s">"Book"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DialogFooter</span><span class="t">&gt;</span>
+        <span class="t">&lt;/form</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Schedule</span>(desk: <span class="t">Desk</span>, calendar: <span class="t">EventCalendarApi</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> resources = <span class="k">move</span> || {
+        <span class="k">let</span> shown = desk.shown.get();
+        <span class="k">let</span> shown = team().into_iter().filter(|(index, _)| shown == <span class="s">"all"</span> || shown == *index);
+        shown.map(|(index, name)| <span class="t">EventCalendarResource</span>::new(index, name)).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+    };
+    <span class="c">// Time booked out of the time on duty, on the day shown.</span>
+    <span class="k">let</span> header = <span class="k">move</span> |resource: <span class="t">EventCalendarResource</span>| {
+        <span class="k">let</span> with: usize = resource.id.parse().unwrap_or(<span class="n">0</span>);
+        <span class="k">let</span> booked = <span class="k">move</span> || {
+            <span class="k">let</span> day = <span class="t">ZONE</span>.date(calendar.date().unwrap_or_else(|| desk.now.get()));
+            <span class="k">let</span> off: i64 = away(with, day).iter().map(|(_, range)| range.end.minutes_since(range.start)).sum();
+            <span class="k">let</span> appointments = desk.appointments.read();
+            <span class="k">let</span> booked = appointments.iter().filter(|one| one.with == with &amp;&amp; <span class="t">ZONE</span>.date(one.start) == day);
+            <span class="k">let</span> booked: i64 = booked.map(|one| one.minutes).sum();
+            <span class="k">format!</span>(<span class="s">"{} of {}"</span>, duration(booked), duration((<span class="t">CLOSES</span> - <span class="t">OPENS</span>) * <span class="n">60</span> - off))
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"block min-w-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"block truncate text-sm font-medium"</span><span class="t">&gt;</span>{resource.title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground block truncate text-xs font-normal tabular-nums"</span><span class="t">&gt;</span>{booked}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">let</span> can_drop = <span class="k">move</span> |update: <span class="t">ProposedUpdate</span>| {
+        <span class="k">let</span> id = update.event.id.parse().ok();
+        <span class="k">let</span> with = update.resource_id.as_ref().and_then(|with| with.parse().ok());
+        with.is_some_and(|with| untrack(|| desk.is_free(with, <span class="t">MomentRange</span>::new(update.start, update.end), id)))
+    };
+    <span class="c">// The calendar shows the refusal with the first answer and applies it with the second.</span>
+    <span class="k">let</span> update = <span class="k">move</span> |update: <span class="t">ProposedUpdate</span>| {
+        <span class="k">if</span> can_drop(update) { <span class="t">UpdateDecision</span>::<span class="t">Accept</span> } <span class="k">else</span> { <span class="t">UpdateDecision</span>::<span class="t">Reject</span> }
+    };
+    <span class="k">let</span> view = <span class="t">RwSignal</span>::new(<span class="t">CalendarView</span>::<span class="t">Resource</span>);
+    <span class="c">// A week is readable for one person only.</span>
+    <span class="k">let</span> show_view = <span class="k">move</span> |next: <span class="t">CalendarView</span>| {
+        <span class="k">if</span> next == <span class="t">CalendarView</span>::<span class="t">Week</span> &amp;&amp; desk.shown.get_untracked() == <span class="s">"all"</span> {
+            desk.shown.set(<span class="s">"0"</span>.to_string());
+        }
+        view.set(next);
+    };
+    <span class="k">let</span> show_person = <span class="k">move</span> |person: <span class="t">String</span>| {
+        <span class="k">if</span> person == <span class="s">"all"</span> &amp;&amp; view.get_untracked() == <span class="t">CalendarView</span>::<span class="t">Week</span> {
+            view.set(<span class="t">CalendarView</span>::<span class="t">Resource</span>);
+        }
+        desk.shown.set(person);
+    };
+    <span class="k">let</span> open = <span class="k">move</span> |(occurrence, ev): (<span class="t">Occurrence</span>, <span class="t">MouseEvent</span>)| {
+        <span class="c">// The sheet opens instead of selecting the event.</span>
+        ev.prevent_default();
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(id) = occurrence.event.id.parse() {
+            desk.opened.set(<span class="t">Some</span>(id));
+        }
+    };
+    <span class="k">let</span> create = <span class="k">move</span> |(slot, _): (<span class="t">ScheduleSlot</span>, <span class="t">MouseEvent</span>)| {
+        <span class="k">let</span> shown = desk.shown.get_untracked().parse().ok();
+        <span class="k">let</span> with = slot.resource_id.and_then(|with| with.parse().ok()).or(shown).unwrap_or(<span class="n">0</span>);
+        desk.write(with, <span class="t">ZONE</span>.date(slot.start), <span class="t">Some</span>(slot.start));
+    };
+    <span class="k">let</span> follow = <span class="k">move</span> |events: <span class="t">Vec</span><span class="t">&lt;ScheduleEvent</span><span class="t">&gt;</span>| desk.follow(&amp;events);
+    <span class="c">// Nothing lasts all day here, and opaque blocks keep the hour lines out of the names.</span>
+    <span class="k">let</span> classes = <span class="t">EventCalendarClasses</span> {
+        all_day_section: <span class="t">Some</span>(<span class="s">"hidden"</span>),
+        timed_chip: <span class="t">Some</span>(<span class="t">CHIP</span>),
+        ..<span class="t">EventCalendarClasses</span>::default()
+    };
+    <span class="k">let</span> gestures = <span class="t">ScheduleInteractions</span> { select_slot: <span class="k">false</span>, ..<span class="t">ScheduleInteractions</span>::default() };
+    <span class="k">let</span> no_weekends = <span class="t">EventCalendarViewSettings</span> { weekends: <span class="t">Some</span>(<span class="k">false</span>), ..<span class="t">EventCalendarViewSettings</span>::default() };
+    <span class="k">let</span> people = || [<span class="k">vec!</span>[(<span class="s">"all"</span>.to_string(), <span class="s">"Whole team"</span>.to_string())], team()].concat();
+    <span class="k">view!</span> {
+        <span class="t">&lt;EventCalendar</span>
+            <span class="a">events</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || desk.events())
+            <span class="a">on_events_change</span>=follow
+            <span class="a">resources</span>=<span class="t">Signal</span>::derive(resources)
+            <span class="a">view</span>=view
+            <span class="a">on_view_change</span>=show_view
+            <span class="a">views</span>=<span class="k">vec!</span>[<span class="t">CalendarView</span>::<span class="t">Resource</span>, <span class="t">CalendarView</span>::<span class="t">Week</span>, <span class="t">CalendarView</span>::<span class="t">Agenda</span>]
+            <span class="a">view_shortcuts</span>=<span class="k">false</span>
+            <span class="a">api</span>=calendar
+            <span class="a">locale</span>=<span class="t">DATES</span>
+            <span class="a">week_starts_on</span>=<span class="n">1</span>
+            <span class="a">labels</span>=calendar_labels()
+            <span class="a">day_start_hour</span>=<span class="t">OPENS</span>
+            <span class="a">day_end_hour</span>=<span class="t">CLOSES</span>
+            <span class="a">scroll_to_hour</span>=<span class="t">OPENS</span>
+            <span class="a">slot_duration</span>=<span class="t">STEP</span>
+            <span class="a">snap_duration</span>=<span class="t">STEP</span>
+            <span class="a">agenda_days</span>=<span class="n">7</span>
+            <span class="a">default_view_settings</span>=no_weekends
+            <span class="a">default_interactions</span>=gestures
+            <span class="a">can_drop_event</span>=can_drop
+            <span class="a">on_event_update</span>=update
+            <span class="a">on_event_click</span>=open
+            <span class="a">on_slot_click</span>=create
+            <span class="a">render_event</span>=chip
+            <span class="a">classes</span>=classes
+            <span class="a">render_resource_header</span>=header
+            <span class="a">class</span>=<span class="s">"min-h-0 flex-1"</span>
+        <span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-2 border-b pe-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;EventCalendarNav</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 border-b-0"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Select</span> <span class="a">items</span>=people() <span class="a">value</span>=desk.shown <span class="a">on_value_change</span>=show_person<span class="t">&gt;</span>
+                    <span class="t">&lt;SelectTrigger</span> <span class="a">size</span>=<span class="t">SelectSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-40"</span> <span class="a">attr:aria-label</span>=<span class="s">"Practitioner shown"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SelectValue</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SelectContent</span><span class="t">&gt;</span>{people().into_iter().map(choice).collect_view()}<span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;EventCalendarContent</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/EventCalendar</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">Clinic</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> desk = <span class="t">Desk</span>::new(use_now());
+    <span class="k">let</span> calendar = <span class="t">EventCalendarApi</span>::new();
+    <span class="k">let</span> waiting = <span class="k">move</span> || desk.appointments.read().iter().filter(|one| one.state == <span class="t">State</span>::<span class="t">Arrived</span>).count();
+    <span class="k">let</span> add = <span class="k">move</span> |_| {
+        <span class="k">let</span> with = desk.shown.get_untracked().parse().unwrap_or(<span class="n">0</span>);
+        <span class="k">let</span> day = untrack(|| calendar.date()).unwrap_or_else(|| desk.now.get_untracked());
+        desk.write(with, <span class="t">ZONE</span>.date(day), <span class="t">None</span>);
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background flex h-svh flex-col"</span><span class="t">&gt;</span>
+            <span class="t">&lt;header</span> <span class="a">class</span>=<span class="s">"flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b px-4 py-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;h1</span> <span class="a">class</span>=<span class="s">"cn-font-heading flex items-center gap-2 text-base font-semibold"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CALENDAR_DAYS_ICON</span> <span class="a">class</span>=<span class="s">"size-5"</span> <span class="t">/&gt;</span>
+                    <span class="s">"Rivage Physiotherapy"</span>
+                <span class="t">&lt;/h1</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"max-md:order-last max-md:w-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DayCounts</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ms-auto flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"lg:hidden"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Sheet</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SheetTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Sm</span>)<span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARMCHAIR_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"max-sm:sr-only"</span><span class="t">&gt;</span><span class="s">"Waiting"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                {waiting}
+                            <span class="t">&lt;/SheetTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SheetContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SheetHeader</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;SheetTitle</span><span class="t">&gt;</span><span class="s">"Waiting room"</span><span class="t">&lt;/SheetTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/SheetHeader</span><span class="t">&gt;</span>
+                                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-8 overflow-y-auto p-4 pt-12"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;WaitingRoom</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+                                    <span class="t">&lt;Requests</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+                                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/SheetContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Sheet</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=add<span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"max-sm:sr-only"</span><span class="t">&gt;</span><span class="s">"New appointment"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/header</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-h-0 flex-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;main</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-1 flex-col"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Schedule</span> <span class="a">desk</span>=desk <span class="a">calendar</span>=calendar <span class="t">/&gt;</span>
+                <span class="t">&lt;/main</span><span class="t">&gt;</span>
+                <span class="t">&lt;aside</span> <span class="a">class</span>=<span class="s">"w-80 shrink-0 space-y-8 overflow-y-auto border-s p-4 max-lg:hidden"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;WaitingRoom</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+                    <span class="t">&lt;Requests</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+                <span class="t">&lt;/aside</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;Details</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+        <span class="t">&lt;Dialog</span> <span class="a">open</span>=desk.writing <span class="a">on_open_change</span>=<span class="k">move</span> |open: bool| desk.writing.set(open)<span class="t">&gt;</span>
+            <span class="t">&lt;DialogContent</span> <span class="a">class</span>=<span class="s">"sm:max-w-md"</span><span class="t">&gt;</span>
+                <span class="t">&lt;BookingForm</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+            <span class="t">&lt;/DialogContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Dialog</span><span class="t">&gt;</span>
+        <span class="t">&lt;Toaster</span> <span class="a">position</span>=<span class="t">ToastPosition</span>::<span class="t">TopCenter</span> <span class="t">/&gt;</span>
+    }
+}</code><!></pre><!></div><!><!></div><!></div><!><!></section><nav aria-label="Other dashboards" class="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t pt-6"><span class="font-medium">Other dashboards<!></span><a href="/rustui/dashboards/sales/" class="lien">Store sales<!></a><a href="/rustui/dashboards/project/" class="lien">Project planning<!></a><a href="/rustui/dashboards/support/" class="lien">Customer support<!></a><a href="/rustui/dashboards/operations/" class="lien">Service monitoring<!></a><a href="/rustui/dashboards/treasury/" class="lien">Cash flow<!></a><!><!><!></nav><!><!></div><!></main><footer class="dark bg-champ text-foreground"><div class="mx-auto flex w-full max-w-[92rem] flex-wrap items-start justify-between gap-x-12 gap-y-6 px-4 py-12 sm:px-6 lg:px-8"><p class="text-foreground/80 max-w-[68ch] text-sm leading-relaxed">An independent Rust port of the MIT components of ReUI and shadcn/ui. The dashboards are original. Not affiliated with Keenthemes; the Pro blocks of ReUI are not part of it.<!></p><nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2 text-sm"><a href="/rustui/dashboards/" class="underline-offset-4 hover:underline">Dashboards<!></a><a href="/rustui/components/" class="underline-offset-4 hover:underline">Components<!></a><a href="/rustui/installation/" class="underline-offset-4 hover:underline">Installation<!></a><a href="/rustui/mcp/" class="underline-offset-4 hover:underline">MCP server<!></a><a href="/rustui/licenses/" class="underline-offset-4 hover:underline">Licenses<!></a><a href="https://github.com/enovatic/rustui" class="underline-offset-4 hover:underline">Source code<!></a><!><!></nav><!><!></div><!></footer><!></body>
+</html>

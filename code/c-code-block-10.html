@@ -1,0 +1,43 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Numéro de la première ligne de l'extrait.</span>
+<span class="k">const</span> <span class="t">START</span>: usize = <span class="n">120</span>;
+
+<span class="k">fn</span> code() -&gt; <span class="t">String</span> {
+    <span class="k">let</span> rule = |n| <span class="k">format!</span>(<span class="s">"export const rule{n} = {{ id: {n}, enabled: true }}"</span>);
+    (<span class="t">START</span>..<span class="t">START</span> + <span class="n">26</span>).map(rule).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(<span class="s">"\n"</span>)
+}
+
+<span class="c">/// Zone qui défile, réduite tant que le bloc l'est.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">CollapsibleArea</span>(children: <span class="t">Children</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> expanded = use_code_block_config().expanded;
+    <span class="k">let</span> class = <span class="k">move</span> || {
+        <span class="k">let</span> cap = <span class="s">"**:data-[slot=scroll-area-viewport]:max-h-52 **:data-[slot=scroll-area-viewport]:overflow-hidden"</span>;
+        <span class="k">cn!</span>(<span class="s">"rounded-[inherit]"</span>, <span class="k">if</span> expanded.get() { <span class="s">""</span> } <span class="k">else</span> { cap })
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(class)<span class="t">&gt;</span>
+            {children()} <span class="t">&lt;ScrollBar</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span> <span class="a">code</span>=code() <span class="a">language</span>=<span class="s">"typescript"</span> <span class="a">show_line_numbers</span>=<span class="k">true</span> <span class="a">start_line</span>=<span class="t">START</span> <span class="a">max_lines</span>=<span class="n">8</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"rules.generated.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockCopyButton</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CollapsibleArea</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockContent</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CollapsibleArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockExpandButton</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

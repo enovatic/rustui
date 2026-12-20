@@ -1,0 +1,51 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CItem4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-md flex-col"</span><span class="t">&gt;</span>
+            <span class="t">&lt;ItemGroup</span> <span class="a">class</span>=<span class="s">"gap-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Item</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Profile"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Manage your account details"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Item</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SHIELD_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Security"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Password and two-factor auth"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Item</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">size</span>=<span class="t">ItemSize</span>::<span class="t">Xs</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemMedia</span> <span class="a">variant</span>=<span class="t">ItemMediaVariant</span>::<span class="t">Icon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CREDIT_CARD_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span><span class="s">"Billing"</span><span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ItemDescription</span><span class="t">&gt;</span><span class="s">"Plans, invoices, and payment"</span><span class="t">&lt;/ItemDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemActions</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ItemActions</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ItemGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

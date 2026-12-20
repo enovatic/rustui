@@ -1,0 +1,130 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Row</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    note: &amp;'<span class="k">static</span> str,
+    detail: &amp;'<span class="k">static</span> str,
+    state: <span class="t">AttachmentState</span>,
+}
+
+<span class="k">const</span> <span class="t">QUEUE</span>: [<span class="t">Row</span>; <span class="n">5</span>] = [
+    <span class="t">Row</span> {
+        id: <span class="s">"terms"</span>,
+        name: <span class="s">"annual-plan-terms.pdf"</span>,
+        note: <span class="s">"Ready to upload"</span>,
+        detail: <span class="s">"1.2 MB"</span>,
+        state: <span class="t">AttachmentState</span>::<span class="t">Idle</span>,
+    },
+    <span class="t">Row</span> {
+        id: <span class="s">"replay"</span>,
+        name: <span class="s">"session-replay.mp4"</span>,
+        note: <span class="s">"Uploading"</span>,
+        detail: <span class="s">"62%"</span>,
+        state: <span class="t">AttachmentState</span>::<span class="t">Uploading</span>,
+    },
+    <span class="t">Row</span> {
+        id: <span class="s">"chargebacks"</span>,
+        name: <span class="s">"chargeback-export.csv"</span>,
+        note: <span class="s">"Scanning for card numbers"</span>,
+        detail: <span class="s">"3.1 MB"</span>,
+        state: <span class="t">AttachmentState</span>::<span class="t">Processing</span>,
+    },
+    <span class="t">Row</span> {
+        id: <span class="s">"ledger"</span>,
+        name: <span class="s">"ledger-2024.xlsx"</span>,
+        note: <span class="s">"Failed"</span>,
+        detail: <span class="s">"connection dropped"</span>,
+        state: <span class="t">AttachmentState</span>::<span class="t">Error</span>,
+    },
+    <span class="t">Row</span> {
+        id: <span class="s">"evidence"</span>,
+        name: <span class="s">"dispute-evidence.pdf"</span>,
+        note: <span class="s">"Uploaded"</span>,
+        detail: <span class="s">"840 KB"</span>,
+        state: <span class="t">AttachmentState</span>::<span class="t">Done</span>,
+    },
+];
+
+<span class="k">fn</span> media(state: <span class="t">AttachmentState</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> icon = <span class="k">match</span> state {
+        <span class="t">AttachmentState</span>::<span class="t">Uploading</span> =&gt; <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;Spinner</span> <span class="t">/&gt;</span> }.into_any(),
+        <span class="t">AttachmentState</span>::<span class="t">Idle</span> =&gt; lucide::<span class="t">CLOCK_ICON</span>,
+        <span class="t">AttachmentState</span>::<span class="t">Processing</span> =&gt; lucide::<span class="t">FILE_TEXT_ICON</span>,
+        <span class="t">AttachmentState</span>::<span class="t">Error</span> =&gt; lucide::<span class="t">TRIANGLE_ALERT_ICON</span>,
+        <span class="t">AttachmentState</span>::<span class="t">Done</span> =&gt; lucide::<span class="t">CHECK_ICON</span>,
+    };
+    <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span> }.into_any()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAttachment5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> rows = <span class="t">RwSignal</span>::new(<span class="t">QUEUE</span>.to_vec());
+    <span class="k">let</span> finished = <span class="k">move</span> || rows.with(|rows| rows.iter().filter(|row| row.state == <span class="t">AttachmentState</span>::<span class="t">Done</span>).count());
+    <span class="k">let</span> retry = <span class="k">move</span> |id| {
+        rows.update(|rows| {
+            <span class="k">for</span> row <span class="k">in</span> rows.iter_mut().filter(|row| row.id == id) {
+                (row.state, row.note, row.detail) = (<span class="t">AttachmentState</span>::<span class="t">Done</span>, <span class="s">"Uploaded"</span>, <span class="s">"640 KB"</span>);
+            }
+        });
+    };
+    <span class="k">let</span> row_view = <span class="k">move</span> |row: <span class="t">Row</span>| {
+        <span class="k">let</span> <span class="t">Row</span> { id, name, note, detail, state } = row;
+        <span class="k">let</span> is_running = <span class="k">matches!</span>(state, <span class="t">AttachmentState</span>::<span class="t">Uploading</span> | <span class="t">AttachmentState</span>::<span class="t">Processing</span>);
+        <span class="k">let</span> dismiss = <span class="k">if</span> is_running { <span class="k">format!</span>(<span class="s">"Cancel upload of {name}"</span>) } <span class="k">else</span> { <span class="k">format!</span>(<span class="s">"Remove {name}"</span>) };
+        <span class="k">view!</span> {
+            <span class="t">&lt;Attachment</span> <span class="a">state</span>=state <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentMedia</span><span class="t">&gt;</span>{media(state)}<span class="t">&lt;/AttachmentMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentTitle</span><span class="t">&gt;</span>{name}<span class="t">&lt;/AttachmentTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentDescription</span> <span class="a">attr:title</span>=<span class="k">format!</span>(<span class="s">"{note} ({detail})"</span>)<span class="t">&gt;</span>
+                        {note}
+                        <span class="t">&lt;span</span>
+                            <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                            <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 mx-1.5 inline-block size-1 rounded-full align-middle"</span>
+                        <span class="t">/&gt;</span>
+                        {detail}
+                    <span class="t">&lt;/AttachmentDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AttachmentContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentActions</span><span class="t">&gt;</span>
+                    {(state == <span class="t">AttachmentState</span>::<span class="t">Error</span>)
+                        .then(|| {
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;AttachmentAction</span>
+                                    <span class="a">r#type</span>=<span class="s">"button"</span>
+                                    <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"Retry {name}"</span>)
+                                    <span class="a">on:click</span>=<span class="k">move</span> |_| retry(id)
+                                <span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROTATE_CW_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/AttachmentAction</span><span class="t">&gt;</span>
+                            }
+                        })}
+                    <span class="t">&lt;AttachmentAction</span>
+                        <span class="a">r#type</span>=<span class="s">"button"</span>
+                        <span class="a">attr:aria-label</span>=dismiss
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| rows.update(|rows| rows.retain(|row| row.id != id))
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/AttachmentAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AttachmentActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Attachment</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-xl flex-col gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span> <span class="a">aria-live</span>=<span class="s">"polite"</span><span class="t">&gt;</span>
+                {finished}
+                <span class="s">" of "</span>
+                {<span class="k">move</span> || rows.with(<span class="t">Vec</span>::len)}
+                <span class="s">" uploaded"</span>
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || rows.get() <span class="a">key</span>=|row| (row.id, row.note) <span class="a">children</span>=row_view <span class="t">/&gt;</span>
+            <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || rows.with(<span class="t">Vec</span>::is_empty)<span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span><span class="s">"Nothing left in the queue."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

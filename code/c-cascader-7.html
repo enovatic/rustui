@@ -1,0 +1,202 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> getting_started_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROCKET_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> install_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> theming_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SLIDERS_HORIZONTAL_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> cli_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TERMINAL_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> upgrade_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">REFRESH_CW_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> components_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LAYOUT_GRID_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> cascader_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRONS_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> data_grid_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TABLE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> kanban_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">KANBAN_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> gantt_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHART_BAR_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> calendar_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CALENDAR_DAYS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> primitives_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LAYERS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> frame_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">APP_WINDOW_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> badge_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BADGE_CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> stepper_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROUTE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> guides_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOOK_OPEN_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> forms_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLIPBOARD_LIST_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> accessibility_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_USER_ROUND_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> dark_mode_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MOON_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> styles_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PALETTE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> nova_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SPARKLES_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> lyra_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">MUSIC_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> maia_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">STAR_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> sera_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SUN_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> integrations_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PUZZLE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> next_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GLOBE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> vite_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ZAP_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> remix_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GIT_MERGE_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> mcp_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOT_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> setup_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SETTINGS_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> tools_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">WRENCH_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> changelog_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TAG_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> docs() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"getting-started"</span>, <span class="s">"Getting started"</span>).icon(getting_started_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"gs.install"</span>, <span class="s">"Installation"</span>).icon(install_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"gs.theming"</span>, <span class="s">"Theming"</span>).icon(theming_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"gs.cli"</span>, <span class="s">"CLI"</span>).icon(cli_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"gs.upgrade"</span>, <span class="s">"Upgrading"</span>).icon(upgrade_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"components"</span>, <span class="s">"Components"</span>).icon(components_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"c.cascader"</span>, <span class="s">"Cascader"</span>).icon(cascader_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"c.data-grid"</span>, <span class="s">"Data Grid"</span>).icon(data_grid_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"c.kanban"</span>, <span class="s">"Kanban"</span>).icon(kanban_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"c.gantt"</span>, <span class="s">"Gantt"</span>).icon(gantt_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"c.calendar"</span>, <span class="s">"Event Calendar"</span>).icon(calendar_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"primitives"</span>, <span class="s">"Primitives"</span>).icon(primitives_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"p.frame"</span>, <span class="s">"Frame"</span>).icon(frame_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"p.badge"</span>, <span class="s">"Badge"</span>).icon(badge_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"p.stepper"</span>, <span class="s">"Stepper"</span>).icon(stepper_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"guides"</span>, <span class="s">"Guides"</span>).icon(guides_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"g.forms"</span>, <span class="s">"Forms"</span>).icon(forms_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"g.a11y"</span>, <span class="s">"Accessibility"</span>).icon(accessibility_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"g.dark-mode"</span>, <span class="s">"Dark mode"</span>).icon(dark_mode_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"styles"</span>, <span class="s">"Styles"</span>).icon(styles_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"s.nova"</span>, <span class="s">"Nova"</span>).icon(nova_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"s.lyra"</span>, <span class="s">"Lyra"</span>).icon(lyra_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"s.maia"</span>, <span class="s">"Maia"</span>).icon(maia_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"s.sera"</span>, <span class="s">"Sera"</span>).icon(sera_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"integrations"</span>, <span class="s">"Integrations"</span>).icon(integrations_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"i.next"</span>, <span class="s">"Next.js"</span>).icon(next_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"i.vite"</span>, <span class="s">"Vite"</span>).icon(vite_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"i.remix"</span>, <span class="s">"Remix"</span>).icon(remix_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"mcp"</span>, <span class="s">"MCP"</span>).icon(mcp_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"m.setup"</span>, <span class="s">"Setup"</span>).icon(setup_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"m.tools"</span>, <span class="s">"Tools"</span>).icon(tools_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"changelog"</span>, <span class="s">"Changelog"</span>).icon(changelog_icon()),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-start justify-center self-start px-4 pt-6 pb-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Cascader</span> <span class="a">inline</span>=<span class="k">true</span> <span class="a">items</span>=docs() <span class="a">value</span>=value <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)<span class="t">&gt;</span>
+                    <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"py-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderInput</span> <span class="a">placeholder</span>=<span class="s">"Search documentation..."</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                            <span class="c">// Sans surface, rien d'autre ne borne la hauteur du panneau.</span>
+                            <span class="t">&lt;CascaderList</span> <span class="a">max_height</span>=<span class="s">"240px"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

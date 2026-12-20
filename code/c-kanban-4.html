@@ -1,0 +1,142 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Task</span> {
+    id: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+    assignee: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    progress: u8,
+}
+
+<span class="k">fn</span> board() -&gt; <span class="t">KanbanColumns</span><span class="t">&lt;Task</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        (
+            <span class="s">"planning"</span>.to_string(),
+            <span class="k">vec!</span>[<span class="t">Task</span> {
+                id: <span class="s">"1"</span>,
+                title: <span class="s">"Research competitors"</span>,
+                assignee: <span class="s">"Alex J."</span>,
+                avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                progress: <span class="n">20</span>,
+            }],
+        ),
+        (
+            <span class="s">"active"</span>.to_string(),
+            <span class="k">vec!</span>[
+                <span class="t">Task</span> {
+                    id: <span class="s">"2"</span>,
+                    title: <span class="s">"Build dashboard"</span>,
+                    assignee: <span class="s">"Sarah C."</span>,
+                    avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    progress: <span class="n">65</span>,
+                },
+                <span class="t">Task</span> {
+                    id: <span class="s">"3"</span>,
+                    title: <span class="s">"API integration"</span>,
+                    assignee: <span class="s">"David K."</span>,
+                    avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                    progress: <span class="n">40</span>,
+                },
+            ],
+        ),
+        (
+            <span class="s">"completed"</span>.to_string(),
+            <span class="k">vec!</span>[<span class="t">Task</span> {
+                id: <span class="s">"4"</span>,
+                title: <span class="s">"Setup repository"</span>,
+                assignee: <span class="s">"Emma W."</span>,
+                avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+                progress: <span class="n">100</span>,
+            }],
+        ),
+    ]
+}
+
+<span class="k">fn</span> description(id: &amp;str) -&gt; &amp;'<span class="k">static</span> str {
+    <span class="k">match</span> id {
+        <span class="s">"planning"</span> =&gt; <span class="s">"Tasks being scoped"</span>,
+        <span class="s">"active"</span> =&gt; <span class="s">"Currently in development"</span>,
+        _ =&gt; <span class="s">"Finished and deployed"</span>,
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">TaskCard</span>(task: <span class="t">Task</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;KanbanItem</span> <span class="a">value</span>=task.id<span class="t">&gt;</span>
+            <span class="t">&lt;KanbanItemHandle</span><span class="t">&gt;</span>
+                <span class="t">&lt;Frame</span> <span class="a">variant</span>=<span class="t">FrameVariant</span>::<span class="t">Ghost</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"space-y-3 p-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{task.title}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Progress</span> <span class="a">value</span>=f64::from(task.progress) <span class="a">class</span>=<span class="s">"[&amp;_[data-slot=progress-track]]:h-1"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=task.avatar <span class="a">alt</span>=task.assignee <span class="t">/&gt;</span>
+                                    <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[9px]"</span><span class="t">&gt;</span>{&amp;task.assignee[..<span class="n">1</span>]}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>{task.assignee}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>{task.progress} <span class="s">"%"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+            <span class="t">&lt;/KanbanItemHandle</span><span class="t">&gt;</span>
+        <span class="t">&lt;/KanbanItem</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">TaskColumn</span>(id: <span class="t">String</span>, <span class="a">#[prop(into)] tasks: Signal&lt;Vec&lt;Task&gt;&gt;) -&gt; impl IntoView {
+    let title = id.clone();
+    let description = description(&amp;id);
+    view! {
+        &lt;KanbanColumn value=id.clone()&gt;
+            &lt;Frame stacked=true spacing=FrameSpacing::Sm class="h-full"&gt;
+                &lt;FrameHeader&gt;
+                    &lt;div class="flex items-center justify-between"&gt;
+                        &lt;FrameTitle class="capitalize"&gt;{title}&lt;/FrameTitle&gt;
+                        &lt;Badge variant=BadgeVariant::Outline size=BadgeSize::Sm&gt;
+                            {move || tasks.read().len()}
+                        &lt;/Badge&gt;
+                    &lt;/div&gt;
+                    &lt;FrameDescription&gt;{description}&lt;/FrameDescription&gt;
+                &lt;/FrameHeader&gt;
+                &lt;KanbanColumnContent value=id class="flex flex-col gap-2 p-0.5"&gt;
+                    &lt;For each=move || tasks.get() key=|task| task.id let:task&gt;
+                        &lt;TaskCard task /&gt;
+                    &lt;/For&gt;
+                &lt;/KanbanColumnContent&gt;
+            &lt;/Frame&gt;
+        &lt;/KanbanColumn&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CKanban4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="t">RwSignal</span>::new(board());
+    <span class="k">let</span> tasks_of = <span class="k">move</span> |id: <span class="t">String</span>| {
+        <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+            columns.with(|columns| {
+                <span class="k">let</span> column = columns.iter().find(|(column, _)| *column == id);
+                column.map(|(_, tasks)| tasks.clone()).unwrap_or_default()
+            })
+        })
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Kanban</span>
+            <span class="a">value</span>=columns
+            <span class="a">on_value_change</span>=<span class="k">move</span> |next| columns.set(next)
+            <span class="a">get_item_value</span>=|task: &amp;<span class="t">Task</span>| task.id.to_string()
+        <span class="t">&gt;</span>
+            <span class="t">&lt;KanbanBoard</span> <span class="a">class</span>=<span class="s">"grid auto-rows-fr grid-cols-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || columns.get() <span class="a">key</span>=|(id, _)| id.clone() <span class="k">let</span>((id, _))<span class="t">&gt;</span>
+                    <span class="t">&lt;TaskColumn</span> <span class="a">id</span>=id.clone() <span class="a">tasks</span>=tasks_of(id) <span class="t">/&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/KanbanBoard</span><span class="t">&gt;</span>
+            <span class="t">&lt;KanbanOverlay</span> <span class="a">class</span>=<span class="s">"bg-muted/10 rounded-md border-2 border-dashed"</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/Kanban</span><span class="t">&gt;</span>
+    }
+}

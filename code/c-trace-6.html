@@ -1,0 +1,111 @@
+<span class="k">use</span> leptos::html;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">QUERIES</span>: [(&amp;str, u32); <span class="n">2</span>] =
+    [(<span class="s">"localStorage session token xss risk"</span>, <span class="n">8</span>), (<span class="s">"httponly cookie spa refresh token"</span>, <span class="n">6</span>)];
+
+<span class="c">/// Titre et domaine ; le numéro de la source est sa place dans la liste.</span>
+<span class="k">const</span> <span class="t">SOURCES</span>: [(&amp;str, &amp;str); <span class="n">4</span>] = [
+    (<span class="s">"Session management cheat sheet"</span>, <span class="s">"owasp.org"</span>),
+    (<span class="s">"Window: localStorage property"</span>, <span class="s">"developer.mozilla.org"</span>),
+    (<span class="s">"Set-Cookie header"</span>, <span class="s">"developer.mozilla.org"</span>),
+    (<span class="s">"OAuth 2.0 for browser-based apps"</span>, <span class="s">"datatracker.ietf.org"</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Cite</span>(id: usize, <span class="a">#[prop(into)] on_select: Callback&lt;usize&gt;) -&gt; impl IntoView {
+    view! {
+        &lt;Badge
+            render=As::button().attr("type", "button")
+            variant=BadgeVariant::Secondary
+            radius=BadgeRadius::Full
+            attr:aria-label=format!("Source {id}: {}", SOURCES[id - 1].0)
+            on:click=move |_| on_select.run(id)
+            class="ms-1 cursor-pointer align-middle"
+        &gt;
+            {id}
+        &lt;/Badge&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> is_open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> cited = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;usize</span><span class="t">&gt;</span>);
+    <span class="k">let</span> links = [(); <span class="t">SOURCES</span>.len()].map(|()| <span class="t">NodeRef</span>::<span class="t">&lt;html</span>::<span class="t">A</span><span class="t">&gt;</span>::new());
+    <span class="c">// La liste n'est rendue qu'une fois dépliée : le focus attend une image.</span>
+    <span class="k">let</span> show_source = <span class="k">move</span> |id: usize| {
+        is_open.set(<span class="k">true</span>);
+        cited.set(<span class="t">Some</span>(id));
+        request_animation_frame(<span class="k">move</span> || {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(link) = links[id - <span class="n">1</span>].get_untracked() {
+                <span class="k">let</span> _ = link.focus();
+            }
+        });
+    };
+    <span class="k">let</span> query = |(query, results): (&amp;'<span class="k">static</span> str, u32)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{query}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{results} <span class="s">" results"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> source = <span class="k">move</span> |(id, (title, domain)): (usize, (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str))| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;a</span> <span class="a">node_ref</span>=links[id - <span class="n">1</span>] <span class="a">href</span>=<span class="s">"#"</span> <span class="a">target</span>=<span class="s">"_blank"</span> <span class="a">rel</span>=<span class="s">"noreferrer"</span> <span class="a">on:blur</span>=<span class="k">move</span> |_| cited.set(<span class="t">None</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">move</span> || <span class="k">if</span> cited.get() == <span class="t">Some</span>(id) { <span class="s">"text-foreground"</span> } <span class="k">else</span> { <span class="s">""</span> }<span class="t">&gt;</span>
+                            {id} <span class="s">". "</span> {title}
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">" (opens in a new tab)"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{domain}<span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_UP_RIGHT_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            <span class="t">&lt;/a</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEARCH_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Searched the web "</span> {<span class="t">QUERIES</span>.len()} <span class="s">" times"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{<span class="t">QUERIES</span>.map(query).collect_view()}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">open</span>=is_open <span class="a">on_open_change</span>=<span class="k">move</span> |next| is_open.set(next)<span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GLOBE_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Read "</span> {<span class="t">SOURCES</span>.len()} <span class="s">" sources"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{(<span class="n">1..</span>).zip(<span class="t">SOURCES</span>).map(source).collect_view()}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"leading-relaxed text-pretty"</span><span class="t">&gt;</span>
+                <span class="s">"No. Any XSS bug can read it"</span> <span class="t">&lt;Cite</span> <span class="a">id</span>=<span class="n">1</span> <span class="a">on_select</span>=show_source <span class="t">/&gt;</span> <span class="t">&lt;Cite</span> <span class="a">id</span>=<span class="n">2</span> <span class="a">on_select</span>=show_source <span class="t">/&gt;</span>
+                <span class="s">". Use an HttpOnly cookie"</span> <span class="t">&lt;Cite</span> <span class="a">id</span>=<span class="n">3</span> <span class="a">on_select</span>=show_source <span class="t">/&gt;</span> <span class="s">" and keep access tokens in memory"</span>
+                <span class="t">&lt;Cite</span> <span class="a">id</span>=<span class="n">4</span> <span class="a">on_select</span>=show_source <span class="t">/&gt;</span> <span class="s">"."</span>
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

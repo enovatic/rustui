@@ -1,0 +1,36 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInputGroup40</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> visibility = <span class="t">RwSignal</span>::new(<span class="s">"Private"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineStart</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LINK_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupInput</span> <span class="a">attr:value</span>=<span class="s">"agentflow.ai/runbooks/q2-review"</span> <span class="a">attr:aria-label</span>=<span class="s">"Share link"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span> <span class="a">class</span>=<span class="s">"gap-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=input_group_button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">InputGroupButtonSize</span>::<span class="t">Xs</span>).with_class(<span class="s">"gap-1.5"</span>).attr(<span class="s">"aria-label"</span>, <span class="s">"Select visibility"</span>)<span class="t">&gt;</span>
+                            {<span class="k">move</span> || visibility.get()}
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-3 opacity-60"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span> <span class="a">class</span>=<span class="s">"w-28"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuGroup</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Private"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Team"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Public"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/DropdownMenuGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconXs</span> <span class="a">attr:aria-label</span>=<span class="s">"Copy link"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">COPY_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

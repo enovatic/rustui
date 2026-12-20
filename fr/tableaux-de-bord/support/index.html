@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support client · RustUI</title>
+<meta name="description" content="La file d'attente, la conversation et la fiche du client, dans trois volets redimensionnables.">
+<meta name="theme-color" content="rgb(12 47 76)">
+<link rel="icon" href="/rustui/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="/rustui/dashboards/support/">
+<link rel="alternate" hreflang="fr" href="/rustui/fr/tableaux-de-bord/support/">
+<link rel="preload" href="/rustui/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const g=k=>{try{return localStorage.getItem(k)}catch{}};let s=g("rustui-style"),t=g("rustui-theme");{try{localStorage.setItem("rustui-lang","fr")}catch{}}if(!["nova","vega","maia","lyra","mira","luma","sera","rhea"].includes(s))s="nova";const c=document.documentElement.classList;c.add("style-"+s);if(t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)c.add("dark");document.write('<link rel="stylesheet" href="/rustui/css/'+s+'.css">')})();var __RESOLVED_RESOURCES=[],__SERIALIZED_ERRORS=[],__INCOMPLETE_CHUNKS=[];</script>
+<noscript><link rel="stylesheet" href="/rustui/css/nova.css"><style>[data-js]{display:none!important}</style></noscript>
+<script type="module">import start from "/rustui/wasm/rustui_site.js"; start();</script>
+</head>
+<body><a href="#main" class="bg-background sr-only z-50 rounded-md border px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Aller au contenu<!></a><header class="dark bg-champ text-foreground sticky top-0 z-40"><div class="mx-auto flex h-15 w-full max-w-[92rem] items-center gap-2 px-4 sm:px-6 lg:px-8"><a href="/rustui/fr/" aria-label="RustUI, accueil" class="flex items-center gap-2.5 text-xl font-bold tracking-tight"><svg aria-hidden="true" viewBox="0 0 24 24" class="size-6"><path fill="#e2a83b" d="M0 0h10v24H0z"/><path fill="#e2a83b" d="M13 0h11v11H13z"/><path fill="#c4512d" d="M13 14h11v10H13z"/></svg>RustUI<!><!></a><nav aria-label="Site" class="ml-5 flex items-center gap-1 max-lg:hidden"><a href="/rustui/fr/tableaux-de-bord/" aria-current="page" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Tableaux de bord<!></a><a href="/rustui/fr/composants/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Composants<!></a><a href="/rustui/fr/installation/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Installation<!></a><a href="/rustui/fr/mcp/" class="text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:decoration-ocre rounded-sm px-2.5 py-2 text-[0.9375rem] underline-offset-8 aria-[current=page]:underline aria-[current=page]:decoration-2">Serveur MCP<!></a><!><!></nav><div class="ml-auto flex items-center gap-1"><div data-js><div data-island="toolbar" data-arg="" class=""><div class="flex items-center gap-1.5"><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-outline cn-button-size-sm text-foreground/80 min-w-44 justify-start font-normal max-lg:hidden"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-search"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>Chercher<kbd data-slot="kbd" class="cn-kbd pointer-events-none inline-flex items-center justify-center select-none text-foreground/80 ml-auto bg-white/12!">Ctrl K<!></kbd><!><!></button><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm lg:hidden" aria-label="Chercher"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-search"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><!></button><div data-slot="dialog-header" class="cn-dialog-header flex flex-col sr-only"><h2 data-slot="dialog-title" class="cn-dialog-title cn-font-heading">Chercher dans le site<!></h2><p data-slot="dialog-description" class="cn-dialog-description">Pages, composants et exemples<!></p><!><!></div><!><!><!><div data-slot="native-select-wrapper" data-size="sm" class="cn-native-select-wrapper group/native-select relative has-[select:disabled]:opacity-50 w-24 max-sm:hidden"><select data-slot="native-select" data-size="sm" aria-label="Style visuel du site" class="cn-native-select outline-none disabled:pointer-events-none disabled:cursor-not-allowed"><option data-slot="native-select-option" value="nova" selected class="bg-[Canvas] text-[CanvasText]">Nova<!></option><option data-slot="native-select-option" value="vega" class="bg-[Canvas] text-[CanvasText]">Vega<!></option><option data-slot="native-select-option" value="maia" class="bg-[Canvas] text-[CanvasText]">Maia<!></option><option data-slot="native-select-option" value="lyra" class="bg-[Canvas] text-[CanvasText]">Lyra<!></option><option data-slot="native-select-option" value="mira" class="bg-[Canvas] text-[CanvasText]">Mira<!></option><option data-slot="native-select-option" value="luma" class="bg-[Canvas] text-[CanvasText]">Luma<!></option><option data-slot="native-select-option" value="sera" class="bg-[Canvas] text-[CanvasText]">Sera<!></option><option data-slot="native-select-option" value="rhea" class="bg-[Canvas] text-[CanvasText]">Rhea<!></option><!><!></select><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-slot="native-select-icon" class="lucide lucide-chevron-down cn-native-select-icon pointer-events-none absolute select-none"><path d="m6 9 6 6 6-6"></path></svg><!><!></div><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm" aria-label="Passer au thème sombre"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-moon"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><!></button><!><!></div><!></div><!></div><a href="/rustui/dashboards/support/" hreflang="en" lang="en" class="text-foreground/80 hover:text-foreground rounded-sm px-2 py-2 text-sm underline-offset-4 hover:underline"><span class="max-sm:sr-only">English<!></span><span aria-hidden="true" class="uppercase sm:hidden">en<!></span><!><!></a><div data-js><div data-island="menu" data-arg="" class=""><button data-slot="sheet-trigger" type="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" data-base-ui-click-trigger="" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-icon-sm lg:hidden" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-menu"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><!></button><!><!><!></div><!></div><!><!></div><!><!></div><!></header><main id="main" tabindex="-1" class="outline-none"><div class="cadre flex flex-col gap-12 py-10 lg:py-12"><div class="flex flex-col gap-6"><nav aria-label="breadcrumb" data-slot="breadcrumb" class="cn-breadcrumb"><ol data-slot="breadcrumb-list" class="cn-breadcrumb-list flex flex-wrap items-center wrap-break-word"><li data-slot="breadcrumb-item" class="cn-breadcrumb-item inline-flex items-center"><a data-slot="breadcrumb-link" href="/rustui/fr/tableaux-de-bord/" class="cn-breadcrumb-link">Tableaux de bord<!></a><!></li><li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" class="cn-breadcrumb-separator"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-chevron-right cn-rtl-flip"><path d="m9 18 6-6-6-6"></path></svg><!></li><li data-slot="breadcrumb-item" class="cn-breadcrumb-item inline-flex items-center"><span data-slot="breadcrumb-page" role="link" aria-disabled="true" aria-current="page" class="cn-breadcrumb-page">Support client<!></span><!></li><!><!></ol><!></nav><header class="flex flex-col gap-3"><h1 class="titre">Support client<!></h1><p class="text-muted-foreground max-w-[62ch] text-lg leading-relaxed">La file d'attente, la conversation et la fiche du client, dans trois volets redimensionnables.<!></p><!><!></header><!><!></div><div data-island="preview" data-arg="support" class=""><div class="flex flex-col gap-3"><div class="flex flex-wrap items-center justify-between gap-3"><div role="group" data-slot="toggle-group" data-variant="outline" data-spacing="2" data-orientation="horizontal" aria-orientation="horizontal" aria-label="Largeur de l'aperçu" class="cn-toggle-group group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] data-vertical:flex-col data-vertical:items-stretch max-md:hidden" style="--gap:2;"><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="true" aria-disabled="false" data-pressed="" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-monitor"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>Ordinateur<!><!></button><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="false" aria-disabled="false" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-tablet"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"></rect><line x1="12" x2="12.01" y1="18" y2="18"></line></svg>Tablette<!><!></button><button type="button" data-slot="toggle-group-item" data-variant="outline" data-size="default" data-spacing="2" tabindex="-1" aria-pressed="false" aria-disabled="false" class="cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t cn-toggle group/toggle inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-toggle-variant-outline cn-toggle-size-default"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-smartphone"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>Téléphone<!><!></button><!><!></div><a href="/rustui/preview/fr/support/" target="_blank" class="lien font-medium">Ouvrir en plein écran<!></a><!><!></div><div class="bg-muted rounded-xl border max-md:hidden"><iframe src="/rustui/preview/fr/support/" title="Support client" loading="lazy" class="bg-background mx-auto block h-[min(54rem,84dvh)] min-h-136 w-full max-w-full rounded-[calc(var(--radius-xl)-1px)] transition-[width] duration-300 ease-out motion-reduce:transition-none"></iframe><!></div><a href="/rustui/preview/fr/support/" class="block overflow-hidden rounded-xl border md:hidden"><img src="/rustui/shots/fr-support-phone-light.webp" alt="Support client" width="780" height="1360" loading="lazy" class="h-auto w-full dark:hidden"><img src="/rustui/shots/fr-support-phone-dark.webp" alt="Support client" width="780" height="1360" loading="lazy" class="h-auto w-full hidden dark:block"><!><!></a><!><!></div><!></div><section class="grid gap-x-12 gap-y-8 lg:grid-cols-12"><div class="flex min-w-0 flex-col gap-8 lg:col-span-4"><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">Ce qu'il permet<!></h2><ul class="text-muted-foreground flex list-disc flex-col gap-1.5 pl-5 leading-relaxed"><li>Répondre, insérer une réponse type, laisser une note interne<!></li><li>Clore une demande et la rouvrir<!></li><li>Sur téléphone, un volet à la fois<!></li><!><!></ul><!><!></div><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">Composants employés<!></h2><ul class="flex flex-wrap gap-x-4 gap-y-1.5"><li><a href="/rustui/fr/composants/button/" class="lien">Button<!></a><!></li><li><a href="/rustui/fr/composants/kbd/" class="lien">Kbd<!></a><!></li><li><a href="/rustui/fr/composants/input-group/" class="lien">Input Group<!></a><!></li><li><a href="/rustui/fr/composants/select/" class="lien">Select<!></a><!></li><li><a href="/rustui/fr/composants/switch/" class="lien">Switch<!></a><!></li><li><a href="/rustui/fr/composants/label/" class="lien">Label<!></a><!></li><li><a href="/rustui/fr/composants/field/" class="lien">Field<!></a><!></li><li><a href="/rustui/fr/composants/dropdown-menu/" class="lien">Dropdown Menu<!></a><!></li><li><a href="/rustui/fr/composants/sheet/" class="lien">Sheet<!></a><!></li><li><a href="/rustui/fr/composants/badge/" class="lien">Badge<!></a><!></li><li><a href="/rustui/fr/composants/avatar/" class="lien">Avatar<!></a><!></li><li><a href="/rustui/fr/composants/chart/" class="lien">Chart<!></a><!></li><li><a href="/rustui/fr/composants/resizable/" class="lien">Resizable<!></a><!></li><li><a href="/rustui/fr/composants/separator/" class="lien">Separator<!></a><!></li><li><a href="/rustui/fr/composants/tabs/" class="lien">Tabs<!></a><!></li><li><a href="/rustui/fr/composants/sonner/" class="lien">Sonner<!></a><!></li><li><a href="/rustui/fr/composants/message/" class="lien">Message<!></a><!></li><li><a href="/rustui/fr/composants/message-scroller/" class="lien">Message Scroller<!></a><!></li><li><a href="/rustui/fr/composants/bubble/" class="lien">Bubble<!></a><!></li><!><!></ul><!><!></div><div class="flex flex-col gap-3"><h2 class="text-xl font-semibold tracking-tight">L'ajouter à votre projet<!></h2><p class="text-muted-foreground max-w-[52ch] leading-relaxed">Une fois la bibliothèque <a href="/rustui/fr/installation/" class="lien">installée<!></a>, enregistrez ce fichier dans <code class="font-mono text-[0.875em]">src/support.rs<!></code> et affichez son composant public. Rien d'autre n'est nécessaire.<!><!></p><div data-slot="frame" data-spacing="sm" id="usage" class="relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius) style-vega:[--frame-radius:var(--radius-xl)] style-nova:[--frame-radius:var(--radius-xl)] style-lyra:[--frame-radius:0px] style-maia:[--frame-radius:var(--radius-2xl)] style-mira:[--frame-radius:var(--radius-lg)] style-luma:[--frame-radius:var(--radius-4xl)] style-sera:[--frame-radius:0px] style-rhea:[--frame-radius:min(var(--radius-4xl),24px)] [--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)] [--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px] [--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))] style-luma:[--frame-gap:--spacing(1)] style-luma:[--frame-px:--spacing(1)] style-luma:[--frame-py:--spacing(1.25)] style-luma:[--frame-panel-header-gap:--spacing(1.5)] style-luma:[--frame-panel-footer-gap:--spacing(1.5)] style-luma:[--frame-panel-py-adjust:--spacing(0.5)] style-luma:[--frame-panel-header-py-adjust:--spacing(1)] style-luma:[--frame-panel-footer-py-adjust:--spacing(1)] [--frame-panel-bg:var(--color-card)] [--frame-panel-border-color:var(--color-border)] [--frame-border-color:var(--color-border)] [--frame-panel-radius:calc(var(--frame-radius)-var(--frame-px)-1px)] border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-px-base:--spacing(3)] [--frame-panel-py-base:--spacing(3.5)] [--frame-panel-header-px-base:--spacing(3)] [--frame-panel-header-py-base:--spacing(1.5)] [--frame-panel-footer-px-base:--spacing(3)] [--frame-panel-footer-py-base:--spacing(1.5)] data-[spacing=sm]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-0.5 data-[spacing=default]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-1 data-[spacing=lg]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-2"><header data-slot="frame-panel-header" class="flex px-(--frame-panel-header-px) py-(--frame-panel-header-py) flex-row items-center justify-between gap-3"><div data-slot="frame-panel-title" class="text-sm font-medium">src/main.rs<!></div><div data-js class="-my-1"><div data-island="copy" data-arg="usage" class=""><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span aria-live="polite">Copier<!></span><span class="sr-only"> ce code<!></span><!><!></button><!></div><!></div><!><!></header><div data-slot="frame-panel" class="relative overflow-hidden rounded-(--frame-panel-radius) border border-(--frame-panel-border-color) bg-(--frame-panel-bg) bg-clip-padding shadow-xs grow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--frame-panel-radius)-1px)] before:shadow-black/5 dark:bg-clip-border dark:before:shadow-white/5 px-(--frame-panel-px) py-(--frame-panel-py) p-0!"><pre tabindex="0" role="region" aria-label="Code : src/main.rs" class="code scrollbar overflow-x-auto bg-transparent!"><code><span class="k">mod</span> support;
+
+<span class="k">fn</span> main() {
+    leptos::mount::mount_to_body(support::<span class="t">Support</span>);
+}</code><!></pre><!></div><!><!></div><!><!></div><!><!></div><div class="min-w-0 lg:col-span-8"><div data-slot="frame" data-spacing="sm" id="code-support" class="relative flex flex-col bg-muted/50 gap-(--frame-gap) px-(--frame-px) py-(--frame-py) rounded-(--frame-radius) style-vega:[--frame-radius:var(--radius-xl)] style-nova:[--frame-radius:var(--radius-xl)] style-lyra:[--frame-radius:0px] style-maia:[--frame-radius:var(--radius-2xl)] style-mira:[--frame-radius:var(--radius-lg)] style-luma:[--frame-radius:var(--radius-4xl)] style-sera:[--frame-radius:0px] style-rhea:[--frame-radius:min(var(--radius-4xl),24px)] [--frame-gap:--spacing(0.75)] [--frame-px:--spacing(0.75)] [--frame-py:--spacing(0.75)] [--frame-panel-header-gap:0rem] [--frame-panel-footer-gap:--spacing(1)] [--frame-panel-px-adjust:0px] [--frame-panel-py-adjust:0px] [--frame-panel-header-px-adjust:0px] [--frame-panel-header-py-adjust:0px] [--frame-panel-footer-px-adjust:0px] [--frame-panel-footer-py-adjust:0px] [--frame-panel-px:calc(var(--frame-panel-px-base)+var(--frame-panel-px-adjust))] [--frame-panel-py:calc(var(--frame-panel-py-base)+var(--frame-panel-py-adjust))] [--frame-panel-header-px:calc(var(--frame-panel-header-px-base)+var(--frame-panel-header-px-adjust))] [--frame-panel-header-py:calc(var(--frame-panel-header-py-base)+var(--frame-panel-header-py-adjust))] [--frame-panel-footer-px:calc(var(--frame-panel-footer-px-base)+var(--frame-panel-footer-px-adjust))] [--frame-panel-footer-py:calc(var(--frame-panel-footer-py-base)+var(--frame-panel-footer-py-adjust))] style-luma:[--frame-gap:--spacing(1)] style-luma:[--frame-px:--spacing(1)] style-luma:[--frame-py:--spacing(1.25)] style-luma:[--frame-panel-header-gap:--spacing(1.5)] style-luma:[--frame-panel-footer-gap:--spacing(1.5)] style-luma:[--frame-panel-py-adjust:--spacing(0.5)] style-luma:[--frame-panel-header-py-adjust:--spacing(1)] style-luma:[--frame-panel-footer-py-adjust:--spacing(1)] [--frame-panel-bg:var(--color-card)] [--frame-panel-border-color:var(--color-border)] [--frame-border-color:var(--color-border)] [--frame-panel-radius:calc(var(--frame-radius)-var(--frame-px)-1px)] border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-px-base:--spacing(3)] [--frame-panel-py-base:--spacing(3.5)] [--frame-panel-header-px-base:--spacing(3)] [--frame-panel-header-py-base:--spacing(1.5)] [--frame-panel-footer-px-base:--spacing(3)] [--frame-panel-footer-py-base:--spacing(1.5)] data-[spacing=sm]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-0.5 data-[spacing=default]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-1 data-[spacing=lg]:*:[[data-slot=frame-panel]+[data-slot=frame-panel]]:mt-2"><header data-slot="frame-panel-header" class="flex px-(--frame-panel-header-px) py-(--frame-panel-header-py) flex-row items-center justify-between gap-3"><div data-slot="frame-panel-title" class="text-sm font-medium">support.rs<span class="text-muted-foreground ml-2 font-normal">809 lignes<!></span><!><!></div><div data-js class="-my-1"><div data-island="copy" data-arg="code-support" class=""><button data-slot="button" type="button" tabindex="0" class="cn-button group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 cn-button-variant-ghost cn-button-size-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span aria-live="polite">Copier<!></span><span class="sr-only"> ce code<!></span><!><!></button><!></div><!></div><!><!></header><div data-slot="frame-panel" class="relative overflow-hidden rounded-(--frame-panel-radius) border border-(--frame-panel-border-color) bg-(--frame-panel-bg) bg-clip-padding shadow-xs grow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--frame-panel-radius)-1px)] before:shadow-black/5 dark:bg-clip-border dark:before:shadow-white/5 px-(--frame-panel-px) py-(--frame-panel-py) p-0!"><pre tabindex="0" role="region" aria-label="Code du tableau de bord" class="code scrollbar max-h-160 overflow-auto bg-transparent!"><code><span class="c">//! Customer support: the queue, the conversation and the customer side by side, with replies that update the queue.</span>
+
+<span class="k">use</span> leptos::ev::<span class="t">KeyboardEvent</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq, Eq)]</span>
+<span class="k">enum</span> <span class="t">Status</span> {
+    <span class="c">/// The customer waits for us.</span>
+    <span class="t">Open</span>,
+    <span class="c">/// We wait for the customer.</span>
+    <span class="t">Waiting</span>,
+    <span class="t">Solved</span>,
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq, Eq)]</span>
+<span class="k">enum</span> <span class="t">Channel</span> {
+    <span class="t">Email</span>,
+    <span class="t">Chat</span>,
+    <span class="t">Phone</span>,
+}
+
+<span class="k">impl</span> <span class="t">Channel</span> {
+    <span class="k">fn</span> label(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Email</span> =&gt; <span class="s">"E-mail"</span>,
+            <span class="t">Self</span>::<span class="t">Chat</span> =&gt; <span class="s">"Chat"</span>,
+            <span class="t">Self</span>::<span class="t">Phone</span> =&gt; <span class="s">"Appel"</span>,
+        }
+    }
+
+    <span class="k">fn</span> icon(<span class="k">self</span>) -&gt; <span class="t">IconData</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Self</span>::<span class="t">Email</span> =&gt; lucide::<span class="t">MAIL_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Chat</span> =&gt; lucide::<span class="t">MESSAGE_CIRCLE_ICON</span>,
+            <span class="t">Self</span>::<span class="t">Phone</span> =&gt; lucide::<span class="t">PHONE_ICON</span>,
+        }
+    }
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq, Eq)]</span>
+<span class="k">enum</span> <span class="t">Author</span> {
+    <span class="t">Customer</span>,
+    <span class="t">Agent</span>,
+    <span class="c">/// Read by the team only.</span>
+    <span class="t">Note</span>,
+}
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Reply</span> {
+    author: <span class="t">Author</span>,
+    at: <span class="t">String</span>,
+    text: <span class="t">String</span>,
+}
+
+<span class="k">struct</span> <span class="t">Customer</span> {
+    name: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+    city: &amp;'<span class="k">static</span> str,
+    plan: &amp;'<span class="k">static</span> str,
+    bike: &amp;'<span class="k">static</span> str,
+    since: &amp;'<span class="k">static</span> str,
+    <span class="c">/// Past requests: subject and date.</span>
+    history: &amp;'<span class="k">static</span> [(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)],
+}
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Ticket</span> {
+    id: u32,
+    customer: usize,
+    subject: &amp;'<span class="k">static</span> str,
+    channel: <span class="t">Channel</span>,
+    status: <span class="t">Status</span>,
+    urgent: bool,
+    mine: bool,
+    unread: bool,
+    <span class="c">/// Minutes since the customer's last message.</span>
+    waiting: u32,
+    replies: <span class="t">Vec</span><span class="t">&lt;Reply</span><span class="t">&gt;</span>,
+}
+
+<span class="k">const</span> <span class="t">CUSTOMERS</span>: [<span class="t">Customer</span>; <span class="n">7</span>] = [
+    <span class="t">Customer</span> {
+        name: <span class="s">"Naoual Ziani"</span>,
+        initials: <span class="s">"NZ"</span>,
+        city: <span class="s">"Bruxelles"</span>,
+        plan: <span class="s">"Cargo, mensuel"</span>,
+        bike: <span class="s">"Tern GSD, n° 2217"</span>,
+        since: <span class="s">"Mars 2024"</span>,
+        history: &amp;[(<span class="s">"Pose du siège enfant"</span>, <span class="s">"2 oct."</span>), (<span class="s">"Pneu crevé"</span>, <span class="s">"18 juin"</span>)],
+    },
+    <span class="t">Customer</span> {
+        name: <span class="s">"Ruben Claes"</span>,
+        initials: <span class="s">"RC"</span>,
+        city: <span class="s">"Anvers"</span>,
+        plan: <span class="s">"Ville, annuel"</span>,
+        bike: <span class="s">"Gazelle Ultimate, n° 0941"</span>,
+        since: <span class="s">"Mai 2023"</span>,
+        history: &amp;[(<span class="s">"Changement d'adresse"</span>, <span class="s">"7 sept."</span>)],
+    },
+    <span class="t">Customer</span> {
+        name: <span class="s">"Emma Whitfield"</span>,
+        initials: <span class="s">"EW"</span>,
+        city: <span class="s">"Gand"</span>,
+        plan: <span class="s">"Ville, mensuel"</span>,
+        bike: <span class="s">"Gazelle Ultimate, n° 1388"</span>,
+        since: <span class="s">"Novembre 2026"</span>,
+        history: &amp;[],
+    },
+    <span class="t">Customer</span> {
+        name: <span class="s">"Viktor Lindgren"</span>,
+        initials: <span class="s">"VL"</span>,
+        city: <span class="s">"Louvain"</span>,
+        plan: <span class="s">"Speed, annuel"</span>,
+        bike: <span class="s">"Stromer ST3, n° 0312"</span>,
+        since: <span class="s">"Janvier 2025"</span>,
+        history: &amp;[(<span class="s">"Bruit de frein"</span>, <span class="s">"21 nov."</span>), (<span class="s">"Copie de facture"</span>, <span class="s">"3 mars"</span>)],
+    },
+    <span class="t">Customer</span> {
+        name: <span class="s">"Aïcha Benali"</span>,
+        initials: <span class="s">"AB"</span>,
+        city: <span class="s">"Bruxelles"</span>,
+        plan: <span class="s">"Ville, mensuel"</span>,
+        bike: <span class="s">"Gazelle Ultimate, n° 1102"</span>,
+        since: <span class="s">"Août 2025"</span>,
+        history: &amp;[(<span class="s">"Clé perdue"</span>, <span class="s">"12 nov."</span>)],
+    },
+    <span class="t">Customer</span> {
+        name: <span class="s">"Piet Wouters"</span>,
+        initials: <span class="s">"PW"</span>,
+        city: <span class="s">"Malines"</span>,
+        plan: <span class="s">"Cargo, annuel"</span>,
+        bike: <span class="s">"Urban Arrow Family, n° 0087"</span>,
+        since: <span class="s">"Février 2022"</span>,
+        history: &amp;[(<span class="s">"Échange de batterie"</span>, <span class="s">"30 août"</span>), (<span class="s">"Entretien annuel"</span>, <span class="s">"14 févr."</span>)],
+    },
+    <span class="t">Customer</span> {
+        name: <span class="s">"Clara Moretti"</span>,
+        initials: <span class="s">"CM"</span>,
+        city: <span class="s">"Gand"</span>,
+        plan: <span class="s">"Speed, mensuel"</span>,
+        bike: <span class="s">"Stromer ST3, n° 0355"</span>,
+        since: <span class="s">"Juin 2025"</span>,
+        history: &amp;[],
+    },
+];
+
+<span class="c">/// Ticket, customer, subject, channel, status, urgent, mine, unread, minutes waiting and conversation.</span>
+<span class="k">type</span> <span class="t">Row</span> = (u32, usize, &amp;'<span class="k">static</span> str, <span class="t">Channel</span>, <span class="t">Status</span>, [bool; <span class="n">3</span>], u32, &amp;'<span class="k">static</span> [(<span class="t">Author</span>, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)]);
+
+<span class="k">const</span> <span class="t">TICKETS</span>: [<span class="t">Row</span>; <span class="n">7</span>] = [
+    (
+        <span class="n">7312</span>,
+        <span class="n">0</span>,
+        <span class="s">"Batterie vide après 10 km"</span>,
+        <span class="t">Channel</span>::<span class="t">Chat</span>,
+        <span class="t">Status</span>::<span class="t">Open</span>,
+        [<span class="k">true</span>, <span class="k">true</span>, <span class="k">false</span>],
+        <span class="n">12</span>,
+        &amp;[
+            (
+                <span class="t">Author</span>::<span class="t">Customer</span>,
+                <span class="s">"10:02"</span>,
+                <span class="s">"Bonjour, depuis lundi ma batterie passe de 100 à 15 % en 10 km environ. J'emmène les enfants à l'école avec ce vélo, il me faut vite une solution."</span>,
+            ),
+            (
+                <span class="t">Author</span>::<span class="t">Agent</span>,
+                <span class="s">"10:09"</span>,
+                <span class="s">"Bonjour Naoual, désolée pour ce souci. Le vélo était-il dehors quand il a gelé le week-end dernier ?"</span>,
+            ),
+            (
+                <span class="t">Author</span>::<span class="t">Customer</span>,
+                <span class="s">"10:31"</span>,
+                <span class="s">"Oui, il reste dans la cour. Rien d'autre n'a changé. Quelqu'un peut-il passer aujourd'hui ?"</span>,
+            ),
+        ],
+    ),
+    (
+        <span class="n">7311</span>,
+        <span class="n">2</span>,
+        <span class="s">"Deux paiements en décembre"</span>,
+        <span class="t">Channel</span>::<span class="t">Email</span>,
+        <span class="t">Status</span>::<span class="t">Open</span>,
+        [<span class="k">false</span>, <span class="k">false</span>, <span class="k">true</span>],
+        <span class="n">48</span>,
+        &amp;[(
+            <span class="t">Author</span>::<span class="t">Customer</span>,
+            <span class="s">"09:55"</span>,
+            <span class="s">"Bonjour, ma banque affiche deux paiements de 79 € le 1er décembre. Je n'ai qu'un vélo. Pouvez-vous vérifier et en rembourser un ?"</span>,
+        )],
+    ),
+    (
+        <span class="n">7308</span>,
+        <span class="n">3</span>,
+        <span class="s">"Le Stromer ne se déverrouille pas"</span>,
+        <span class="t">Channel</span>::<span class="t">Phone</span>,
+        <span class="t">Status</span>::<span class="t">Open</span>,
+        [<span class="k">true</span>, <span class="k">true</span>, <span class="k">false</span>],
+        <span class="n">65</span>,
+        &amp;[
+            (
+                <span class="t">Author</span>::<span class="t">Note</span>,
+                <span class="s">"09:24"</span>,
+                <span class="s">"Appel depuis la gare de Louvain. L'application affiche « vélo hors ligne ». Redémarrer le téléphone n'a rien changé."</span>,
+            ),
+            (<span class="t">Author</span>::<span class="t">Customer</span>, <span class="s">"09:38"</span>, <span class="s">"Toujours bloqué. Je l'ai laissé à la gare et j'ai pris le bus."</span>),
+        ],
+    ),
+    (
+        <span class="n">7304</span>,
+        <span class="n">1</span>,
+        <span class="s">"Suspendre l'abonnement en janvier"</span>,
+        <span class="t">Channel</span>::<span class="t">Email</span>,
+        <span class="t">Status</span>::<span class="t">Open</span>,
+        [<span class="k">false</span>, <span class="k">true</span>, <span class="k">false</span>],
+        <span class="n">131</span>,
+        &amp;[(
+            <span class="t">Author</span>::<span class="t">Customer</span>,
+            <span class="s">"08:32"</span>,
+            <span class="s">"Bonjour, je serai à l'étranger du 4 au 29 janvier. Puis-je suspendre mon abonnement, et où déposer le vélo ?"</span>,
+        )],
+    ),
+    (
+        <span class="n">7301</span>,
+        <span class="n">5</span>,
+        <span class="s">"Nouvelle bâche pour la caisse"</span>,
+        <span class="t">Channel</span>::<span class="t">Email</span>,
+        <span class="t">Status</span>::<span class="t">Waiting</span>,
+        [<span class="k">false</span>, <span class="k">true</span>, <span class="k">false</span>],
+        <span class="n">0</span>,
+        &amp;[
+            (<span class="t">Author</span>::<span class="t">Customer</span>, <span class="s">"Hier"</span>, <span class="s">"La fermeture de la bâche est cassée. Est-ce couvert ?"</span>),
+            (
+                <span class="t">Author</span>::<span class="t">Agent</span>,
+                <span class="s">"Hier"</span>,
+                <span class="s">"Bonjour Piet, oui. Pouvez-vous nous envoyer une photo de l'étiquette intérieure, pour que nous expédiions la bonne taille ?"</span>,
+            ),
+        ],
+    ),
+    (
+        <span class="n">7298</span>,
+        <span class="n">4</span>,
+        <span class="s">"Deuxième clé"</span>,
+        <span class="t">Channel</span>::<span class="t">Chat</span>,
+        <span class="t">Status</span>::<span class="t">Waiting</span>,
+        [<span class="k">false</span>, <span class="k">false</span>, <span class="k">false</span>],
+        <span class="n">0</span>,
+        &amp;[
+            (<span class="t">Author</span>::<span class="t">Customer</span>, <span class="s">"Hier"</span>, <span class="s">"Puis-je avoir une deuxième clé pour mon conjoint ?"</span>),
+            (<span class="t">Author</span>::<span class="t">Agent</span>, <span class="s">"Hier"</span>, <span class="s">"Bien sûr. Elle coûte 15 € et arrive en 3 jours. Je la commande ?"</span>),
+        ],
+    ),
+    (
+        <span class="n">7290</span>,
+        <span class="n">6</span>,
+        <span class="s">"Où faire l'entretien ?"</span>,
+        <span class="t">Channel</span>::<span class="t">Chat</span>,
+        <span class="t">Status</span>::<span class="t">Solved</span>,
+        [<span class="k">false</span>, <span class="k">true</span>, <span class="k">false</span>],
+        <span class="n">0</span>,
+        &amp;[
+            (<span class="t">Author</span>::<span class="t">Customer</span>, <span class="s">"Jeudi"</span>, <span class="s">"Mon vélo demande un entretien. Où dois-je aller ?"</span>),
+            (<span class="t">Author</span>::<span class="t">Agent</span>, <span class="s">"Jeudi"</span>, <span class="s">"L'atelier de Gand a une place mardi à 9 h. Je vous l'ai réservée."</span>),
+            (<span class="t">Author</span>::<span class="t">Customer</span>, <span class="s">"Jeudi"</span>, <span class="s">"Parfait, merci !"</span>),
+        ],
+    ),
+];
+
+<span class="c">/// Title and text put in the reply box.</span>
+<span class="k">const</span> <span class="t">TEMPLATES</span>: [(&amp;str, &amp;str); <span class="n">3</span>] = [
+    (
+        <span class="s">"Passage d'un mécanicien"</span>,
+        <span class="s">"Un mécanicien peut passer aujourd'hui entre 14 h et 16 h avec une batterie neuve. Y a-t-il quelqu'un pour ouvrir la cour ?"</span>,
+    ),
+    (
+        <span class="s">"Remboursement lancé"</span>,
+        <span class="s">"Vous avez raison, nous vous avons débité deux fois. J'ai remboursé 79 € : ils arrivent sur votre compte sous 3 à 5 jours."</span>,
+    ),
+    (
+        <span class="s">"Suspension de l'abonnement"</span>,
+        <span class="s">"Votre abonnement est suspendu. Déposez le vélo dans l'un de nos ateliers : nous vous le gardons."</span>,
+    ),
+];
+
+<span class="c">/// Requests received and solved, by hour of the day.</span>
+<span class="k">fn</span> hours() -&gt; <span class="t">Vec</span><span class="t">&lt;ChartRow</span><span class="t">&gt;</span> {
+    <span class="k">chart_rows!</span> {
+        hour, received, solved;
+        <span class="s">"8:00"</span>, <span class="n">9</span>, <span class="n">4</span>;
+        <span class="s">"9:00"</span>, <span class="n">14</span>, <span class="n">11</span>;
+        <span class="s">"10:00"</span>, <span class="n">11</span>, <span class="n">13</span>;
+        <span class="s">"11:00"</span>, <span class="n">6</span>, <span class="n">9</span>;
+        <span class="s">"12:00"</span>, <span class="n">4</span>, <span class="n">5</span>;
+        <span class="s">"13:00"</span>, <span class="n">7</span>, <span class="n">6</span>;
+        <span class="s">"14:00"</span>, <span class="n">8</span>, <span class="n">9</span>;
+    }
+}
+
+<span class="k">fn</span> tickets() -&gt; <span class="t">Vec</span><span class="t">&lt;Ticket</span><span class="t">&gt;</span> {
+    <span class="k">let</span> ticket = |(id, customer, subject, channel, status, [urgent, mine, unread], waiting, replies): <span class="t">Row</span>| {
+        <span class="k">let</span> reply = |(author, at, text): &amp;(<span class="t">Author</span>, &amp;str, &amp;str)| <span class="t">Reply</span> {
+            author: *author,
+            at: at.to_string(),
+            text: text.to_string(),
+        };
+        <span class="k">let</span> replies = replies.iter().map(reply).collect();
+        <span class="t">Ticket</span> { id, customer, subject, channel, status, urgent, mine, unread, waiting, replies }
+    };
+    <span class="t">TICKETS</span>.into_iter().map(ticket).collect()
+}
+
+<span class="k">fn</span> wait(minutes: u32) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> minutes {
+        <span class="n">0</span> =&gt; <span class="t">String</span>::new(),
+        <span class="n">1..60</span> =&gt; <span class="k">format!</span>(<span class="s">"{minutes} min"</span>),
+        _ =&gt; <span class="k">format!</span>(<span class="s">"{} h {:02}"</span>, minutes / <span class="n">60</span>, minutes % <span class="n">60</span>),
+    }
+}
+
+<span class="c">/// The queue and the open ticket, shared by the three panes.</span>
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Desk</span> {
+    tickets: <span class="t">RwSignal</span><span class="t">&lt;Vec</span><span class="t">&lt;Ticket</span><span class="t">&gt;</span>&gt;,
+    opened: <span class="t">RwSignal</span><span class="t">&lt;u32</span><span class="t">&gt;</span>,
+    <span class="c">/// On a phone, the conversation covers the queue.</span>
+    reading: <span class="t">RwSignal</span><span class="t">&lt;bool</span><span class="t">&gt;</span>,
+}
+
+<span class="k">impl</span> <span class="t">Desk</span> {
+    <span class="k">fn</span> ticket(<span class="k">self</span>) -&gt; <span class="t">Memo</span><span class="t">&lt;Ticket</span><span class="t">&gt;</span> {
+        <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+            <span class="k">let</span> (tickets, id) = (<span class="k">self</span>.tickets.read(), <span class="k">self</span>.opened.get());
+            tickets.iter().find(|ticket| ticket.id == id).unwrap_or(&amp;tickets[<span class="n">0</span>]).clone()
+        })
+    }
+
+    <span class="k">fn</span> change(<span class="k">self</span>, id: u32, change: <span class="k">impl</span> <span class="t">FnOnce</span>(&amp;<span class="k">mut</span> <span class="t">Ticket</span>)) {
+        <span class="k">self</span>.tickets.update(|tickets| {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(ticket) = tickets.iter_mut().find(|ticket| ticket.id == id) {
+                change(ticket);
+            }
+        });
+    }
+
+    <span class="k">fn</span> open(<span class="k">self</span>, id: u32) {
+        <span class="k">self</span>.opened.set(id);
+        <span class="k">self</span>.reading.set(<span class="k">true</span>);
+        <span class="k">self</span>.change(id, |ticket| ticket.unread = <span class="k">false</span>);
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Today</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">const</span> <span class="t">FIGURES</span>: [(&amp;str, &amp;str); <span class="n">3</span>] =
+        [(<span class="s">"59"</span>, <span class="s">"demandes reçues"</span>), (<span class="s">"57"</span>, <span class="s">"demandes résolues"</span>), (<span class="s">"14 min"</span>, <span class="s">"avant une première réponse (médiane)"</span>)];
+    <span class="k">let</span> config = <span class="t">ChartConfig</span>::new()
+        .entry(<span class="s">"received"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Reçues"</span>).theme(<span class="s">"#b45309"</span>, <span class="s">"#d97706"</span>))
+        .entry(<span class="s">"solved"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Résolue"</span>).theme(<span class="s">"#78716c"</span>, <span class="s">"#a8a29e"</span>));
+    <span class="k">let</span> figure = |(value, label): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold tabular-nums"</span><span class="t">&gt;</span>{value}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="s">" "</span>
+                {label}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;header</span> <span class="a">class</span>=<span class="s">"flex h-14 shrink-0 items-center gap-x-6 border-b px-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;h1</span> <span class="a">class</span>=<span class="s">"cn-font-heading flex items-center gap-2 text-base font-semibold"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BIKE_ICON</span> <span class="a">class</span>=<span class="s">"size-5"</span> <span class="t">/&gt;</span>
+                <span class="s">"Service client Pedalo"</span>
+            <span class="t">&lt;/h1</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ms-auto hidden items-center gap-x-6 lg:flex"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Aujourd'hui"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {<span class="t">FIGURES</span>.map(figure).collect_view()}
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;ChartContainer</span> <span class="a">config</span>=config <span class="a">class</span>=<span class="s">"ms-auto aspect-auto h-10 w-40 shrink-0 lg:ms-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;BarChart</span> <span class="a">data</span>=hours() <span class="a">margin</span>=<span class="t">ChartMargin</span>::new(<span class="n">2.0</span>, <span class="n">0.0</span>, <span class="n">0.0</span>, <span class="n">0.0</span>) <span class="a">bar_gap</span>=<span class="n">1.0</span> <span class="a">bar_category_gap</span>=<span class="s">"22%"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;XAxis</span> <span class="a">data_key</span>=<span class="s">"hour"</span> <span class="a">hide</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ChartTooltip</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ChartTooltipContent</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ChartTooltip</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bar</span> <span class="a">data_key</span>=<span class="s">"received"</span> <span class="a">fill</span>=<span class="s">"var(--color-received)"</span> <span class="a">radius</span>=[<span class="n">2</span>, <span class="n">2</span>, <span class="n">0</span>, <span class="n">0</span>] <span class="t">/&gt;</span>
+                    <span class="t">&lt;Bar</span> <span class="a">data_key</span>=<span class="s">"solved"</span> <span class="a">fill</span>=<span class="s">"var(--color-solved)"</span> <span class="a">radius</span>=[<span class="n">2</span>, <span class="n">2</span>, <span class="n">0</span>, <span class="n">0</span>] <span class="t">/&gt;</span>
+                <span class="t">&lt;/BarChart</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ChartContainer</span><span class="t">&gt;</span>
+        <span class="t">&lt;/header</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Queue</span>(desk: <span class="t">Desk</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> view = <span class="t">RwSignal</span>::new(<span class="s">"mine"</span>.to_string());
+    <span class="k">let</span> search = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> found = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> (view, search) = (view.read(), search.read().trim().to_lowercase());
+        <span class="k">let</span> keep = |ticket: &amp;&amp;<span class="t">Ticket</span>| {
+            <span class="k">let</span> shown = <span class="k">match</span> view.as_str() {
+                <span class="s">"mine"</span> =&gt; ticket.mine &amp;&amp; ticket.status != <span class="t">Status</span>::<span class="t">Solved</span>,
+                <span class="s">"new"</span> =&gt; !ticket.mine &amp;&amp; ticket.status != <span class="t">Status</span>::<span class="t">Solved</span>,
+                _ =&gt; <span class="k">true</span>,
+            };
+            <span class="k">let</span> text = <span class="k">format!</span>(<span class="s">"{} {} {}"</span>, ticket.id, ticket.subject, <span class="t">CUSTOMERS</span>[ticket.customer].name);
+            shown &amp;&amp; text.to_lowercase().contains(&amp;search)
+        };
+        <span class="k">let</span> <span class="k">mut</span> found: <span class="t">Vec</span><span class="t">&lt;Ticket</span><span class="t">&gt;</span> = desk.tickets.read().iter().filter(keep).cloned().collect();
+        <span class="c">// Urgent first, then whoever has waited longest.</span>
+        found.sort_by_key(|ticket| (ticket.status != <span class="t">Status</span>::<span class="t">Open</span>, !ticket.urgent, u32::<span class="t">MAX</span> - ticket.waiting));
+        found
+    });
+    <span class="k">let</span> row = <span class="k">move</span> |ticket: <span class="t">Ticket</span>| {
+        <span class="k">let</span> customer = &amp;<span class="t">CUSTOMERS</span>[ticket.customer];
+        <span class="k">let</span> last = ticket.replies.last().map(|reply| reply.text.clone()).unwrap_or_default();
+        <span class="k">let</span> id = ticket.id;
+        <span class="k">let</span> state = <span class="k">match</span> ticket.status {
+            <span class="t">Status</span>::<span class="t">Open</span> =&gt; wait(ticket.waiting),
+            <span class="t">Status</span>::<span class="t">Waiting</span> =&gt; <span class="s">"Attente du client"</span>.to_string(),
+            <span class="t">Status</span>::<span class="t">Solved</span> =&gt; <span class="s">"Résolue"</span>.to_string(),
+        };
+        <span class="k">let</span> subject = <span class="k">if</span> ticket.unread { <span class="s">"truncate text-sm font-semibold"</span> } <span class="k">else</span> { <span class="s">"truncate text-sm"</span> };
+        <span class="k">view!</span> {
+            <span class="t">&lt;li</span><span class="t">&gt;</span>
+                <span class="t">&lt;button</span>
+                    <span class="a">type</span>=<span class="s">"button"</span>
+                    <span class="a">aria-current</span>=<span class="k">move</span> || (desk.opened.get() == id).then_some(<span class="s">"true"</span>)
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| desk.open(id)
+                    <span class="a">class</span>=<span class="s">"hover:bg-muted/50 aria-[current=true]:bg-muted focus-visible:ring-ring/50 block w-full px-4 py-3 text-start outline-none focus-visible:ring-3 focus-visible:ring-inset"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate text-xs font-medium"</span><span class="t">&gt;</span>{customer.name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        {ticket
+                            .urgent
+                            .then(|| {
+                                <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span> <span class="a">size</span>=<span class="t">BadgeSize</span>::<span class="t">Xs</span><span class="t">&gt;</span><span class="s">"Urgent"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+                            })}
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0 text-xs tabular-nums"</span><span class="t">&gt;</span>{state}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"mt-1 flex items-center gap-2"</span><span class="t">&gt;</span>
+                        {ticket
+                            .unread
+                            .then(|| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-primary size-1.5 shrink-0 rounded-full"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Non lue"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                }
+                            })}
+                        <span class="t">&lt;span</span> <span class="a">class</span>=subject<span class="t">&gt;</span>{ticket.subject}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground mt-0.5 block truncate text-xs"</span><span class="t">&gt;</span>{last}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/li</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;section</span> <span class="a">aria-label</span>=<span class="s">"Demandes"</span> <span class="a">class</span>=<span class="s">"flex h-full flex-col"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-3 border-b p-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineStart</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEARCH_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupInput</span>
+                        <span class="a">attr:r#type</span>=<span class="s">"search"</span>
+                        <span class="a">attr:aria-label</span>=<span class="s">"Chercher une demande"</span>
+                        <span class="a">attr:placeholder</span>=<span class="s">"Nom, sujet ou numéro"</span>
+                        <span class="a">prop:value</span>=<span class="k">move</span> || search.get()
+                        <span class="a">on:input</span>=<span class="k">move</span> |ev| search.set(event_target_value(&amp;ev))
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;Tabs</span> <span class="a">value</span>=view <span class="a">on_value_change</span>=<span class="k">move</span> |key| view.set(key)<span class="t">&gt;</span>
+                    <span class="t">&lt;TabsList</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"mine"</span><span class="t">&gt;</span><span class="s">"Les miennes"</span><span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"new"</span><span class="t">&gt;</span><span class="s">"Libres"</span><span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TabsTrigger</span> <span class="a">value</span>=<span class="s">"all"</span><span class="t">&gt;</span><span class="s">"Toutes"</span><span class="t">&lt;/TabsTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TabsList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Tabs</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"min-h-0 flex-1 divide-y overflow-y-auto"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || {
+                    <span class="k">let</span> found = found.get();
+                    <span class="k">if</span> found.is_empty() {
+                        <span class="k">view!</span> { <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"text-muted-foreground p-6 text-center text-sm"</span><span class="t">&gt;</span><span class="s">"Aucune demande ici."</span><span class="t">&lt;/li</span><span class="t">&gt;</span> }.into_any()
+                    } <span class="k">else</span> {
+                        found.into_iter().map(row).collect_view().into_any()
+                    }
+                }}
+            <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+        <span class="t">&lt;/section</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ReplyRow</span>(reply: <span class="t">Reply</span>, customer: usize, id: <span class="t">String</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> person = &amp;<span class="t">CUSTOMERS</span>[customer];
+    <span class="k">let</span> ours = reply.author != <span class="t">Author</span>::<span class="t">Customer</span>;
+    <span class="k">let</span> (initials, name) = <span class="k">match</span> reply.author {
+        <span class="t">Author</span>::<span class="t">Customer</span> =&gt; (person.initials, person.name),
+        _ =&gt; (<span class="s">"JD"</span>, <span class="s">"Joke Desmet"</span>),
+    };
+    <span class="k">let</span> (variant, label) = <span class="k">match</span> reply.author {
+        <span class="t">Author</span>::<span class="t">Customer</span> =&gt; (<span class="t">BubbleVariant</span>::<span class="t">Muted</span>, name.to_string()),
+        <span class="t">Author</span>::<span class="t">Agent</span> =&gt; (<span class="t">BubbleVariant</span>::<span class="t">Default</span>, name.to_string()),
+        <span class="t">Author</span>::<span class="t">Note</span> =&gt; (<span class="t">BubbleVariant</span>::<span class="t">Outline</span>, <span class="k">format!</span>(<span class="s">"{name}, note interne"</span>)),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;MessageScrollerItem</span> <span class="a">message_id</span>=id<span class="t">&gt;</span>
+            <span class="t">&lt;Message</span> <span class="a">align</span>=<span class="k">if</span> ours { <span class="t">MessageAlign</span>::<span class="t">End</span> } <span class="k">else</span> { <span class="t">MessageAlign</span>::<span class="t">Start</span> }<span class="t">&gt;</span>
+                <span class="t">&lt;MessageAvatar</span> <span class="a">class</span>=<span class="s">"size-8"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageAvatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>{<span class="k">format!</span>(<span class="s">"{label}, {}"</span>, reply.at)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/MessageHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span> <span class="a">variant</span>=variant <span class="a">align</span>=<span class="k">if</span> ours { <span class="t">BubbleAlign</span>::<span class="t">End</span> } <span class="k">else</span> { <span class="t">BubbleAlign</span>::<span class="t">Start</span> }<span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>{reply.text}<span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+        <span class="t">&lt;/MessageScrollerItem</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Composer</span>(desk: <span class="t">Desk</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> text = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> note = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="c">// Each ticket starts with an empty box.</span>
+    <span class="t">Effect</span>::watch(<span class="k">move</span> || desk.opened.get(), <span class="k">move</span> |_, _, _| text.set(<span class="t">String</span>::new()), <span class="k">false</span>);
+    <span class="k">let</span> empty = <span class="t">Signal</span>::derive(<span class="k">move</span> || text.read().trim().is_empty());
+    <span class="k">let</span> send = <span class="k">move</span> || {
+        <span class="k">if</span> empty.get_untracked() {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> written = text.get_untracked().trim().to_string();
+        <span class="k">let</span> author = <span class="k">if</span> note.get_untracked() { <span class="t">Author</span>::<span class="t">Note</span> } <span class="k">else</span> { <span class="t">Author</span>::<span class="t">Agent</span> };
+        desk.change(desk.opened.get_untracked(), |ticket| {
+            ticket.replies.push(<span class="t">Reply</span> { author, at: <span class="s">"À l'instant"</span>.to_string(), text: written });
+            ticket.mine = <span class="k">true</span>;
+            <span class="k">if</span> author == <span class="t">Author</span>::<span class="t">Agent</span> {
+                ticket.status = <span class="t">Status</span>::<span class="t">Waiting</span>;
+                ticket.waiting = <span class="n">0</span>;
+            }
+        });
+        text.set(<span class="t">String</span>::new());
+    };
+    <span class="k">let</span> shortcut = <span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| {
+        <span class="k">if</span> ev.key() == <span class="s">"Enter"</span> &amp;&amp; (ev.ctrl_key() || ev.meta_key()) {
+            ev.prevent_default();
+            send();
+        }
+    };
+    <span class="k">let</span> template = <span class="k">move</span> |(title, body): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| {
+        <span class="k">view!</span> { <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| text.set(body.to_string())<span class="t">&gt;</span>{title}<span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span> }
+    };
+    <span class="k">let</span> placeholder = <span class="k">move</span> || <span class="k">if</span> note.get() { <span class="s">"Note pour l'équipe"</span> } <span class="k">else</span> { <span class="s">"Répondre au client"</span> };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"shrink-0 border-t p-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputGroup</span> <span class="a">class</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> note.get() { <span class="s">"bg-warning/10"</span> } <span class="k">else</span> { <span class="s">""</span> }.to_string())<span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupTextarea</span>
+                    <span class="a">class</span>=<span class="s">"max-h-40 min-h-18"</span>
+                    <span class="a">attr:aria-label</span>=placeholder
+                    <span class="a">attr:placeholder</span>=placeholder
+                    <span class="a">prop:value</span>=<span class="k">move</span> || text.get()
+                    <span class="a">on:input</span>=<span class="k">move</span> |ev| text.set(event_target_value(&amp;ev))
+                    <span class="a">on:keydown</span>=shortcut
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">BlockEnd</span> <span class="a">class</span>=<span class="s">"flex-wrap"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=input_group_button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">InputGroupButtonSize</span>::<span class="t">Sm</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">NOTEBOOK_TEXT_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"Réponses types"</span>
+                        <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span> <span class="a">class</span>=<span class="s">"w-56"</span><span class="t">&gt;</span>
+                            {<span class="t">TEMPLATES</span>.map(template).collect_view()}
+                        <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Label</span> <span class="a">html_for</span>=<span class="s">"support-note"</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2 text-xs font-normal"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Switch</span>
+                            <span class="a">id</span>=<span class="s">"support-note"</span>
+                            <span class="a">size</span>=<span class="t">SwitchSize</span>::<span class="t">Sm</span>
+                            <span class="a">checked</span>=note
+                            <span class="a">on_checked_change</span>=<span class="k">move</span> |on| note.set(on)
+                        <span class="t">/&gt;</span>
+                        <span class="s">"Note interne"</span>
+                    <span class="t">&lt;/Label</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Default</span>
+                        <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">class</span>=<span class="s">"ms-auto"</span>
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| send()
+                    <span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> note.get() { <span class="s">"Noter"</span> } <span class="k">else</span> { <span class="s">"Envoyer"</span> }}
+                        <span class="t">&lt;Kbd</span> <span class="a">class</span>=<span class="s">"max-sm:hidden"</span><span class="t">&gt;</span><span class="s">"Ctrl ↵"</span><span class="t">&lt;/Kbd</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Conversation</span>(desk: <span class="t">Desk</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> ticket = desk.ticket();
+    <span class="k">let</span> solved = <span class="t">Memo</span>::new(<span class="k">move</span> |_| ticket.read().status == <span class="t">Status</span>::<span class="t">Solved</span>);
+    <span class="k">let</span> solve = <span class="k">move</span> |_| {
+        <span class="k">let</span> (id, before) = (desk.opened.get_untracked(), ticket.get_untracked());
+        <span class="k">if</span> solved.get_untracked() {
+            desk.change(id, |ticket| ticket.status = <span class="t">Status</span>::<span class="t">Open</span>);
+            <span class="k">return</span>;
+        }
+        desk.change(id, |ticket| ticket.status = <span class="t">Status</span>::<span class="t">Solved</span>);
+        toast::success(<span class="k">format!</span>(<span class="s">"Demande {id} résolue"</span>))
+            .action(<span class="s">"Annuler"</span>, <span class="k">move</span> |_| desk.change(id, |ticket| ticket.status = before.status))
+            .show();
+    };
+    <span class="k">let</span> replies = <span class="k">move</span> || {
+        <span class="k">let</span> ticket = ticket.get();
+        <span class="k">let</span> replies = ticket.replies.into_iter().enumerate();
+        replies.map(|(index, reply)| (<span class="k">format!</span>(<span class="s">"{}-{index}"</span>, ticket.id), ticket.customer, reply)).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;section</span> <span class="a">aria-label</span>=<span class="s">"Conversation"</span> <span class="a">class</span>=<span class="s">"flex h-full min-w-0 flex-col"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex shrink-0 items-center gap-3 border-b px-4 py-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                    <span class="a">class</span>=<span class="s">"md:hidden"</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Revenir aux demandes"</span>
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| desk.reading.set(<span class="k">false</span>)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_LEFT_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-semibold"</span><span class="t">&gt;</span>{<span class="k">move</span> || ticket.read().subject}<span class="t">&lt;/h2</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex items-center gap-1.5 text-xs"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || ticket.read().channel.icon()) <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                        {<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{}, demande {}"</span>, ticket.read().channel.label(), ticket.read().id)}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"lg:hidden"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Sheet</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">IconSm</span>)
+                            .attr(<span class="s">"aria-label"</span>, <span class="s">"Fiche du client"</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/SheetTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SheetContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SheetHeader</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;SheetTitle</span><span class="t">&gt;</span><span class="s">"Client"</span><span class="t">&lt;/SheetTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/SheetHeader</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Details</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+                        <span class="t">&lt;/SheetContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Sheet</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">on:click</span>=solve<span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                        <span class="k">if</span> solved.get() { lucide::<span class="t">ROTATE_CCW_ICON</span> } <span class="k">else</span> { lucide::<span class="t">CHECK_ICON</span> }
+                    }) <span class="t">/&gt;</span>
+                    {<span class="k">move</span> || <span class="k">if</span> solved.get() { <span class="s">"Rouvrir"</span> } <span class="k">else</span> { <span class="s">"Résoudre"</span> }}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;MessageScrollerProvider</span> <span class="a">auto_scroll</span>=<span class="k">true</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageScroller</span> <span class="a">class</span>=<span class="s">"min-h-0 flex-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageScrollerViewport</span> <span class="a">label</span>=<span class="s">"Messages"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MessageScrollerContent</span> <span class="a">class</span>=<span class="s">"gap-6 p-4 lg:p-6"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;For</span> <span class="a">each</span>=replies <span class="a">key</span>=|(id, ..)| id.clone() <span class="k">let</span>((id, customer, reply))<span class="t">&gt;</span>
+                                <span class="t">&lt;ReplyRow</span> <span class="a">reply</span>=reply <span class="a">customer</span>=customer <span class="a">id</span>=id <span class="t">/&gt;</span>
+                            <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/MessageScrollerContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/MessageScrollerViewport</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageScrollerButton</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/MessageScroller</span><span class="t">&gt;</span>
+            <span class="t">&lt;/MessageScrollerProvider</span><span class="t">&gt;</span>
+            <span class="t">&lt;Composer</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+        <span class="t">&lt;/section</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Details</span>(desk: <span class="t">Desk</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> ticket = desk.ticket();
+    <span class="k">let</span> customer = <span class="t">Signal</span>::derive(<span class="k">move</span> || ticket.read().customer);
+    <span class="k">let</span> facts = <span class="k">move</span> || {
+        <span class="k">let</span> customer = &amp;<span class="t">CUSTOMERS</span>[customer.get()];
+        <span class="k">let</span> fact = |(label, value): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3 text-sm"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-muted-foreground w-24 shrink-0"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                    <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>{value}<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            }
+        };
+        <span class="k">let</span> facts = [
+            (<span class="s">"Abonnement"</span>, customer.plan),
+            (<span class="s">"Vélo"</span>, customer.bike),
+            (<span class="s">"Ville"</span>, customer.city),
+            (<span class="s">"Depuis"</span>, customer.since),
+        ];
+        facts.map(fact).collect_view()
+    };
+    <span class="k">let</span> history = <span class="k">move</span> || {
+        <span class="k">let</span> history = <span class="t">CUSTOMERS</span>[customer.get()].history;
+        <span class="k">if</span> history.is_empty() {
+            <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"C'est sa première demande."</span><span class="t">&lt;/p</span><span class="t">&gt;</span> }.into_any();
+        }
+        <span class="k">let</span> row = |(subject, date): &amp;(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;li</span> <span class="a">class</span>=<span class="s">"flex justify-between gap-3 text-sm"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 truncate"</span><span class="t">&gt;</span>{*subject}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground shrink-0"</span><span class="t">&gt;</span>{*date}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/li</span><span class="t">&gt;</span>
+            }
+        };
+        <span class="k">view!</span> { <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"space-y-2"</span><span class="t">&gt;</span>{history.iter().map(row).collect_view()}<span class="t">&lt;/ul</span><span class="t">&gt;</span> }.into_any()
+    };
+    <span class="k">let</span> urgent = <span class="t">Signal</span>::derive(<span class="k">move</span> || ticket.read().urgent);
+    <span class="k">let</span> assigned = <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> ticket.read().mine { <span class="s">"me"</span> } <span class="k">else</span> { <span class="s">"none"</span> }.to_string());
+    <span class="k">let</span> assign = <span class="k">move</span> |to: <span class="t">String</span>| desk.change(desk.opened.get_untracked(), |ticket| ticket.mine = to == <span class="s">"me"</span>);
+    <span class="k">let</span> people = <span class="k">vec!</span>[(<span class="s">"none"</span>, <span class="s">"Personne"</span>), (<span class="s">"me"</span>, <span class="s">"Joke Desmet (vous)"</span>)];
+    <span class="k">let</span> choices = people.clone();
+    <span class="k">let</span> choice = |(value, label): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| <span class="k">view!</span> { <span class="t">&lt;SelectItem</span> <span class="a">value</span>=value<span class="t">&gt;</span>{label}<span class="t">&lt;/SelectItem</span><span class="t">&gt;</span> };
+    <span class="k">view!</span> {
+        <span class="t">&lt;aside</span> <span class="a">aria-label</span>=<span class="s">"Client"</span> <span class="a">class</span>=<span class="s">"h-full space-y-6 overflow-y-auto p-4 lg:p-5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Lg</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{<span class="k">move</span> || <span class="t">CUSTOMERS</span>[customer.get()].initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"min-w-0 truncate font-medium"</span><span class="t">&gt;</span>{<span class="k">move</span> || <span class="t">CUSTOMERS</span>[customer.get()].name}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"space-y-2"</span><span class="t">&gt;</span>{facts}<span class="t">&lt;/dl</span><span class="t">&gt;</span>
+            <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;FieldGroup</span> <span class="a">class</span>=<span class="s">"gap-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"support-assigned"</span><span class="t">&gt;</span><span class="s">"Confiée à"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Select</span> <span class="a">items</span>=people <span class="a">value</span>=assigned <span class="a">on_value_change</span>=assign<span class="t">&gt;</span>
+                        <span class="t">&lt;SelectTrigger</span> <span class="a">id</span>=<span class="s">"support-assigned"</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SelectValue</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/SelectTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SelectContent</span><span class="t">&gt;</span>{choices.iter().copied().map(choice).collect_view()}<span class="t">&lt;/SelectContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Select</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"support-urgent"</span><span class="t">&gt;</span><span class="s">"Urgente, passe en tête de file"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Switch</span>
+                        <span class="a">id</span>=<span class="s">"support-urgent"</span>
+                        <span class="a">checked</span>=urgent
+                        <span class="a">on_checked_change</span>=<span class="k">move</span> |on| {
+                            desk.change(desk.opened.get_untracked(), |ticket| ticket.urgent = on);
+                        }
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;h3</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Demandes précédentes"</span><span class="t">&lt;/h3</span><span class="t">&gt;</span>
+                {history}
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/aside</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">Support</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> desk = <span class="t">Desk</span> { tickets: <span class="t">RwSignal</span>::new(tickets()), opened: <span class="t">RwSignal</span>::new(<span class="n">7312</span>), reading: <span class="t">RwSignal</span>::new(<span class="k">false</span>) };
+    <span class="k">let</span> is_mobile = use_is_mobile();
+    <span class="k">let</span> panes = <span class="k">move</span> || {
+        <span class="k">if</span> is_mobile.get() {
+            <span class="k">return</span> <span class="k">view!</span> {
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-h-0 flex-1"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || {
+                        <span class="k">if</span> desk.reading.get() {
+                            <span class="k">view!</span> { <span class="t">&lt;Conversation</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span> }.into_any()
+                        } <span class="k">else</span> {
+                            <span class="k">view!</span> { <span class="t">&lt;Queue</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span> }.into_any()
+                        }
+                    }}
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            }
+            .into_any();
+        }
+        <span class="k">view!</span> {
+            <span class="t">&lt;ResizablePanelGroup</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span> <span class="a">class</span>=<span class="s">"min-h-0 flex-1"</span><span class="t">&gt;</span>
+                <span class="t">&lt;ResizablePanel</span> <span class="a">id</span>=<span class="s">"queue"</span> <span class="a">default_size</span>=<span class="s">"26%"</span> <span class="a">min_size</span>=<span class="n">250.0</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Queue</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+                <span class="t">&lt;/ResizablePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;ResizableHandle</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;ResizablePanel</span> <span class="a">id</span>=<span class="s">"conversation"</span> <span class="a">default_size</span>=<span class="s">"50%"</span> <span class="a">min_size</span>=<span class="n">340.0</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Conversation</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+                <span class="t">&lt;/ResizablePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;ResizableHandle</span> <span class="a">class</span>=<span class="s">"max-lg:hidden"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;ResizablePanel</span> <span class="a">id</span>=<span class="s">"customer"</span> <span class="a">default_size</span>=<span class="s">"24%"</span> <span class="a">min_size</span>=<span class="n">250.0</span> <span class="a">class</span>=<span class="s">"max-lg:hidden"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Details</span> <span class="a">desk</span>=desk <span class="t">/&gt;</span>
+                <span class="t">&lt;/ResizablePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ResizablePanelGroup</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background flex h-svh flex-col"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Today</span> <span class="t">/&gt;</span>
+            {panes}
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;Toaster</span> <span class="a">position</span>=<span class="t">ToastPosition</span>::<span class="t">TopCenter</span> <span class="t">/&gt;</span>
+    }
+}</code><!></pre><!></div><!><!></div><!></div><!><!></section><nav aria-label="Autres tableaux de bord" class="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t pt-6"><span class="font-medium">Autres tableaux de bord<!></span><a href="/rustui/fr/tableaux-de-bord/sales/" class="lien">Ventes d'une boutique<!></a><a href="/rustui/fr/tableaux-de-bord/clinic/" class="lien">Planning d'un cabinet<!></a><a href="/rustui/fr/tableaux-de-bord/project/" class="lien">Planning de projet<!></a><a href="/rustui/fr/tableaux-de-bord/operations/" class="lien">Suivi des services<!></a><a href="/rustui/fr/tableaux-de-bord/treasury/" class="lien">Trésorerie<!></a><!><!><!></nav><!><!></div><!></main><footer class="dark bg-champ text-foreground"><div class="mx-auto flex w-full max-w-[92rem] flex-wrap items-start justify-between gap-x-12 gap-y-6 px-4 py-12 sm:px-6 lg:px-8"><p class="text-foreground/80 max-w-[68ch] text-sm leading-relaxed">Portage indépendant en Rust des composants MIT de ReUI et shadcn/ui. Les tableaux de bord sont originaux. Sans lien avec Keenthemes ; les blocks Pro de ReUI n'en font pas partie.<!></p><nav aria-label="Pied de page" class="flex flex-wrap gap-x-5 gap-y-2 text-sm"><a href="/rustui/fr/tableaux-de-bord/" class="underline-offset-4 hover:underline">Tableaux de bord<!></a><a href="/rustui/fr/composants/" class="underline-offset-4 hover:underline">Composants<!></a><a href="/rustui/fr/installation/" class="underline-offset-4 hover:underline">Installation<!></a><a href="/rustui/fr/mcp/" class="underline-offset-4 hover:underline">Serveur MCP<!></a><a href="/rustui/fr/licences/" class="underline-offset-4 hover:underline">Licences<!></a><a href="https://github.com/enovatic/rustui" class="underline-offset-4 hover:underline">Code source<!></a><!><!></nav><!><!></div><!></footer><!></body>
+</html>

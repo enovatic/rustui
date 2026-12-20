@@ -1,0 +1,548 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Item</span> {
+    id: &amp;'<span class="k">static</span> str,
+    product: &amp;'<span class="k">static</span> str,
+    category: &amp;'<span class="k">static</span> str,
+    price: &amp;'<span class="k">static</span> str,
+    quantity: u32,
+}
+
+<span class="k">const</span> <span class="k">fn</span> item(
+    id: &amp;'<span class="k">static</span> str,
+    product: &amp;'<span class="k">static</span> str,
+    category: &amp;'<span class="k">static</span> str,
+    price: &amp;'<span class="k">static</span> str,
+    quantity: u32,
+) -&gt; <span class="t">Item</span> {
+    <span class="t">Item</span> { id, product, category, price, quantity }
+}
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Order</span> {
+    id: &amp;'<span class="k">static</span> str,
+    customer: &amp;'<span class="k">static</span> str,
+    email: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    total: &amp;'<span class="k">static</span> str,
+    status: &amp;'<span class="k">static</span> str,
+    variant: <span class="t">BadgeVariant</span>,
+    items: &amp;'<span class="k">static</span> [<span class="t">Item</span>],
+}
+
+<span class="k">static</span> <span class="t">ORDERS</span>: [<span class="t">Order</span>; <span class="n">15</span>] = [
+    <span class="t">Order</span> {
+        id: <span class="s">"1"</span>,
+        customer: <span class="s">"Alex Johnson"</span>,
+        email: <span class="s">"alex@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$459.97"</span>,
+        status: <span class="s">"Shipped"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span>,
+        items: &amp;[
+            item(<span class="s">"1-1"</span>, <span class="s">"Wireless Headphones"</span>, <span class="s">"Electronics"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"1-2"</span>, <span class="s">"Phone Case"</span>, <span class="s">"Accessories"</span>, <span class="s">"$99.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"1-3"</span>, <span class="s">"Screen Protector"</span>, <span class="s">"Accessories"</span>, <span class="s">"$29.99"</span>, <span class="n">2</span>),
+            item(<span class="s">"1-4"</span>, <span class="s">"Charging Cable"</span>, <span class="s">"Electronics"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"1-5"</span>, <span class="s">"Bluetooth Speaker"</span>, <span class="s">"Electronics"</span>, <span class="s">"$89.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"1-6"</span>, <span class="s">"Phone Stand"</span>, <span class="s">"Accessories"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"1-7"</span>, <span class="s">"Cable Management"</span>, <span class="s">"Accessories"</span>, <span class="s">"$19.99"</span>, <span class="n">2</span>),
+            item(<span class="s">"1-8"</span>, <span class="s">"Wireless Charger"</span>, <span class="s">"Electronics"</span>, <span class="s">"$49.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"1-9"</span>, <span class="s">"Gaming Mouse"</span>, <span class="s">"Electronics"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"1-10"</span>, <span class="s">"Gaming Keyboard"</span>, <span class="s">"Electronics"</span>, <span class="s">"$59.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"1-11"</span>, <span class="s">"Mouse Pad"</span>, <span class="s">"Accessories"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"1-12"</span>, <span class="s">"Desk Lamp"</span>, <span class="s">"Home"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"2"</span>,
+        customer: <span class="s">"Sarah Chen"</span>,
+        email: <span class="s">"sarah@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$249.48"</span>,
+        status: <span class="s">"Processing"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">InfoLight</span>,
+        items: &amp;[
+            item(<span class="s">"2-1"</span>, <span class="s">"Running Shoes"</span>, <span class="s">"Sports"</span>, <span class="s">"$89.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"2-2"</span>, <span class="s">"Sports Socks"</span>, <span class="s">"Sports"</span>, <span class="s">"$59.51"</span>, <span class="n">1</span>),
+            item(<span class="s">"2-3"</span>, <span class="s">"Water Bottle"</span>, <span class="s">"Sports"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"2-4"</span>, <span class="s">"Fitness Tracker"</span>, <span class="s">"Electronics"</span>, <span class="s">"$74.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"3"</span>,
+        customer: <span class="s">"Michael Rodriguez"</span>,
+        email: <span class="s">"michael@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$189.97"</span>,
+        status: <span class="s">"Delivered"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>,
+        items: &amp;[
+            item(<span class="s">"3-1"</span>, <span class="s">"Coffee Mug"</span>, <span class="s">"Home"</span>, <span class="s">"$89.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-2"</span>, <span class="s">"Coffee Beans"</span>, <span class="s">"Food"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-3"</span>, <span class="s">"Coffee Grinder"</span>, <span class="s">"Home"</span>, <span class="s">"$49.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-4"</span>, <span class="s">"Milk Frother"</span>, <span class="s">"Home"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-5"</span>, <span class="s">"Coffee Filter"</span>, <span class="s">"Home"</span>, <span class="s">"$9.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-6"</span>, <span class="s">"Sugar Bowl"</span>, <span class="s">"Home"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-7"</span>, <span class="s">"Tea Set"</span>, <span class="s">"Home"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-8"</span>, <span class="s">"Creamer"</span>, <span class="s">"Food"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-9"</span>, <span class="s">"Coffee Table"</span>, <span class="s">"Furniture"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-10"</span>, <span class="s">"Placemats"</span>, <span class="s">"Home"</span>, <span class="s">"$12.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-11"</span>, <span class="s">"Napkins"</span>, <span class="s">"Home"</span>, <span class="s">"$7.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-12"</span>, <span class="s">"Candles"</span>, <span class="s">"Home"</span>, <span class="s">"$16.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-13"</span>, <span class="s">"Vase"</span>, <span class="s">"Home"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-14"</span>, <span class="s">"Flowers"</span>, <span class="s">"Home"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"3-15"</span>, <span class="s">"Table Runner"</span>, <span class="s">"Home"</span>, <span class="s">"$18.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"4"</span>,
+        customer: <span class="s">"Emma Wilson"</span>,
+        email: <span class="s">"emma@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$299.97"</span>,
+        status: <span class="s">"Cancelled"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span>,
+        items: &amp;[
+            item(<span class="s">"4-1"</span>, <span class="s">"Laptop Stand"</span>, <span class="s">"Electronics"</span>, <span class="s">"$99.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"4-2"</span>, <span class="s">"Wireless Mouse"</span>, <span class="s">"Electronics"</span>, <span class="s">"$49.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"4-3"</span>, <span class="s">"Keyboard"</span>, <span class="s">"Electronics"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"4-4"</span>, <span class="s">"Monitor"</span>, <span class="s">"Electronics"</span>, <span class="s">"$69.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"4-5"</span>, <span class="s">"Webcam"</span>, <span class="s">"Electronics"</span>, <span class="s">"$89.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"4-6"</span>, <span class="s">"Microphone"</span>, <span class="s">"Electronics"</span>, <span class="s">"$59.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"4-7"</span>, <span class="s">"Headphones"</span>, <span class="s">"Electronics"</span>, <span class="s">"$129.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"4-8"</span>, <span class="s">"USB Hub"</span>, <span class="s">"Electronics"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"4-9"</span>, <span class="s">"Cable Organizer"</span>, <span class="s">"Accessories"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"4-10"</span>, <span class="s">"Desk Mat"</span>, <span class="s">"Office"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"5"</span>,
+        customer: <span class="s">"David Kim"</span>,
+        email: <span class="s">"david@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$179.97"</span>,
+        status: <span class="s">"Pending"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>,
+        items: &amp;[
+            item(<span class="s">"5-1"</span>, <span class="s">"Desk Lamp"</span>, <span class="s">"Home"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-2"</span>, <span class="s">"Desk Organizer"</span>, <span class="s">"Home"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-3"</span>, <span class="s">"Notebook Set"</span>, <span class="s">"Office"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-4"</span>, <span class="s">"Pen Set"</span>, <span class="s">"Office"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-5"</span>, <span class="s">"Stapler"</span>, <span class="s">"Office"</span>, <span class="s">"$12.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-6"</span>, <span class="s">"Paper Clips"</span>, <span class="s">"Office"</span>, <span class="s">"$4.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-7"</span>, <span class="s">"Binder"</span>, <span class="s">"Office"</span>, <span class="s">"$8.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-8"</span>, <span class="s">"Highlighter"</span>, <span class="s">"Office"</span>, <span class="s">"$6.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-9"</span>, <span class="s">"Eraser"</span>, <span class="s">"Office"</span>, <span class="s">"$2.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-10"</span>, <span class="s">"Ruler"</span>, <span class="s">"Office"</span>, <span class="s">"$3.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-11"</span>, <span class="s">"Calculator"</span>, <span class="s">"Office"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-12"</span>, <span class="s">"Calendar"</span>, <span class="s">"Office"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-13"</span>, <span class="s">"Whiteboard"</span>, <span class="s">"Office"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-14"</span>, <span class="s">"Markers"</span>, <span class="s">"Office"</span>, <span class="s">"$9.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"5-15"</span>, <span class="s">"Push Pins"</span>, <span class="s">"Office"</span>, <span class="s">"$5.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"6"</span>,
+        customer: <span class="s">"Aron Thompson"</span>,
+        email: <span class="s">"lisa@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$329.95"</span>,
+        status: <span class="s">"Shipped"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span>,
+        items: &amp;[
+            item(<span class="s">"6-1"</span>, <span class="s">"Bluetooth Speaker"</span>, <span class="s">"Electronics"</span>, <span class="s">"$129.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-2"</span>, <span class="s">"Phone Stand"</span>, <span class="s">"Accessories"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-3"</span>, <span class="s">"Cable Management"</span>, <span class="s">"Accessories"</span>, <span class="s">"$19.99"</span>, <span class="n">2</span>),
+            item(<span class="s">"6-4"</span>, <span class="s">"Wireless Charger"</span>, <span class="s">"Electronics"</span>, <span class="s">"$49.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-5"</span>, <span class="s">"Smart Watch"</span>, <span class="s">"Electronics"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-6"</span>, <span class="s">"Fitness Band"</span>, <span class="s">"Electronics"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-7"</span>, <span class="s">"Phone Case"</span>, <span class="s">"Accessories"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-8"</span>, <span class="s">"Screen Protector"</span>, <span class="s">"Accessories"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-9"</span>, <span class="s">"Car Mount"</span>, <span class="s">"Accessories"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-10"</span>, <span class="s">"Power Bank"</span>, <span class="s">"Electronics"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-11"</span>, <span class="s">"USB Cable"</span>, <span class="s">"Electronics"</span>, <span class="s">"$9.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-12"</span>, <span class="s">"Adapter"</span>, <span class="s">"Electronics"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-13"</span>, <span class="s">"Headphones"</span>, <span class="s">"Electronics"</span>, <span class="s">"$89.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-14"</span>, <span class="s">"Earbuds"</span>, <span class="s">"Electronics"</span>, <span class="s">"$59.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"6-15"</span>, <span class="s">"Microphone"</span>, <span class="s">"Electronics"</span>, <span class="s">"$49.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"7"</span>,
+        customer: <span class="s">"James Brown"</span>,
+        email: <span class="s">"james@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$159.96"</span>,
+        status: <span class="s">"Processing"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">InfoLight</span>,
+        items: &amp;[
+            item(<span class="s">"7-1"</span>, <span class="s">"Gaming Mouse"</span>, <span class="s">"Electronics"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-2"</span>, <span class="s">"Gaming Keyboard"</span>, <span class="s">"Electronics"</span>, <span class="s">"$59.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-3"</span>, <span class="s">"Mouse Pad"</span>, <span class="s">"Accessories"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-4"</span>, <span class="s">"Gaming Headset"</span>, <span class="s">"Electronics"</span>, <span class="s">"$99.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-5"</span>, <span class="s">"Gaming Chair"</span>, <span class="s">"Furniture"</span>, <span class="s">"$299.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-6"</span>, <span class="s">"Gaming Desk"</span>, <span class="s">"Furniture"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-7"</span>, <span class="s">"RGB Strip"</span>, <span class="s">"Electronics"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-8"</span>, <span class="s">"Controller"</span>, <span class="s">"Electronics"</span>, <span class="s">"$49.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-9"</span>, <span class="s">"Gaming Monitor"</span>, <span class="s">"Electronics"</span>, <span class="s">"$399.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-10"</span>, <span class="s">"Graphics Card"</span>, <span class="s">"Electronics"</span>, <span class="s">"$599.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-11"</span>, <span class="s">"RAM"</span>, <span class="s">"Electronics"</span>, <span class="s">"$89.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-12"</span>, <span class="s">"SSD"</span>, <span class="s">"Electronics"</span>, <span class="s">"$129.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-13"</span>, <span class="s">"CPU"</span>, <span class="s">"Electronics"</span>, <span class="s">"$299.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-14"</span>, <span class="s">"Motherboard"</span>, <span class="s">"Electronics"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"7-15"</span>, <span class="s">"Power Supply"</span>, <span class="s">"Electronics"</span>, <span class="s">"$149.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"8"</span>,
+        customer: <span class="s">"Maria Garcia"</span>,
+        email: <span class="s">"maria@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$89.97"</span>,
+        status: <span class="s">"Delivered"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>,
+        items: &amp;[
+            item(<span class="s">"8-1"</span>, <span class="s">"Yoga Mat"</span>, <span class="s">"Sports"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-2"</span>, <span class="s">"Water Bottle"</span>, <span class="s">"Sports"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-3"</span>, <span class="s">"Resistance Bands"</span>, <span class="s">"Sports"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-4"</span>, <span class="s">"Dumbbells"</span>, <span class="s">"Sports"</span>, <span class="s">"$49.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-5"</span>, <span class="s">"Kettlebell"</span>, <span class="s">"Sports"</span>, <span class="s">"$59.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-6"</span>, <span class="s">"Jump Rope"</span>, <span class="s">"Sports"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-7"</span>, <span class="s">"Foam Roller"</span>, <span class="s">"Sports"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-8"</span>, <span class="s">"Exercise Ball"</span>, <span class="s">"Sports"</span>, <span class="s">"$34.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-9"</span>, <span class="s">"Yoga Block"</span>, <span class="s">"Sports"</span>, <span class="s">"$12.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-10"</span>, <span class="s">"Stretching Strap"</span>, <span class="s">"Sports"</span>, <span class="s">"$9.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-11"</span>, <span class="s">"Gym Towel"</span>, <span class="s">"Sports"</span>, <span class="s">"$7.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-12"</span>, <span class="s">"Sports Bra"</span>, <span class="s">"Clothing"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-13"</span>, <span class="s">"Workout Shorts"</span>, <span class="s">"Clothing"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-14"</span>, <span class="s">"Running Shoes"</span>, <span class="s">"Sports"</span>, <span class="s">"$89.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"8-15"</span>, <span class="s">"Protein Shaker"</span>, <span class="s">"Sports"</span>, <span class="s">"$12.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"9"</span>,
+        customer: <span class="s">"Nick Johnson"</span>,
+        email: <span class="s">"nick@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$199.98"</span>,
+        status: <span class="s">"Cancelled"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span>,
+        items: &amp;[
+            item(<span class="s">"9-1"</span>, <span class="s">"Smart Watch"</span>, <span class="s">"Electronics"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-2"</span>, <span class="s">"Watch Band"</span>, <span class="s">"Accessories"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-3"</span>, <span class="s">"Charging Dock"</span>, <span class="s">"Electronics"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-4"</span>, <span class="s">"Screen Protector"</span>, <span class="s">"Accessories"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-5"</span>, <span class="s">"Case"</span>, <span class="s">"Accessories"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-6"</span>, <span class="s">"Strap"</span>, <span class="s">"Accessories"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-7"</span>, <span class="s">"Cable"</span>, <span class="s">"Electronics"</span>, <span class="s">"$9.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-8"</span>, <span class="s">"Adapter"</span>, <span class="s">"Electronics"</span>, <span class="s">"$12.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-9"</span>, <span class="s">"Mount"</span>, <span class="s">"Accessories"</span>, <span class="s">"$16.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-10"</span>, <span class="s">"Stand"</span>, <span class="s">"Accessories"</span>, <span class="s">"$22.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-11"</span>, <span class="s">"Cover"</span>, <span class="s">"Accessories"</span>, <span class="s">"$8.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-12"</span>, <span class="s">"Grip"</span>, <span class="s">"Accessories"</span>, <span class="s">"$11.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-13"</span>, <span class="s">"Lens"</span>, <span class="s">"Accessories"</span>, <span class="s">"$6.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-14"</span>, <span class="s">"Filter"</span>, <span class="s">"Accessories"</span>, <span class="s">"$4.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"9-15"</span>, <span class="s">"Cleaning Kit"</span>, <span class="s">"Accessories"</span>, <span class="s">"$7.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"10"</span>,
+        customer: <span class="s">"Liam Thompson"</span>,
+        email: <span class="s">"liam@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$149.97"</span>,
+        status: <span class="s">"Pending"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>,
+        items: &amp;[
+            item(<span class="s">"10-1"</span>, <span class="s">"Kitchen Knife Set"</span>, <span class="s">"Home"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-2"</span>, <span class="s">"Cutting Board"</span>, <span class="s">"Home"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-3"</span>, <span class="s">"Utensil Set"</span>, <span class="s">"Home"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-4"</span>, <span class="s">"Dish Towels"</span>, <span class="s">"Home"</span>, <span class="s">"$12.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-5"</span>, <span class="s">"Pot Holders"</span>, <span class="s">"Home"</span>, <span class="s">"$8.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-6"</span>, <span class="s">"Trivet"</span>, <span class="s">"Home"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-7"</span>, <span class="s">"Measuring Cups"</span>, <span class="s">"Home"</span>, <span class="s">"$16.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-8"</span>, <span class="s">"Measuring Spoons"</span>, <span class="s">"Home"</span>, <span class="s">"$9.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-9"</span>, <span class="s">"Mixing Bowls"</span>, <span class="s">"Home"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-10"</span>, <span class="s">"Spatula"</span>, <span class="s">"Home"</span>, <span class="s">"$6.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-11"</span>, <span class="s">"Whisk"</span>, <span class="s">"Home"</span>, <span class="s">"$4.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-12"</span>, <span class="s">"Ladle"</span>, <span class="s">"Home"</span>, <span class="s">"$7.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-13"</span>, <span class="s">"Tongs"</span>, <span class="s">"Home"</span>, <span class="s">"$11.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-14"</span>, <span class="s">"Can Opener"</span>, <span class="s">"Home"</span>, <span class="s">"$13.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"10-15"</span>, <span class="s">"Bottle Opener"</span>, <span class="s">"Home"</span>, <span class="s">"$5.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"11"</span>,
+        customer: <span class="s">"Alex Johnson"</span>,
+        email: <span class="s">"alex@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$279.96"</span>,
+        status: <span class="s">"Shipped"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">PrimaryOutline</span>,
+        items: &amp;[
+            item(<span class="s">"11-1"</span>, <span class="s">"Office Chair"</span>, <span class="s">"Furniture"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-2"</span>, <span class="s">"Desk Mat"</span>, <span class="s">"Office"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-3"</span>, <span class="s">"Monitor Stand"</span>, <span class="s">"Electronics"</span>, <span class="s">"$59.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-4"</span>, <span class="s">"Desk Lamp"</span>, <span class="s">"Office"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-5"</span>, <span class="s">"Pen Holder"</span>, <span class="s">"Office"</span>, <span class="s">"$12.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-6"</span>, <span class="s">"File Organizer"</span>, <span class="s">"Office"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-7"</span>, <span class="s">"Stapler"</span>, <span class="s">"Office"</span>, <span class="s">"$16.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-8"</span>, <span class="s">"Paper Clips"</span>, <span class="s">"Office"</span>, <span class="s">"$4.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-9"</span>, <span class="s">"Binder"</span>, <span class="s">"Office"</span>, <span class="s">"$8.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-10"</span>, <span class="s">"Highlighter"</span>, <span class="s">"Office"</span>, <span class="s">"$6.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-11"</span>, <span class="s">"Eraser"</span>, <span class="s">"Office"</span>, <span class="s">"$2.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-12"</span>, <span class="s">"Ruler"</span>, <span class="s">"Office"</span>, <span class="s">"$3.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-13"</span>, <span class="s">"Calculator"</span>, <span class="s">"Office"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-14"</span>, <span class="s">"Calendar"</span>, <span class="s">"Office"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"11-15"</span>, <span class="s">"Whiteboard"</span>, <span class="s">"Office"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"12"</span>,
+        customer: <span class="s">"Sarah Chen"</span>,
+        email: <span class="s">"sarah@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$119.97"</span>,
+        status: <span class="s">"Processing"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">InfoLight</span>,
+        items: &amp;[
+            item(<span class="s">"12-1"</span>, <span class="s">"Skincare Set"</span>, <span class="s">"Beauty"</span>, <span class="s">"$59.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-2"</span>, <span class="s">"Face Mask"</span>, <span class="s">"Beauty"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-3"</span>, <span class="s">"Moisturizer"</span>, <span class="s">"Beauty"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-4"</span>, <span class="s">"Cleanser"</span>, <span class="s">"Beauty"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-5"</span>, <span class="s">"Toner"</span>, <span class="s">"Beauty"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-6"</span>, <span class="s">"Serum"</span>, <span class="s">"Beauty"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-7"</span>, <span class="s">"Eye Cream"</span>, <span class="s">"Beauty"</span>, <span class="s">"$34.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-8"</span>, <span class="s">"Sunscreen"</span>, <span class="s">"Beauty"</span>, <span class="s">"$16.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-9"</span>, <span class="s">"Exfoliant"</span>, <span class="s">"Beauty"</span>, <span class="s">"$22.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-10"</span>, <span class="s">"Lip Balm"</span>, <span class="s">"Beauty"</span>, <span class="s">"$7.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-11"</span>, <span class="s">"Hand Cream"</span>, <span class="s">"Beauty"</span>, <span class="s">"$12.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-12"</span>, <span class="s">"Body Lotion"</span>, <span class="s">"Beauty"</span>, <span class="s">"$18.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-13"</span>, <span class="s">"Shampoo"</span>, <span class="s">"Beauty"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-14"</span>, <span class="s">"Conditioner"</span>, <span class="s">"Beauty"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"12-15"</span>, <span class="s">"Hair Mask"</span>, <span class="s">"Beauty"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"13"</span>,
+        customer: <span class="s">"Michael Rodriguez"</span>,
+        email: <span class="s">"michael@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$89.98"</span>,
+        status: <span class="s">"Delivered"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>,
+        items: &amp;[
+            item(<span class="s">"13-1"</span>, <span class="s">"T-Shirt"</span>, <span class="s">"Clothing"</span>, <span class="s">"$19.99"</span>, <span class="n">2</span>),
+            item(<span class="s">"13-2"</span>, <span class="s">"Jeans"</span>, <span class="s">"Clothing"</span>, <span class="s">"$49.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-3"</span>, <span class="s">"Hoodie"</span>, <span class="s">"Clothing"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-4"</span>, <span class="s">"Sweater"</span>, <span class="s">"Clothing"</span>, <span class="s">"$34.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-5"</span>, <span class="s">"Jacket"</span>, <span class="s">"Clothing"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-6"</span>, <span class="s">"Shorts"</span>, <span class="s">"Clothing"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-7"</span>, <span class="s">"Pants"</span>, <span class="s">"Clothing"</span>, <span class="s">"$44.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-8"</span>, <span class="s">"Dress"</span>, <span class="s">"Clothing"</span>, <span class="s">"$59.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-9"</span>, <span class="s">"Skirt"</span>, <span class="s">"Clothing"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-10"</span>, <span class="s">"Blouse"</span>, <span class="s">"Clothing"</span>, <span class="s">"$34.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-11"</span>, <span class="s">"Socks"</span>, <span class="s">"Clothing"</span>, <span class="s">"$9.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-12"</span>, <span class="s">"Underwear"</span>, <span class="s">"Clothing"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-13"</span>, <span class="s">"Hat"</span>, <span class="s">"Clothing"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-14"</span>, <span class="s">"Scarf"</span>, <span class="s">"Clothing"</span>, <span class="s">"$16.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"13-15"</span>, <span class="s">"Gloves"</span>, <span class="s">"Clothing"</span>, <span class="s">"$12.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"14"</span>,
+        customer: <span class="s">"Emma Wilson"</span>,
+        email: <span class="s">"emma@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$199.97"</span>,
+        status: <span class="s">"Shipped"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span>,
+        items: &amp;[
+            item(<span class="s">"14-1"</span>, <span class="s">"Tablet"</span>, <span class="s">"Electronics"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-2"</span>, <span class="s">"Tablet Case"</span>, <span class="s">"Accessories"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-3"</span>, <span class="s">"Screen Protector"</span>, <span class="s">"Accessories"</span>, <span class="s">"$14.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-4"</span>, <span class="s">"Stylus"</span>, <span class="s">"Accessories"</span>, <span class="s">"$39.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-5"</span>, <span class="s">"Keyboard"</span>, <span class="s">"Electronics"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-6"</span>, <span class="s">"Mouse"</span>, <span class="s">"Electronics"</span>, <span class="s">"$49.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-7"</span>, <span class="s">"Charging Cable"</span>, <span class="s">"Electronics"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-8"</span>, <span class="s">"Power Adapter"</span>, <span class="s">"Electronics"</span>, <span class="s">"$24.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-9"</span>, <span class="s">"Stand"</span>, <span class="s">"Accessories"</span>, <span class="s">"$34.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-10"</span>, <span class="s">"Mount"</span>, <span class="s">"Accessories"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-11"</span>, <span class="s">"Cover"</span>, <span class="s">"Accessories"</span>, <span class="s">"$16.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-12"</span>, <span class="s">"Grip"</span>, <span class="s">"Accessories"</span>, <span class="s">"$11.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-13"</span>, <span class="s">"Lens"</span>, <span class="s">"Accessories"</span>, <span class="s">"$6.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-14"</span>, <span class="s">"Filter"</span>, <span class="s">"Accessories"</span>, <span class="s">"$4.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"14-15"</span>, <span class="s">"Cleaning Kit"</span>, <span class="s">"Accessories"</span>, <span class="s">"$7.99"</span>, <span class="n">1</span>),
+        ],
+    },
+    <span class="t">Order</span> {
+        id: <span class="s">"15"</span>,
+        customer: <span class="s">"David Kim"</span>,
+        email: <span class="s">"david@example.com"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        total: <span class="s">"$159.96"</span>,
+        status: <span class="s">"Pending"</span>,
+        variant: <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>,
+        items: &amp;[
+            item(<span class="s">"15-1"</span>, <span class="s">"Gaming Headset"</span>, <span class="s">"Electronics"</span>, <span class="s">"$99.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-2"</span>, <span class="s">"Gaming Controller"</span>, <span class="s">"Electronics"</span>, <span class="s">"$59.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-3"</span>, <span class="s">"Gaming Mouse"</span>, <span class="s">"Electronics"</span>, <span class="s">"$79.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-4"</span>, <span class="s">"Gaming Keyboard"</span>, <span class="s">"Electronics"</span>, <span class="s">"$129.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-5"</span>, <span class="s">"Gaming Chair"</span>, <span class="s">"Furniture"</span>, <span class="s">"$299.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-6"</span>, <span class="s">"Gaming Desk"</span>, <span class="s">"Furniture"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-7"</span>, <span class="s">"RGB Strip"</span>, <span class="s">"Electronics"</span>, <span class="s">"$29.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-8"</span>, <span class="s">"Mouse Pad"</span>, <span class="s">"Accessories"</span>, <span class="s">"$19.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-9"</span>, <span class="s">"Gaming Monitor"</span>, <span class="s">"Electronics"</span>, <span class="s">"$399.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-10"</span>, <span class="s">"Graphics Card"</span>, <span class="s">"Electronics"</span>, <span class="s">"$599.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-11"</span>, <span class="s">"RAM"</span>, <span class="s">"Electronics"</span>, <span class="s">"$89.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-12"</span>, <span class="s">"SSD"</span>, <span class="s">"Electronics"</span>, <span class="s">"$129.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-13"</span>, <span class="s">"CPU"</span>, <span class="s">"Electronics"</span>, <span class="s">"$299.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-14"</span>, <span class="s">"Motherboard"</span>, <span class="s">"Electronics"</span>, <span class="s">"$199.99"</span>, <span class="n">1</span>),
+            item(<span class="s">"15-15"</span>, <span class="s">"Power Supply"</span>, <span class="s">"Electronics"</span>, <span class="s">"$149.99"</span>, <span class="n">1</span>),
+        ],
+    },
+];
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="c">/// Grid placed under an open order.</span>
+<span class="k">fn</span> items_grid(items: &amp;'<span class="k">static</span> [<span class="t">Item</span>]) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"productName"</span>, |item: &amp;<span class="t">Item</span>| item.product)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Product"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .size(<span class="n">200.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"category"</span>, |item: &amp;<span class="t">Item</span>| item.category)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Category"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .size(<span class="n">120.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"price"</span>, |item: &amp;<span class="t">Item</span>| item.price)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Price"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .size(<span class="n">100.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"quantity"</span>, |item: &amp;<span class="t">Item</span>| item.quantity)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Qty"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .size(<span class="n">80.0</span>),
+    ];
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, items.to_vec()).row_id(|item| item.id.to_string()).page_size(<span class="n">5</span>).build();
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background min-w-0"</span><span class="t">&gt;</span>
+            <span class="t">&lt;DataGrid</span> <span class="a">table</span>=table <span class="a">record_count</span>=items.len()<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full min-w-0 space-y-2.5 p-3 pl-12"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridContainer</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DataGridScrollArea</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridPagination</span> <span class="a">class</span>=<span class="s">"pb-1.5"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> toggle(row: <span class="t">DataRow</span><span class="t">&lt;Order</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    row.can_expand().then(|| {
+        <span class="k">let</span> row = <span class="t">StoredValue</span>::new(row);
+        <span class="k">let</span> is_open = <span class="k">move</span> || row.with_value(|row| row.is_expanded());
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span>
+                <span class="a">on:click</span>=<span class="k">move</span> |_| row.with_value(|row| row.toggle_expanded())
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                <span class="a">class</span>=<span class="s">"opacity-70 hover:bg-transparent hover:opacity-100"</span>
+                <span class="a">attr:aria-label</span>=<span class="k">move</span> || <span class="k">if</span> is_open() { <span class="s">"Collapse order items"</span> } <span class="k">else</span> { <span class="s">"Expand order items"</span> }
+            <span class="t">&gt;</span>
+                {<span class="k">move</span> || {
+                    <span class="k">let</span> icon = <span class="k">if</span> is_open() { lucide::<span class="t">CHEVRON_UP_ICON</span> } <span class="k">else</span> { lucide::<span class="t">CHEVRON_DOWN_ICON</span> };
+                    <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span> }
+                }}
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+    })
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::display(<span class="s">"expand"</span>)
+            .cell(toggle)
+            .size(<span class="n">25.0</span>)
+            .resizable(<span class="k">false</span>)
+            .expanded_content(|row| items_grid(row.original().items)),
+        <span class="t">DataColumn</span>::new(<span class="s">"customer"</span>, |order: &amp;<span class="t">Order</span>| order.customer)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Customer"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> order = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-8"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=order.avatar <span class="a">alt</span>=order.customer <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(order.customer)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-px"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{order.customer}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{order.email}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">200.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"items"</span>, |order: &amp;<span class="t">Order</span>| order.items.len() <span class="k">as</span> u32)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Items"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> count = row.original().items.len();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span>
+                        <span class="a">class</span>=<span class="s">"text-foreground hover:text-primary cursor-pointer text-sm font-medium"</span>
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| row.toggle_expanded()
+                    <span class="t">&gt;</span>
+                        {count}
+                        <span class="s">" "</span>
+                        {<span class="k">if</span> count == <span class="n">1</span> { <span class="s">"item"</span> } <span class="k">else</span> { <span class="s">"items"</span> }}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">120.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"total"</span>, |order: &amp;<span class="t">Order</span>| order.total)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Total"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .size(<span class="n">100.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, |order: &amp;<span class="t">Order</span>| order.status)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Status"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> order = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=order.variant<span class="t">&gt;</span>{order.status}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">120.0</span>),
+    ];
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, <span class="t">ORDERS</span>.to_vec())
+        .row_id(|order| order.id.to_string())
+        .page_size(<span class="n">5</span>)
+        .can_expand(|order| !order.items.is_empty())
+        .build();
+    <span class="k">let</span> layout = <span class="t">DataGridLayout</span> {
+        columns_pinnable: <span class="k">true</span>,
+        columns_movable: <span class="k">true</span>,
+        columns_visibility: <span class="k">true</span>,
+        ..<span class="t">Default</span>::default()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span> <span class="a">table</span>=table <span class="a">record_count</span>=<span class="t">ORDERS</span>.len() <span class="a">layout</span>=layout<span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full space-y-2.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridContainer</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridPagination</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

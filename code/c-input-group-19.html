@@ -1,0 +1,52 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInputGroup19</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> model = <span class="t">RwSignal</span>::new(<span class="s">"GPT-4o"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputGroup</span> <span class="a">class</span>=<span class="s">"bg-background"</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">BlockStart</span> <span class="a">class</span>=<span class="s">"gap-2 px-3 pt-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconXs</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">AT_SIGN_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PAPERCLIP_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 not-only:rotate-45"</span> <span class="t">/&gt;</span>
+                        <span class="s">"1"</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 not-only:rotate-45"</span> <span class="t">/&gt;</span>
+                        <span class="s">"1 Tab"</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupTextarea</span> <span class="a">attr:placeholder</span>=<span class="s">"Plan, search, build anything"</span> <span class="a">class</span>=<span class="s">"min-h-24 border-none py-4 shadow-none focus-visible:ring-0"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">BlockEnd</span> <span class="a">class</span>=<span class="s">"px-3 pb-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=input_group_button_as(<span class="t">ButtonVariant</span>::<span class="t">Secondary</span>, <span class="t">InputGroupButtonSize</span>::<span class="t">Sm</span>)<span class="t">&gt;</span>
+                            {<span class="k">move</span> || model.get()}
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_DOWN_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">Start</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| model.set(<span class="s">"GPT-4o"</span>.to_string())<span class="t">&gt;</span>
+                                <span class="s">"GPT-4o"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| model.set(<span class="s">"Claude 3.5 Sonnet"</span>.to_string())<span class="t">&gt;</span>
+                                <span class="s">"Claude 3.5 Sonnet"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Secondary</span> <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconSm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">IMAGE_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Default</span> <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconSm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CORNER_DOWN_LEFT_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

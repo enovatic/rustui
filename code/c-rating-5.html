@@ -1,0 +1,13 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CRating5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col items-center gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Rating</span> <span class="a">rating</span>=<span class="n">4.0</span> <span class="a">size</span>=<span class="t">RatingSize</span>::<span class="t">Sm</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;Rating</span> <span class="a">rating</span>=<span class="n">4.0</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;Rating</span> <span class="a">rating</span>=<span class="n">4.0</span> <span class="a">size</span>=<span class="t">RatingSize</span>::<span class="t">Lg</span> <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

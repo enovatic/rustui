@@ -1,0 +1,28 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTimePicker4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="s">"stream-live-label"</span> <span class="a">html_for</span>=<span class="s">"stream-live"</span><span class="t">&gt;</span>
+                    <span class="s">"Stream goes live"</span>
+                <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="c">// Only the display is 12-hour: the trigger shows 02:45:30 PM while the value stays 24-hour `HH:mm:ss`, "14:45:30".</span>
+                <span class="c">// The popover gets 4 columns, hour, minute, second and AM/PM.</span>
+                <span class="t">&lt;TimePicker</span>
+                    <span class="a">id</span>=<span class="s">"stream-live"</span>
+                    <span class="a">hour_cycle</span>=<span class="t">TimePickerHourCycle</span>::<span class="t">H12</span>
+                    <span class="a">granularity</span>=<span class="t">TimePickerGranularity</span>::<span class="t">Second</span>
+                    <span class="a">default_value</span>=<span class="s">"14:45:30"</span>
+                    <span class="a">labelled_by</span>=<span class="s">"stream-live-label"</span>
+                    <span class="a">described_by</span>=<span class="s">"stream-live-description"</span>
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;FieldDescription</span> <span class="a">attr:id</span>=<span class="s">"stream-live-description"</span><span class="t">&gt;</span>
+                    <span class="s">"Pick the exact second the broadcast starts."</span>
+                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

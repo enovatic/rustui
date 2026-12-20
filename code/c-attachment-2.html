@@ -1,0 +1,102 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="k">struct</span> <span class="t">Source</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    icon: <span class="t">IconData</span>,
+}
+
+<span class="k">static</span> <span class="t">FILES</span>: [<span class="t">Source</span>; <span class="n">6</span>] = [
+    <span class="t">Source</span> { id: <span class="s">"churn"</span>, name: <span class="s">"churn-drivers.csv"</span>, icon: lucide::<span class="t">FILE_SPREADSHEET_ICON</span> },
+    <span class="t">Source</span> { id: <span class="s">"pricing"</span>, name: <span class="s">"pricing-tiers-v4.xlsx"</span>, icon: lucide::<span class="t">FILE_SPREADSHEET_ICON</span> },
+    <span class="t">Source</span> { id: <span class="s">"latency"</span>, name: <span class="s">"checkout-latency.png"</span>, icon: lucide::<span class="t">IMAGE_ICON</span> },
+    <span class="t">Source</span> { id: <span class="s">"limits"</span>, name: <span class="s">"rate-limits.md"</span>, icon: lucide::<span class="t">FILE_TEXT_ICON</span> },
+    <span class="t">Source</span> { id: <span class="s">"trace"</span>, name: <span class="s">"stack-trace-2041.log"</span>, icon: lucide::<span class="t">CODE_ICON</span> },
+    <span class="t">Source</span> { id: <span class="s">"invoice"</span>, name: <span class="s">"invoice-3182.pdf"</span>, icon: lucide::<span class="t">FILE_TEXT_ICON</span> },
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAttachment2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> attached_ids = <span class="t">RwSignal</span>::new(<span class="k">vec!</span>[<span class="s">"churn"</span>, <span class="s">"pricing"</span>, <span class="s">"latency"</span>]);
+    <span class="k">let</span> is_attached = <span class="k">move</span> |file: &amp;<span class="t">Source</span>| attached_ids.with(|ids| ids.contains(&amp;file.id));
+    <span class="k">let</span> attached = <span class="k">move</span> || <span class="t">FILES</span>.iter().filter(|file| is_attached(file)).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;();
+    <span class="k">let</span> next = <span class="k">move</span> || <span class="t">FILES</span>.iter().find(|file| !is_attached(file));
+    <span class="k">let</span> summary = <span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{} of {} attached"</span>, attached_ids.with(<span class="t">Vec</span>::len), <span class="t">FILES</span>.len());
+    <span class="k">let</span> chip = <span class="k">move</span> |file: &amp;'<span class="k">static</span> <span class="t">Source</span>| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Attachment</span> <span class="a">size</span>=<span class="t">AttachmentSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"max-w-52"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=file.icon <span class="t">/&gt;</span>
+                <span class="t">&lt;/AttachmentMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentTitle</span><span class="t">&gt;</span>{file.name}<span class="t">&lt;/AttachmentTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AttachmentContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;AttachmentActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AttachmentAction</span>
+                        <span class="a">r#type</span>=<span class="s">"button"</span>
+                        <span class="a">attr:aria-label</span>=<span class="k">format!</span>(<span class="s">"Remove {}"</span>, file.name)
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| attached_ids.update(|ids| ids.retain(|id| *id != file.id))
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">XICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/AttachmentAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AttachmentActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Attachment</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-2xl flex-col gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;form</span> <span class="a">on:submit</span>=<span class="k">move</span> |ev| ev.prevent_default()<span class="t">&gt;</span>
+                <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"reui-attachment-2"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                        <span class="s">"Message the assistant"</span>
+                    <span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                        <span class="c">// Vide, le plateau garderait ses marges : il disparaît avec le dernier fichier.</span>
+                        <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || !attached_ids.with(<span class="t">Vec</span>::is_empty)<span class="t">&gt;</span>
+                            <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">BlockStart</span><span class="t">&gt;</span>
+                                <span class="t">&lt;AttachmentGroup</span> <span class="a">attr:role</span>=<span class="s">"group"</span> <span class="a">attr:aria-label</span>=<span class="s">"Attached files"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;For</span> <span class="a">each</span>=attached <span class="a">key</span>=|file| file.id <span class="a">children</span>=chip <span class="t">/&gt;</span>
+                                <span class="t">&lt;/AttachmentGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroupTextarea</span>
+                            <span class="a">attr:id</span>=<span class="s">"reui-attachment-2"</span>
+                            <span class="a">attr:placeholder</span>=<span class="s">"Ask about the billing incident..."</span>
+                            <span class="a">class</span>=<span class="s">"field-sizing-content max-h-32 min-h-10"</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">BlockEnd</span><span class="t">&gt;</span>
+                            <span class="t">&lt;InputGroupButton</span>
+                                <span class="a">r#type</span>=<span class="s">"button"</span>
+                                <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconSm</span>
+                                <span class="a">attr:aria-label</span>=<span class="s">"Attach a file"</span>
+                                <span class="a">attr:disabled</span>=<span class="k">move</span> || next().is_none()
+                                <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                                    <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(file) = next() {
+                                        attached_ids.update(|ids| ids.push(file.id));
+                                    }
+                                }
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PAPERCLIP_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                            <span class="t">&lt;InputGroupText</span><span class="t">&gt;</span>{summary}<span class="t">&lt;/InputGroupText</span><span class="t">&gt;</span>
+                            <span class="t">&lt;InputGroupButton</span>
+                                <span class="a">r#type</span>=<span class="s">"submit"</span>
+                                <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">IconSm</span>
+                                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Default</span>
+                                <span class="a">class</span>=<span class="s">"ms-auto"</span>
+                            <span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_UP_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Send"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;/form</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span> <span class="a">aria-live</span>=<span class="s">"polite"</span><span class="t">&gt;</span>
+                {summary}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,53 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">PEN</span>: &amp;str = <span class="s">"c-signature-pad-9-pen"</span>;
+
+<span class="k">fn</span> input_label(kind: <span class="t">SignaturePadPointerType</span>) -&gt; &amp;'<span class="k">static</span> str {
+    <span class="k">match</span> kind {
+        <span class="t">SignaturePadPointerType</span>::<span class="t">Pen</span> =&gt; <span class="s">"Stylus, width from pressure"</span>,
+        <span class="t">SignaturePadPointerType</span>::<span class="t">Touch</span> =&gt; <span class="s">"Finger, width from speed"</span>,
+        <span class="t">SignaturePadPointerType</span>::<span class="t">Mouse</span> =&gt; <span class="s">"Mouse, width from speed"</span>,
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSignaturePad9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> pen_only = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> last_input = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;SignaturePadPointerType</span><span class="t">&gt;</span>);
+    <span class="k">view!</span> {
+        <span class="c">// A stylus reports pressure; accepting only it ignores a resting palm.</span>
+        <span class="t">&lt;SignaturePad</span>
+            <span class="a">pointer_types</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || pen_only.get().then(|| <span class="k">vec!</span>[<span class="t">SignaturePadPointerType</span>::<span class="t">Pen</span>]))
+            <span class="a">on_stroke_start</span>=<span class="k">move</span> |kind| last_input.set(<span class="t">Some</span>(kind))
+            <span class="a">class</span>=<span class="s">"mx-auto max-w-lg"</span>
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="t">PEN</span><span class="t">&gt;</span><span class="s">"Pen only"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FieldDescription</span><span class="t">&gt;</span>
+                        <span class="s">"Ignore touch and mouse, so a hand resting on the screen leaves no marks."</span>
+                    <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FieldContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="t">PEN</span> <span class="a">checked</span>=pen_only <span class="a">on_checked_change</span>=<span class="k">move</span> |checked| pen_only.set(checked) <span class="t">/&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;SignaturePadArea</span> <span class="a">class</span>=<span class="s">"h-48"</span><span class="t">&gt;</span>
+                <span class="t">&lt;SignaturePadGuide</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;SignaturePadPlaceholder</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || {
+                        <span class="k">if</span> pen_only.get() { <span class="s">"Sign with a stylus"</span> } <span class="k">else</span> { <span class="s">"Sign with a stylus, finger or mouse"</span> }
+                    }}
+                <span class="t">&lt;/SignaturePadPlaceholder</span><span class="t">&gt;</span>
+                <span class="t">&lt;SignaturePadControls</span> <span class="a">position</span>=<span class="t">SignaturePadControlsPosition</span>::<span class="t">TopEnd</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SignaturePadClear</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/SignaturePadControls</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SignaturePadArea</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex items-center gap-2 text-xs"</span><span class="t">&gt;</span>
+                <span class="s">"Last stroke"</span>
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || last_input.get().map_or(<span class="s">"None yet"</span>, input_label)}
+                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SignaturePad</span><span class="t">&gt;</span>
+    }
+}

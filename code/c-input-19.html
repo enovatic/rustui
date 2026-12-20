@@ -1,0 +1,26 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInput19</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> is_visible = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"password-link"</span><span class="t">&gt;</span><span class="s">"Password"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;a</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">class</span>=<span class="s">"text-primary text-xs font-medium hover:underline"</span><span class="t">&gt;</span><span class="s">"Forgot password?"</span><span class="t">&lt;/a</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Input</span> <span class="a">attr:id</span>=<span class="s">"password-link"</span> <span class="a">r#type</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> is_visible.get() { <span class="s">"text"</span>.to_string() } <span class="k">else</span> { <span class="s">"password"</span>.to_string() }) <span class="a">class</span>=<span class="s">"pe-9"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;button</span> <span class="a">aria-label</span>=<span class="k">move</span> || <span class="k">if</span> is_visible.get() { <span class="s">"Hide password"</span> } <span class="k">else</span> { <span class="s">"Show password"</span> } <span class="a">aria-pressed</span>=<span class="k">move</span> || is_visible.get().to_string() <span class="a">class</span>=<span class="s">"text-muted-foreground/80 hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| is_visible.set(!is_visible.get()) <span class="a">type</span>=<span class="s">"button"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">if</span> is_visible.get() { <span class="k">view!</span> {
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">EYE_OFF_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">EYE_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                    }.into_any() }}
+                <span class="t">&lt;/button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

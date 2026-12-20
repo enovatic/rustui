@@ -1,0 +1,35 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CBreadcrumb7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Breadcrumb</span><span class="t">&gt;</span>
+            <span class="t">&lt;BreadcrumbList</span><span class="t">&gt;</span>
+                <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BreadcrumbLink</span> <span class="a">attr:href</span>=<span class="s">"#"</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5 rounded-sm"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/vercel.png"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"VC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="s">"Vercel"</span>
+                    <span class="t">&lt;/BreadcrumbLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;BreadcrumbSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BreadcrumbLink</span> <span class="a">attr:href</span>=<span class="s">"#"</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-5"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://github.com/shadcn.png"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"CN"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="s">"@shadcn"</span>
+                    <span class="t">&lt;/BreadcrumbLink</span><span class="t">&gt;</span>
+                <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;BreadcrumbSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;BreadcrumbItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BreadcrumbPage</span><span class="t">&gt;</span><span class="s">"Projects"</span><span class="t">&lt;/BreadcrumbPage</span><span class="t">&gt;</span>
+                <span class="t">&lt;/BreadcrumbItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/BreadcrumbList</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Breadcrumb</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,14 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CButton46</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"relative pr-8"</span> <span class="a">attr:aria-label</span>=<span class="s">"Deploy (ready)"</span><span class="t">&gt;</span>
+            <span class="s">"Live"</span>
+            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"absolute top-1/2 right-3 -translate-y-1/2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"relative flex size-2 rounded-full bg-emerald-500 before:absolute before:inset-0 before:animate-ping before:rounded-full before:bg-emerald-400 before:opacity-75 before:duration-1500 after:absolute after:inset-0 after:animate-ping after:rounded-full after:bg-emerald-400 after:opacity-40 after:delay-500 after:duration-1500"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+    }
+}

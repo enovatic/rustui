@@ -1,0 +1,166 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::{<span class="t">FormData</span>, <span class="t">SubmitEvent</span>};
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Value and label.</span>
+<span class="k">type</span> <span class="t">Choice</span> = (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str);
+
+<span class="c">/// Value, label and hint.</span>
+<span class="k">const</span> <span class="t">WORKFLOWS</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">6</span>] = [
+    (<span class="s">"digest"</span>, <span class="s">"Daily digest"</span>, <span class="s">"One summary of yesterday, sent at 08:00"</span>),
+    (<span class="s">"releases"</span>, <span class="s">"Release notes"</span>, <span class="s">"Posted to the channel whenever a version ships"</span>),
+    (<span class="s">"incidents"</span>, <span class="s">"Incident alerts"</span>, <span class="s">"Raised the moment a service starts degrading"</span>),
+    (<span class="s">"rollup"</span>, <span class="s">"Weekly roll-up"</span>, <span class="s">"Team activity, every Friday afternoon"</span>),
+    (<span class="s">"billing"</span>, <span class="s">"Billing reminders"</span>, <span class="s">"Three working days before an invoice falls due"</span>),
+    (<span class="s">"access"</span>, <span class="s">"Access reviews"</span>, <span class="s">"A quarterly check on who can see what"</span>),
+];
+
+<span class="k">const</span> <span class="t">REVIEWERS</span>: [<span class="t">Choice</span>; <span class="n">3</span>] =
+    [(<span class="s">"author"</span>, <span class="s">"Whoever wrote the change"</span>), (<span class="s">"lead"</span>, <span class="s">"A named team lead"</span>), (<span class="s">"rota"</span>, <span class="s">"The reviewer on rota that week"</span>)];
+
+<span class="k">const</span> <span class="t">CADENCES</span>: [<span class="t">Choice</span>; <span class="n">3</span>] =
+    [(<span class="s">"daily"</span>, <span class="s">"Every weekday morning"</span>), (<span class="s">"weekly"</span>, <span class="s">"Once a week"</span>), (<span class="s">"monthly"</span>, <span class="s">"Once a month"</span>)];
+
+<span class="c">/// The letter shortcuts are handed out from this list. `required` on a question with several answers means at least one.</span>
+<span class="k">fn</span> items() -&gt; <span class="t">Vec</span><span class="t">&lt;QuestionnaireEntry</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">QuestionnaireEntry</span>::new(<span class="s">"workflows"</span>).required().choices(<span class="t">WORKFLOWS</span>.map(|(value, ..)| value)),
+        <span class="t">QuestionnaireEntry</span>::new(<span class="s">"reviewer"</span>).required().choices(<span class="t">REVIEWERS</span>.map(|(value, _)| value)),
+        <span class="t">QuestionnaireEntry</span>::new(<span class="s">"cadence"</span>).required().choices(<span class="t">CADENCES</span>.map(|(value, _)| value)),
+    ]
+}
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">Summary</span> {
+    workflows: <span class="t">Vec</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+    reviewer: <span class="t">String</span>,
+    cadence: <span class="t">String</span>,
+}
+
+<span class="k">fn</span> label_of(options: &amp;[<span class="t">Choice</span>], data: &amp;<span class="t">FormData</span>, name: &amp;str) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> value = data.get(name).as_string();
+    <span class="k">let</span> found = options.iter().find(|(own, _)| <span class="t">Some</span>(*own) == value.as_deref());
+    found.map_or(<span class="s">"Not answered"</span>, |(_, label)| label).to_string()
+}
+
+<span class="c">/// A question with several answers writes one entry per checked value: `get_all` reads them as a list.</span>
+<span class="k">fn</span> summary_of(data: &amp;<span class="t">FormData</span>) -&gt; <span class="t">Summary</span> {
+    <span class="k">let</span> values: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span> = data.get_all(<span class="s">"workflows"</span>).iter().filter_map(|value| value.as_string()).collect();
+    <span class="k">let</span> chosen = |(value, label, _): (&amp;str, &amp;'<span class="k">static</span> str, &amp;str)| values.iter().any(|own| own == value).then_some(label);
+    <span class="t">Summary</span> {
+        workflows: <span class="t">WORKFLOWS</span>.into_iter().filter_map(chosen).collect(),
+        reviewer: label_of(&amp;<span class="t">REVIEWERS</span>, data, <span class="s">"reviewer"</span>),
+        cadence: label_of(&amp;<span class="t">CADENCES</span>, data, <span class="s">"cadence"</span>),
+    }
+}
+
+<span class="k">fn</span> choices(options: [<span class="t">Choice</span>; <span class="n">3</span>]) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    options
+        .map(|(value, label)| <span class="k">view!</span> { <span class="t">&lt;QuestionnaireChoice</span> <span class="a">value</span>=value<span class="t">&gt;</span>{label}<span class="t">&lt;/QuestionnaireChoice</span><span class="t">&gt;</span> })
+        .collect_view()
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CQuestionnaire2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selected = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::&lt;&amp;'<span class="k">static</span> str&gt;::new());
+    <span class="k">let</span> summary = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;Summary</span><span class="t">&gt;</span>);
+    <span class="k">let</span> toggle = <span class="k">move</span> |value: &amp;'<span class="k">static</span> str, on: bool| {
+        selected.update(|all| {
+            all.retain(|own| *own != value);
+            <span class="k">if</span> on {
+                all.push(value);
+            }
+        });
+    };
+    <span class="k">let</span> on_submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        summary.set(<span class="t">FormData</span>::new_with_form(&amp;event_target(&amp;ev)).ok().map(|data| summary_of(&amp;data)));
+    };
+    <span class="c">// The flow is rebuilt after the summary: the running count has to start again with it.</span>
+    <span class="k">let</span> start_over = <span class="k">move</span> |_| {
+        summary.set(<span class="t">None</span>);
+        selected.set(<span class="t">Vec</span>::new());
+    };
+    <span class="k">move</span> || <span class="k">match</span> summary.get() {
+        <span class="t">Some</span>(<span class="t">Summary</span> { workflows, reviewer, cadence }) =&gt; {
+            <span class="k">let</span> count = workflows.len();
+            <span class="k">view!</span> {
+                <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Notifications switched on"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>
+                            {count}<span class="s">" of "</span>{<span class="t">WORKFLOWS</span>.len()}<span class="s">" workflows will start sending from tomorrow."</span>
+                        <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid gap-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap gap-1.5"</span><span class="t">&gt;</span>
+                                {workflows
+                                    .into_iter()
+                                    .map(|label| <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Secondary</span><span class="t">&gt;</span>{label}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> })
+                                    .collect_view()}
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                                <span class="s">"Reviewed by "</span>{reviewer.to_lowercase()}<span class="s">", delivered"</span><span class="s">" "</span>{cadence.to_lowercase()}<span class="s">"."</span>
+                            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=start_over<span class="t">&gt;</span>
+                            <span class="s">"Change answers"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+        <span class="t">None</span> =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;Questionnaire</span>
+                <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-md"</span>
+                <span class="a">default_item</span>=<span class="s">"workflows"</span>
+                <span class="a">items</span>=items()
+                <span class="a">shortcuts</span>=<span class="t">QuestionnaireShortcuts</span>::<span class="t">Letters</span>
+                <span class="a">on_submit</span>=on_submit
+            <span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireProgress</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || selected.read().len()}<span class="s">" of "</span>{<span class="t">WORKFLOWS</span>.len()}<span class="s">" selected"</span>
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;QuestionnaireItem</span> <span class="a">name</span>=<span class="s">"workflows"</span> <span class="a">multiple</span>=<span class="k">true</span> <span class="a">required</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireTitle</span><span class="t">&gt;</span><span class="s">"Which workflows should we switch on?"</span><span class="t">&lt;/QuestionnaireTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireChoices</span><span class="t">&gt;</span>
+                        {<span class="t">WORKFLOWS</span>
+                            .map(|(value, label, hint)| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;QuestionnaireChoice</span> <span class="a">value</span>=value <span class="a">on_checked_change</span>=<span class="k">move</span> |on| toggle(value, on)<span class="t">&gt;</span>
+                                        {label}
+                                        <span class="t">&lt;QuestionnaireChoiceDescription</span><span class="t">&gt;</span>{hint}<span class="t">&lt;/QuestionnaireChoiceDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/QuestionnaireChoice</span><span class="t">&gt;</span>
+                                }
+                            })
+                            .collect_view()}
+                    <span class="t">&lt;/QuestionnaireChoices</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireError</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/QuestionnaireItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;QuestionnaireItem</span> <span class="a">name</span>=<span class="s">"reviewer"</span> <span class="a">required</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireTitle</span><span class="t">&gt;</span><span class="s">"Who reviews changes before they ship?"</span><span class="t">&lt;/QuestionnaireTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireChoices</span><span class="t">&gt;</span>{choices(<span class="t">REVIEWERS</span>)}<span class="t">&lt;/QuestionnaireChoices</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireError</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/QuestionnaireItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;QuestionnaireItem</span> <span class="a">name</span>=<span class="s">"cadence"</span> <span class="a">required</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireTitle</span><span class="t">&gt;</span><span class="s">"How often should the digest arrive?"</span><span class="t">&lt;/QuestionnaireTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireChoices</span><span class="t">&gt;</span>{choices(<span class="t">CADENCES</span>)}<span class="t">&lt;/QuestionnaireChoices</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireError</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/QuestionnaireItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;QuestionnaireActions</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnairePrevious</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;QuestionnaireNext</span><span class="t">&gt;</span><span class="s">"Next"</span><span class="t">&lt;/QuestionnaireNext</span><span class="t">&gt;</span>
+                    <span class="t">&lt;QuestionnaireSubmit</span><span class="t">&gt;</span><span class="s">"Turn these on"</span><span class="t">&lt;/QuestionnaireSubmit</span><span class="t">&gt;</span>
+                <span class="t">&lt;/QuestionnaireActions</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Questionnaire</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    }
+}

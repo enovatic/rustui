@@ -1,0 +1,19 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSkeleton3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-4 w-full"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-4 w-full"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-4 w-3/4"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-4 flex flex-col gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-4 w-full"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;Skeleton</span> <span class="a">class</span>=<span class="s">"h-4 w-5/6"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

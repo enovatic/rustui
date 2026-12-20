@@ -1,0 +1,115 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="c">/// Nom, points gagnés à chaque pas et taille finale.</span>
+<span class="k">const</span> <span class="t">RENDITIONS</span>: [(&amp;str, u32, &amp;str); <span class="n">3</span>] =
+    [(<span class="s">"2160p HEVC"</span>, <span class="n">4</span>, <span class="s">"1.4 GB"</span>), (<span class="s">"1080p H.264"</span>, <span class="n">7</span>, <span class="s">"612 MB"</span>), (<span class="s">"720p H.264"</span>, <span class="n">11</span>, <span class="s">"318 MB"</span>)];
+
+<span class="c">/// Étapes qui suivent l'encodage : intitulé avant, pendant et après.</span>
+<span class="k">const</span> <span class="t">AFTER_ENCODE</span>: [(<span class="t">IconData</span>, [&amp;str; <span class="n">3</span>]); <span class="n">2</span>] = [
+    (lucide::<span class="t">IMAGE_ICON</span>, [<span class="s">"Generate thumbnails"</span>, <span class="s">"Generating 24 thumbnails"</span>, <span class="s">"Generated 24 thumbnails"</span>]),
+    (lucide::<span class="t">GLOBE_ICON</span>, [<span class="s">"Publish to the CDN"</span>, <span class="s">"Publishing to the CDN"</span>, <span class="s">"Published to the CDN"</span>]),
+];
+
+<span class="k">const</span> <span class="t">STATUS</span>: [<span class="t">Option</span><span class="t">&lt;TraceLineStatus</span><span class="t">&gt;</span>; <span class="n">3</span>] = [<span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Pending</span>), <span class="t">Some</span>(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>), <span class="t">None</span>];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace22</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> progress = <span class="t">RwSignal</span>::new([<span class="n">0</span>; <span class="t">RENDITIONS</span>.len()]);
+    <span class="c">// Étapes finies après l'encodage.</span>
+    <span class="k">let</span> after = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> encode_open = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;bool</span><span class="t">&gt;</span>);
+    <span class="k">let</span> total = <span class="t">RENDITIONS</span>.len();
+    <span class="k">let</span> finished = <span class="t">Memo</span>::new(<span class="k">move</span> |_| progress.get().iter().filter(|progress| **progress &gt;= <span class="n">100</span>).count());
+    <span class="k">let</span> is_encoding = <span class="t">Memo</span>::new(<span class="k">move</span> |_| finished.get() &lt; total);
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> (is_encoding, done) = (is_encoding.get(), after.get());
+        progress.track();
+        <span class="k">if</span> done == <span class="t">AFTER_ENCODE</span>.len() {
+            <span class="k">return</span>;
+        }
+        <span class="k">let</span> advance = <span class="k">move</span> || <span class="k">match</span> is_encoding {
+            <span class="k">true</span> =&gt; progress.update(|progress| {
+                <span class="k">for</span> (value, (_, speed, _)) <span class="k">in</span> progress.iter_mut().zip(<span class="t">RENDITIONS</span>) {
+                    *value = (*value + speed).min(<span class="n">100</span>);
+                }
+            }),
+            <span class="k">false</span> =&gt; after.set(done + <span class="n">1</span>),
+        };
+        <span class="k">let</span> delay = <span class="t">Duration</span>::from_millis(<span class="k">if</span> is_encoding { <span class="n">160</span> } <span class="k">else</span> { <span class="n">1200</span> });
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(advance, delay) {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">let</span> rendition = <span class="k">move</span> |(index, (label, _, size)): (usize, (&amp;'<span class="k">static</span> str, u32, &amp;'<span class="k">static</span> str))| {
+        <span class="k">let</span> is_done = <span class="k">move</span> || progress.get()[index] &gt;= <span class="n">100</span>;
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || (!is_done()).then_some(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>))<span class="t">&gt;</span>
+                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">if</span> is_done() { <span class="s">"Encoded"</span> } <span class="k">else</span> { <span class="s">"Encoding"</span> }} {<span class="s">" "</span>} {label}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                <span class="c">// Les pourcentages changent plusieurs fois par seconde : un lecteur d'écran n'entend que la fin.</span>
+                <span class="t">&lt;TraceDescription</span> <span class="a">attr:aria-hidden</span>=<span class="k">move</span> || (!is_done()).to_string()<span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">match</span> is_done() {
+                        <span class="k">true</span> =&gt; size.to_string(),
+                        <span class="k">false</span> =&gt; <span class="k">format!</span>(<span class="s">"{}%"</span>, progress.get()[index]),
+                    }}
+                <span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> step = <span class="k">move</span> |(index, (icon, labels)): (usize, (<span class="t">IconData</span>, [&amp;'<span class="k">static</span> str; <span class="n">3</span>]))| {
+        <span class="c">// 0 : à venir, 1 : en cours, 2 : faite.</span>
+        <span class="k">let</span> state = <span class="k">move</span> || <span class="k">match</span> after.get() {
+            after <span class="k">if</span> is_encoding.get() || after &lt; index =&gt; <span class="n">0</span>,
+            after <span class="k">if</span> after == index =&gt; <span class="n">1</span>,
+            _ =&gt; <span class="n">2</span>,
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="t">STATUS</span>[state()])<span class="t">&gt;</span>
+                <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{<span class="k">move</span> || labels[state()]}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CLOUD_UPLOAD_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Uploaded launch-keynote.mov"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"1.8 GB"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span>
+                    <span class="a">open</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || encode_open.get().unwrap_or_else(|| is_encoding.get()))
+                    <span class="a">on_open_change</span>=<span class="k">move</span> |next| encode_open.set(<span class="t">Some</span>(next))
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                            is_encoding.get().then_some(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>)
+                        })<span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">VIDEO_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{} {total} renditions"</span>, <span class="k">if</span> is_encoding.get() { <span class="s">"Encoding"</span> } <span class="k">else</span> { <span class="s">"Encoded"</span> })}
+                            <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{finished} <span class="s">" of "</span> {total}<span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Trace</span><span class="t">&gt;</span>{<span class="t">RENDITIONS</span>.into_iter().enumerate().map(rendition).collect_view()}<span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                {<span class="t">AFTER_ENCODE</span>.into_iter().enumerate().map(step).collect_view()}
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || (after.get() == <span class="t">AFTER_ENCODE</span>.len()).then_some(<span class="s">"Video ready, 4 renditions published"</span>)}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,53 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">NO_TEAM</span>: &amp;str = <span class="s">"no-team"</span>;
+
+<span class="k">const</span> <span class="t">TEAMS</span>: [(&amp;str, &amp;str, <span class="t">IconData</span>, &amp;str); <span class="n">5</span>] = [
+    (<span class="s">"testo-growth"</span>, <span class="s">"Testo Growth"</span>, lucide::<span class="t">SPARKLES_ICON</span>, <span class="s">"text-lime-600! [&amp;_*]:text-lime-600!"</span>),
+    (<span class="s">"atlas-platform"</span>, <span class="s">"Atlas Platform"</span>, lucide::<span class="t">LAYERS_ICON</span>, <span class="s">"text-sky-600! [&amp;_*]:text-sky-600!"</span>),
+    (<span class="s">"nova-studio"</span>, <span class="s">"Nova Studio"</span>, lucide::<span class="t">BRIEFCASE_BUSINESS_ICON</span>, <span class="s">"text-violet-600! [&amp;_*]:text-violet-600!"</span>),
+    (<span class="s">"pulse-support"</span>, <span class="s">"Pulse Support"</span>, lucide::<span class="t">PACKAGE_ICON</span>, <span class="s">"text-rose-600! [&amp;_*]:text-rose-600!"</span>),
+    (<span class="s">"orbit-ops"</span>, <span class="s">"Orbit Ops"</span>, lucide::<span class="t">GIT_BRANCH_ICON</span>, <span class="s">"text-amber-600! [&amp;_*]:text-amber-600!"</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCombobox27</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> team = <span class="t">RwSignal</span>::new(<span class="t">TEAMS</span>[<span class="n">0</span>].<span class="n">0.to_string</span>());
+    <span class="k">let</span> choose = <span class="k">move</span> |next: <span class="t">String</span>| team.set(<span class="k">if</span> next.is_empty() { <span class="t">NO_TEAM</span>.into() } <span class="k">else</span> { next });
+    <span class="k">let</span> items: <span class="t">Vec</span>&lt;_&gt; = [(<span class="t">NO_TEAM</span>, <span class="s">"No team"</span>)].into_iter().chain(<span class="t">TEAMS</span>.map(|(id, label, ..)| (id, label))).collect();
+    <span class="k">let</span> option = |id: &amp;'<span class="k">static</span> str| <span class="k">view!</span> { <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=id<span class="t">&gt;</span>{team_row(id)}<span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span> };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Combobox</span> <span class="a">items</span>=items <span class="a">value</span>=team <span class="a">on_value_change</span>=choose <span class="a">auto_highlight</span>=<span class="k">true</span><span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>).with_class(<span class="s">"w-full justify-between font-normal"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxValue</span> <span class="a">view</span>=|chosen: <span class="t">Values</span>| team_row(chosen.first()) <span class="t">/&gt;</span>
+                <span class="t">&lt;/ComboboxTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;ComboboxContent</span> <span class="a">class</span>=<span class="s">"max-w-(--anchor-width) min-w-(--anchor-width)"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxInput</span> <span class="a">show_trigger</span>=<span class="k">false</span> <span class="a">attr:placeholder</span>=<span class="s">"Select team"</span> <span class="a">class</span>=<span class="s">"mb-1"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ComboboxEmpty</span><span class="t">&gt;</span><span class="s">"No teams found."</span><span class="t">&lt;/ComboboxEmpty</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxList</span><span class="t">&gt;</span>
+                        {option(<span class="t">NO_TEAM</span>)}
+                        <span class="t">&lt;ComboboxSeparator</span> <span class="t">/&gt;</span>
+                        {<span class="t">TEAMS</span>.map(|(id, ..)| option(id)).collect_view()}
+                    <span class="t">&lt;/ComboboxList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ComboboxContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Combobox</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> team_row(id: &amp;str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> + <span class="k">use</span>&lt;&gt; {
+    <span class="k">let</span> team = <span class="t">TEAMS</span>.iter().find(|(other, ..)| *other == id);
+    <span class="k">let</span> (label, icon, color) = team
+        .map_or((<span class="s">"No team"</span>, lucide::<span class="t">USERS_ICON</span>, <span class="s">"text-muted-foreground"</span>), |(_, label, icon, color)| {
+            (*label, *icon, *color)
+        });
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-4 shrink-0"</span>, color) <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+}

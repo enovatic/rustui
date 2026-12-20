@@ -1,0 +1,69 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">ITEMS_COUNT</span>: usize = <span class="n">10</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCarousel10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (main, thumbs) = (<span class="t">CarouselApi</span>::new(), <span class="t">CarouselApi</span>::new());
+    <span class="c">// Les miniatures suivent l'image choisie.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| thumbs.scroll_to(main.selected_scroll_snap()));
+
+    <span class="k">let</span> slides = (<span class="n">0..ITEMS_COUNT</span>).map(|index| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;CarouselItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-muted relative aspect-video w-full overflow-hidden"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;img</span>
+                        <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://picsum.photos/1200/675?grayscale&amp;random={}"</span>, index + <span class="n">60</span>)
+                        <span class="a">alt</span>=<span class="k">format!</span>(<span class="s">"Slide {}"</span>, index + <span class="n">1</span>)
+                        <span class="a">width</span>=<span class="s">"1200"</span>
+                        <span class="a">height</span>=<span class="s">"675"</span>
+                        <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CarouselItem</span><span class="t">&gt;</span>
+        }
+    });
+    <span class="k">let</span> miniatures = (<span class="n">0..ITEMS_COUNT</span>).map(<span class="k">move</span> |index| {
+        <span class="k">let</span> class = <span class="k">move</span> || {
+            <span class="k">cn!</span>(
+                <span class="s">"relative aspect-square overflow-hidden rounded-md border-2 transition-all duration-300"</span>,
+                <span class="k">if</span> index == main.selected_scroll_snap() {
+                    <span class="s">"border-white opacity-100 ring-2 ring-black/20"</span>
+                } <span class="k">else</span> {
+                    <span class="s">"border-white/40 opacity-50 hover:opacity-80"</span>
+                }
+            )
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;CarouselItem</span> <span class="a">class</span>=<span class="s">"basis-1/4 cursor-pointer pl-2 sm:basis-1/8"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| main.scroll_to(index)<span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=class<span class="t">&gt;</span>
+                    <span class="t">&lt;img</span>
+                        <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://picsum.photos/200/200?grayscale&amp;random={}"</span>, index + <span class="n">60</span>)
+                        <span class="a">alt</span>=<span class="k">format!</span>(<span class="s">"Thumb {}"</span>, index + <span class="n">1</span>)
+                        <span class="a">width</span>=<span class="s">"200"</span>
+                        <span class="a">height</span>=<span class="s">"200"</span>
+                        <span class="a">class</span>=<span class="s">"h-full w-full object-cover"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CarouselItem</span><span class="t">&gt;</span>
+        }
+    });
+    <span class="k">let</span> free = <span class="t">CarouselOptions</span> { contain_scroll: <span class="t">CarouselContain</span>::<span class="t">KeepSnaps</span>, drag_free: <span class="k">true</span>, ..<span class="t">Default</span>::default() };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-2xl items-center justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"group relative w-full overflow-hidden rounded-xl"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Carousel</span> <span class="a">api</span>=main <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CarouselContent</span><span class="t">&gt;</span>{slides.collect_view()}<span class="t">&lt;/CarouselContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Carousel</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 to-transparent p-4 transition-opacity duration-300"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"relative mx-auto w-full max-w-md"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Carousel</span> <span class="a">api</span>=thumbs <span class="a">opts</span>=free <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CarouselContent</span> <span class="a">class</span>=<span class="s">"-ml-2 flex-row"</span><span class="t">&gt;</span>{miniatures.collect_view()}<span class="t">&lt;/CarouselContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Carousel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

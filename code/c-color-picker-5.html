@@ -1,0 +1,80 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">LABEL_COLORS</span>: [(&amp;str, &amp;str); <span class="n">9</span>] = [
+    (<span class="s">"#ef4444"</span>, <span class="s">"Red"</span>),
+    (<span class="s">"#f97316"</span>, <span class="s">"Orange"</span>),
+    (<span class="s">"#eab308"</span>, <span class="s">"Yellow"</span>),
+    (<span class="s">"#22c55e"</span>, <span class="s">"Green"</span>),
+    (<span class="s">"#14b8a6"</span>, <span class="s">"Teal"</span>),
+    (<span class="s">"#3b82f6"</span>, <span class="s">"Blue"</span>),
+    (<span class="s">"#8b5cf6"</span>, <span class="s">"Violet"</span>),
+    (<span class="s">"#ec4899"</span>, <span class="s">"Pink"</span>),
+    (<span class="s">"#64748b"</span>, <span class="s">"Slate"</span>),
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> name = <span class="t">RwSignal</span>::new(<span class="s">"Needs design"</span>.to_string());
+    <span class="k">let</span> color = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"#8b5cf6"</span>.to_string()));
+    <span class="k">let</span> custom =
+        <span class="t">Memo</span>::new(<span class="k">move</span> |_| color.get().is_some_and(|color| !<span class="t">LABEL_COLORS</span>.iter().any(|(value, _)| *value == color)));
+    <span class="k">let</span> ink = <span class="k">move</span> || color.get().as_deref().and_then(parse_color).map(|color| get_foreground_color(&amp;color));
+    <span class="k">let</span> title = <span class="k">move</span> || {
+        <span class="k">let</span> name = name.get().trim().to_string();
+        <span class="k">if</span> name.is_empty() { <span class="s">"Untitled"</span>.to_string() } <span class="k">else</span> { name }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Edit label"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Labels group issues across projects."</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"label-name"</span><span class="t">&gt;</span><span class="s">"Name"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Input</span>
+                            <span class="a">attr:id</span>=<span class="s">"label-name"</span>
+                            <span class="a">attr:value</span>=<span class="k">move</span> || name.get()
+                            <span class="a">prop:value</span>=<span class="k">move</span> || name.get()
+                            <span class="a">on:input</span>=<span class="k">move</span> |ev| name.set(event_target_value(&amp;ev))
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FieldLabel</span> <span class="a">attr:id</span>=<span class="s">"label-color-label"</span><span class="t">&gt;</span><span class="s">"Color"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ColorPicker</span> <span class="a">value</span>=color <span class="a">on_value_change</span>=<span class="k">move</span> |next| color.set(next)<span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ColorPickerSwatches</span>
+                                    <span class="a">colors</span>=<span class="t">LABEL_COLORS</span>.map(<span class="t">ColorPickerPreset</span>::from).to_vec()
+                                    <span class="a">shape</span>=<span class="t">ColorPickerSwatchShape</span>::<span class="t">Circle</span>
+                                    <span class="a">attr:aria-labelledby</span>=<span class="s">"label-color-label"</span>
+                                    <span class="a">class</span>=<span class="s">"flex-1"</span>
+                                <span class="t">/&gt;</span>
+                                <span class="c">// The plus opens the full picker; once a custom color is set, it shows that color instead.</span>
+                                <span class="t">&lt;ColorPickerTrigger</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span> <span class="a">label</span>=<span class="s">"Custom color"</span><span class="t">&gt;</span>
+                                    {<span class="k">move</span> || {
+                                        <span class="k">if</span> custom.get() {
+                                            <span class="k">view!</span> { <span class="t">&lt;ColorPickerSwatch</span> <span class="a">shape</span>=<span class="t">ColorPickerSwatchShape</span>::<span class="t">Circle</span> <span class="t">/&gt;</span> }
+                                                .into_any()
+                                        } <span class="k">else</span> {
+                                            <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLUS_ICON</span> <span class="t">/&gt;</span> }.into_any()
+                                        }
+                                    }}
+                                <span class="t">&lt;/ColorPickerTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ColorPickerContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Preview"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span> <span class="a">style:background-color</span>=<span class="k">move</span> || color.get() <span class="a">style:color</span>=ink<span class="t">&gt;</span>
+                            {title}
+                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

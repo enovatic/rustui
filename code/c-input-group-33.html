@@ -1,0 +1,50 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInputGroup33</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> visibility = <span class="t">RwSignal</span>::new(<span class="s">"Personal"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">class</span>=<span class="s">"max-w-3xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputGroup</span> <span class="a">class</span>=<span class="s">"bg-background h-auto items-start p-3 pl-4"</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">class</span>=<span class="s">"border-border bg-muted mt-1.5 inline-flex size-8 items-center justify-center rounded-md border p-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LAYERS_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-1 flex-col pt-2.5 pl-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupInput</span> <span class="a">attr:placeholder</span>=<span class="s">"Enter project name..."</span> <span class="a">class</span>=<span class="s">"h-10 border-none text-base shadow-none focus-visible:ring-0"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputGroupTextarea</span> <span class="a">attr:placeholder</span>=<span class="s">"Description as multiple lines of text are supported..."</span> <span class="a">class</span>=<span class="s">"text-muted-foreground min-h-16 border-none text-sm shadow-none focus-visible:ring-0"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span> <span class="a">class</span>=<span class="s">"gap-2 border-none"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupText</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm whitespace-nowrap"</span><span class="t">&gt;</span>
+                        <span class="s">"Save to"</span>
+                    <span class="t">&lt;/InputGroupText</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DropdownMenu</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=input_group_button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">InputGroupButtonSize</span>::<span class="t">Sm</span>).with_class(<span class="s">"h-8 gap-2 font-normal"</span>)<span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOCK_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                            {<span class="k">move</span> || visibility.get()}
+                        <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| visibility.set(<span class="s">"Personal"</span>.to_string())<span class="t">&gt;</span>
+                                <span class="s">"Personal"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| visibility.set(<span class="s">"Team"</span>.to_string())<span class="t">&gt;</span>
+                                <span class="s">"Team"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DropdownMenuItem</span> <span class="a">on:click</span>=<span class="k">move</span> |_| visibility.set(<span class="s">"Public"</span>.to_string())<span class="t">&gt;</span>
+                                <span class="s">"Public"</span>
+                            <span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-border mx-1 h-4 w-px self-center"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Secondary</span> <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                        <span class="s">"Cancel"</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputGroupButton</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Default</span> <span class="a">size</span>=<span class="t">InputGroupButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                        <span class="s">"Save"</span>
+                    <span class="t">&lt;/InputGroupButton</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

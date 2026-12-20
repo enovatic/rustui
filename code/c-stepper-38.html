@@ -1,0 +1,218 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper38</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> current = <span class="t">RwSignal</span>::new(<span class="n">4</span>);
+    <span class="k">let</span> prev_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> next_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> row_ref = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Div</span><span class="t">&gt;</span>::new();
+    keep_tab_in_view(row_ref, current);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Stepper</span> <span class="a">value</span>=current <span class="a">on_value_change</span>=<span class="k">move</span> |next| current.set(next) <span class="a">class</span>=<span class="s">"max-w-200"</span> <span class="a">attr:aria-label</span>=<span class="s">"Shipment tracking"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"@container relative -mx-1 overflow-x-auto px-1 pb-1"</span> <span class="a">node_ref</span>=row_ref<span class="t">&gt;</span>
+                <span class="t">&lt;StepperNav</span> <span class="a">class</span>=<span class="s">"min-w-max"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">1</span> <span class="a">class</span>=<span class="s">"grid grid-cols-[auto_1fr] grid-rows-[1.25rem_auto] not-last:flex-auto"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> current.get() == <span class="n">1</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"grid items-center"</span>, <span class="s">"grid-cols-[1fr_auto_1fr]"</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-success h-1 group-first/step:rounded-s-full"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Success</span> <span class="a">class</span>=<span class="s">"px-0.75"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLANE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 rotate-45 rtl:-scale-x-100 rtl:-rotate-45"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space -ms-[0.109375rem] h-1"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none group-first/step:rounded-s-full! group-last/step:-me-[0.109375rem]"</span> <span class="t">/&gt;</span>
+                        }.into_any() }}
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-ring relative col-start-1 row-start-2 mt-2 gap-1.5 after:absolute after:-inset-1 @max-2xl:min-w-5.5 @max-2xl:justify-center"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PACKAGE_CHECK_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-muted-foreground whitespace-nowrap @max-2xl:sr-only"</span><span class="t">&gt;</span>
+                                <span class="s">"Order Placed"</span>
+                            <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || (<span class="n">1</span> &lt; current.get()).then(|| <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">", done"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            })}
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">2</span> <span class="a">class</span>=<span class="s">"grid grid-cols-[auto_1fr] grid-rows-[1.25rem_auto] not-last:flex-auto"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> current.get() == <span class="n">2</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"grid items-center"</span>, <span class="s">"grid-cols-[1fr_auto_1fr]"</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-success h-1 group-first/step:rounded-s-full"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Success</span> <span class="a">class</span>=<span class="s">"px-0.75"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLANE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 rotate-45 rtl:-scale-x-100 rtl:-rotate-45"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space -ms-[0.109375rem] h-1"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none group-first/step:rounded-s-full! group-last/step:-me-[0.109375rem]"</span> <span class="t">/&gt;</span>
+                        }.into_any() }}
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-ring relative col-start-1 row-start-2 mt-2 gap-1.5 after:absolute after:-inset-1 @max-2xl:min-w-5.5 @max-2xl:justify-center"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DASHED_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-muted-foreground whitespace-nowrap @max-2xl:sr-only"</span><span class="t">&gt;</span>
+                                <span class="s">"Processing"</span>
+                            <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || (<span class="n">2</span> &lt; current.get()).then(|| <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">", done"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            })}
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">3</span> <span class="a">class</span>=<span class="s">"grid grid-cols-[auto_1fr] grid-rows-[1.25rem_auto] not-last:flex-auto"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> current.get() == <span class="n">3</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"grid items-center"</span>, <span class="s">"grid-cols-[1fr_auto_1fr]"</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-success h-1 group-first/step:rounded-s-full"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Success</span> <span class="a">class</span>=<span class="s">"px-0.75"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLANE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 rotate-45 rtl:-scale-x-100 rtl:-rotate-45"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space -ms-[0.109375rem] h-1"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none group-first/step:rounded-s-full! group-last/step:-me-[0.109375rem]"</span> <span class="t">/&gt;</span>
+                        }.into_any() }}
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-ring relative col-start-1 row-start-2 mt-2 gap-1.5 after:absolute after:-inset-1 @max-2xl:min-w-5.5 @max-2xl:justify-center"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SEND_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-muted-foreground whitespace-nowrap @max-2xl:sr-only"</span><span class="t">&gt;</span>
+                                <span class="s">"Dispatched"</span>
+                            <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || (<span class="n">3</span> &lt; current.get()).then(|| <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">", done"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            })}
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">4</span> <span class="a">class</span>=<span class="s">"grid grid-cols-[auto_1fr] grid-rows-[1.25rem_auto] not-last:flex-auto"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> current.get() == <span class="n">4</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"grid items-center"</span>, <span class="s">"grid-cols-[1fr_auto_1fr]"</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-success h-1 group-first/step:rounded-s-full"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Success</span> <span class="a">class</span>=<span class="s">"px-0.75"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLANE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 rotate-45 rtl:-scale-x-100 rtl:-rotate-45"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space -ms-[0.109375rem] h-1"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none group-first/step:rounded-s-full! group-last/step:-me-[0.109375rem]"</span> <span class="t">/&gt;</span>
+                        }.into_any() }}
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-ring relative col-start-1 row-start-2 mt-2 gap-1.5 after:absolute after:-inset-1 @max-2xl:min-w-5.5 @max-2xl:justify-center"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLANE_TAKEOFF_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-muted-foreground whitespace-nowrap @max-2xl:sr-only"</span><span class="t">&gt;</span>
+                                <span class="s">"In Transit"</span>
+                            <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || (<span class="n">4</span> &lt; current.get()).then(|| <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">", done"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            })}
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">5</span> <span class="a">class</span>=<span class="s">"grid grid-cols-[auto_1fr] grid-rows-[1.25rem_auto] not-last:flex-auto"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> current.get() == <span class="n">5</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"grid items-center"</span>, <span class="s">"grid-cols-[1fr_auto_1fr]"</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-success h-1 group-first/step:rounded-s-full"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Success</span> <span class="a">class</span>=<span class="s">"px-0.75"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLANE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 rotate-45 rtl:-scale-x-100 rtl:-rotate-45"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space -ms-[0.109375rem] h-1"</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none group-first/step:rounded-s-full! group-last/step:-me-[0.109375rem]"</span> <span class="t">/&gt;</span>
+                        }.into_any() }}
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-ring relative col-start-1 row-start-2 mt-2 gap-1.5 after:absolute after:-inset-1 @max-2xl:min-w-5.5 @max-2xl:justify-center"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">SCAN_LINE_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-muted-foreground whitespace-nowrap @max-2xl:sr-only"</span><span class="t">&gt;</span>
+                                <span class="s">"Customs"</span>
+                            <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || (<span class="n">5</span> &lt; current.get()).then(|| <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">", done"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            })}
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;StepperItem</span> <span class="a">step</span>=<span class="n">6</span> <span class="a">class</span>=<span class="s">"grid grid-cols-[auto_1fr] grid-rows-[1.25rem_auto] not-last:flex-auto"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> current.get() == <span class="n">6</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"grid items-center"</span>, <span class="s">"grid-cols-[1fr_auto]"</span>)<span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-success h-1 group-first/step:rounded-s-full"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Success</span> <span class="a">class</span>=<span class="s">"px-0.75"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">PLANE_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5 rotate-45 rtl:-scale-x-100 rtl:-rotate-45"</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                                    <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=<span class="s">"bg-ring/40 mask-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220,0,5.5,4%22%3E%3Crect%20x=%221.75%22%20width=%222%22%20height=%224%22%20rx=%221%22/%3E%3C/svg%3E')] mask-size-[0.34375rem_100%] mask-repeat-space m-0 rounded-none! group-data-[orientation=horizontal]/stepper-nav:h-1 data-[state=completed]:bg-success data-[state=completed]:mask-none group-first/step:rounded-s-full! group-last/step:-me-[0.109375rem]"</span> <span class="t">/&gt;</span>
+                        }.into_any() }}
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">tabindex</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> current.get() <span class="t">&gt;</span> <span class="n">6</span> { <span class="t">Some</span>(<span class="n">0</span>) } <span class="k">else</span> { <span class="t">None</span> }) class=<span class="s">"data-[state=inactive]:text-ring relative col-start-1 row-start-2 mt-2 gap-1.5 after:absolute after:-inset-1 @max-2xl:min-w-5.5 @max-2xl:justify-center"</span>&gt;
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_CHECK_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;StepperTitle</span> <span class="a">class</span>=<span class="s">"data-[state=inactive]:text-muted-foreground whitespace-nowrap @max-2xl:sr-only"</span><span class="t">&gt;</span>
+                                <span class="s">"Delivered"</span>
+                            <span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                            {<span class="k">move</span> || (<span class="n">6</span> &lt; current.get()).then(|| <span class="k">view!</span> {
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">", done"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            })}
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperNav</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;StepperPanel</span> <span class="a">class</span>=<span class="s">"mt-6 text-center"</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">1</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Order Placed"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Payment confirmed and the order sent to the warehouse."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">2</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Processing"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Items picked, packed and labelled at the Rotterdam hub."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">3</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Dispatched"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Handed to the carrier as 2 parcels under one waybill."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">4</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"In Transit"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Flying from Amsterdam to New York, landing in about 6 hours."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">5</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Customs"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Import clearance at JFK, usually done within a day."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">6</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Delivered"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Expected at your door on Mar 7 before 18:00."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="n">7</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Delivered"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Both parcels arrived and the order is complete."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-3 flex justify-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() == <span class="n">1</span>) <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                            <span class="k">let</span> step = current.get() - <span class="n">1</span>;
+                            current.set(step);
+                            <span class="k">if</span> step == <span class="n">1</span> { <span class="k">let</span> _ = next_ref.get_untracked().map(|el| el.focus()); }
+                            <span class="k">if</span> step <span class="t">&gt;</span> <span class="n">6</span> { <span class="k">let</span> _ = prev_ref.get_untracked().map(|el| el.focus()); }
+                        } {..} node_ref=prev_ref&gt;
+                        <span class="s">"Previous"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() <span class="t">&gt;</span> <span class="n">6</span>) on:click=<span class="k">move</span> |_| {
+                            <span class="k">let</span> step = current.get() + <span class="n">1</span>;
+                            current.set(step);
+                            <span class="k">if</span> step == <span class="n">1</span> { <span class="k">let</span> _ = next_ref.get_untracked().map(|el| el.focus()); }
+                            <span class="k">if</span> step &gt; <span class="n">6</span> { <span class="k">let</span> _ = prev_ref.get_untracked().map(|el| el.focus()); }
+                        } {..} node_ref=next_ref&gt;
+                        <span class="s">"Next"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperPanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Stepper</span><span class="t">&gt;</span>
+    }
+}

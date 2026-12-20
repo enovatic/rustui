@@ -1,0 +1,75 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">use</span> leptos::web_sys::{<span class="t">FormData</span>, <span class="t">SubmitEvent</span>};
+
+<span class="k">const</span> <span class="t">ID</span>: &amp;str = <span class="s">"c-color-picker-15-field"</span>;
+<span class="k">const</span> <span class="t">HINT</span>: &amp;str = <span class="s">"c-color-picker-15-hint"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> invalid = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> saved = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="c">// The picker submits its value under `name`, or "" while empty.</span>
+        <span class="k">let</span> <span class="t">Ok</span>(data) = <span class="t">FormData</span>::new_with_form(&amp;event_target(&amp;ev)) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> color = data.get(<span class="s">"brandColor"</span>).as_string().filter(|color| !color.is_empty());
+        invalid.set(color.is_none());
+        saved.set(color);
+    };
+    <span class="k">let</span> picked = <span class="k">move</span> |next: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span>| {
+        <span class="k">if</span> next.is_some() {
+            invalid.set(<span class="k">false</span>);
+        }
+    };
+    <span class="k">let</span> reset = <span class="k">move</span> |_| {
+        <span class="c">// The picker returns to its default (empty) on the same reset.</span>
+        invalid.set(<span class="k">false</span>);
+        saved.set(<span class="t">None</span>);
+    };
+    <span class="k">view!</span> {
+        <span class="c">// `novalidate`: the Field draws the error, not the browser bubble.</span>
+        <span class="t">&lt;form</span> novalidate <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-sm"</span> <span class="a">on:submit</span>=submit <span class="a">on:reset</span>=reset<span class="t">&gt;</span>
+            <span class="t">&lt;FieldGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;Field</span> <span class="a">attr:data-invalid</span>=<span class="k">move</span> || invalid.get().then_some(<span class="s">"true"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="t">ID</span><span class="t">&gt;</span><span class="s">"Brand color"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ColorPicker</span>
+                        <span class="a">id</span>=<span class="t">ID</span>
+                        <span class="a">name</span>=<span class="s">"brandColor"</span>
+                        <span class="a">required</span>=<span class="k">true</span>
+                        <span class="a">invalid</span>=invalid
+                        <span class="a">described_by</span>=<span class="t">HINT</span>
+                        <span class="a">on_value_change</span>=picked
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;ColorPickerInput</span> <span class="a">placeholder</span>=<span class="s">"Type or pick a color"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;ColorPickerContent</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+                    <span class="c">// One id for both, so the description follows whichever shows.</span>
+                    {<span class="k">move</span> || {
+                        <span class="k">if</span> invalid.get() {
+                            <span class="k">view!</span> { <span class="t">&lt;FieldError</span> <span class="a">attr:id</span>=<span class="t">HINT</span><span class="t">&gt;</span><span class="s">"Choose a brand color to continue."</span><span class="t">&lt;/FieldError</span><span class="t">&gt;</span> }
+                                .into_any()
+                        } <span class="k">else</span> {
+                            <span class="k">view!</span> {
+                                <span class="t">&lt;FieldDescription</span> <span class="a">attr:id</span>=<span class="t">HINT</span><span class="t">&gt;</span>
+                                    <span class="s">"Used on the login page, emails and invoices."</span>
+                                <span class="t">&lt;/FieldDescription</span><span class="t">&gt;</span>
+                            }
+                                .into_any()
+                        }
+                    }}
+                <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"submit"</span><span class="t">&gt;</span><span class="s">"Save"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"reset"</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span><span class="t">&gt;</span>
+                        <span class="s">"Reset"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ms-auto min-w-0 truncate text-sm"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || saved.get().map(|color| <span class="k">format!</span>(<span class="s">"Saved {}"</span>, color.to_uppercase()))}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FieldGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/form</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,489 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Staff</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    email: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    role: &amp;'<span class="k">static</span> str,
+    priority: &amp;'<span class="k">static</span> str,
+    status: &amp;'<span class="k">static</span> str,
+    availability: &amp;'<span class="k">static</span> str,
+    location: &amp;'<span class="k">static</span> str,
+    flag: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">STAFF</span>: [<span class="t">Staff</span>; <span class="n">12</span>] = [
+    <span class="t">Staff</span> {
+        id: <span class="s">"1"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        email: <span class="s">"alex@apple.com"</span>,
+        avatar: <span class="s">"1535713875002-d1d0cf377fde"</span>,
+        role: <span class="s">"Product Manager"</span>,
+        priority: <span class="s">"urgent"</span>,
+        status: <span class="s">"active"</span>,
+        availability: <span class="s">"online"</span>,
+        location: <span class="s">"United States"</span>,
+        flag: <span class="s">"us"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"2"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        email: <span class="s">"sarah@openai.com"</span>,
+        avatar: <span class="s">"1519699047748-de8e457a634e"</span>,
+        role: <span class="s">"Data Scientist"</span>,
+        priority: <span class="s">"high"</span>,
+        status: <span class="s">"active"</span>,
+        availability: <span class="s">"away"</span>,
+        location: <span class="s">"United Kingdom"</span>,
+        flag: <span class="s">"gb"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"3"</span>,
+        name: <span class="s">"Michael Rodriguez"</span>,
+        email: <span class="s">"michael@meta.com"</span>,
+        avatar: <span class="s">"1584308972272-9e4e7685e80f"</span>,
+        role: <span class="s">"Designer"</span>,
+        priority: <span class="s">"medium"</span>,
+        status: <span class="s">"invited"</span>,
+        availability: <span class="s">"busy"</span>,
+        location: <span class="s">"Canada"</span>,
+        flag: <span class="s">"ca"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"4"</span>,
+        name: <span class="s">"Emma Wilson"</span>,
+        email: <span class="s">"emma@tesla.com"</span>,
+        avatar: <span class="s">"1485893086445-ed75865251e0"</span>,
+        role: <span class="s">"Developer"</span>,
+        priority: <span class="s">"low"</span>,
+        status: <span class="s">"suspended"</span>,
+        availability: <span class="s">"offline"</span>,
+        location: <span class="s">"Australia"</span>,
+        flag: <span class="s">"au"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"5"</span>,
+        name: <span class="s">"David Kim"</span>,
+        email: <span class="s">"david@sap.com"</span>,
+        avatar: <span class="s">"1607990281513-2c110a25bd8c"</span>,
+        role: <span class="s">"Developer"</span>,
+        priority: <span class="s">"high"</span>,
+        status: <span class="s">"active"</span>,
+        availability: <span class="s">"online"</span>,
+        location: <span class="s">"Germany"</span>,
+        flag: <span class="s">"de"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"6"</span>,
+        name: <span class="s">"Aron Thompson"</span>,
+        email: <span class="s">"aron@keenthemes.com"</span>,
+        avatar: <span class="s">"1527980965255-d3b416303d12"</span>,
+        role: <span class="s">"Designer"</span>,
+        priority: <span class="s">"medium"</span>,
+        status: <span class="s">"active"</span>,
+        availability: <span class="s">"away"</span>,
+        location: <span class="s">"Malaysia"</span>,
+        flag: <span class="s">"my"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"7"</span>,
+        name: <span class="s">"James Brown"</span>,
+        email: <span class="s">"james@bbva.es"</span>,
+        avatar: <span class="s">"1543299750-19d1d6297053"</span>,
+        role: <span class="s">"Product Manager"</span>,
+        priority: <span class="s">"low"</span>,
+        status: <span class="s">"invited"</span>,
+        availability: <span class="s">"busy"</span>,
+        location: <span class="s">"Spain"</span>,
+        flag: <span class="s">"es"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"8"</span>,
+        name: <span class="s">"Maria Garcia"</span>,
+        email: <span class="s">"maria@sony.jp"</span>,
+        avatar: <span class="s">"1620075225255-8c2051b6c015"</span>,
+        role: <span class="s">"Data Scientist"</span>,
+        priority: <span class="s">"urgent"</span>,
+        status: <span class="s">"active"</span>,
+        availability: <span class="s">"offline"</span>,
+        location: <span class="s">"Japan"</span>,
+        flag: <span class="s">"jp"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"9"</span>,
+        name: <span class="s">"Nick Johnson"</span>,
+        email: <span class="s">"nick@lvmh.fr"</span>,
+        avatar: <span class="s">"1485206412256-701ccc5b93ca"</span>,
+        role: <span class="s">"Developer"</span>,
+        priority: <span class="s">"medium"</span>,
+        status: <span class="s">"active"</span>,
+        availability: <span class="s">"online"</span>,
+        location: <span class="s">"France"</span>,
+        flag: <span class="s">"fr"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"10"</span>,
+        name: <span class="s">"Liam Thompson"</span>,
+        email: <span class="s">"liam@eni.it"</span>,
+        avatar: <span class="s">"1542595913-85d69b0edbaf"</span>,
+        role: <span class="s">"Designer"</span>,
+        priority: <span class="s">"low"</span>,
+        status: <span class="s">"suspended"</span>,
+        availability: <span class="s">"away"</span>,
+        location: <span class="s">"Italy"</span>,
+        flag: <span class="s">"it"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"11"</span>,
+        name: <span class="s">"Olivia Martinez"</span>,
+        email: <span class="s">"olivia@vale.br"</span>,
+        avatar: <span class="s">"1534528741775-53994a69daeb"</span>,
+        role: <span class="s">"Data Scientist"</span>,
+        priority: <span class="s">"high"</span>,
+        status: <span class="s">"active"</span>,
+        availability: <span class="s">"busy"</span>,
+        location: <span class="s">"Brazil"</span>,
+        flag: <span class="s">"br"</span>,
+    },
+    <span class="t">Staff</span> {
+        id: <span class="s">"12"</span>,
+        name: <span class="s">"Ethan Park"</span>,
+        email: <span class="s">"ethan@tata.in"</span>,
+        avatar: <span class="s">"1506794778202-cad84cf45f1d"</span>,
+        role: <span class="s">"Product Manager"</span>,
+        priority: <span class="s">"medium"</span>,
+        status: <span class="s">"invited"</span>,
+        availability: <span class="s">"online"</span>,
+        location: <span class="s">"India"</span>,
+        flag: <span class="s">"in"</span>,
+    },
+];
+
+<span class="c">/// Valeur, libellé et couleur, dans l'ordre du tri.</span>
+<span class="k">type</span> <span class="t">Tones</span> = &amp;'<span class="k">static</span> [(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)];
+
+<span class="k">const</span> <span class="t">STATUSES</span>: <span class="t">Tones</span> = &amp;[
+    (<span class="s">"active"</span>, <span class="s">"Active"</span>, <span class="s">"bg-emerald-500"</span>),
+    (<span class="s">"invited"</span>, <span class="s">"Invited"</span>, <span class="s">"bg-sky-500"</span>),
+    (<span class="s">"suspended"</span>, <span class="s">"Suspended"</span>, <span class="s">"bg-rose-500"</span>),
+];
+
+<span class="k">const</span> <span class="t">AVAILABILITIES</span>: <span class="t">Tones</span> = &amp;[
+    (<span class="s">"online"</span>, <span class="s">"Online"</span>, <span class="s">"bg-emerald-500"</span>),
+    (<span class="s">"away"</span>, <span class="s">"Away"</span>, <span class="s">"bg-amber-500"</span>),
+    (<span class="s">"busy"</span>, <span class="s">"Busy"</span>, <span class="s">"bg-rose-500"</span>),
+    (<span class="s">"offline"</span>, <span class="s">"Offline"</span>, <span class="s">"bg-zinc-400"</span>),
+];
+
+<span class="k">const</span> <span class="t">PRIORITIES</span>: <span class="t">Tones</span> = &amp;[
+    (<span class="s">"low"</span>, <span class="s">"Low"</span>, <span class="s">"text-emerald-500!"</span>),
+    (<span class="s">"medium"</span>, <span class="s">"Medium"</span>, <span class="s">"text-yellow-500!"</span>),
+    (<span class="s">"high"</span>, <span class="s">"High"</span>, <span class="s">"text-orange-500!"</span>),
+    (<span class="s">"urgent"</span>, <span class="s">"Urgent"</span>, <span class="s">"text-rose-500!"</span>),
+];
+
+<span class="k">const</span> <span class="t">ROLES</span>: [&amp;str; <span class="n">4</span>] = [<span class="s">"Product Manager"</span>, <span class="s">"Data Scientist"</span>, <span class="s">"Designer"</span>, <span class="s">"Developer"</span>];
+
+<span class="c">/// Rang, libellé et couleur d'une valeur dans sa table.</span>
+<span class="k">fn</span> tone(table: <span class="t">Tones</span>, value: &amp;str) -&gt; (usize, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str) {
+    <span class="k">let</span> rank = table.iter().position(|(entry, _, _)| *entry == value).expect(<span class="s">"valeur inconnue"</span>);
+    <span class="k">let</span> (_, label, color) = table[rank];
+    (rank, label, color)
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Dot</span>(class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-2 shrink-0 rounded-full"</span>, class) <span class="t">/&gt;</span> }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Star</span>(<span class="a">#[prop(into)] class: String) -&gt; impl IntoView {
+    view! { &lt;Icon icon=lucide::STAR_ICON class=cn!("shrink-0 **:text-inherit!", class) /&gt; }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">Flag</span>(code: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;img</span>
+            <span class="a">src</span>=<span class="k">format!</span>(<span class="s">"https://flagcdn.com/{code}.svg"</span>)
+            <span class="a">alt</span>=<span class="s">""</span>
+            <span class="a">class</span>=<span class="s">"size-4 shrink-0 rounded-full object-cover"</span>
+        <span class="t">/&gt;</span>
+    }
+}
+
+<span class="c">/// Un choix par son nom, plusieurs par leurs marques empilées et leur nombre.</span>
+<span class="k">fn</span> stacked(
+    options: &amp;[<span class="t">FilterOption</span>],
+    empty: &amp;'<span class="k">static</span> str,
+    mark: <span class="k">impl</span> <span class="t">Fn</span>(&amp;<span class="t">FilterOption</span>) -&gt; <span class="t">AnyView</span>,
+    stacked_mark: <span class="k">impl</span> <span class="t">Fn</span>(&amp;<span class="t">FilterOption</span>) -&gt; <span class="t">AnyView</span>,
+) -&gt; <span class="t">AnyView</span> {
+    <span class="k">match</span> options {
+        [] =&gt; empty.into_any(),
+        [only] =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                {mark(only)}
+                {only.label.clone()}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        many =&gt; {
+            <span class="k">let</span> marks = many.iter().take(<span class="n">4</span>).map(stacked_mark).collect_view();
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center"</span><span class="t">&gt;</span>{marks}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{many.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    }
+}
+
+<span class="k">fn</span> stacked_dots(options: &amp;[<span class="t">FilterOption</span>], table: <span class="t">Tones</span>, empty: &amp;'<span class="k">static</span> str) -&gt; <span class="t">AnyView</span> {
+    stacked(
+        options,
+        empty,
+        |option| <span class="k">view!</span> { <span class="t">&lt;Dot</span> <span class="a">class</span>=tone(table, &amp;option.value).<span class="n">2</span> <span class="t">/&gt;</span> }.into_any(),
+        |option| {
+            <span class="k">let</span> color = tone(table, &amp;option.value).<span class="n">2</span>;
+            <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"ring-background -ml-1 size-2.5 rounded-full ring-2 first:ml-0"</span>, color) <span class="t">/&gt;</span> }
+                .into_any()
+        },
+    )
+}
+
+<span class="c">/// Des étoiles plutôt que des pastilles : une priorité ne doit pas se lire comme un état.</span>
+<span class="k">fn</span> stacked_stars(options: &amp;[<span class="t">FilterOption</span>]) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> color = |option: &amp;<span class="t">FilterOption</span>| tone(<span class="t">PRIORITIES</span>, &amp;option.value).<span class="n">2</span>;
+    stacked(
+        options,
+        <span class="s">"any priority"</span>,
+        |option| <span class="k">view!</span> { <span class="t">&lt;Star</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-3.5"</span>, color(option)) <span class="t">/&gt;</span> }.into_any(),
+        |option| <span class="k">view!</span> { <span class="t">&lt;Star</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"-ml-0.5 size-3.5 first:ml-0"</span>, color(option)) <span class="t">/&gt;</span> }.into_any(),
+    )
+}
+
+<span class="c">/// Un champ par colonne : chaque puce réduit quelque chose que le tableau affiche.</span>
+<span class="k">fn</span> schema() -&gt; <span class="t">Vec</span><span class="t">&lt;FilterField</span><span class="t">&gt;</span> {
+    <span class="k">let</span> select = |id: &amp;str, label: &amp;str| {
+        <span class="t">FilterField</span>::new(id, label).value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>).default_operator(<span class="s">"is_any_of"</span>)
+    };
+    <span class="k">let</span> dots = |table: <span class="t">Tones</span>| {
+        table
+            .iter()
+            .map(|&amp;(value, label, color)| <span class="t">FilterOption</span>::new(value, label).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Dot</span> <span class="a">class</span>=color <span class="t">/&gt;</span> }))
+    };
+    <span class="k">let</span> stars = <span class="t">PRIORITIES</span>.iter().map(|&amp;(value, label, color)| {
+        <span class="t">FilterOption</span>::new(value, label).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Star</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-3.5"</span>, color) <span class="t">/&gt;</span> })
+    });
+    <span class="k">let</span> countries = <span class="t">STAFF</span>.map(|person| {
+        <span class="t">FilterOption</span>::new(person.location, person.location).icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Flag</span> <span class="a">code</span>=person.flag <span class="t">/&gt;</span> })
+    });
+    <span class="k">vec!</span>[
+        <span class="t">FilterField</span>::new(<span class="s">"staff"</span>, <span class="s">"Staff"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USER_ROUND_ICON</span> <span class="t">/&gt;</span> }),
+        select(<span class="s">"role"</span>, <span class="s">"Occupation"</span>)
+            .options(<span class="t">ROLES</span>.map(|role| <span class="t">FilterOption</span>::new(role, role)))
+            .searchable(<span class="k">false</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BRIEFCASE_BUSINESS_ICON</span> <span class="t">/&gt;</span> }),
+        select(<span class="s">"priority"</span>, <span class="s">"Priority"</span>)
+            .options(stars)
+            .placeholder(<span class="s">"Search priority..."</span>)
+            .render_value(|display| stacked_stars(&amp;display.options))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">STAR_ICON</span> <span class="t">/&gt;</span> }),
+        select(<span class="s">"status"</span>, <span class="s">"Status"</span>)
+            .options(dots(<span class="t">STATUSES</span>))
+            .searchable(<span class="k">false</span>)
+            .render_value(|display| stacked_dots(&amp;display.options, <span class="t">STATUSES</span>, <span class="s">"any status"</span>))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DOT_ICON</span> <span class="t">/&gt;</span> }),
+        select(<span class="s">"availability"</span>, <span class="s">"Availability"</span>)
+            .options(dots(<span class="t">AVAILABILITIES</span>))
+            .searchable(<span class="k">false</span>)
+            .render_value(|display| stacked_dots(&amp;display.options, <span class="t">AVAILABILITIES</span>, <span class="s">"any availability"</span>))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">WIFI_ICON</span> <span class="t">/&gt;</span> }),
+        select(<span class="s">"location"</span>, <span class="s">"Location"</span>)
+            .options(countries)
+            .placeholder(<span class="s">"Search locations..."</span>)
+            .sort_selected(<span class="t">FilterSortSelected</span>::<span class="t">Label</span>)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GLOBE_ICON</span> <span class="t">/&gt;</span> }),
+    ]
+}
+
+<span class="c">/// Ce qu'un champ lit dans une ligne. La colonne « Staff » affiche aussi l'adresse : on cherche dans les deux.</span>
+<span class="k">fn</span> read_field(person: &amp;<span class="t">Staff</span>, field: &amp;str) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> field {
+        <span class="s">"staff"</span> =&gt; <span class="k">format!</span>(<span class="s">"{} {}"</span>, person.name, person.email),
+        <span class="s">"role"</span> =&gt; person.role.into(),
+        <span class="s">"priority"</span> =&gt; person.priority.into(),
+        <span class="s">"status"</span> =&gt; person.status.into(),
+        <span class="s">"availability"</span> =&gt; person.availability.into(),
+        <span class="s">"location"</span> =&gt; person.location.into(),
+        _ =&gt; <span class="t">String</span>::new(),
+    }
+}
+
+<span class="k">fn</span> matches_rule(person: &amp;<span class="t">Staff</span>, rule: &amp;<span class="t">FilterRule</span>) -&gt; bool {
+    <span class="k">let</span> actual = read_field(person, &amp;rule.path[<span class="n">0</span>]);
+    <span class="k">let</span> expected = rule.value.to_strings();
+    <span class="k">let</span> (text, needle) = (actual.to_lowercase(), rule.value.to_string().to_lowercase());
+    <span class="k">let</span> kept = <span class="k">match</span> rule.operator.as_str() {
+        <span class="s">"empty"</span> =&gt; actual.is_empty(),
+        <span class="s">"not_empty"</span> =&gt; !actual.is_empty(),
+        <span class="c">// Une règle sans valeur n'est pas finie : elle laisse tout passer.</span>
+        _ <span class="k">if</span> expected.is_empty() =&gt; <span class="k">return</span> <span class="k">true</span>,
+        <span class="s">"contains"</span> =&gt; text.contains(&amp;needle),
+        <span class="s">"not_contains"</span> =&gt; !text.contains(&amp;needle),
+        <span class="s">"starts_with"</span> =&gt; text.starts_with(&amp;needle),
+        <span class="s">"ends_with"</span> =&gt; text.ends_with(&amp;needle),
+        <span class="s">"is"</span> | <span class="s">"is_any_of"</span> =&gt; expected.contains(&amp;actual),
+        <span class="s">"is_not"</span> | <span class="s">"is_none_of"</span> =&gt; !expected.contains(&amp;actual),
+        _ =&gt; <span class="k">true</span>,
+    };
+    kept != rule.negated
+}
+
+<span class="c">/// La requête est un arbre : une courte fonction récursive suffit à l'appliquer, groupes compris.</span>
+<span class="k">fn</span> matches(person: &amp;<span class="t">Staff</span>, group: &amp;<span class="t">FilterGroup</span>) -&gt; bool {
+    <span class="k">let</span> test = |node: &amp;<span class="t">FilterNode</span>| <span class="k">match</span> node {
+        <span class="t">FilterNode</span>::<span class="t">Rule</span>(rule) =&gt; matches_rule(person, rule),
+        <span class="t">FilterNode</span>::<span class="t">Group</span>(group) =&gt; matches(person, group),
+    };
+    <span class="k">match</span> group.combinator {
+        _ <span class="k">if</span> group.rules.is_empty() =&gt; <span class="k">true</span>,
+        <span class="t">FilterCombinator</span>::<span class="t">And</span> =&gt; group.rules.iter().all(test),
+        <span class="t">FilterCombinator</span>::<span class="t">Or</span> =&gt; group.rules.iter().any(test),
+    }
+}
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="k">fn</span> columns() -&gt; <span class="t">Vec</span><span class="t">&lt;DataColumn</span><span class="t">&lt;Staff</span><span class="t">&gt;</span>&gt; {
+    <span class="k">let</span> rank = |table: <span class="t">Tones</span>, value: &amp;str| tone(table, value).<span class="n">0</span> <span class="k">as</span> f64;
+    <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |person: &amp;<span class="t">Staff</span>| person.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Staff"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> <span class="t">Staff</span> { name, email, avatar, .. } = *row.original();
+                <span class="k">let</span> photo = <span class="k">format!</span>(<span class="s">"https://images.unsplash.com/photo-{avatar}?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>);
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-8 shrink-0"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=photo <span class="a">alt</span>=name <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground truncate font-medium"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate text-xs"</span><span class="t">&gt;</span>{email}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">200.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"role"</span>, |person: &amp;<span class="t">Staff</span>| person.role)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Occupation"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"whitespace-nowrap"</span><span class="t">&gt;</span>{row.original().role}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+            .size(<span class="n">155.0</span>),
+        <span class="c">// Ces trois colonnes se trient par rang : par ordre alphabétique, « High » passerait avant « Low ».</span>
+        <span class="t">DataColumn</span>::new(<span class="s">"priority"</span>, <span class="k">move</span> |person: &amp;<span class="t">Staff</span>| rank(<span class="t">PRIORITIES</span>, person.priority))
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Priority"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> (_, label, color) = tone(<span class="t">PRIORITIES</span>, row.original().priority);
+                <span class="k">view!</span> {
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Star</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-3.5"</span>, color) <span class="t">/&gt;</span>
+                        {label}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">110.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, <span class="k">move</span> |person: &amp;<span class="t">Staff</span>| rank(<span class="t">STATUSES</span>, person.status))
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Status"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> (_, label, color) = tone(<span class="t">STATUSES</span>, row.original().status);
+                <span class="k">view!</span> {
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Dot</span> <span class="a">class</span>=color <span class="t">/&gt;</span>
+                        {label}
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">110.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"availability"</span>, <span class="k">move</span> |person: &amp;<span class="t">Staff</span>| rank(<span class="t">AVAILABILITIES</span>, person.availability))
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Availability"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> (_, label, color) = tone(<span class="t">AVAILABILITIES</span>, row.original().availability);
+                <span class="k">view!</span> {
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Dot</span> <span class="a">class</span>=color <span class="t">/&gt;</span>
+                        {label}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">115.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"location"</span>, |person: &amp;<span class="t">Staff</span>| person.location)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Location"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> <span class="t">Staff</span> { flag, location, .. } = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Flag</span> <span class="a">code</span>=flag <span class="t">/&gt;</span>
+                        {location}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">140.0</span>),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="t">FilterQuery</span>::new([
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"status"</span>], <span class="s">"is_any_of"</span>).value(<span class="k">vec!</span>[<span class="s">"active"</span>, <span class="s">"invited"</span>])
+    ]));
+    <span class="k">let</span> rows = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        query.with(|query| <span class="t">STAFF</span>.into_iter().filter(|person| matches(person, query)).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;())
+    });
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns(), rows)
+        .row_id(|person| person.id.to_string())
+        .page_size(<span class="n">5</span>)
+        .sorted_by(<span class="t">ColumnSort</span>::asc(<span class="s">"name"</span>))
+        .build();
+    <span class="k">let</span> filter = <span class="k">move</span> |change: <span class="t">FilterChange</span>| {
+        query.set(change.query);
+        <span class="c">// Une requête plus étroite peut laisser la page affichée après la dernière.</span>
+        table.pagination().update(|pagination| pagination.page = <span class="n">0</span>);
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span>
+            <span class="a">table</span>=table
+            <span class="a">record_count</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || rows.with(<span class="t">Vec</span>::len))
+            <span class="a">empty_message</span>=|| <span class="s">"No staff match these filters"</span>
+            <span class="a">layout</span>=<span class="t">DataGridLayout</span> { dense: <span class="k">true</span>, ..<span class="t">Default</span>::default() }
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full gap-0 py-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-b p-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Filters</span> <span class="a">fields</span>=schema() <span class="a">query</span>=query <span class="a">on_query_change</span>=filter <span class="a">show_clear</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridContainer</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTable</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-t p-3"</span><span class="t">&gt;</span>
+                    <span class="c">// Une seule rangée, même dans une carte étroite.</span>
+                    <span class="t">&lt;DataGridPagination</span>
+                        <span class="a">sizes</span>=<span class="k">vec!</span>[<span class="n">5</span>, <span class="n">10</span>, <span class="n">25</span>]
+                        <span class="a">class</span>=<span class="s">"flex-row py-0 **:order-none! *:py-0! *:last:flex-row!"</span>
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

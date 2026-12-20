@@ -1,0 +1,43 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMenubar2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Menubar</span><span class="t">&gt;</span>
+                <span class="t">&lt;MenubarMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MenubarTrigger</span><span class="t">&gt;</span><span class="s">"File"</span><span class="t">&lt;/MenubarTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MenubarContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MenubarSub</span><span class="t">&gt;</span>
+                            <span class="t">&lt;MenubarSubTrigger</span><span class="t">&gt;</span><span class="s">"Share"</span><span class="t">&lt;/MenubarSubTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;MenubarSubContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;MenubarItem</span><span class="t">&gt;</span><span class="s">"Email link"</span><span class="t">&lt;/MenubarItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;MenubarItem</span><span class="t">&gt;</span><span class="s">"Messages"</span><span class="t">&lt;/MenubarItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;MenubarItem</span><span class="t">&gt;</span><span class="s">"Notes"</span><span class="t">&lt;/MenubarItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/MenubarSubContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/MenubarSub</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MenubarSeparator</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;MenubarItem</span><span class="t">&gt;</span>
+                            <span class="s">"Print… "</span>
+                            <span class="t">&lt;MenubarShortcut</span><span class="t">&gt;</span><span class="s">"⌘P"</span><span class="t">&lt;/MenubarShortcut</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/MenubarItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/MenubarContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MenubarMenu</span><span class="t">&gt;</span>
+                <span class="t">&lt;MenubarMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MenubarTrigger</span><span class="t">&gt;</span><span class="s">"Edit"</span><span class="t">&lt;/MenubarTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MenubarContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;MenubarSub</span><span class="t">&gt;</span>
+                            <span class="t">&lt;MenubarSubTrigger</span><span class="t">&gt;</span><span class="s">"Find"</span><span class="t">&lt;/MenubarSubTrigger</span><span class="t">&gt;</span>
+                            <span class="t">&lt;MenubarSubContent</span><span class="t">&gt;</span>
+                                <span class="t">&lt;MenubarItem</span><span class="t">&gt;</span><span class="s">"Find…"</span><span class="t">&lt;/MenubarItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;MenubarItem</span><span class="t">&gt;</span><span class="s">"Find Next"</span><span class="t">&lt;/MenubarItem</span><span class="t">&gt;</span>
+                                <span class="t">&lt;MenubarItem</span><span class="t">&gt;</span><span class="s">"Find Previous"</span><span class="t">&lt;/MenubarItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/MenubarSubContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/MenubarSub</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/MenubarContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MenubarMenu</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Menubar</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

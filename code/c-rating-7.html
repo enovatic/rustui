@@ -1,0 +1,19 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CRating7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> rating = <span class="t">RwSignal</span>::new(<span class="n">3.5</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-xs flex-col items-center gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Rating</span> <span class="a">rating</span>=rating <span class="a">on_rating_change</span>=<span class="k">move</span> |stars| rating.set(f64::from(stars)) <span class="a">editable</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                <span class="s">"Your rating:"</span>
+                {<span class="s">" "</span>}
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold"</span><span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{:.1}"</span>, rating.get())}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                {<span class="s">" "</span>}
+                <span class="s">"/ 5"</span>
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

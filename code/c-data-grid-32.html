@@ -1,0 +1,224 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Person</span> {
+    name: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    initials: &amp;'<span class="k">static</span> str,
+}
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Entry</span> {
+    id: <span class="t">String</span>,
+    person: <span class="t">Person</span>,
+    metrics: <span class="t">Vec</span><span class="t">&lt;u32</span><span class="t">&gt;</span>,
+    total: u32,
+}
+
+<span class="k">const</span> <span class="t">METRICS</span>: usize = <span class="n">36</span>;
+<span class="k">const</span> <span class="t">ROWS</span>: usize = <span class="n">1000</span>;
+<span class="k">const</span> <span class="t">COLUMN_JUMP</span>: usize = <span class="n">8</span>;
+
+<span class="k">const</span> <span class="t">PEOPLE</span>: [<span class="t">Person</span>; <span class="n">10</span>] = [
+    <span class="t">Person</span> {
+        name: <span class="s">"Alex Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"AJ"</span>,
+    },
+    <span class="t">Person</span> {
+        name: <span class="s">"Sarah Chen"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"SC"</span>,
+    },
+    <span class="t">Person</span> {
+        name: <span class="s">"Michael Rodriguez"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"MR"</span>,
+    },
+    <span class="t">Person</span> {
+        name: <span class="s">"Emma Wilson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"EW"</span>,
+    },
+    <span class="t">Person</span> {
+        name: <span class="s">"David Kim"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"DK"</span>,
+    },
+    <span class="t">Person</span> {
+        name: <span class="s">"Aron Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"AT"</span>,
+    },
+    <span class="t">Person</span> {
+        name: <span class="s">"James Brown"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"JB"</span>,
+    },
+    <span class="t">Person</span> {
+        name: <span class="s">"Maria Garcia"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"MG"</span>,
+    },
+    <span class="t">Person</span> {
+        name: <span class="s">"Nick Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"NJ"</span>,
+    },
+    <span class="t">Person</span> {
+        name: <span class="s">"Liam Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        initials: <span class="s">"LT"</span>,
+    },
+];
+
+<span class="k">fn</span> entry(row: usize) -&gt; <span class="t">Entry</span> {
+    <span class="k">let</span> metrics: <span class="t">Vec</span><span class="t">&lt;u32</span><span class="t">&gt;</span> = (<span class="n">0..METRICS</span>).map(|metric| <span class="n">100</span> + ((row * <span class="n">37</span> + metric * <span class="n">19</span>) % <span class="n">900</span>) <span class="k">as</span> u32).collect();
+    <span class="t">Entry</span> { id: (row + <span class="n">1</span>).to_string(), person: <span class="t">PEOPLE</span>[row % <span class="t">PEOPLE</span>.len()], total: metrics.iter().sum(), metrics }
+}
+
+<span class="k">fn</span> metric_id(metric: usize) -&gt; <span class="t">String</span> {
+    <span class="k">format!</span>(<span class="s">"metric-{}"</span>, metric + <span class="n">1</span>)
+}
+
+<span class="k">fn</span> grouped(value: u32) -&gt; <span class="t">String</span> {
+    <span class="t">NumberFormat</span>::default().format(value.into(), <span class="s">"en-US"</span>)
+}
+
+<span class="k">fn</span> metric_column(metric: usize) -&gt; <span class="t">DataColumn</span><span class="t">&lt;Entry</span><span class="t">&gt;</span> {
+    <span class="t">DataColumn</span>::new(metric_id(metric), <span class="k">move</span> |entry: &amp;<span class="t">Entry</span>| entry.metrics[metric])
+        .header_view(<span class="k">move</span> |column| {
+            <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="k">format!</span>(<span class="s">"Metric {:02}"</span>, metric + <span class="n">1</span>) <span class="a">column</span>=column <span class="t">/&gt;</span> }
+        })
+        .cell(<span class="k">move</span> |row| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"block text-right font-mono tabular-nums"</span><span class="t">&gt;</span>{grouped(row.original().metrics[metric])}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+        })
+        .size(<span class="n">124.0</span>)
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid32</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> <span class="k">mut</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"id"</span>, |entry: &amp;<span class="t">Entry</span>| entry.id.clone())
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"#"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>{row.original().id.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span> })
+            .size(<span class="n">72.0</span>)
+            .sortable(<span class="k">false</span>)
+            .hideable(<span class="k">false</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |entry: &amp;<span class="t">Entry</span>| entry.person.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Team member"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> person = row.original().person;
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=person.avatar <span class="a">alt</span>=person.name <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[10px]"</span><span class="t">&gt;</span>{person.initials}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground truncate font-medium"</span><span class="t">&gt;</span>{person.name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .size(<span class="n">190.0</span>)
+            .hideable(<span class="k">false</span>),
+    ];
+    columns.extend((<span class="n">0..METRICS</span>).map(metric_column));
+    columns.push(
+        <span class="t">DataColumn</span>::new(<span class="s">"total"</span>, |entry: &amp;<span class="t">Entry</span>| entry.total)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Total"</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"block text-right font-medium tabular-nums"</span><span class="t">&gt;</span>{grouped(row.original().total)}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">132.0</span>)
+            .hideable(<span class="k">false</span>),
+    );
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, (<span class="n">0..ROWS</span>).map(entry).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;())
+        .row_id(|entry| entry.id.clone())
+        .pinned_columns(<span class="t">PinSide</span>::<span class="t">Start</span>, [<span class="s">"id"</span>, <span class="s">"name"</span>])
+        .pinned_columns(<span class="t">PinSide</span>::<span class="t">End</span>, [<span class="s">"total"</span>])
+        .manual_pagination()
+        .build();
+    <span class="k">let</span> target = <span class="t">RwSignal</span>::new(<span class="n">0_usize</span>);
+    <span class="c">// The jump counts unpinned columns only. A pinned metric is already in view.</span>
+    <span class="k">let</span> target_column = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">let</span> pinning = table.column_pinning().get();
+        <span class="k">let</span> is_free = |metric: &amp;usize| {
+            <span class="k">let</span> id = metric_id(*metric);
+            !pinning.start.contains(&amp;id) &amp;&amp; !pinning.end.contains(&amp;id)
+        };
+        (<span class="n">0..METRICS</span>).filter(is_free).position(|metric| metric == target.get())
+    });
+    <span class="k">let</span> jump =
+        <span class="k">move</span> |by: isize| <span class="k">move</span> |_| target.update(|target| *target = target.saturating_add_signed(by).min(<span class="t">METRICS</span> - <span class="n">1</span>));
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span>
+            <span class="a">table</span>=table
+            <span class="a">record_count</span>=<span class="t">ROWS</span>
+            <span class="a">layout</span>=<span class="t">DataGridLayout</span> {
+                dense: <span class="k">true</span>,
+                columns_pinnable: <span class="k">true</span>,
+                columns_resizable: <span class="k">true</span>,
+                header_sticky: <span class="k">true</span>,
+                ..<span class="t">Default</span>::default()
+            }
+            <span class="c">// Above the pinned cells, which would otherwise cover the header while the rows scroll under it.</span>
+            <span class="a">classes</span>=<span class="t">DataGridClasses</span> {
+                header_sticky: <span class="s">"sticky top-0 z-40 bg-muted/90 backdrop-blur-xs"</span>.into(),
+                ..<span class="t">Default</span>::default()
+            }
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full gap-3 overflow-hidden py-3.5 pb-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"items-center px-3.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Performance Matrix"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardAction</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hidden text-xs tabular-nums sm:inline"</span><span class="t">&gt;</span>
+                            <span class="s">"Metric "</span>
+                            {<span class="k">move</span> || <span class="k">format!</span>(<span class="s">"{:02}"</span>, target.get() + <span class="n">1</span>)}
+                            <span class="s">" of"</span>
+                            <span class="s">" "</span>
+                            {<span class="t">METRICS</span>}
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span>
+                            <span class="a">class</span>=<span class="s">"size-8"</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || target.get() == <span class="n">0</span>)
+                            <span class="a">on:click</span>=jump(-(<span class="t">COLUMN_JUMP</span> <span class="k">as</span> isize))
+                            <span class="a">attr:aria-label</span>=<span class="s">"Show previous metric columns"</span>
+                            <span class="a">attr:title</span>=<span class="s">"Show previous metric columns"</span>
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_LEFT_ICON</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span>
+                            <span class="a">class</span>=<span class="s">"size-8"</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || target.get() == <span class="t">METRICS</span> - <span class="n">1</span>)
+                            <span class="a">on:click</span>=jump(<span class="t">COLUMN_JUMP</span> <span class="k">as</span> isize)
+                            <span class="a">attr:aria-label</span>=<span class="s">"Show next metric columns"</span>
+                            <span class="a">attr:title</span>=<span class="s">"Show next metric columns"</span>
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridContainer</span> <span class="a">class</span>=<span class="s">"border-t"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridScrollArea</span> <span class="a">class</span>=<span class="s">"h-[480px]"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTableVirtual</span>
+                            <span class="a">estimate_size</span>=<span class="n">41.0</span>
+                            <span class="a">overscan</span>=<span class="n">8</span>
+                            <span class="a">virtual_columns</span>=<span class="k">true</span>
+                            <span class="a">smooth_scroll</span>=<span class="k">true</span>
+                            <span class="a">scroll_to_column</span>=target_column
+                            <span class="a">scroll_to_column_align</span>=<span class="t">ScrollAlign</span>::<span class="t">Center</span>
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DataGridContainer</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

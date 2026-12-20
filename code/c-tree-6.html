@@ -1,0 +1,74 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Person</span> {
+    name: &amp;'<span class="k">static</span> str,
+    role: &amp;'<span class="k">static</span> str,
+    photo: &amp;'<span class="k">static</span> str,
+    reports: &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str],
+}
+
+<span class="k">impl</span> <span class="t">Person</span> {
+    <span class="k">fn</span> avatar(<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">format!</span>(<span class="s">"https://images.unsplash.com/photo-{}?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>, <span class="k">self</span>.photo)
+    }
+
+    <span class="k">fn</span> initials(<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">self</span>.name.split(' ').filter_map(|word| word.chars().next()).collect()
+    }
+}
+
+<span class="k">fn</span> person(id: &amp;str) -&gt; <span class="t">Person</span> {
+    <span class="k">let</span> (name, role, photo, reports): (_, _, _, &amp;[_]) = <span class="k">match</span> id {
+        <span class="s">"company"</span> =&gt; (<span class="s">"Acme Inc."</span>, <span class="s">""</span>, <span class="s">""</span>, &amp;[<span class="s">"ceo"</span>]),
+        <span class="s">"ceo"</span> =&gt; (<span class="s">"Sarah Chen"</span>, <span class="s">"CEO"</span>, <span class="s">"1494790108377-be9c29b29330"</span>, &amp;[<span class="s">"cto"</span>, <span class="s">"coo"</span>, <span class="s">"cfo"</span>]),
+        <span class="s">"cto"</span> =&gt; (<span class="s">"Alex Johnson"</span>, <span class="s">"CTO"</span>, <span class="s">"1535713875002-d1d0cf377fde"</span>, &amp;[<span class="s">"eng-lead"</span>, <span class="s">"design-lead"</span>]),
+        <span class="s">"coo"</span> =&gt; (<span class="s">"Emma Wilson"</span>, <span class="s">"COO"</span>, <span class="s">"1438761681033-6461ffad8d80"</span>, &amp;[<span class="s">"ops-mgr"</span>, <span class="s">"hr-mgr"</span>]),
+        <span class="s">"cfo"</span> =&gt; (<span class="s">"David Kim"</span>, <span class="s">"CFO"</span>, <span class="s">"1507003211169-0a1dd7228f2d"</span>, &amp;[<span class="s">"finance-mgr"</span>]),
+        <span class="s">"eng-lead"</span> =&gt; (<span class="s">"Michael Rodriguez"</span>, <span class="s">"Engineering Lead"</span>, <span class="s">"1472099645785-5658abf4ff4e"</span>, &amp;[<span class="s">"dev-1"</span>, <span class="s">"dev-2"</span>]),
+        <span class="s">"design-lead"</span> =&gt; (<span class="s">"Lisa Park"</span>, <span class="s">"Design Lead"</span>, <span class="s">"1534528741775-53994a69daeb"</span>, &amp;[]),
+        <span class="s">"ops-mgr"</span> =&gt; (<span class="s">"James Brown"</span>, <span class="s">"Operations Manager"</span>, <span class="s">"1500648767791-00dcc994a43e"</span>, &amp;[]),
+        <span class="s">"hr-mgr"</span> =&gt; (<span class="s">"Amy Taylor"</span>, <span class="s">"HR Manager"</span>, <span class="s">"1580489944761-15a19d654956"</span>, &amp;[]),
+        <span class="s">"finance-mgr"</span> =&gt; (<span class="s">"Robert Davis"</span>, <span class="s">"Finance Manager"</span>, <span class="s">"1519345182560-3f2917c472ef"</span>, &amp;[]),
+        <span class="s">"dev-1"</span> =&gt; (<span class="s">"Tom Harris"</span>, <span class="s">"Senior Developer"</span>, <span class="s">"1506794778202-cad84cf45f1d"</span>, &amp;[]),
+        <span class="s">"dev-2"</span> =&gt; (<span class="s">"Nina Patel"</span>, <span class="s">"Developer"</span>, <span class="s">"1544005313-94ddf0286df2"</span>, &amp;[]),
+        _ =&gt; (<span class="s">""</span>, <span class="s">""</span>, <span class="s">""</span>, &amp;[]),
+    };
+    <span class="t">Person</span> { name, role, photo, reports }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTree6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> tree = use_tree(<span class="t">TreeOptions</span> {
+        expanded_items: [<span class="s">"ceo"</span>, <span class="s">"cto"</span>].map(<span class="t">String</span>::from).to_vec(),
+        ..<span class="t">TreeOptions</span>::new(<span class="s">"company"</span>, person, |person| person.name.to_string(), |person| person.reports.to_vec())
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full grow place-self-start lg:w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tree</span> <span class="a">tree</span>=tree <span class="a">indent</span>=<span class="n">24</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || tree.items() <span class="a">key</span>=|item| item.id() <span class="k">let</span>:item<span class="t">&gt;</span>
+                    {
+                        <span class="k">let</span> person = item.data();
+                        <span class="k">view!</span> {
+                            <span class="t">&lt;TreeItem</span> item<span class="t">&gt;</span>
+                                <span class="t">&lt;TreeItemLabel</span> <span class="a">class</span>=<span class="s">"gap-2 py-1"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-6 shrink-0"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=person.avatar() <span class="a">alt</span>=person.name <span class="t">/&gt;</span>
+                                        <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"text-[9px]"</span><span class="t">&gt;</span>{person.initials()}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex flex-col items-start"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sm leading-tight"</span><span class="t">&gt;</span>{person.name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-[10px] leading-tight"</span><span class="t">&gt;</span>
+                                            {person.role}
+                                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TreeItemLabel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TreeItem</span><span class="t">&gt;</span>
+                        }
+                    }
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tree</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

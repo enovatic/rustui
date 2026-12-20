@@ -1,0 +1,72 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMessage2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-sm flex-col gap-6"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageAvatar</span> <span class="a">class</span>=<span class="s">"overflow-visible"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Michael Rodriguez"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MR"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarBadge</span> <span class="a">class</span>=<span class="s">"bg-green-500"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Online"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/AvatarBadge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageAvatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                            <span class="s">"eu-west checkout is timing out. It started around 14:05."</span>
+                        <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span> <span class="a">align</span>=<span class="t">MessageAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageAvatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sarah Chen"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"SC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageAvatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Looking now. Is it every request or one route?"</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageAvatar</span> <span class="a">class</span>=<span class="s">"overflow-visible"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Michael Rodriguez"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MR"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarBadge</span> <span class="a">class</span>=<span class="s">"bg-green-500"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span><span class="s">"Online"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/AvatarBadge</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageAvatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                            <span class="s">"Only POST /api/checkout/confirm. p95 went from 240ms to 3.1s and the error rate is sitting at 4.2 percent. Every other route in the region is flat."</span>
+                        <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span> <span class="a">align</span>=<span class="t">MessageAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageAvatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span> <span class="a">alt</span>=<span class="s">"Sarah Chen"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"SC"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageAvatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Pulling the traces for that window now."</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

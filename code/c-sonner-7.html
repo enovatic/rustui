@@ -1,0 +1,28 @@
+<span class="k">use</span> futures::channel::oneshot;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="c">/// Remplace l'appel au serveur : répond au bout de deux secondes.</span>
+<span class="k">async</span> <span class="k">fn</span> deploy() -&gt; <span class="t">Result</span><span class="t">&lt;String</span>, oneshot::<span class="t">Canceled</span><span class="t">&gt;</span> {
+    <span class="k">let</span> (answer, answered) = oneshot::channel();
+    set_timeout(<span class="k">move</span> || drop(answer.send(<span class="s">"production"</span>.to_string())), <span class="t">Duration</span>::from_secs(<span class="n">2</span>));
+    answered.<span class="k">await</span>
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSonner7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> on_deploy = <span class="k">move</span> |_| {
+        toast::promise(deploy(), toast::loading(<span class="s">"Deploying to production..."</span>), |answer| <span class="k">match</span> answer {
+            <span class="t">Ok</span>(name) =&gt; toast::success(<span class="k">format!</span>(<span class="s">"Deployed to {name} successfully"</span>)),
+            <span class="t">Err</span>(_) =&gt; toast::error(<span class="s">"Deployment failed. Please try again."</span>),
+        });
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">on:click</span>=on_deploy <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"w-fit"</span><span class="t">&gt;</span>
+                <span class="s">"Deploy"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

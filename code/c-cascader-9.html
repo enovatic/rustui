@@ -1,0 +1,152 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::collections::<span class="t">HashMap</span>;
+
+<span class="k">fn</span> menu() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"food"</span>, <span class="s">"Food"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"food.mains"</span>, <span class="s">"Mains"</span>).children([
+                <span class="t">CascaderNode</span>::new(<span class="s">"food.mains.pasta"</span>, <span class="s">"Pasta"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"food.mains.curry"</span>, <span class="s">"Curry"</span>),
+                <span class="t">CascaderNode</span>::new(<span class="s">"food.mains.risotto"</span>, <span class="s">"Risotto"</span>),
+            ]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"food.sides"</span>, <span class="s">"Sides"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"food.salads"</span>, <span class="s">"Salads"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"drinks"</span>, <span class="s">"Drinks"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"drinks.coffee"</span>, <span class="s">"Coffee"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"drinks.tea"</span>, <span class="s">"Tea"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"drinks.juice"</span>, <span class="s">"Juice"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"breakfast"</span>, <span class="s">"Breakfast"</span>)
+            .children([<span class="t">CascaderNode</span>::new(<span class="s">"breakfast.pastry"</span>, <span class="s">"Pastries"</span>), <span class="t">CascaderNode</span>::new(<span class="s">"breakfast.eggs"</span>, <span class="s">"Eggs"</span>)]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"desserts"</span>, <span class="s">"Desserts"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"desserts.cake"</span>, <span class="s">"Cake"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"desserts.icecream"</span>, <span class="s">"Ice cream"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"snacks"</span>, <span class="s">"Snacks"</span>)
+            .children([<span class="t">CascaderNode</span>::new(<span class="s">"snacks.crisps"</span>, <span class="s">"Crisps"</span>), <span class="t">CascaderNode</span>::new(<span class="s">"snacks.nuts"</span>, <span class="s">"Nuts"</span>)]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"specials"</span>, <span class="s">"Specials"</span>).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"specials.soup"</span>, <span class="s">"Soup of the day"</span>),
+            <span class="t">CascaderNode</span>::new(<span class="s">"specials.roast"</span>, <span class="s">"Sunday roast"</span>),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"kids"</span>, <span class="s">"Kids menu"</span>)
+            .children([<span class="t">CascaderNode</span>::new(<span class="s">"kids.pasta"</span>, <span class="s">"Pasta"</span>), <span class="t">CascaderNode</span>::new(<span class="s">"kids.fruit"</span>, <span class="s">"Fruit plate"</span>)]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"water"</span>, <span class="s">"Still water"</span>),
+    ]
+}
+
+<span class="k">fn</span> labels(nodes: &amp;[<span class="t">CascaderNode</span>], into: &amp;<span class="k">mut</span> <span class="t">HashMap</span><span class="t">&lt;String</span>, <span class="t">String</span><span class="t">&gt;</span>) {
+    <span class="k">for</span> node <span class="k">in</span> nodes {
+        into.insert(node.value.clone(), node.label.clone());
+        labels(&amp;node.children, into);
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> all = <span class="t">StoredValue</span>::new({
+        <span class="k">let</span> <span class="k">mut</span> all = <span class="t">HashMap</span>::new();
+        labels(&amp;menu(), &amp;<span class="k">mut</span> all);
+        all
+    });
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> path = <span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>::new());
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> last_change = <span class="t">RwSignal</span>::new(<span class="s">"(none yet)"</span>.to_string());
+    <span class="k">let</span> go_to = <span class="k">move</span> |next: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span>| {
+        path.set(next);
+        query.set(<span class="t">String</span>::new());
+        open.set(<span class="k">true</span>);
+    };
+    <span class="k">let</span> here = <span class="k">move</span> || {
+        <span class="k">let</span> path = path.get();
+        <span class="k">if</span> path.is_empty() {
+            <span class="k">return</span> <span class="s">"root"</span>.to_string();
+        }
+        all.with_value(|all| {
+            path.iter()
+                .map(|entry| all.get(entry).cloned().unwrap_or_else(|| entry.clone()))
+                .collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+                .join(<span class="s">" / "</span>)
+        })
+    };
+    <span class="k">let</span> on_change = <span class="k">move</span> |change: <span class="t">CascaderChange</span>| {
+        <span class="k">let</span> trail = change.path.iter().map(|node| node.label.as_str()).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;().join(<span class="s">" / "</span>);
+        last_change.set(<span class="k">format!</span>(<span class="s">"{}: {trail}"</span>, change.reason.as_str()));
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col items-center gap-3 p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span>
+                <span class="a">items</span>=menu()
+                <span class="a">value</span>=value
+                <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next)
+                <span class="a">on_change</span>=on_change
+                <span class="a">path</span>=path
+                <span class="a">on_path_change</span>=<span class="k">move</span> |next| path.set(next)
+                <span class="a">input_value</span>=query
+                <span class="a">on_input_value_change</span>=<span class="k">move</span> |next| query.set(next)
+                <span class="a">open</span>=open
+                <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)
+                <span class="a">reveal_selected</span>=<span class="k">false</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;CascaderTrigger</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Menu item"</span>
+                    <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                        .with_class(<span class="s">"w-72 justify-between gap-2 font-normal"</span>)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderValue</span> <span class="a">placeholder</span>=<span class="s">"Pick an item"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-72"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-wrap items-center justify-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(<span class="k">vec!</span>[<span class="s">"food"</span>.to_string(), <span class="s">"food.mains"</span>.to_string()])
+                <span class="t">&gt;</span>
+                    <span class="s">"Jump to Mains"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(<span class="t">Vec</span>::new())<span class="t">&gt;</span>
+                    <span class="s">"Reset to root"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                    <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || value.get().is_empty())
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| {
+                        value.set(<span class="t">String</span>::new());
+                        last_change.set(<span class="s">"cleared from outside"</span>.to_string());
+                    }
+                <span class="t">&gt;</span>
+                    <span class="s">"Clear selection"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"text-muted-foreground grid w-72 grid-cols-[3.5rem_1fr] gap-x-3 gap-y-1 font-mono text-xs"</span><span class="t">&gt;</span>
+                <span class="t">&lt;dt</span><span class="t">&gt;</span><span class="s">"path"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground truncate"</span><span class="t">&gt;</span>{here}<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                <span class="t">&lt;dt</span><span class="t">&gt;</span><span class="s">"query"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground truncate"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || { <span class="k">let</span> q = query.get(); <span class="k">if</span> q.is_empty() { <span class="s">"(empty)"</span>.to_string() } <span class="k">else</span> { q } }}
+                <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                <span class="t">&lt;dt</span><span class="t">&gt;</span><span class="s">"open"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground"</span><span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">if</span> open.get() { <span class="s">"true"</span> } <span class="k">else</span> { <span class="s">"false"</span> }}<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                <span class="t">&lt;dt</span><span class="t">&gt;</span><span class="s">"change"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground truncate"</span><span class="t">&gt;</span>{<span class="k">move</span> || last_change.get()}<span class="t">&lt;/dd</span><span class="t">&gt;</span>
+            <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

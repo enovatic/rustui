@@ -1,0 +1,264 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Reaction</span> {
+    <span class="c">/// The toned value, so each skin tone gets a pill of its own.</span>
+    emoji: <span class="t">String</span>,
+    label: <span class="t">String</span>,
+    <span class="c">/// Everyone else who reacted, in the order they did.</span>
+    people: &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str],
+    mine: bool,
+}
+
+<span class="k">fn</span> initial_reactions() -&gt; <span class="t">Vec</span><span class="t">&lt;Reaction</span><span class="t">&gt;</span> {
+    <span class="k">let</span> reaction = |emoji: &amp;str, label: &amp;str, people, mine| <span class="t">Reaction</span> {
+        emoji: emoji.to_string(),
+        label: label.to_string(),
+        people,
+        mine,
+    };
+    <span class="k">vec!</span>[
+        reaction(<span class="s">"🎉"</span>, <span class="s">"party popper"</span>, &amp;[<span class="s">"Amara Okafor"</span>, <span class="s">"Priya Shah"</span>], <span class="k">true</span>),
+        reaction(<span class="s">"🚀"</span>, <span class="s">"rocket"</span>, &amp;[<span class="s">"Daniel Kim"</span>, <span class="s">"Michael Rodriguez"</span>, <span class="s">"Priya Shah"</span>], <span class="k">false</span>),
+        reaction(<span class="s">"👍🏽"</span>, <span class="s">"thumbs up, medium skin tone"</span>, &amp;[<span class="s">"Michael Rodriguez"</span>, <span class="s">"Amara Okafor"</span>], <span class="k">false</span>),
+        reaction(<span class="s">"👀"</span>, <span class="s">"eyes"</span>, &amp;[<span class="s">"Daniel Kim"</span>], <span class="k">false</span>),
+    ]
+}
+
+<span class="k">const</span> <span class="t">NO_VALUE</span>: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span> = <span class="t">None</span>;
+
+<span class="c">/// Untoned on purpose: the row draws them in the tone picked in the footer.</span>
+<span class="k">const</span> <span class="t">QUICK_REACTIONS</span>: [&amp;str; <span class="n">6</span>] = [<span class="s">"👍"</span>, <span class="s">"❤️"</span>, <span class="s">"😂"</span>, <span class="s">"🎉"</span>, <span class="s">"🙏"</span>, <span class="s">"👀"</span>];
+
+<span class="c">/// The tone goes into the name, or two pills of one emoji would announce the same thing.</span>
+<span class="k">fn</span> label_of(emoji: &amp;<span class="t">EmojiPickerEmoji</span>, tone: u8) -&gt; <span class="t">String</span> {
+    <span class="k">if</span> tone == <span class="n">0</span> || emoji.skins.is_none() {
+        <span class="k">return</span> emoji.label.clone();
+    }
+    <span class="k">let</span> tone = <span class="t">DEFAULT_EMOJI_PICKER_LABELS</span>.skin_tones[usize::from(tone)].to_lowercase();
+    <span class="k">format!</span>(<span class="s">"{}, {tone} skin tone"</span>, emoji.label)
+}
+
+<span class="k">impl</span> <span class="t">Reaction</span> {
+    <span class="k">fn</span> count(&amp;<span class="k">self</span>) -&gt; usize {
+        <span class="k">self</span>.people.len() + usize::from(<span class="k">self</span>.mine)
+    }
+
+    <span class="c">/// "Amara Okafor, Priya Shah and you": you always come last.</span>
+    <span class="k">fn</span> names(&amp;<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">let</span> you = <span class="k">self</span>.mine.then_some(<span class="s">"you"</span>);
+        <span class="k">let</span> names: <span class="t">Vec</span>&lt;&amp;str&gt; = <span class="k">self</span>.people.iter().copied().chain(you).collect();
+        <span class="k">match</span> names.as_slice() {
+            [<span class="s">"you"</span>] =&gt; <span class="s">"You"</span>.to_string(),
+            [only] =&gt; (*only).to_string(),
+            [others <span class="k">@</span> .., last] =&gt; <span class="k">format!</span>(<span class="s">"{} and {last}"</span>, others.join(<span class="s">", "</span>)),
+            [] =&gt; <span class="t">String</span>::new(),
+        }
+    }
+}
+
+<span class="c">/// A first row in the popover, so the common reactions take one click. It goes through the picker's own `select`, so the</span>
+<span class="c">/// skin tone, the recent list and closing on pick behave exactly like a grid pick.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">QuickReactions</span>(<span class="a">#[prop(into)] reactions: Signal&lt;Vec&lt;Reaction&gt;&gt;) -&gt; impl IntoView {
+    let picker = use_emoji_picker();
+    let emojis = Memo::new(move |_| picker.emojis());
+    let quick = move |glyph: &amp;'static str| {
+        // `None` until the data arrives, which the trigger starts fetching on hover.
+        let emoji = Memo::new(move |_| find_emoji(&amp;emojis.read(), glyph));
+        let value =
+            Memo::new(move |_| emoji.get().map_or_else(|| glyph.to_string(), |emoji| emoji.value(picker.skin_tone())));
+        let mine = Memo::new(move |_| reactions.read().iter().any(|own| own.mine &amp;&amp; own.emoji == value.get()));
+        view! {
+            &lt;Button
+                variant=Signal::derive(move || {
+                    if mine.get() { ButtonVariant::Secondary } else { ButtonVariant::Ghost }
+                })
+                size=ButtonSize::IconSm
+                attr:aria-pressed=move || mine.get().to_string()
+                attr:aria-label=move || {
+                    emoji.get().map_or_else(|| glyph.to_string(), |emoji| label_of(&amp;emoji, picker.skin_tone()))
+                }
+                disabled=Signal::derive(move || emoji.read().is_none())
+                on:click=move |_| {
+                    if let Some(emoji) = emoji.get_untracked() {
+                        picker.select(&amp;emoji);
+                    }
+                }
+            &gt;
+                &lt;span aria-hidden="true" class="text-(length:--emoji-picker-emoji) leading-none"&gt;
+                    &lt;EmojiPickerValue value=value /&gt;
+                &lt;/span&gt;
+            &lt;/Button&gt;
+        }
+    };
+    view! {
+        &lt;div
+            role="group"
+            aria-label="Quick reactions"
+            class="grid auto-cols-(--emoji-picker-cell) grid-flow-col justify-start justify-items-center px-(--emoji-picker-gutter) pt-(--emoji-picker-padding)"
+        &gt;
+            {QUICK_REACTIONS.map(quick).collect_view()}
+        &lt;/div&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmojiPicker3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> reactions = <span class="t">RwSignal</span>::new(initial_reactions());
+    <span class="k">let</span> announcement = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> row = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Div</span><span class="t">&gt;</span>::new();
+
+    <span class="c">// One path for a pill, a quick reaction and a grid pick: reacting with an emoji you already used takes yours back, and</span>
+    <span class="c">// a pill nobody is left on goes away.</span>
+    <span class="k">let</span> toggle = <span class="k">move</span> |emoji: &amp;str, label: &amp;str| {
+        <span class="k">let</span> <span class="k">mut</span> next = reactions.get_untracked();
+        <span class="k">let</span> mine = <span class="k">match</span> next.iter_mut().find(|own| own.emoji == emoji) {
+            <span class="t">Some</span>(own) =&gt; {
+                own.mine = !own.mine;
+                own.mine
+            }
+            <span class="t">None</span> =&gt; {
+                next.push(<span class="t">Reaction</span> { emoji: emoji.to_string(), label: label.to_string(), people: &amp;[], mine: <span class="k">true</span> });
+                <span class="k">true</span>
+            }
+        };
+        <span class="k">let</span> before = next.len();
+        next.retain(|own| own.count() &gt; <span class="n">0</span>);
+        <span class="k">let</span> gone = next.len() &lt; before;
+        reactions.set(next);
+        announcement.set(<span class="t">Some</span>(<span class="k">if</span> mine {
+            <span class="k">format!</span>(<span class="s">"You reacted with {label}"</span>)
+        } <span class="k">else</span> {
+            <span class="k">format!</span>(<span class="s">"Removed your {label} reaction"</span>)
+        }));
+        <span class="c">// The pressed pill unmounts with its last reaction, and focus would fall to the page.</span>
+        <span class="k">if</span> gone
+            &amp;&amp; <span class="k">let</span> <span class="t">Some</span>(<span class="t">Ok</span>(<span class="t">Some</span>(add))) =
+                row.get_untracked().map(|row| row.query_selector(<span class="s">"[data-slot=emoji-picker-trigger]"</span>))
+        {
+            <span class="k">let</span> add: leptos::web_sys::<span class="t">HtmlElement</span> = leptos::wasm_bindgen::<span class="t">JsCast</span>::unchecked_into(add);
+            <span class="k">let</span> _ = add.focus();
+        }
+    };
+
+    <span class="k">let</span> pill = <span class="k">move</span> |emoji: <span class="t">String</span>| {
+        <span class="k">let</span> own = {
+            <span class="k">let</span> emoji = emoji.clone();
+            <span class="t">Memo</span>::new(<span class="k">move</span> |_| reactions.read().iter().find(|own| own.emoji == emoji).cloned())
+        };
+        <span class="k">let</span> names = <span class="k">move</span> || own.read().as_ref().map(<span class="t">Reaction</span>::names);
+        <span class="k">let</span> label = own.get_untracked().map(|own| own.label).unwrap_or_default();
+        <span class="k">let</span> name = {
+            <span class="k">let</span> label = label.clone();
+            <span class="k">move</span> || {
+                <span class="k">let</span> count = own.read().as_ref().map_or(<span class="n">0</span>, <span class="t">Reaction</span>::count);
+                <span class="k">format!</span>(<span class="s">"{label}, {count} {}"</span>, <span class="k">if</span> count == <span class="n">1</span> { <span class="s">"reaction"</span> } <span class="k">else</span> { <span class="s">"reactions"</span> })
+            }
+        };
+        <span class="k">let</span> described = <span class="k">format!</span>(<span class="s">"c-emoji-picker-3-{emoji}"</span>);
+        <span class="k">let</span> variant = <span class="k">move</span> || {
+            <span class="k">let</span> mine = own.read().as_ref().is_some_and(|own| own.mine);
+            <span class="k">if</span> mine { <span class="t">ButtonVariant</span>::<span class="t">Default</span> } <span class="k">else</span> { <span class="t">ButtonVariant</span>::<span class="t">Secondary</span> }
+        };
+        <span class="k">let</span> press = {
+            <span class="k">let</span> (emoji, label) = (emoji.clone(), label.clone());
+            <span class="k">move</span> |_| toggle(&amp;emoji, &amp;label)
+        };
+        <span class="k">view!</span> {
+            <span class="t">&lt;Tooltip</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipTrigger</span>
+                    <span class="a">render</span>=<span class="t">As</span>::button()
+                        .with_class(
+                            <span class="t">Signal</span>::derive(<span class="k">move</span> || button_variants(<span class="t">Some</span>(variant()), <span class="t">Some</span>(<span class="t">ButtonSize</span>::<span class="t">Sm</span>)).to_string()),
+                        )
+                        .attr(<span class="s">"type"</span>, <span class="s">"button"</span>)
+                        .attr(<span class="s">"tabindex"</span>, <span class="s">"0"</span>)
+                        .attr(
+                            <span class="s">"aria-pressed"</span>,
+                            <span class="t">Signal</span>::derive(<span class="k">move</span> || own.read().as_ref().is_some_and(|own| own.mine).to_string()),
+                        )
+                        .attr(<span class="s">"aria-label"</span>, <span class="t">Signal</span>::derive(name))
+                        .attr(<span class="s">"aria-describedby"</span>, described.clone())
+                    <span class="a">on:click</span>=press
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-sm leading-none"</span><span class="t">&gt;</span>
+                        {emoji}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || own.read().as_ref().map(<span class="t">Reaction</span>::count)}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="c">// Tooltip text is kept from screen readers, so the names reach them through this instead.</span>
+                    <span class="t">&lt;span</span> <span class="a">id</span>=described hidden<span class="t">&gt;</span>
+                        {names} <span class="s">" reacted with "</span> {label}
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipContent</span><span class="t">&gt;</span>{names}<span class="t">&lt;/TooltipContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tooltip</span><span class="t">&gt;</span>
+        }
+    };
+
+    <span class="k">view!</span> {
+        <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;ItemMedia</span> <span class="a">class</span>=<span class="s">"self-start"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span>
+                        <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>
+                        <span class="a">alt</span>=<span class="s">""</span>
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"LM"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+            <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span>
+                    <span class="s">"Lucas Martin"</span>
+                    <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 size-1 shrink-0 rounded-full"</span><span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground font-normal"</span><span class="t">&gt;</span><span class="s">"10:42 AM"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-pretty"</span><span class="t">&gt;</span>
+                    <span class="s">"Dark mode is live for 10% of workspaces. If error rates hold, everyone gets it on Thursday."</span>
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;TooltipProvider</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">node_ref</span>=row <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-1.5 pt-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;For</span>
+                            <span class="a">each</span>=<span class="k">move</span> || reactions.get().into_iter().map(|own| own.emoji)
+                            <span class="a">key</span>=|emoji| emoji.clone()
+                            <span class="a">children</span>=pill
+                        <span class="t">/&gt;</span>
+                        <span class="c">// Held at no value so the trigger keeps its icon instead of showing the last pick.</span>
+                        <span class="t">&lt;EmojiPicker</span>
+                            <span class="a">value</span>=<span class="t">NO_VALUE</span>
+                            <span class="a">label</span>=<span class="s">"Add reaction"</span>
+                            <span class="a">on_emoji_select</span>=<span class="k">move</span> |picked: <span class="t">EmojiPickerSelection</span>| {
+                                toggle(&amp;picked.value, &amp;label_of(&amp;picked.emoji, picked.skin_tone));
+                            }
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;EmojiPickerTrigger</span>
+                                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Secondary</span>
+                                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                                <span class="a">attr:title</span>=<span class="s">"Add reaction"</span>
+                            <span class="t">/&gt;</span>
+                            <span class="c">// Offset past the card's bottom edge, so the panel reads as its own surface.</span>
+                            <span class="t">&lt;EmojiPickerContent</span> <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Bottom</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span> <span class="a">side_offset</span>=<span class="n">20.0</span><span class="t">&gt;</span>
+                                <span class="t">&lt;QuickReactions</span> <span class="a">reactions</span>=reactions <span class="t">/&gt;</span>
+                                <span class="t">&lt;EmojiPickerHeader</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;EmojiPickerSearch</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/EmojiPickerHeader</span><span class="t">&gt;</span>
+                                <span class="t">&lt;EmojiPickerCategories</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;EmojiPickerList</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;EmojiPickerFooter</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;EmojiPickerPreview</span> <span class="t">/&gt;</span>
+                                    <span class="t">&lt;EmojiPickerSkinTone</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/EmojiPickerFooter</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/EmojiPickerContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/EmojiPicker</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TooltipProvider</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                    {announcement}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+    }
+}

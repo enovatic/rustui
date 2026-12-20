@@ -1,0 +1,198 @@
+<span class="k">use</span> leptos::ev::<span class="t">KeyboardEvent</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// La cellule fixe la largeur du panneau, et les semaines se resserrent pour tenir sous la barre.</span>
+<span class="k">const</span> <span class="t">DAY_GRID</span>: &amp;str = <span class="s">"p-0 [--cell-size:--spacing(7)] [&amp;_.rdp-month]:gap-2 [&amp;_tbody_tr]:mt-1"</span>;
+
+<span class="k">const</span> <span class="t">DAY_FORMAT</span>: &amp;str = <span class="s">"MMM d, yyyy"</span>;
+
+<span class="c">/// Une date, ou les deux bornes d'une période.</span>
+<span class="k">fn</span> dates(value: &amp;<span class="t">FilterValue</span>) -&gt; <span class="t">Vec</span><span class="t">&lt;FilterDateValue</span><span class="t">&gt;</span> {
+    <span class="k">let</span> parts = value.as_list().map_or_else(|| <span class="k">vec!</span>[value.clone()], &lt;[<span class="t">FilterValue</span>]&gt;::to_vec);
+    parts.iter().filter_map(<span class="t">FilterDateValue</span>::from_value).collect()
+}
+
+<span class="k">fn</span> period(from: <span class="k">impl</span> <span class="t">Into</span><span class="t">&lt;FilterDateValue</span><span class="t">&gt;</span>, to: <span class="k">impl</span> <span class="t">Into</span><span class="t">&lt;FilterDateValue</span><span class="t">&gt;</span>) -&gt; <span class="t">FilterValue</span> {
+    <span class="t">FilterValue</span>::<span class="t">List</span>(<span class="k">vec!</span>[from.into().into(), to.into().into()])
+}
+
+<span class="c">/// Les `count` derniers jours, aujourd'hui compris. La période reste relative : elle suivra le calendrier.</span>
+<span class="k">fn</span> last_days(count: i32) -&gt; <span class="t">FilterValue</span> {
+    period(<span class="t">FilterRelativeDate</span>::new(<span class="t">FilterDateUnit</span>::<span class="t">Day</span>, <span class="n">1</span> - count), <span class="t">FilterRelativeDate</span>::<span class="t">TODAY</span>)
+}
+
+<span class="c">/// Un jour : une phrase à taper, ou une date à cliquer.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">SingleDate</span>(props: <span class="t">FilterEditorProps</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> props = <span class="t">StoredValue</span>::new(props);
+    <span class="k">let</span> value = props.with_value(|props| props.value);
+    <span class="k">let</span> current = <span class="t">Signal</span>::derive(<span class="k">move</span> || value.with(dates).into_iter().next());
+    <span class="k">let</span> text = <span class="t">RwSignal</span>::new(current.get_untracked().map(|date| date.format(<span class="t">DAY_FORMAT</span>)).unwrap_or_default());
+    <span class="k">let</span> selected = <span class="t">Signal</span>::derive(<span class="k">move</span> || current.get()?.resolve(<span class="t">Date</span>::today()));
+    <span class="k">let</span> pick = <span class="k">move</span> |date: <span class="t">Option</span><span class="t">&lt;Date</span><span class="t">&gt;</span>| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(date) = date {
+            props.with_value(|props| props.commit_value(<span class="t">FilterDateValue</span>::from(date)));
+        }
+    };
+    <span class="k">let</span> on_input = <span class="k">move</span> |phrase: <span class="t">String</span>| {
+        <span class="c">// Une phrase inachevée n'efface pas la date déjà choisie.</span>
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(date) = <span class="t">FilterDateValue</span>::parse(&amp;phrase, <span class="t">Date</span>::today()) {
+            props.with_value(|props| props.set(date));
+        }
+        text.set(phrase);
+    };
+    <span class="k">let</span> on_key = <span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| <span class="k">match</span> ev.key().as_str() {
+        <span class="s">"Enter"</span> =&gt; {
+            ev.prevent_default();
+            <span class="k">let</span> typed = <span class="t">FilterDateValue</span>::parse(&amp;text.get_untracked(), <span class="t">Date</span>::today());
+            <span class="k">match</span> typed.or_else(|| current.get_untracked()) {
+                <span class="t">Some</span>(date) =&gt; props.with_value(|props| props.commit_value(date)),
+                <span class="t">None</span> =&gt; props.with_value(|props| props.commit()),
+            }
+        }
+        <span class="s">"Escape"</span> =&gt; {
+            ev.prevent_default();
+            ev.stop_propagation();
+            props.with_value(|props| props.cancel());
+        }
+        _ =&gt; {}
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2 p-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Input</span>
+                <span class="a">attr:value</span>=text.get_untracked()
+                <span class="a">prop:value</span>=text
+                <span class="a">attr:placeholder</span>=<span class="s">"today, next friday..."</span>
+                <span class="a">attr:aria-label</span>=props.with_value(|props| props.field.label.clone())
+                <span class="a">on:input</span>=<span class="k">move</span> |ev| on_input(event_target_value(&amp;ev))
+                <span class="a">on:keydown</span>=on_key
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;Calendar</span>
+                <span class="a">class</span>=<span class="t">DAY_GRID</span>
+                <span class="a">selected</span>=<span class="t">CalendarSelection</span>::single(selected, pick)
+                <span class="a">default_month</span>=selected.get_untracked()
+            <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Une période : deux raccourcis, deux mois, et une validation, car il faut deux clics pour la dire.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">DateRangePanel</span>(props: <span class="t">FilterEditorProps</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> labels = props.labels;
+    <span class="k">let</span> props = <span class="t">StoredValue</span>::new(props);
+    <span class="k">let</span> value = props.with_value(|props| props.value);
+    <span class="k">let</span> selected = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">let</span> today = <span class="t">Date</span>::today();
+        <span class="k">let</span> <span class="k">mut</span> days = value.with(dates).into_iter().map(|date| date.resolve(today));
+        <span class="t">Some</span>(<span class="t">DateRange</span> { from: days.next()??, to: days.next().flatten() })
+    });
+    <span class="k">let</span> select = <span class="k">move</span> |range: <span class="t">Option</span><span class="t">&lt;DateRange</span><span class="t">&gt;</span>| {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(<span class="t">DateRange</span> { from, to }) = range {
+            props.with_value(|props| props.set(period(from, to.unwrap_or(from))));
+        }
+    };
+    <span class="k">let</span> presets = [(<span class="s">"Last 7 days"</span>, <span class="n">7</span>), (<span class="s">"Last 30 days"</span>, <span class="n">30</span>)].map(|(label, count)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                <span class="a">on:click</span>=<span class="k">move</span> |_| props.with_value(|props| props.commit_value(last_days(count)))
+            <span class="t">&gt;</span>
+                {label}
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2 p-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-2 gap-1.5"</span><span class="t">&gt;</span>{presets}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;Calendar</span>
+                <span class="a">number_of_months</span>=<span class="n">2</span>
+                <span class="a">class</span>=<span class="t">DAY_GRID</span>
+                <span class="a">selected</span>=<span class="t">CalendarSelection</span>::range(selected, select)
+                <span class="a">default_month</span>=selected.get_untracked().map(|range| range.from)
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"-mx-2 flex items-center justify-end gap-1.5 border-t px-2 pt-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| props.with_value(|props| props.cancel())
+                <span class="t">&gt;</span>
+                    {labels.discard}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span>
+                    <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                    <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || selected.get().is_none())
+                    <span class="a">on:click</span>=<span class="k">move</span> |_| props.with_value(|props| props.commit())
+                <span class="t">&gt;</span>
+                    {labels.apply}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// L'opérateur décide : un calendrier pour un jour, deux pour une période.</span>
+<span class="k">fn</span> date_editor(props: <span class="t">FilterEditorProps</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">if</span> props.operator.arity == <span class="t">FilterArity</span>::<span class="t">Range</span> {
+        <span class="k">view!</span> { <span class="t">&lt;DateRangePanel</span> <span class="a">props</span>=props <span class="t">/&gt;</span> }.into_any()
+    } <span class="k">else</span> {
+        <span class="k">view!</span> { <span class="t">&lt;SingleDate</span> <span class="a">props</span>=props <span class="t">/&gt;</span> }.into_any()
+    }
+}
+
+<span class="k">fn</span> date_operators() -&gt; <span class="t">Vec</span><span class="t">&lt;FilterOperator</span><span class="t">&gt;</span> {
+    <span class="k">use</span> <span class="t">FilterArity</span>::{<span class="t">None</span>, <span class="t">One</span>, <span class="t">Range</span>};
+    [
+        (<span class="s">"is"</span>, <span class="s">"is"</span>, <span class="t">One</span>, <span class="s">"is_not"</span>),
+        (<span class="s">"is_not"</span>, <span class="s">"is not"</span>, <span class="t">One</span>, <span class="s">"is"</span>),
+        (<span class="s">"is_before"</span>, <span class="s">"is before"</span>, <span class="t">One</span>, <span class="s">"is_on_or_after"</span>),
+        (<span class="s">"is_after"</span>, <span class="s">"is after"</span>, <span class="t">One</span>, <span class="s">"is_on_or_before"</span>),
+        (<span class="s">"is_on_or_before"</span>, <span class="s">"is on or before"</span>, <span class="t">One</span>, <span class="s">"is_after"</span>),
+        (<span class="s">"is_on_or_after"</span>, <span class="s">"is on or after"</span>, <span class="t">One</span>, <span class="s">"is_before"</span>),
+        (<span class="s">"between"</span>, <span class="s">"is between"</span>, <span class="t">Range</span>, <span class="s">"not_between"</span>),
+        (<span class="s">"not_between"</span>, <span class="s">"is not between"</span>, <span class="t">Range</span>, <span class="s">"between"</span>),
+        (<span class="s">"empty"</span>, <span class="s">"is empty"</span>, <span class="t">None</span>, <span class="s">"not_empty"</span>),
+        (<span class="s">"not_empty"</span>, <span class="s">"is not empty"</span>, <span class="t">None</span>, <span class="s">"empty"</span>),
+    ]
+    .into_iter()
+    .map(|(value, label, arity, inverse)| <span class="t">FilterOperator</span>::new(value, label).arity(arity).inverse(inverse))
+    .collect()
+}
+
+<span class="c">/// La valeur en une phrase : « today » reste « today », et ne se fige pas au jour du filtre.</span>
+<span class="k">fn</span> date_text(display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> &amp;dates(&amp;display.value)[..] {
+        [from, to] =&gt; (display.labels.value_range)(&amp;from.format(<span class="t">DAY_FORMAT</span>), &amp;to.format(<span class="t">DAY_FORMAT</span>)),
+        [date] =&gt; date.format(<span class="t">DAY_FORMAT</span>),
+        _ =&gt; <span class="s">"Select time"</span>.to_string(),
+    }
+}
+
+<span class="k">fn</span> date_field(id: &amp;str, label: &amp;str, default_operator: &amp;str) -&gt; <span class="t">FilterField</span> {
+    <span class="t">FilterField</span>::new(id, label)
+        .operators(date_operators())
+        .default_operator(default_operator)
+        .editor(date_editor)
+        .render_value(|display| date_text(display).into_any())
+        .value_text(date_text)
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="t">FilterQuery</span>::new([<span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"window"</span>], <span class="s">"between"</span>).value(last_days(<span class="n">7</span>))]));
+    <span class="k">let</span> fields = <span class="k">vec!</span>[
+        date_field(<span class="s">"createdAt"</span>, <span class="s">"Created"</span>, <span class="s">"is"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CALENDAR_ICON</span> <span class="t">/&gt;</span> }),
+        date_field(<span class="s">"window"</span>, <span class="s">"Active window"</span>, <span class="s">"between"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CALENDAR_RANGE_ICON</span> <span class="t">/&gt;</span> }),
+    ];
+    <span class="k">view!</span> {
+        <span class="t">&lt;Filters</span>
+            <span class="a">fields</span>=fields
+            <span class="a">query</span>=query
+            <span class="a">on_query_change</span>=<span class="k">move</span> |change: <span class="t">FilterChange</span>| query.set(change.query)
+            <span class="a">show_clear</span>=<span class="k">true</span>
+        <span class="t">/&gt;</span>
+    }
+}

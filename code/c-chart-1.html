@@ -1,0 +1,97 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> data() -&gt; <span class="t">Vec</span><span class="t">&lt;ChartRow</span><span class="t">&gt;</span> {
+    <span class="k">chart_rows!</span> {
+        month, desktop;
+        <span class="s">"Jan"</span>, <span class="n">300</span>;
+        <span class="s">"Feb"</span>, <span class="n">550</span>;
+        <span class="s">"Mar"</span>, <span class="n">400</span>;
+        <span class="s">"Apr"</span>, <span class="n">630</span>;
+        <span class="s">"May"</span>, <span class="n">460</span>;
+        <span class="s">"Jun"</span>, <span class="n">780</span>;
+        <span class="s">"Jul"</span>, <span class="n">390</span>;
+        <span class="s">"Aug"</span>, <span class="n">925</span>;
+        <span class="s">"Sep"</span>, <span class="n">645</span>;
+        <span class="s">"Oct"</span>, <span class="n">530</span>;
+        <span class="s">"Nov"</span>, <span class="n">700</span>;
+        <span class="s">"Dec"</span>, <span class="n">270</span>;
+    }
+}
+
+<span class="k">fn</span> config() -&gt; <span class="t">ChartConfig</span> {
+    <span class="t">ChartConfig</span>::new().entry(<span class="s">"desktop"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Desktop"</span>).color(<span class="s">"var(--chart-1)"</span>))
+}
+
+<span class="k">fn</span> short_month(month: <span class="t">ChartValue</span>) -&gt; <span class="t">String</span> {
+    month.to_string().chars().take(<span class="n">3</span>).collect()
+}
+
+<span class="k">fn</span> tooltip_title(month: <span class="t">String</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border/50 mb-0.5 flex flex-col gap-0.5 border-b pb-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-xs font-medium"</span><span class="t">&gt;</span>
+                {month} <span class="s">" 2024"</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> tooltip_row(item: <span class="t">ChartTooltipItem</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> label = config().label(&amp;item.name).unwrap_or(&amp;item.name).to_string();
+    <span class="k">let</span> amount = <span class="t">NumberFormat</span>::default().format(item.value.number().unwrap_or_default(), <span class="s">"en-US"</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-between gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-chart-1 h-2.5 w-2.5 shrink-0 rounded-xs"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold"</span><span class="t">&gt;</span>
+                <span class="s">"$"</span>
+                {amount}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CChart1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span>
+                    <span class="s">"Revenue Growth"</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> <span class="a">class</span>=<span class="s">"ml-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRENDING_UP_ICON</span> <span class="a">decorative</span>=<span class="k">false</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                        <span class="s">"+5.2%"</span>
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Monthly revenue performance tracking"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ChartContainer</span> <span class="a">config</span>=config()<span class="t">&gt;</span>
+                    <span class="t">&lt;BarChart</span> <span class="a">data</span>=data()<span class="t">&gt;</span>
+                        <span class="t">&lt;CartesianGrid</span> <span class="a">vertical</span>=<span class="k">false</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;XAxis</span>
+                            <span class="a">data_key</span>=<span class="s">"month"</span>
+                            <span class="a">tick_line</span>=<span class="k">false</span>
+                            <span class="a">axis_line</span>=<span class="k">false</span>
+                            <span class="a">tick_margin</span>=<span class="n">8</span>
+                            <span class="a">tick_formatter</span>=short_month
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;ChartTooltip</span> <span class="a">cursor</span>=<span class="k">false</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartTooltipContent</span>
+                                <span class="a">indicator</span>=<span class="t">ChartIndicator</span>::<span class="t">Dot</span>
+                                <span class="a">class</span>=<span class="s">"min-w-40 gap-2.5"</span>
+                                <span class="a">label_formatter</span>=tooltip_title
+                                <span class="a">formatter</span>=tooltip_row
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartTooltip</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Bar</span> <span class="a">data_key</span>=<span class="s">"desktop"</span> <span class="a">fill</span>=<span class="s">"var(--color-desktop)"</span> <span class="a">radius</span>=<span class="n">4</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/BarChart</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ChartContainer</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,39 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMarker6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> reverted = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-sm flex-col gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;MarkerIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GIT_MERGE_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/MarkerIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Review pull request #412"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;MarkerIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_TEXT_ICON</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/MarkerIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Open the diff for rate-limit.ts"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span> <span class="a">render</span>=<span class="t">As</span>::button().attr(<span class="s">"type"</span>, <span class="s">"button"</span>).with_class(<span class="s">"hover:text-foreground transition-colors"</span>).on_click(<span class="k">move</span> || reverted.set(!reverted.get()))<span class="t">&gt;</span>
+                <span class="t">&lt;MarkerIcon</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">if</span> reverted.get() { <span class="k">view!</span> {
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="t">/&gt;</span>
+                        }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ROTATE_CCW_ICON</span> <span class="t">/&gt;</span>
+                    }.into_any() }}
+                <span class="t">&lt;/MarkerIcon</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">if</span> reverted.get() { <span class="s">"Undo the revert"</span> } <span class="k">else</span> { <span class="s">"Revert this change"</span> }}
+                <span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">aria-live</span>=<span class="s">"polite"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || (reverted.get()).then_some(<span class="s">"Change reverted"</span>)}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

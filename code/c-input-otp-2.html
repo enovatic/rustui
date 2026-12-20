@@ -1,0 +1,23 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CInputOtp2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"digits-only"</span><span class="t">&gt;</span><span class="s">"Digits Only"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputOTP</span> <span class="a">attr:id</span>=<span class="s">"digits-only"</span> <span class="a">max_length</span>=<span class="n">6</span> <span class="a">pattern</span>=<span class="t">REGEXP_ONLY_DIGITS</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputOTPGroup</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">0</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">1</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">2</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">3</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">4</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">5</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/InputOTPGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;/InputOTP</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

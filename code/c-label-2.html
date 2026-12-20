@@ -1,0 +1,12 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CLabel2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Field</span> <span class="a">orientation</span>=<span class="t">FieldOrientation</span>::<span class="t">Horizontal</span> <span class="a">class</span>=<span class="s">"mx-auto w-auto"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Checkbox</span> <span class="a">id</span>=<span class="s">"label-demo-terms"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;Label</span> <span class="a">html_for</span>=<span class="s">"label-demo-terms"</span><span class="t">&gt;</span><span class="s">"Accept terms and conditions"</span><span class="t">&lt;/Label</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+    }
+}

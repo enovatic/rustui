@@ -1,0 +1,117 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="c">/// Ligne, champ et problème.</span>
+<span class="k">const</span> <span class="t">ERRORS</span>: [(u32, &amp;str, &amp;str); <span class="n">3</span>] =
+    [(<span class="n">12</span>, <span class="s">"email"</span>, <span class="s">"Missing"</span>), (<span class="n">87</span>, <span class="s">"phone"</span>, <span class="s">"Not a phone number"</span>), (<span class="n">233</span>, <span class="s">"email"</span>, <span class="s">"Invalid domain"</span>)];
+<span class="k">const</span> <span class="t">TOTAL</span>: u32 = <span class="n">2404</span>;
+
+<span class="c">/// Nombre avec une virgule aux milliers, pour des valeurs sous le million.</span>
+<span class="k">fn</span> grouped(number: u32) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> number {
+        <span class="n">0..1000</span> =&gt; number.to_string(),
+        _ =&gt; <span class="k">format!</span>(<span class="s">"{},{:03}"</span>, number / <span class="n">1000</span>, number % <span class="n">1000</span>),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> imported = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> is_done = <span class="t">Memo</span>::new(<span class="k">move</span> |_| imported.get() &gt;= <span class="t">TOTAL</span>);
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> next = (imported.get() + <span class="n">143</span>).min(<span class="t">TOTAL</span>);
+        <span class="k">if</span> !is_done.get()
+            &amp;&amp; <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(<span class="k">move</span> || imported.set(next), <span class="t">Duration</span>::from_millis(<span class="n">120</span>))
+        {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">let</span> row = |(row, field, problem): (u32, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"py-1.5"</span><span class="t">&gt;</span>{row}<span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"py-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;code</span> <span class="a">class</span>=<span class="s">"text-xs"</span><span class="t">&gt;</span>{field}<span class="t">&lt;/code</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;TableCell</span> <span class="a">class</span>=<span class="s">"py-1.5"</span><span class="t">&gt;</span>{problem}<span class="t">&lt;/TableCell</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> running = <span class="t">Signal</span>::derive(<span class="k">move</span> || (!is_done.get()).then_some(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>));
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FILE_SPREADSHEET_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Parsed contacts-october.csv"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"2,418 rows"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ARROW_LEFT_RIGHT_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Mapped 8 of 9 columns"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"1 ignored"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">TraceLineStatus</span>::<span class="t">Error</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_ALERT_ICON</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Rejected 14 invalid rows"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"p-0"</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Table</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TableHeader</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;TableRow</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"h-8 w-14"</span><span class="t">&gt;</span><span class="s">"Row"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"h-8"</span><span class="t">&gt;</span><span class="s">"Field"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                                                <span class="t">&lt;TableHead</span> <span class="a">class</span>=<span class="s">"h-8"</span><span class="t">&gt;</span><span class="s">"Problem"</span><span class="t">&lt;/TableHead</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;/TableRow</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/TableHeader</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TableBody</span><span class="t">&gt;</span>{<span class="t">ERRORS</span>.map(row).collect_view()}<span class="t">&lt;/TableBody</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/Table</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Button</span>
+                                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Link</span>
+                                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span>
+                                <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)
+                                <span class="a">class</span>=<span class="s">"self-start"</span>
+                            <span class="t">&gt;</span>
+                                <span class="s">"Download all 14 rows as CSV"</span>
+                            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                <span class="t">&lt;TraceLine</span> <span class="a">status</span>=running<span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">USERS_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> is_done.get() { <span class="s">"Imported"</span> } <span class="k">else</span> { <span class="s">"Importing"</span> }} <span class="s">" "</span> {grouped(<span class="t">TOTAL</span>)} {<span class="s">" "</span>} <span class="s">"contacts"</span>
+                    <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    <span class="c">// Seul le résultat est annoncé : chaque pas noierait un lecteur d'écran sous les nombres.</span>
+                    <span class="t">&lt;TraceDescription</span> <span class="a">attr:aria-hidden</span>=<span class="k">move</span> || (!is_done.get()).to_string()<span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">match</span> is_done.get() {
+                            <span class="k">true</span> =&gt; <span class="s">"in 2.1s"</span>.to_string(),
+                            <span class="k">false</span> =&gt; <span class="k">format!</span>(<span class="s">"{} of {}"</span>, grouped(imported.get()), grouped(<span class="t">TOTAL</span>)),
+                        }}
+                    <span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || is_done.get().then(|| <span class="k">format!</span>(<span class="s">"Imported {TOTAL} contacts"</span>))}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

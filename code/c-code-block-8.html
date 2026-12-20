@@ -1,0 +1,53 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">r#"export async function checkout(cart: Cart) {
+  const totals = computeTotals(cart)
+
+  const session = await payments.createSession({
+    amount: totals.total,
+    currency: cart.currency,
+  })
+
+  await audit.record("checkout.started", session.id)
+  return session
+}"#</span>;
+
+<span class="k">const</span> <span class="t">STEPS</span>: [(&amp;str, &amp;str); <span class="n">3</span>] = [(<span class="s">"Totals"</span>, <span class="s">"2"</span>), (<span class="s">"Payment session"</span>, <span class="s">"4-7"</span>), (<span class="s">"Audit"</span>, <span class="s">"9-10"</span>)];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> step = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> button = <span class="k">move</span> |(index, (label, _)): (usize, (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str))| {
+        <span class="k">let</span> variant =
+            <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> step.get() == index { <span class="t">ButtonVariant</span>::<span class="t">Secondary</span> } <span class="k">else</span> { <span class="t">ButtonVariant</span>::<span class="t">Ghost</span> });
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span>
+                <span class="a">attr:aria-pressed</span>=<span class="k">move</span> || (step.get() == index).to_string()
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span>
+                <span class="a">variant</span>=variant
+                <span class="a">on:click</span>=<span class="k">move</span> |_| step.set(index)
+            <span class="t">&gt;</span>
+                {label}
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span>
+                <span class="a">code</span>=<span class="t">CODE</span>
+                <span class="a">language</span>=<span class="s">"typescript"</span>
+                <span class="a">show_line_numbers</span>=<span class="k">true</span>
+                <span class="a">focused_lines</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="t">CodeBlockLineSpec</span>::from(<span class="t">STEPS</span>[step.get()].<span class="n">1</span>))
+            <span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span> <span class="a">class</span>=<span class="s">"gap-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"checkout.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">role</span>=<span class="s">"group"</span> <span class="a">aria-label</span>=<span class="s">"Walkthrough step"</span> <span class="a">class</span>=<span class="s">"ml-auto flex items-center gap-1"</span><span class="t">&gt;</span>
+                        {<span class="t">STEPS</span>.into_iter().enumerate().map(button).collect_view()}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">PrimaryLight</span><span class="t">&gt;</span>{<span class="k">move</span> || step.get() + <span class="n">1</span>} <span class="s">"/"</span> {<span class="t">STEPS</span>.len()}<span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

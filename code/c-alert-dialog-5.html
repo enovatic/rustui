@@ -1,0 +1,36 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAlertDialog5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;AlertDialog</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)<span class="t">&gt;</span>
+            <span class="t">&lt;AlertDialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Destructive</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                <span class="s">"Delete Chat"</span>
+            <span class="t">&lt;/AlertDialogTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;AlertDialogContent</span> <span class="a">size</span>=<span class="t">AlertDialogContentSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                <span class="t">&lt;AlertDialogHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogMedia</span> <span class="a">class</span>=<span class="s">"bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TRASH2_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/AlertDialogMedia</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogTitle</span><span class="t">&gt;</span><span class="s">"Delete chat?"</span><span class="t">&lt;/AlertDialogTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogDescription</span><span class="t">&gt;</span>
+                        <span class="s">"This will permanently delete this chat conversation. View"</span>
+                        {<span class="s">" "</span>}
+                        <span class="t">&lt;a</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">class</span>=<span class="s">"underline"</span><span class="t">&gt;</span><span class="s">"Settings"</span><span class="t">&lt;/a</span><span class="t">&gt;</span>
+                        <span class="s">" "</span>
+                        {<span class="s">"to delete any memories saved during this chat."</span>}
+                    <span class="t">&lt;/AlertDialogDescription</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AlertDialogHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;AlertDialogFooter</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogCancel</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span><span class="t">&gt;</span><span class="s">"Cancel"</span><span class="t">&lt;/AlertDialogCancel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AlertDialogAction</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Destructive</span> <span class="a">on:click</span>=<span class="k">move</span> |_| open.set(<span class="k">false</span>)<span class="t">&gt;</span>
+                        <span class="s">"Delete"</span>
+                    <span class="t">&lt;/AlertDialogAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AlertDialogFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/AlertDialogContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/AlertDialog</span><span class="t">&gt;</span>
+    }
+}

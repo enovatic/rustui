@@ -1,0 +1,38 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CBubble4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> reacted = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-8"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Secondary</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"The new empty state shipped behind the flag."</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleReactions</span> <span class="a">attr:role</span>=<span class="s">"img"</span> <span class="a">attr:aria-label</span>=<span class="s">"Reactions: thumbs up, party popper, and 2 more"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"👍"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"🎉"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"+2"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/BubbleReactions</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Default</span> <span class="a">align</span>=<span class="t">BubbleAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Rolling it out to the beta workspaces now."</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleReactions</span> <span class="a">align</span>=<span class="t">BubbleReactionsAlign</span>::<span class="t">Start</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Xs</span> <span class="a">class</span>=<span class="s">"hover:bg-foreground/10 dark:hover:bg-foreground/15 rounded-[inherit]"</span> <span class="a">attr:aria-pressed</span>=<span class="k">move</span> || reacted.get().to_string() <span class="a">attr:aria-label</span>=<span class="k">move</span> || <span class="k">if</span> reacted.get() { <span class="s">"React with a party popper, 4 so far"</span> } <span class="k">else</span> { <span class="s">"React with a party popper, 3 so far"</span> } <span class="a">on:click</span>=<span class="k">move</span> |_| reacted.set(!reacted.get())<span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span><span class="t">&gt;</span><span class="s">"🎉"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"group-aria-pressed/button:text-primary tabular-nums"</span><span class="t">&gt;</span>
+                                {<span class="k">move</span> || <span class="k">if</span> reacted.get() { <span class="s">"4"</span> } <span class="k">else</span> { <span class="s">"3"</span> }}
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/BubbleReactions</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Docs update is queued for tomorrow."</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;BubbleReactions</span> <span class="a">side</span>=<span class="t">BubbleReactionsSide</span>::<span class="t">Top</span> <span class="a">align</span>=<span class="t">BubbleReactionsAlign</span>::<span class="t">Start</span> <span class="a">attr:role</span>=<span class="s">"img"</span> <span class="a">attr:aria-label</span>=<span class="s">"Reaction: eyes"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span><span class="t">&gt;</span><span class="s">"👀"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/BubbleReactions</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

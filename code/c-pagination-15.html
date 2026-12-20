@@ -1,0 +1,38 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CPagination15</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Pagination</span><span class="t">&gt;</span>
+            <span class="t">&lt;PaginationContent</span> <span class="a">class</span>=<span class="s">"w-full justify-between"</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Page "</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"1"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="s">" of"</span>
+                        {<span class="s">" "</span>}
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"10"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationPrevious</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="a">is_active</span>=<span class="k">true</span><span class="t">&gt;</span><span class="s">"1"</span><span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"2"</span><span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"3"</span><span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationLink</span> <span class="a">href</span>=<span class="s">"#"</span><span class="t">&gt;</span><span class="s">"4"</span><span class="t">&lt;/PaginationLink</span><span class="t">&gt;</span>
+                    <span class="t">&lt;PaginationEllipsis</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;PaginationNext</span> <span class="a">href</span>=<span class="s">"#"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;PaginationItem</span><span class="t">&gt;</span>
+                    <span class="t">&lt;NativeSelect</span> <span class="a">class</span>=<span class="s">"w-28"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;NativeSelectOption</span> <span class="a">value</span>=<span class="s">"10"</span><span class="t">&gt;</span><span class="s">"10 / page"</span><span class="t">&lt;/NativeSelectOption</span><span class="t">&gt;</span>
+                        <span class="t">&lt;NativeSelectOption</span> <span class="a">value</span>=<span class="s">"20"</span><span class="t">&gt;</span><span class="s">"20 / page"</span><span class="t">&lt;/NativeSelectOption</span><span class="t">&gt;</span>
+                        <span class="t">&lt;NativeSelectOption</span> <span class="a">value</span>=<span class="s">"50"</span><span class="t">&gt;</span><span class="s">"50 / page"</span><span class="t">&lt;/NativeSelectOption</span><span class="t">&gt;</span>
+                        <span class="t">&lt;NativeSelectOption</span> <span class="a">value</span>=<span class="s">"100"</span><span class="t">&gt;</span><span class="s">"100 / page"</span><span class="t">&lt;/NativeSelectOption</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/NativeSelect</span><span class="t">&gt;</span>
+                <span class="t">&lt;/PaginationItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/PaginationContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Pagination</span><span class="t">&gt;</span>
+    }
+}

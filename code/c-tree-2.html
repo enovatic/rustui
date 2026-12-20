@@ -1,0 +1,56 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Name of an item and ids of its children.</span>
+<span class="k">fn</span> item(id: &amp;str) -&gt; (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str]) {
+    <span class="k">match</span> id {
+        <span class="s">"crm"</span> =&gt; (<span class="s">"CRM"</span>, &amp;[<span class="s">"leads"</span>, <span class="s">"accounts"</span>, <span class="s">"activities"</span>, <span class="s">"support"</span>]),
+        <span class="s">"leads"</span> =&gt; (<span class="s">"Leads"</span>, &amp;[<span class="s">"new-lead"</span>, <span class="s">"contacted-lead"</span>, <span class="s">"qualified-lead"</span>]),
+        <span class="s">"new-lead"</span> =&gt; (<span class="s">"New Lead"</span>, &amp;[]),
+        <span class="s">"contacted-lead"</span> =&gt; (<span class="s">"Contacted Lead"</span>, &amp;[]),
+        <span class="s">"qualified-lead"</span> =&gt; (<span class="s">"Qualified Lead"</span>, &amp;[]),
+        <span class="s">"accounts"</span> =&gt; (<span class="s">"Accounts"</span>, &amp;[<span class="s">"acme-corp"</span>, <span class="s">"globex-inc"</span>]),
+        <span class="s">"acme-corp"</span> =&gt; (<span class="s">"Acme Corp"</span>, &amp;[<span class="s">"acme-contacts"</span>, <span class="s">"acme-opportunities"</span>]),
+        <span class="s">"acme-contacts"</span> =&gt; (<span class="s">"Contacts"</span>, &amp;[<span class="s">"john-smith"</span>, <span class="s">"jane-doe"</span>]),
+        <span class="s">"john-smith"</span> =&gt; (<span class="s">"John Smith"</span>, &amp;[]),
+        <span class="s">"jane-doe"</span> =&gt; (<span class="s">"Jane Doe"</span>, &amp;[]),
+        <span class="s">"acme-opportunities"</span> =&gt; (<span class="s">"Opportunities"</span>, &amp;[<span class="s">"website-redesign"</span>, <span class="s">"annual-maintenance"</span>]),
+        <span class="s">"website-redesign"</span> =&gt; (<span class="s">"Website Redesign"</span>, &amp;[]),
+        <span class="s">"annual-maintenance"</span> =&gt; (<span class="s">"Annual Maintenance"</span>, &amp;[]),
+        <span class="s">"globex-inc"</span> =&gt; (<span class="s">"Globex Inc"</span>, &amp;[<span class="s">"globex-contacts"</span>, <span class="s">"globex-opportunities"</span>]),
+        <span class="s">"globex-contacts"</span> =&gt; (<span class="s">"Contacts"</span>, &amp;[<span class="s">"alice-johnson"</span>]),
+        <span class="s">"alice-johnson"</span> =&gt; (<span class="s">"Alice Johnson"</span>, &amp;[]),
+        <span class="s">"globex-opportunities"</span> =&gt; (<span class="s">"Opportunities"</span>, &amp;[<span class="s">"cloud-migration"</span>]),
+        <span class="s">"cloud-migration"</span> =&gt; (<span class="s">"Cloud Migration"</span>, &amp;[]),
+        <span class="s">"activities"</span> =&gt; (<span class="s">"Activities"</span>, &amp;[<span class="s">"calls"</span>, <span class="s">"meetings"</span>, <span class="s">"emails"</span>]),
+        <span class="s">"calls"</span> =&gt; (<span class="s">"Calls"</span>, &amp;[]),
+        <span class="s">"meetings"</span> =&gt; (<span class="s">"Meetings"</span>, &amp;[]),
+        <span class="s">"emails"</span> =&gt; (<span class="s">"Emails"</span>, &amp;[]),
+        <span class="s">"support"</span> =&gt; (<span class="s">"Support"</span>, &amp;[<span class="s">"open-tickets"</span>, <span class="s">"closed-tickets"</span>]),
+        <span class="s">"open-tickets"</span> =&gt; (<span class="s">"Open Tickets"</span>, &amp;[]),
+        <span class="s">"closed-tickets"</span> =&gt; (<span class="s">"Closed Tickets"</span>, &amp;[]),
+        _ =&gt; (<span class="s">""</span>, &amp;[]),
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTree2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> tree = use_tree(<span class="t">TreeOptions</span> {
+        expanded_items: [<span class="s">"leads"</span>, <span class="s">"accounts"</span>, <span class="s">"activities"</span>].map(<span class="t">String</span>::from).to_vec(),
+        ..<span class="t">TreeOptions</span>::new(<span class="s">"crm"</span>, item, |(name, _)| name.to_string(), |(_, children)| children.to_vec())
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full grow place-self-start lg:w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Tree</span>
+                <span class="a">tree</span>=tree
+                <span class="a">class</span>=<span class="s">"relative before:absolute before:inset-0 before:-ms-1 before:bg-[repeating-linear-gradient(to_right,transparent_0,transparent_calc(var(--tree-indent)-1px),var(--border)_calc(var(--tree-indent)-1px),var(--border)_calc(var(--tree-indent)))]"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || tree.items() <span class="a">key</span>=|item| item.id() <span class="k">let</span>:item<span class="t">&gt;</span>
+                    <span class="t">&lt;TreeItem</span> <span class="a">item</span>=item<span class="t">&gt;</span>
+                        <span class="t">&lt;TreeItemLabel</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TreeItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Tree</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

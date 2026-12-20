@@ -1,0 +1,116 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> data() -&gt; <span class="t">Vec</span><span class="t">&lt;ChartRow</span><span class="t">&gt;</span> {
+    <span class="k">chart_rows!</span> {
+        month, forecast, forecastArea;
+        <span class="s">"January"</span>, <span class="n">2600</span>, <span class="n">2600</span>;
+        <span class="s">"February"</span>, <span class="n">4200</span>, <span class="n">4200</span>;
+        <span class="s">"March"</span>, <span class="n">2400</span>, <span class="n">2400</span>;
+        <span class="s">"April"</span>, <span class="n">5000</span>, <span class="n">5000</span>;
+        <span class="s">"May"</span>, <span class="n">2800</span>, <span class="n">2800</span>;
+        <span class="s">"June"</span>, <span class="n">5800</span>, <span class="n">5800</span>;
+        <span class="s">"July"</span>, <span class="n">3200</span>, <span class="n">3200</span>;
+        <span class="s">"August"</span>, <span class="n">6200</span>, <span class="n">6200</span>;
+        <span class="s">"September"</span>, <span class="n">3800</span>, <span class="n">3800</span>;
+    }
+}
+
+<span class="k">fn</span> config() -&gt; <span class="t">ChartConfig</span> {
+    <span class="t">ChartConfig</span>::new()
+        .entry(<span class="s">"forecast"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Forecast"</span>).color(<span class="s">"var(--chart-4)"</span>))
+        .entry(<span class="s">"forecastArea"</span>, <span class="t">ChartEntry</span>::new(<span class="s">"Forecast"</span>).color(<span class="s">"var(--chart-4)"</span>))
+}
+
+<span class="k">fn</span> short_month(month: <span class="t">ChartValue</span>) -&gt; <span class="t">String</span> {
+    month.to_string().chars().take(<span class="n">3</span>).collect()
+}
+
+<span class="k">fn</span> tooltip_title(month: <span class="t">String</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"border-border/50 mb-0.5 border-b pb-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-xs font-medium"</span><span class="t">&gt;</span>
+                {month} <span class="s">" 2024"</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> tooltip_row(item: <span class="t">ChartTooltipItem</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> label = config().label(&amp;item.name).unwrap_or(&amp;item.name).to_string();
+    <span class="k">let</span> amount = <span class="t">NumberFormat</span>::default().format(item.value.number().unwrap_or_default(), <span class="s">"en-US"</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-between gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"rounded-xs h-2.5 w-2.5 shrink-0 bg-(--color-bg)"</span> <span class="a">style</span>=<span class="k">format!</span>(<span class="s">"--color-bg:var(--color-{})"</span>, item.name) <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-semibold tabular-nums"</span><span class="t">&gt;</span><span class="s">"$"</span> {amount}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CChart17</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Sales Forecast"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Projected sales performance with trends"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;ChartContainer</span> <span class="a">config</span>=config()<span class="t">&gt;</span>
+                    <span class="t">&lt;ComposedChart</span> <span class="a">data</span>=data() <span class="a">margin</span>=<span class="t">ChartMargin</span>::new(<span class="n">20.0</span>, <span class="n">0.0</span>, <span class="n">0.0</span>, <span class="n">0.0</span>)<span class="t">&gt;</span>
+                        <span class="t">&lt;defs</span><span class="t">&gt;</span>
+                            <span class="t">&lt;pattern</span> <span class="a">id</span>=<span class="s">"chart17-forecast-stripe"</span> <span class="a">patternUnits</span>=<span class="s">"userSpaceOnUse"</span> <span class="a">width</span>=<span class="s">"6"</span> <span class="a">height</span>=<span class="s">"6"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;rect</span> <span class="a">width</span>=<span class="s">"6"</span> <span class="a">height</span>=<span class="s">"6"</span> <span class="a">fill</span>=<span class="s">"var(--color-forecast)"</span> <span class="a">opacity</span>=<span class="s">"0.04"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;path</span>
+                                    <span class="a">d</span>=<span class="s">"M0,6 L6,0"</span>
+                                    <span class="a">stroke</span>=<span class="s">"var(--color-forecast)"</span>
+                                    <span class="a">stroke-width</span>=<span class="s">"0.8"</span>
+                                    <span class="a">opacity</span>=<span class="s">"0.15"</span>
+                                <span class="t">/&gt;</span>
+                            <span class="t">&lt;/pattern</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/defs</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CartesianGrid</span> <span class="a">vertical</span>=<span class="k">false</span> <span class="a">stroke_dasharray</span>=<span class="s">"3 3"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;XAxis</span>
+                            <span class="a">data_key</span>=<span class="s">"month"</span>
+                            <span class="a">tick_line</span>=<span class="k">false</span>
+                            <span class="a">axis_line</span>=<span class="k">false</span>
+                            <span class="a">tick_margin</span>=<span class="n">8</span>
+                            <span class="a">tick_formatter</span>=short_month
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;ChartTooltip</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartTooltipContent</span>
+                                <span class="a">indicator</span>=<span class="t">ChartIndicator</span>::<span class="t">Dot</span>
+                                <span class="a">class</span>=<span class="s">"min-w-40 gap-2.5"</span>
+                                <span class="a">label_formatter</span>=tooltip_title
+                                <span class="a">formatter</span>=tooltip_row
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartTooltip</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ChartLegend</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ChartLegendContent</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ChartLegend</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Area</span>
+                            <span class="a">data_key</span>=<span class="s">"forecastArea"</span>
+                            <span class="a">curve</span>=<span class="t">CurveType</span>::<span class="t">Natural</span>
+                            <span class="a">fill</span>=<span class="s">"url(#chart17-forecast-stripe)"</span>
+                            <span class="a">stroke</span>=<span class="s">"none"</span>
+                            <span class="a">connect_nulls</span>=<span class="k">true</span>
+                            <span class="a">in_legend</span>=<span class="k">false</span>
+                            <span class="a">in_tooltip</span>=<span class="k">false</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;Line</span>
+                            <span class="a">data_key</span>=<span class="s">"forecast"</span>
+                            <span class="a">curve</span>=<span class="t">CurveType</span>::<span class="t">Natural</span>
+                            <span class="a">stroke</span>=<span class="s">"var(--color-forecast)"</span>
+                            <span class="a">stroke_width</span>=<span class="n">2.5</span>
+                            <span class="a">dot</span>=<span class="k">false</span>
+                            <span class="a">connect_nulls</span>=<span class="k">true</span>
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ComposedChart</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ChartContainer</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

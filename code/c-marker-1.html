@@ -1,0 +1,19 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMarker1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-sm flex-col gap-6"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Read 14 files under src/billing"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span> <span class="a">variant</span>=<span class="t">MarkerVariant</span>::<span class="t">Separator</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Planning"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+            <span class="t">&lt;Marker</span> <span class="a">variant</span>=<span class="t">MarkerVariant</span>::<span class="t">Border</span><span class="t">&gt;</span>
+                <span class="t">&lt;MarkerContent</span><span class="t">&gt;</span><span class="s">"Wrote 3 files, 128 lines changed"</span><span class="t">&lt;/MarkerContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Marker</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

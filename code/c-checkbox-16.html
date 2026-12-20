@@ -1,0 +1,99 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::collections::<span class="t">HashSet</span>;
+
+<span class="k">struct</span> <span class="t">Permission</span> {
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    children: &amp;'<span class="k">static</span> [<span class="t">Permission</span>],
+}
+
+<span class="k">const</span> <span class="k">fn</span> group(id: &amp;'<span class="k">static</span> str, label: &amp;'<span class="k">static</span> str, children: &amp;'<span class="k">static</span> [<span class="t">Permission</span>]) -&gt; <span class="t">Permission</span> {
+    <span class="t">Permission</span> { id, label, children }
+}
+
+<span class="k">const</span> <span class="k">fn</span> leaf(id: &amp;'<span class="k">static</span> str, label: &amp;'<span class="k">static</span> str) -&gt; <span class="t">Permission</span> {
+    group(id, label, &amp;[])
+}
+
+<span class="k">static</span> <span class="t">PERMISSIONS</span>: <span class="t">Permission</span> = group(
+    <span class="s">"admin"</span>,
+    <span class="s">"Administration"</span>,
+    &amp;[
+        group(
+            <span class="s">"user-management"</span>,
+            <span class="s">"User Management"</span>,
+            &amp;[leaf(<span class="s">"view-users"</span>, <span class="s">"View Users"</span>), leaf(<span class="s">"create-users"</span>, <span class="s">"Create Users"</span>), leaf(<span class="s">"edit-users"</span>, <span class="s">"Edit Users"</span>)],
+        ),
+        group(
+            <span class="s">"role-management"</span>,
+            <span class="s">"Role Management"</span>,
+            &amp;[leaf(<span class="s">"view-roles"</span>, <span class="s">"View Roles"</span>), leaf(<span class="s">"assign-roles"</span>, <span class="s">"Assign Roles"</span>)],
+        ),
+    ],
+);
+
+<span class="k">impl</span> <span class="t">Permission</span> {
+    <span class="c">/// Permissions élémentaires contenues dans celle-ci.</span>
+    <span class="k">fn</span> leaves(&amp;'<span class="k">static</span> <span class="k">self</span>) -&gt; <span class="t">Vec</span>&lt;&amp;'<span class="k">static</span> str&gt; {
+        <span class="k">if</span> <span class="k">self</span>.children.is_empty() {
+            <span class="k">return</span> <span class="k">vec!</span>[<span class="k">self</span>.id];
+        }
+        <span class="k">self</span>.children.iter().flat_map(<span class="t">Self</span>::leaves).collect()
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">PermissionRow</span>(
+    item: &amp;'<span class="k">static</span> <span class="t">Permission</span>,
+    granted: <span class="t">RwSignal</span><span class="t">&lt;HashSet</span>&lt;&amp;'<span class="k">static</span> str<span class="t">&gt;</span>&gt;,
+    <span class="a">#[prop(optional)] level: usize,
+) -&gt; AnyView {
+    let count = move || granted.with(|granted| item.leaves().iter().filter(|id| granted.contains(*id)).count());
+    let total = item.leaves().len();
+    let on_toggle = move |_| {
+        let is_full = count() == total;
+        granted.update(|granted| {
+            for id in item.leaves() {
+                if is_full {
+                    granted.remove(id)
+                } else {
+                    granted.insert(id)
+                };
+            }
+        });
+    };
+    view! {
+        &lt;div class="flex flex-col gap-3"&gt;
+            &lt;Field orientation=FieldOrientation::Horizontal&gt;
+                &lt;Checkbox
+                    id=item.id
+                    checked=Signal::derive(move || count() == total)
+                    indeterminate=Signal::derive(move || (1..total).contains(&amp;count()))
+                    on_checked_change=on_toggle
+                /&gt;
+                &lt;FieldLabel html_for=item.id class=if level == 0 { "font-semibold" } else { "text-sm" }&gt;
+                    {item.label}
+                &lt;/FieldLabel&gt;
+            &lt;/Field&gt;
+            {(!item.children.is_empty())
+                .then(|| {
+                    let child = |item| view! { &lt;PermissionRow item=item granted=granted level=level + 1 /&gt; };
+                    view! {
+                        &lt;div class="ml-7 flex flex-col gap-3"&gt;{item.children.iter().map(child).collect_view()}&lt;/div&gt;
+                    }
+                })}
+        &lt;/div&gt;
+    }
+    .into_any()
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCheckbox16</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> granted = <span class="t">RwSignal</span>::new(<span class="t">HashSet</span>::from([<span class="s">"view-users"</span>, <span class="s">"create-users"</span>, <span class="s">"view-roles"</span>]));
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;PermissionRow</span> <span class="a">item</span>=&amp;<span class="t">PERMISSIONS</span> <span class="a">granted</span>=granted <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

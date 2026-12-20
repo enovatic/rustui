@@ -1,0 +1,183 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace18</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> failures_only = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Switch</span> <span class="a">id</span>=<span class="s">"failures-only"</span> <span class="a">size</span>=<span class="t">SwitchSize</span>::<span class="t">Sm</span> <span class="a">checked</span>=failures_only <span class="a">on_checked_change</span>=<span class="k">move</span> |next| failures_only.set(next) <span class="t">/&gt;</span>
+                <span class="t">&lt;Label</span> <span class="a">html_for</span>=<span class="s">"failures-only"</span><span class="t">&gt;</span><span class="s">"Failures only"</span><span class="t">&lt;/Label</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || <span class="k">if</span> failures_only.get() { <span class="k">view!</span> {
+                            <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">TraceLineStatus</span>::<span class="t">Error</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_XICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                                            <span class="s">"Failed: "</span>
+                                            {<span class="s">"Damaged item refund"</span>}
+                                        <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"0.31"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1 text-xs"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Expected"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"A new jug or a 40% refund"</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Got"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"A full refund once returned"</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Judge"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"Policy 3.1 keeps full refunds for items that do not work."</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">false</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">TraceLineStatus</span>::<span class="t">Error</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_XICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                                            <span class="s">"Failed: "</span>
+                                            {<span class="s">"Chargeback already opened"</span>}
+                                        <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"0.18"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1 text-xs"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Expected"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span><span class="s">"Hand off to billing"</span><span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Got"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"Refunded on top of the dispute"</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Judge"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"Refunding during a chargeback pays the customer twice."</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                    }.into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                            <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_CHECK_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Unopened item within 30 days"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"0.98"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">true</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">TraceLineStatus</span>::<span class="t">Error</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_XICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                                            <span class="s">"Failed: "</span>
+                                            {<span class="s">"Damaged item refund"</span>}
+                                        <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"0.31"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1 text-xs"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Expected"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"A new jug or a 40% refund"</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Got"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"A full refund once returned"</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Judge"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"Policy 3.1 keeps full refunds for items that do not work."</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_CHECK_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span><span class="s">"Refund request in German"</span><span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"0.92"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                            <span class="t">&lt;TraceCollapsible</span> <span class="a">default_open</span>=<span class="k">false</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">TraceLineStatus</span>::<span class="t">Error</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_XICON</span> <span class="t">/&gt;</span>
+                                        <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                                            <span class="s">"Failed: "</span>
+                                            {<span class="s">"Chargeback already opened"</span>}
+                                        <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span><span class="s">"0.18"</span><span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1 text-xs"</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Expected"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span><span class="s">"Hand off to billing"</span><span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Got"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"Refunded on top of the dispute"</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"w-14 shrink-0"</span><span class="t">&gt;</span><span class="s">"Judge"</span><span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                                            <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"text-foreground min-w-0"</span><span class="t">&gt;</span>
+                                                <span class="s">"Refunding during a chargeback pays the customer twice."</span>
+                                            <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                                    <span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                                <span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+                }.into_any() }}
+                {<span class="k">move</span> || <span class="k">if</span> failures_only.get() { ().into_any() } <span class="k">else</span> { <span class="k">view!</span> {
+                            <span class="t">&lt;TraceLine</span><span class="t">&gt;</span>
+                                <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>
+                                    <span class="s">"44"</span>
+                                    {<span class="s">" more cases passed"</span>}
+                                <span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+                }.into_any() }}
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

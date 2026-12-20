@@ -1,0 +1,39 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::web_sys::{<span class="t">FormData</span>, <span class="t">SubmitEvent</span>};
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">FRAMEWORKS</span>: [&amp;str; <span class="n">5</span>] = [<span class="s">"Next.js"</span>, <span class="s">"SvelteKit"</span>, <span class="s">"Nuxt.js"</span>, <span class="s">"Remix"</span>, <span class="s">"Astro"</span>];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCombobox11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> on_submit = <span class="k">move</span> |ev: <span class="t">SubmitEvent</span>| {
+        ev.prevent_default();
+        <span class="k">let</span> form = event_target(&amp;ev);
+        <span class="k">let</span> <span class="t">Ok</span>(data) = <span class="t">FormData</span>::new_with_form(&amp;form) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> framework = data.get(<span class="s">"framework"</span>).as_string().unwrap_or_default();
+        toast(<span class="k">format!</span>(<span class="s">"You selected {framework} as your framework."</span>)).show();
+    };
+    <span class="k">let</span> item = |item: &amp;'<span class="k">static</span> str| <span class="k">view!</span> { <span class="t">&lt;ComboboxItem</span> <span class="a">value</span>=item<span class="t">&gt;</span>{item}<span class="t">&lt;/ComboboxItem</span><span class="t">&gt;</span> };
+    <span class="k">view!</span> {
+        <span class="t">&lt;form</span> <span class="a">id</span>=<span class="s">"form-with-combobox"</span> <span class="a">on:submit</span>=on_submit <span class="a">class</span>=<span class="s">"w-full max-w-xs space-y-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Field</span><span class="t">&gt;</span>
+                <span class="t">&lt;FieldLabel</span> <span class="a">html_for</span>=<span class="s">"framework"</span><span class="t">&gt;</span><span class="s">"Framework"</span><span class="t">&lt;/FieldLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;Combobox</span> <span class="a">items</span>=<span class="t">FRAMEWORKS</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ComboboxInput</span>
+                        <span class="a">id</span>=<span class="s">"framework"</span>
+                        <span class="a">attr:name</span>=<span class="s">"framework"</span>
+                        <span class="a">attr:placeholder</span>=<span class="s">"Select a framework"</span>
+                        <span class="a">attr:required</span>=<span class="s">""</span>
+                    <span class="t">/&gt;</span>
+                    <span class="t">&lt;ComboboxContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxEmpty</span><span class="t">&gt;</span><span class="s">"No items found."</span><span class="t">&lt;/ComboboxEmpty</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ComboboxList</span><span class="t">&gt;</span>{<span class="t">FRAMEWORKS</span>.map(item).collect_view()}<span class="t">&lt;/ComboboxList</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ComboboxContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Combobox</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Field</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span> <span class="a">r#type</span>=<span class="s">"submit"</span> <span class="a">attr:form</span>=<span class="s">"form-with-combobox"</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                <span class="s">"Submit"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/form</span><span class="t">&gt;</span>
+    }
+}

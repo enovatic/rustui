@@ -1,0 +1,71 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">ITEMS</span>: [&amp;str; <span class="n">41</span>] = [
+    <span class="s">"Feature"</span>,
+    <span class="s">"Fix"</span>,
+    <span class="s">"Bug"</span>,
+    <span class="s">"Docs"</span>,
+    <span class="s">"Internal"</span>,
+    <span class="s">"Mobile"</span>,
+    <span class="s">"component: Accordion"</span>,
+    <span class="s">"component: Alert Dialog"</span>,
+    <span class="s">"component: Autocomplete"</span>,
+    <span class="s">"component: Avatar"</span>,
+    <span class="s">"component: Checkbox"</span>,
+    <span class="s">"component: Checkbox Group"</span>,
+    <span class="s">"component: Collapsible"</span>,
+    <span class="s">"component: Combobox"</span>,
+    <span class="s">"component: Context Menu"</span>,
+    <span class="s">"component: Dialog"</span>,
+    <span class="s">"component: Field"</span>,
+    <span class="s">"component: Fieldset"</span>,
+    <span class="s">"component: Filterable Menu"</span>,
+    <span class="s">"component: Form"</span>,
+    <span class="s">"component: Input"</span>,
+    <span class="s">"component: Menu"</span>,
+    <span class="s">"component: Menubar"</span>,
+    <span class="s">"component: Meter"</span>,
+    <span class="s">"component: Navigation Menu"</span>,
+    <span class="s">"component: Number Field"</span>,
+    <span class="s">"component: Popover"</span>,
+    <span class="s">"component: Preview Card"</span>,
+    <span class="s">"component: Progress"</span>,
+    <span class="s">"component: Radio"</span>,
+    <span class="s">"component: Scroll Area"</span>,
+    <span class="s">"component: Select"</span>,
+    <span class="s">"component: Separator"</span>,
+    <span class="s">"component: Slider"</span>,
+    <span class="s">"component: Switch"</span>,
+    <span class="s">"component: Tabs"</span>,
+    <span class="s">"component: Toast"</span>,
+    <span class="s">"component: Toggle"</span>,
+    <span class="s">"component: Toggle Group"</span>,
+    <span class="s">"component: Toolbar"</span>,
+    <span class="s">"component: Tooltip"</span>,
+];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAutocomplete11</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Autocomplete</span> <span class="a">items</span>=<span class="t">ITEMS</span><span class="t">&gt;</span>
+                <span class="t">&lt;AutocompleteInput</span>
+                    <span class="a">size</span>=<span class="t">AutocompleteInputSize</span>::<span class="t">Lg</span>
+                    <span class="a">show_trigger</span>=<span class="k">true</span>
+                    <span class="a">show_clear</span>=<span class="k">true</span>
+                    <span class="a">attr:placeholder</span>=<span class="s">"Search items"</span>
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;AutocompleteContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AutocompleteEmpty</span><span class="t">&gt;</span><span class="s">"No items found."</span><span class="t">&lt;/AutocompleteEmpty</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AutocompleteList</span><span class="t">&gt;</span>
+                        {<span class="t">ITEMS</span>
+                            .into_iter()
+                            .map(|item| <span class="k">view!</span> { <span class="t">&lt;AutocompleteItem</span> <span class="a">value</span>=item<span class="t">&gt;</span>{item}<span class="t">&lt;/AutocompleteItem</span><span class="t">&gt;</span> })
+                            .collect_view()}
+                    <span class="t">&lt;/AutocompleteList</span><span class="t">&gt;</span>
+                <span class="t">&lt;/AutocompleteContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Autocomplete</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

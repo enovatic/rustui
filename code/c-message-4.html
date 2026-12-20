@@ -1,0 +1,115 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="c">/// Deux réponses : régénérer doit montrer un texte différent, sinon le bouton semble cassé.</span>
+<span class="k">const</span> <span class="t">DRAFTS</span>: [[&amp;str; <span class="n">2</span>]; <span class="n">2</span>] = [
+    [
+        <span class="s">"4.2 moves invoicing onto the new tax service, so EU orders now carry a VAT line on the PDF, the hosted receipt and the CSV export."</span>,
+        <span class="s">"Two smaller changes ride along: the billing portal keeps the filters you left it on, and a failed payment retries twice before it is marked overdue."</span>,
+    ],
+    [
+        <span class="s">"The headline in 4.2 is EU VAT. It is calculated per order rather than per account, and it shows up everywhere an amount does."</span>,
+        <span class="s">"We also cleared a long-standing annoyance in the billing portal: filters survive a reload, and overdue is only set after two failed retries."</span>,
+    ],
+];
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Vote</span> {
+    <span class="t">Up</span>,
+    <span class="t">Down</span>,
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMessage4</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> draft_index = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> vote = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;Vote</span><span class="t">&gt;</span>);
+    <span class="k">let</span> copied = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> clipboard = use_clipboard(<span class="t">Duration</span>::<span class="t">ZERO</span>);
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> copied.get()
+            &amp;&amp; <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(<span class="k">move</span> || copied.set(<span class="k">false</span>), <span class="t">Duration</span>::from_millis(<span class="n">1600</span>))
+        {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">let</span> on_copy = <span class="k">move</span> |_| {
+        clipboard.copy(<span class="t">DRAFTS</span>[draft_index.get_untracked()].join(<span class="s">"\n\n"</span>));
+        <span class="k">if</span> !copied.get_untracked() {
+            copied.set(<span class="k">true</span>);
+        }
+    };
+    <span class="c">// Une note vaut pour la réponse qui l'a reçue : régénérer l'efface.</span>
+    <span class="k">let</span> on_regenerate = <span class="k">move</span> |_| {
+        draft_index.update(|index| *index = (*index + <span class="n">1</span>) % <span class="t">DRAFTS</span>.len());
+        vote.set(<span class="t">None</span>);
+    };
+    <span class="k">let</span> paragraphs = <span class="k">move</span> || <span class="t">DRAFTS</span>[draft_index.get()].map(|paragraph| <span class="k">view!</span> { <span class="t">&lt;p</span><span class="t">&gt;</span>{paragraph}<span class="t">&lt;/p</span><span class="t">&gt;</span> }).collect_view();
+    <span class="k">let</span> rating = <span class="k">move</span> |own: <span class="t">Vote</span>, label: &amp;'<span class="k">static</span> str, icon| {
+        <span class="k">let</span> is_pressed = <span class="k">move</span> || vote.get() == <span class="t">Some</span>(own);
+        <span class="k">let</span> variant =
+            <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> is_pressed() { <span class="t">ButtonVariant</span>::<span class="t">Secondary</span> } <span class="k">else</span> { <span class="t">ButtonVariant</span>::<span class="t">Ghost</span> });
+        <span class="k">view!</span> {
+            <span class="t">&lt;Button</span>
+                <span class="a">r#type</span>=<span class="s">"button"</span>
+                <span class="a">variant</span>=variant
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                <span class="a">attr:aria-label</span>=label
+                <span class="a">attr:title</span>=label
+                <span class="a">attr:aria-pressed</span>=<span class="k">move</span> || is_pressed().to_string()
+                <span class="a">on:click</span>=<span class="k">move</span> |_| vote.update(|vote| *vote = <span class="t">Some</span>(own).filter(|own| *vote != <span class="t">Some</span>(*own)))
+            <span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-2xl flex-col gap-6"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span> <span class="a">align</span>=<span class="t">MessageAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Summarise what changed in 4.2 for the customer note."</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="c">// `aria-live` annonce la nouvelle réponse aux lecteurs d'écran.</span>
+                    <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Ghost</span> <span class="a">attr:aria-live</span>=<span class="s">"polite"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"space-y-3"</span><span class="t">&gt;</span>{paragraphs}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                    <span class="t">&lt;MessageFooter</span> <span class="a">class</span>=<span class="s">"gap-0.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"pe-1 tabular-nums"</span><span class="t">&gt;</span><span class="s">"09:41"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">r#type</span>=<span class="s">"button"</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                            <span class="a">attr:aria-label</span>=<span class="k">move</span> || <span class="k">if</span> copied.get() { <span class="s">"Reply copied"</span> } <span class="k">else</span> { <span class="s">"Copy reply"</span> }
+                            <span class="a">attr:title</span>=<span class="k">move</span> || <span class="k">if</span> copied.get() { <span class="s">"Copied"</span> } <span class="k">else</span> { <span class="s">"Copy"</span> }
+                            <span class="a">on:click</span>=on_copy
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || {
+                                <span class="k">if</span> copied.get() { lucide::<span class="t">CHECK_ICON</span> } <span class="k">else</span> { lucide::<span class="t">COPY_ICON</span> }
+                            }) <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">r#type</span>=<span class="s">"button"</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span>
+                            <span class="a">attr:aria-label</span>=<span class="s">"Regenerate reply"</span>
+                            <span class="a">attr:title</span>=<span class="s">"Regenerate"</span>
+                            <span class="a">on:click</span>=on_regenerate
+                        <span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">REFRESH_CW_ICON</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        {rating(<span class="t">Vote</span>::<span class="t">Up</span>, <span class="s">"Good reply"</span>, lucide::<span class="t">THUMBS_UP_ICON</span>)}
+                        {rating(<span class="t">Vote</span>::<span class="t">Down</span>, <span class="s">"Bad reply"</span>, lucide::<span class="t">THUMBS_DOWN_ICON</span>)}
+                    <span class="t">&lt;/MessageFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

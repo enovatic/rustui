@@ -1,0 +1,182 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Une valeur, la couleur de sa pastille et celle de son badge.</span>
+<span class="k">struct</span> <span class="t">Tone</span> {
+    value: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    dot: &amp;'<span class="k">static</span> str,
+    badge: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">static</span> <span class="t">STATUSES</span>: [<span class="t">Tone</span>; <span class="n">6</span>] = [
+    <span class="t">Tone</span> {
+        value: <span class="s">"backlog"</span>,
+        label: <span class="s">"Backlog"</span>,
+        dot: <span class="s">"bg-zinc-400"</span>,
+        badge: <span class="s">"border-zinc-500/20 bg-zinc-500/10 text-zinc-700 dark:border-zinc-400/25 dark:bg-zinc-400/15 dark:text-zinc-300"</span>,
+    },
+    <span class="t">Tone</span> {
+        value: <span class="s">"in-progress"</span>,
+        label: <span class="s">"In progress"</span>,
+        dot: <span class="s">"bg-amber-500"</span>,
+        badge: <span class="s">"border-amber-500/20 bg-amber-500/10 text-amber-700 dark:border-amber-400/25 dark:bg-amber-400/15 dark:text-amber-300"</span>,
+    },
+    <span class="t">Tone</span> {
+        value: <span class="s">"review"</span>,
+        label: <span class="s">"In review"</span>,
+        dot: <span class="s">"bg-sky-500"</span>,
+        badge: <span class="s">"border-sky-500/20 bg-sky-500/10 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/15 dark:text-sky-300"</span>,
+    },
+    <span class="t">Tone</span> {
+        value: <span class="s">"done"</span>,
+        label: <span class="s">"Done"</span>,
+        dot: <span class="s">"bg-emerald-500"</span>,
+        badge: <span class="s">"border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/15 dark:text-emerald-300"</span>,
+    },
+    <span class="t">Tone</span> {
+        value: <span class="s">"shipped"</span>,
+        label: <span class="s">"Shipped"</span>,
+        dot: <span class="s">"bg-violet-500"</span>,
+        badge: <span class="s">"border-violet-500/20 bg-violet-500/10 text-violet-700 dark:border-violet-400/25 dark:bg-violet-400/15 dark:text-violet-300"</span>,
+    },
+    <span class="t">Tone</span> {
+        value: <span class="s">"cancelled"</span>,
+        label: <span class="s">"Cancelled"</span>,
+        dot: <span class="s">"bg-rose-500"</span>,
+        badge: <span class="s">"border-rose-500/20 bg-rose-500/10 text-rose-700 dark:border-rose-400/25 dark:bg-rose-400/15 dark:text-rose-300"</span>,
+    },
+];
+
+<span class="k">static</span> <span class="t">PRIORITIES</span>: [<span class="t">Tone</span>; <span class="n">5</span>] = [
+    <span class="t">Tone</span> {
+        value: <span class="s">"low"</span>,
+        label: <span class="s">"Low"</span>,
+        dot: <span class="s">"bg-emerald-500"</span>,
+        badge: <span class="s">"border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/15 dark:text-emerald-300"</span>,
+    },
+    <span class="t">Tone</span> {
+        value: <span class="s">"medium"</span>,
+        label: <span class="s">"Medium"</span>,
+        dot: <span class="s">"bg-yellow-500"</span>,
+        badge: <span class="s">"border-yellow-500/20 bg-yellow-500/10 text-yellow-700 dark:border-yellow-400/25 dark:bg-yellow-400/15 dark:text-yellow-300"</span>,
+    },
+    <span class="t">Tone</span> {
+        value: <span class="s">"high"</span>,
+        label: <span class="s">"High"</span>,
+        dot: <span class="s">"bg-violet-500"</span>,
+        badge: <span class="s">"border-violet-500/20 bg-violet-500/10 text-violet-700 dark:border-violet-400/25 dark:bg-violet-400/15 dark:text-violet-300"</span>,
+    },
+    <span class="t">Tone</span> {
+        value: <span class="s">"urgent"</span>,
+        label: <span class="s">"Urgent"</span>,
+        dot: <span class="s">"bg-orange-500"</span>,
+        badge: <span class="s">"border-orange-500/20 bg-orange-500/10 text-orange-700 dark:border-orange-400/25 dark:bg-orange-400/15 dark:text-orange-300"</span>,
+    },
+    <span class="t">Tone</span> {
+        value: <span class="s">"critical"</span>,
+        label: <span class="s">"Critical"</span>,
+        dot: <span class="s">"bg-rose-500"</span>,
+        badge: <span class="s">"border-rose-500/20 bg-rose-500/10 text-rose-700 dark:border-rose-400/25 dark:bg-rose-400/15 dark:text-rose-300"</span>,
+    },
+];
+
+<span class="c">/// Une ligne du menu : le mot est déjà écrit, une pastille suffit pour la couleur.</span>
+<span class="k">fn</span> to_option(tone: &amp;<span class="t">Tone</span>) -&gt; <span class="t">FilterOption</span> {
+    <span class="k">let</span> dot = tone.dot;
+    <span class="t">FilterOption</span>::new(tone.value, tone.label)
+        .icon(<span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"size-2.5 shrink-0 rounded-full"</span>, dot) <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> tone(option: &amp;<span class="t">FilterOption</span>) -&gt; <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> <span class="t">Tone</span>&gt; {
+    <span class="t">STATUSES</span>.iter().chain(&amp;<span class="t">PRIORITIES</span>).find(|tone| tone.value == option.value)
+}
+
+<span class="c">/// Au-delà, les badges cèdent la place à une pile dont la largeur ne change plus.</span>
+<span class="k">const</span> <span class="t">BADGE_LIMIT</span>: usize = <span class="n">2</span>;
+
+<span class="k">fn</span> badges_or_stack(options: &amp;[<span class="t">FilterOption</span>], fallback: &amp;'<span class="k">static</span> str) -&gt; <span class="t">AnyView</span> {
+    <span class="k">if</span> options.is_empty() {
+        <span class="k">return</span> fallback.into_any();
+    }
+    <span class="k">if</span> options.len() &gt; <span class="t">BADGE_LIMIT</span> {
+        <span class="k">return</span> stacked_dots(options);
+    }
+    <span class="k">let</span> badges = options
+        .iter()
+        .map(|option| {
+            <span class="k">let</span> class = <span class="k">cn!</span>(<span class="s">"px-2 py-0.5"</span>, tone(option).map_or(<span class="s">""</span>, |tone| tone.badge));
+            <span class="k">let</span> label = option.label.clone();
+            <span class="k">view!</span> {
+                <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=class<span class="t">&gt;</span>
+                    {label}
+                <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+            }
+        })
+        .collect_view();
+    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>{badges}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any()
+}
+
+<span class="c">/// Quatre pastilles au plus ; le nombre, lui, est toujours le vrai.</span>
+<span class="k">fn</span> stacked_dots(options: &amp;[<span class="t">FilterOption</span>]) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> dots = options
+        .iter()
+        .take(<span class="n">4</span>)
+        .map(|option| {
+            <span class="k">let</span> dot = tone(option).map_or(<span class="s">"bg-muted-foreground"</span>, |tone| tone.dot);
+            <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"ring-background -ml-1 size-2.5 rounded-full ring-2 first:ml-0"</span>, dot) <span class="t">/&gt;</span> }
+        })
+        .collect_view();
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center"</span><span class="t">&gt;</span>{dots}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span>{options.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="k">fn</span> schema() -&gt; <span class="t">Vec</span><span class="t">&lt;FilterField</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="c">// `is_any_of` attend plusieurs valeurs : c'est l'opérateur qui ouvre un menu à choix multiple.</span>
+        <span class="t">FilterField</span>::new(<span class="s">"status"</span>, <span class="s">"Status"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Select</span>)
+            .default_operator(<span class="s">"is_any_of"</span>)
+            .options(<span class="t">STATUSES</span>.iter().map(to_option))
+            .searchable(<span class="k">false</span>)
+            .render_value(|display| badges_or_stack(&amp;display.options, <span class="s">"any status"</span>))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DOT_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"priority"</span>, <span class="s">"Priority"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Multiselect</span>)
+            .options(<span class="t">PRIORITIES</span>.iter().map(to_option))
+            .searchable(<span class="k">false</span>)
+            .render_value(|display| badges_or_stack(&amp;display.options, <span class="s">"any priority"</span>))
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FLAG_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"title"</span>, <span class="s">"Title"</span>).icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TYPE_ICON</span> <span class="t">/&gt;</span> }),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="t">FilterQuery</span>::new([
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"status"</span>], <span class="s">"is_any_of"</span>).value(<span class="k">vec!</span>[
+            <span class="s">"backlog"</span>,
+            <span class="s">"in-progress"</span>,
+            <span class="s">"review"</span>,
+            <span class="s">"done"</span>,
+            <span class="s">"shipped"</span>,
+        ]),
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-2"</span>, [<span class="s">"priority"</span>], <span class="s">"has_any_of"</span>).value(<span class="k">vec!</span>[<span class="s">"urgent"</span>, <span class="s">"critical"</span>]),
+        <span class="c">// « n'est pas vide » ne prend pas de valeur : la puce s'arrête à la condition.</span>
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-3"</span>, [<span class="s">"title"</span>], <span class="s">"not_empty"</span>),
+    ]));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Filters</span>
+            <span class="a">fields</span>=schema()
+            <span class="a">query</span>=query
+            <span class="a">on_query_change</span>=<span class="k">move</span> |change: <span class="t">FilterChange</span>| query.set(change.query)
+            <span class="a">show_clear</span>=<span class="k">true</span>
+        <span class="t">/&gt;</span>
+    }
+}

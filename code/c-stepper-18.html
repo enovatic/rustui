@@ -1,0 +1,375 @@
+<span class="k">use</span> leptos::leptos_dom::helpers::<span class="t">IntervalHandle</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::wasm_bindgen::<span class="t">JsCast</span>;
+<span class="k">use</span> leptos::web_sys::{<span class="t">Element</span>, <span class="t">FocusEvent</span>, <span class="t">HtmlElement</span>, <span class="t">PointerEvent</span>};
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">enum</span> <span class="t">Extra</span> {
+    <span class="t">Plain</span>,
+    <span class="t">Tag</span>(<span class="t">BadgeVariant</span>),
+    <span class="t">Face</span>(&amp;'<span class="k">static</span> str),
+}
+
+<span class="k">struct</span> <span class="t">Detail</span> {
+    label: &amp;'<span class="k">static</span> str,
+    value: &amp;'<span class="k">static</span> str,
+    extra: <span class="t">Extra</span>,
+}
+
+<span class="k">struct</span> <span class="t">Stage</span> {
+    title: &amp;'<span class="k">static</span> str,
+    time: &amp;'<span class="k">static</span> str,
+    summary: &amp;'<span class="k">static</span> str,
+    details: [<span class="t">Detail</span>; <span class="n">2</span>],
+}
+
+<span class="k">const</span> <span class="t">STAGES</span>: [<span class="t">Stage</span>; <span class="n">5</span>] = [
+    <span class="t">Stage</span> {
+        title: <span class="s">"Loaded"</span>,
+        time: <span class="s">"15:08"</span>,
+        summary: <span class="s">"Parcels scanned and loaded at depot B23."</span>,
+        details: [
+            <span class="t">Detail</span> { label: <span class="s">"Depot"</span>, value: <span class="s">"B23"</span>, extra: <span class="t">Extra</span>::<span class="t">Plain</span> },
+            <span class="t">Detail</span> {
+                label: <span class="s">"Agent"</span>,
+                value: <span class="s">"Mark"</span>,
+                extra: <span class="t">Extra</span>::<span class="t">Face</span>(<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>),
+            },
+        ],
+    },
+    <span class="t">Stage</span> {
+        title: <span class="s">"Out"</span>,
+        time: <span class="s">"15:10"</span>,
+        summary: <span class="s">"Left the yard through gate A3 on schedule."</span>,
+        details: [
+            <span class="t">Detail</span> { label: <span class="s">"Gate"</span>, value: <span class="s">"A3"</span>, extra: <span class="t">Extra</span>::<span class="t">Plain</span> },
+            <span class="t">Detail</span> { label: <span class="s">"Status"</span>, value: <span class="s">"On time"</span>, extra: <span class="t">Extra</span>::<span class="t">Tag</span>(<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>) },
+        ],
+    },
+    <span class="t">Stage</span> {
+        title: <span class="s">"Transit"</span>,
+        time: <span class="s">"15:18"</span>,
+        summary: <span class="s">"On the ring road at 18 km/h, 6 minutes behind plan."</span>,
+        details: [
+            <span class="t">Detail</span> { label: <span class="s">"Speed"</span>, value: <span class="s">"18 km/h"</span>, extra: <span class="t">Extra</span>::<span class="t">Plain</span> },
+            <span class="t">Detail</span> { label: <span class="s">"Delay"</span>, value: <span class="s">"+6 min"</span>, extra: <span class="t">Extra</span>::<span class="t">Tag</span>(<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>) },
+        ],
+    },
+    <span class="t">Stage</span> {
+        title: <span class="s">"Delivery"</span>,
+        time: <span class="s">"15:28"</span>,
+        summary: <span class="s">"Last of 8 stops, arriving in about 5 minutes."</span>,
+        details: [
+            <span class="t">Detail</span> { label: <span class="s">"Stop"</span>, value: <span class="s">"8/8"</span>, extra: <span class="t">Extra</span>::<span class="t">Plain</span> },
+            <span class="t">Detail</span> { label: <span class="s">"ETA"</span>, value: <span class="s">"5 min"</span>, extra: <span class="t">Extra</span>::<span class="t">Tag</span>(<span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>) },
+        ],
+    },
+    <span class="t">Stage</span> {
+        title: <span class="s">"Return"</span>,
+        time: <span class="s">"15:45"</span>,
+        summary: <span class="s">"Back to depot B23 to charge, battery at 62%."</span>,
+        details: [
+            <span class="t">Detail</span> { label: <span class="s">"Depot"</span>, value: <span class="s">"B23"</span>, extra: <span class="t">Extra</span>::<span class="t">Plain</span> },
+            <span class="t">Detail</span> { label: <span class="s">"Battery"</span>, value: <span class="s">"62%"</span>, extra: <span class="t">Extra</span>::<span class="t">Plain</span> },
+        ],
+    },
+];
+<span class="k">const</span> <span class="t">LAST</span>: i32 = <span class="t">STAGES</span>.len() <span class="k">as</span> i32;
+<span class="k">const</span> <span class="t">START_STEP</span>: i32 = <span class="n">4</span>;
+
+<span class="c">/// Width of the fades: a mouse resting this close to a faded edge moves the row that way.</span>
+<span class="k">const</span> <span class="t">EDGE</span>: f64 = <span class="n">40.0</span>;
+<span class="k">const</span> <span class="t">BEAT</span>: <span class="t">Duration</span> = <span class="t">Duration</span>::from_millis(<span class="n">600</span>);
+
+<span class="c">/// 4px dots spaced edge to edge, so a connector never shows a clipped one.</span>
+<span class="k">const</span> <span class="t">DOTS</span>: &amp;str = <span class="s">"m-0 bg-transparent bg-linear-to-r mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.4375rem_0.25rem] mask-repeat-space rtl:bg-linear-to-l group-data-[orientation=horizontal]/stepper-nav:h-1"</span>;
+
+<span class="c">/// The ring stays transparent and the dot inside it carries the state color.</span>
+<span class="k">fn</span> indicators() -&gt; <span class="t">StepIndicators</span> {
+    <span class="k">let</span> pending = |spin| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-ring/80 flex size-5.5 items-center justify-center rounded-full text-white"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span>
+                    <span class="a">icon</span>=lucide::<span class="t">CIRCLE_DASHED_ICON</span>
+                    <span class="a">class</span>=<span class="k">if</span> spin { <span class="s">"size-3.5 animate-spin"</span> } <span class="k">else</span> { <span class="s">"size-3.5"</span> }
+                <span class="t">/&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="t">StepIndicators</span>::default()
+        .completed(|| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"bg-success flex size-5.5 items-center justify-center rounded-full text-white"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+        })
+        .inactive(<span class="k">move</span> || pending(<span class="k">false</span>))
+        .loading(<span class="k">move</span> || pending(<span class="k">true</span>))
+}
+
+<span class="c">/// Has no text, so its dashed rule lands on the text baseline of the row.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Leader</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"border-ring/30 min-w-2 flex-1 border-b border-dashed"</span> <span class="t">/&gt;</span> }
+}
+
+<span class="k">fn</span> value_of(detail: &amp;'<span class="k">static</span> <span class="t">Detail</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">match</span> detail.extra {
+        <span class="t">Extra</span>::<span class="t">Plain</span> =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs whitespace-nowrap"</span><span class="t">&gt;</span>{detail.value}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        <span class="t">Extra</span>::<span class="t">Tag</span>(variant) =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant <span class="a">radius</span>=<span class="t">BadgeRadius</span>::<span class="t">Full</span><span class="t">&gt;</span>
+                {detail.value}
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        <span class="t">Extra</span>::<span class="t">Face</span>(src) =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">radius</span>=<span class="t">BadgeRadius</span>::<span class="t">Full</span> <span class="a">class</span>=<span class="s">"items-baseline"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-3.5 self-center"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=src <span class="a">alt</span>=<span class="s">""</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{&amp;detail.value[..<span class="n">1</span>]}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                {detail.value}
+            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+    }
+}
+
+<span class="k">fn</span> scroll_to(api: <span class="t">CarouselApi</span>, index: usize) {
+    <span class="k">let</span> index = index.min(api.scroll_snap_list().len().saturating_sub(<span class="n">1</span>));
+    <span class="k">if</span> reduced_motion() { api.jump_to(index) } <span class="k">else</span> { api.scroll_to(index) }
+}
+
+<span class="k">fn</span> reduced_motion() -&gt; bool {
+    <span class="k">let</span> query = window().match_media(<span class="s">"(prefers-reduced-motion: reduce)"</span>);
+    query.ok().flatten().is_some_and(|query| query.matches())
+}
+
+<span class="c">/// The arrow keys of the stepper move the focus, and the browser scrolls the clipped row to it.</span>
+<span class="c">/// Undo that, and bring the stage in through the carousel.</span>
+<span class="k">fn</span> follow_focus(api: <span class="t">CarouselApi</span>, ev: &amp;<span class="t">FocusEvent</span>) -&gt; bool {
+    <span class="k">let</span> <span class="t">Some</span>(root) = api.root_node() <span class="k">else</span> { <span class="k">return</span> <span class="k">false</span> };
+    root.set_scroll_left(<span class="n">0</span>);
+    <span class="k">let</span> slide = ev
+        .target()
+        .and_then(|target| target.dyn_into::<span class="t">&lt;Element</span><span class="t">&gt;</span>().ok())
+        .and_then(|target| target.closest(<span class="s">"[data-slot=carousel-item]"</span>).ok().flatten())
+        .and_then(|slide| slide.dyn_into::<span class="t">&lt;HtmlElement</span><span class="t">&gt;</span>().ok());
+    <span class="k">let</span> <span class="t">Some</span>(slide) = slide <span class="k">else</span> { <span class="k">return</span> <span class="k">false</span> };
+    <span class="k">let</span> <span class="t">Some</span>(index) = api.slide_nodes().iter().position(|node| *node == slide) <span class="k">else</span> { <span class="k">return</span> <span class="k">false</span> };
+    <span class="k">let</span> (view, slide) = (root.get_bounding_client_rect(), slide.get_bounding_client_rect());
+    <span class="k">if</span> slide.left() &lt; view.left() || slide.right() &gt; view.right() {
+        scroll_to(api, index);
+    }
+    <span class="k">false</span>
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper18</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> current = <span class="t">RwSignal</span>::new(<span class="t">START_STEP</span>);
+    <span class="k">let</span> api = <span class="t">CarouselApi</span>::new();
+    <span class="c">// Each edge fades only while there is more row past it.</span>
+    <span class="k">let</span> before = <span class="t">Memo</span>::new(<span class="k">move</span> |_| api.can_scroll_prev());
+    <span class="k">let</span> after = <span class="t">Memo</span>::new(<span class="k">move</span> |_| api.can_scroll_next());
+    <span class="k">let</span> prev = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> next = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> options = <span class="t">CarouselOptions</span> {
+        align: <span class="t">CarouselAlign</span>::<span class="t">Start</span>,
+        drag_free: <span class="k">true</span>,
+        in_view_threshold: <span class="n">1.0</span>,
+        start_index: <span class="t">START_STEP</span> <span class="k">as</span> usize - <span class="n">1</span>,
+        watch_focus: <span class="t">CarouselWatch</span>::when(follow_focus),
+        ..<span class="t">Default</span>::default()
+    };
+
+    <span class="c">// Previous and Next live outside the row, so bring the active stage in when it is not fully visible.</span>
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> stage = current.get() <span class="k">as</span> usize - <span class="n">1</span>;
+        untrack(|| {
+            <span class="k">if</span> !api.slides_in_view().contains(&amp;stage) {
+                scroll_to(api, stage);
+            }
+        });
+    });
+
+    <span class="c">// Direction the mouse asks for, and the timer that keeps the row moving.</span>
+    <span class="k">let</span> hover = <span class="t">StoredValue</span>::new((<span class="n">0</span>, <span class="t">None</span>::<span class="t">&lt;IntervalHandle</span><span class="t">&gt;</span>));
+    <span class="k">let</span> stop = <span class="k">move</span> || {
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>((_, <span class="t">Some</span>(timer))) = hover.try_get_value() {
+            timer.clear();
+        }
+        hover.try_set_value((<span class="n">0</span>, <span class="t">None</span>));
+    };
+    on_cleanup(stop);
+    <span class="k">let</span> advance = <span class="k">move</span> |direction: i32| <span class="k">match</span> (direction &lt; <span class="n">0</span>, reduced_motion()) {
+        (<span class="k">true</span>, _) <span class="k">if</span> !before.get_untracked() =&gt; <span class="k">return</span> stop(),
+        (<span class="k">false</span>, _) <span class="k">if</span> !after.get_untracked() =&gt; <span class="k">return</span> stop(),
+        (<span class="k">true</span>, <span class="k">false</span>) =&gt; api.scroll_prev(),
+        (<span class="k">true</span>, <span class="k">true</span>) =&gt; api.jump_prev(),
+        (<span class="k">false</span>, <span class="k">false</span>) =&gt; api.scroll_next(),
+        (<span class="k">false</span>, <span class="k">true</span>) =&gt; api.jump_next(),
+    };
+    <span class="k">let</span> hover_edge = <span class="k">move</span> |direction: i32| {
+        <span class="k">if</span> direction == hover.get_value().<span class="n">0</span> {
+            <span class="k">return</span>;
+        }
+        stop();
+        <span class="k">if</span> direction != <span class="n">0</span> {
+            <span class="k">let</span> timer = set_interval_with_handle(<span class="k">move</span> || advance(direction), <span class="t">BEAT</span>).ok();
+            hover.set_value((direction, timer));
+            advance(direction);
+        }
+    };
+    <span class="k">let</span> track_mouse = <span class="k">move</span> |ev: <span class="t">PointerEvent</span>| {
+        <span class="k">let</span> row = ev.current_target().and_then(|row| row.dyn_into::<span class="t">&lt;Element</span><span class="t">&gt;</span>().ok());
+        <span class="k">let</span> <span class="t">Some</span>(row) = row.filter(|_| ev.pointer_type() == <span class="s">"mouse"</span> &amp;&amp; ev.buttons() == <span class="n">0</span>) <span class="k">else</span> {
+            <span class="k">return</span> hover_edge(<span class="n">0</span>);
+        };
+        <span class="k">let</span> (row, x) = (row.get_bounding_client_rect(), f64::from(ev.client_x()));
+        hover_edge(<span class="k">if</span> x &lt; row.left() + <span class="t">EDGE</span> &amp;&amp; before.get_untracked() {
+            -<span class="n">1</span>
+        } <span class="k">else</span> <span class="k">if</span> x &gt; row.right() - <span class="t">EDGE</span> &amp;&amp; after.get_untracked() {
+            <span class="n">1</span>
+        } <span class="k">else</span> {
+            <span class="n">0</span>
+        });
+    };
+
+    <span class="c">// The pressed button disables itself at either end, so focus moves to its partner.</span>
+    <span class="k">let</span> go_to = <span class="k">move</span> |step: i32| {
+        current.set(step);
+        <span class="k">let</span> partner = <span class="k">match</span> step {
+            <span class="n">1</span> =&gt; next.get_untracked(),
+            step <span class="k">if</span> step &gt; <span class="t">LAST</span> =&gt; prev.get_untracked(),
+            _ =&gt; <span class="t">None</span>,
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(partner) = partner {
+            <span class="k">let</span> _ = partner.focus();
+        }
+    };
+
+    <span class="k">let</span> stage_item = <span class="k">move</span> |(index, stage): (usize, &amp;'<span class="k">static</span> <span class="t">Stage</span>)| {
+        <span class="k">let</span> step = index <span class="k">as</span> i32 + <span class="n">1</span>;
+        <span class="k">let</span> last = step == <span class="t">LAST</span>;
+        <span class="c">// One past the last step, no tab is selected: the last one keeps the tab stop.</span>
+        <span class="k">let</span> tabindex = <span class="t">Signal</span>::derive(<span class="k">move</span> || (last &amp;&amp; current.get() &gt; <span class="t">LAST</span>).then_some(<span class="n">0</span>));
+        <span class="c">// A connector greens its end only when the next stage is done too. The last one fades out.</span>
+        <span class="k">let</span> connector = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+            <span class="k">if</span> last {
+                <span class="k">return</span> <span class="k">cn!</span>(<span class="t">DOTS</span>, <span class="s">"from-ring/80 to-transparent"</span>);
+            }
+            <span class="k">let</span> end = <span class="k">if</span> step + <span class="n">1</span> &lt; current.get() { <span class="s">"to-success"</span> } <span class="k">else</span> { <span class="s">"data-[state=completed]:to-ring"</span> };
+            <span class="k">cn!</span>(<span class="t">DOTS</span>, <span class="s">"from-ring/80 to-ring/80 data-[state=completed]:from-success to-70%"</span>, end)
+        });
+        <span class="k">let</span> details = stage.details.iter().map(|detail| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"col-span-2 grid grid-cols-subgrid items-baseline"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;dt</span> <span class="a">class</span>=<span class="s">"text-xs font-medium"</span><span class="t">&gt;</span>{detail.label}<span class="t">&lt;/dt</span><span class="t">&gt;</span>
+                    <span class="t">&lt;dd</span> <span class="a">class</span>=<span class="s">"flex items-baseline gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Leader</span> <span class="t">/&gt;</span>
+                        {value_of(detail)}
+                    <span class="t">&lt;/dd</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            }
+        });
+        <span class="k">view!</span> {
+            <span class="t">&lt;CarouselItem</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"basis-auto pl-1"</span>, <span class="k">if</span> last { <span class="s">"min-w-32 pr-1"</span> } <span class="k">else</span> { <span class="s">"grow"</span> })<span class="t">&gt;</span>
+                <span class="t">&lt;StepperItem</span>
+                    <span class="a">step</span>=step
+                    <span class="a">loading</span>=<span class="k">true</span>
+                    <span class="a">class</span>=<span class="s">"items-stretch justify-start gap-2 group-data-[orientation=horizontal]/stepper-nav:flex-col"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTrigger</span> <span class="a">tabindex</span>=tabindex <span class="a">attr:aria-label</span>=stage.title<span class="t">&gt;</span>
+                            <span class="t">&lt;StepperIndicator</span> <span class="a">class</span>=<span class="s">"border-ring/80 data-[state=completed]:border-success size-6.5 border bg-transparent data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/StepperTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;StepperSeparator</span> <span class="a">class</span>=connector <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="c">// The title and the labels share one column, so every leader of a stage starts at the same place.</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="k">cn!</span>(
+                        <span class="s">"grid grid-cols-[auto_1fr] items-baseline gap-x-1 gap-y-1.5 ps-0.5"</span>,
+                        <span class="k">if</span> last { <span class="s">"pe-1"</span> } <span class="k">else</span> { <span class="s">"pe-5"</span> }
+                    )<span class="t">&gt;</span>
+                        <span class="t">&lt;StepperTitle</span><span class="t">&gt;</span>{stage.title}<span class="t">&lt;/StepperTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-baseline gap-1"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Leader</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs whitespace-nowrap"</span><span class="t">&gt;</span>{stage.time}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;dl</span> <span class="a">class</span>=<span class="s">"col-span-2 grid grid-cols-subgrid gap-y-1.5"</span><span class="t">&gt;</span>{details.collect_view()}<span class="t">&lt;/dl</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CarouselItem</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> summaries = <span class="t">STAGES</span>.iter().enumerate().map(|(index, stage)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;StepperContent</span> <span class="a">value</span>=index <span class="k">as</span> i32 + <span class="n">1</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{stage.title}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>{stage.summary}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+        }
+    });
+
+    <span class="k">view!</span> {
+        <span class="t">&lt;Stepper</span>
+            <span class="a">value</span>=current
+            <span class="a">on_value_change</span>=<span class="k">move</span> |step| current.set(step)
+            <span class="a">indicators</span>=indicators()
+            <span class="a">class</span>=<span class="s">"flex max-w-3xl flex-col gap-6"</span>
+            <span class="a">attr:aria-label</span>=<span class="s">"Shipment timeline"</span>
+        <span class="t">&gt;</span>
+            <span class="t">&lt;StepperNav</span><span class="t">&gt;</span>
+                <span class="c">// The stepper has its own roles and arrow keys: the carousel only moves the row.</span>
+                <span class="t">&lt;Carousel</span>
+                    <span class="a">api</span>=api
+                    <span class="a">opts</span>=options
+                    <span class="a">bare</span>=<span class="k">true</span>
+                    <span class="a">class</span>=<span class="s">"-m-1 min-w-0 flex-1 data-next:mask-r-from-[calc(100%-2.5rem)] data-prev:mask-l-from-[calc(100%-2.5rem)]"</span>
+                    <span class="a">on:pointermove</span>=track_mouse
+                    <span class="a">on:pointerleave</span>=<span class="k">move</span> |_| hover_edge(<span class="n">0</span>)
+                    <span class="a">attr:data-prev</span>=<span class="k">move</span> || before.get().then_some(<span class="s">"true"</span>)
+                    <span class="a">attr:data-next</span>=<span class="k">move</span> || after.get().then_some(<span class="s">"true"</span>)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CarouselContent</span> <span class="a">class</span>=<span class="s">"ml-0 py-1"</span><span class="t">&gt;</span>
+                        {<span class="t">STAGES</span>.iter().enumerate().map(stage_item).collect_view()}
+                    <span class="t">&lt;/CarouselContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Carousel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperNav</span><span class="t">&gt;</span>
+            <span class="t">&lt;StepperPanel</span> <span class="a">class</span>=<span class="s">"text-center"</span><span class="t">&gt;</span>
+                {summaries.collect_view()}
+                <span class="t">&lt;StepperContent</span> <span class="a">value</span>=<span class="t">LAST</span> + <span class="n">1</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Run complete"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span><span class="s">"Back at depot B23 with every stop delivered."</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/StepperContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-3 flex justify-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() == <span class="n">1</span>)
+                        <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(current.get_untracked() - <span class="n">1</span>)
+                        {..}
+                        <span class="a">node_ref</span>=prev
+                    <span class="t">&gt;</span>
+                        <span class="s">"Previous"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span>
+                        <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                        <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                        <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || current.get() <span class="t">&gt;</span> <span class="t">LAST</span>)
+                        on:click=<span class="k">move</span> |_| go_to(current.get_untracked() + <span class="n">1</span>)
+                        {..}
+                        node_ref=next
+                    &gt;
+                        <span class="s">"Next"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/StepperPanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Stepper</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,186 @@
+<span class="k">use</span> leptos::html::{<span class="t">P</span>, <span class="t">Textarea</span> <span class="k">as</span> <span class="t">TextareaElement</span>};
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::tachys::html::node_ref::node_ref;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+
+<span class="c">/// The tabs a kudos note needs. Nature, food, travel and flags leave the browse view only: search still reaches every emoji</span>
+<span class="c">/// the filter keeps.</span>
+<span class="k">const</span> <span class="t">CATEGORIES</span>: [&amp;str; <span class="n">6</span>] = [<span class="s">"recent"</span>, <span class="s">"smileys"</span>, <span class="s">"people"</span>, <span class="s">"activities"</span>, <span class="s">"objects"</span>, <span class="s">"symbols"</span>];
+
+<span class="c">/// Hexcodes kept out of a workplace recognition tool.</span>
+<span class="k">const</span> <span class="t">BLOCKED</span>: [&amp;str; <span class="n">6</span>] = [<span class="s">"1F346"</span>, <span class="s">"1F351"</span>, <span class="s">"1F4A9"</span>, <span class="s">"1F595"</span>, <span class="s">"1F52B"</span>, <span class="s">"1F92C"</span>];
+
+<span class="k">const</span> <span class="t">NO_VALUE</span>: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span> = <span class="t">None</span>;
+
+<span class="k">fn</span> allowed(emoji: <span class="t">Arc</span><span class="t">&lt;EmojiPickerEmoji</span><span class="t">&gt;</span>) -&gt; bool {
+    !<span class="t">BLOCKED</span>.contains(&amp;emoji.id.as_str())
+}
+
+<span class="c">/// Brackets and quotes that open, skin tones, and the marks that end an emoji sequence.</span>
+<span class="k">fn</span> sits_flush(c: char) -&gt; bool {
+    <span class="k">let</span> opens = <span class="k">matches!</span>(c, '(' | '[' | '{' | '‚' | '„' | '«' | '‹' | '‘' | '’' | '‛' | '“' | '‟');
+    <span class="k">let</span> emoji = <span class="k">matches!</span>(c, '\u{<span class="n">1f000</span>}'..='\u{<span class="n">1faff</span>}' | '\u{<span class="n">2190</span>}'..='\u{<span class="n">2bff</span>}' | '\u{a9}' | '\u{ae}');
+    <span class="k">let</span> mark = <span class="k">matches!</span>(c, '\u{fe0f}' | '\u{<span class="n">20e3</span>}' | '\u{e007f}');
+    c.is_whitespace() || opens || emoji || mark
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CEmojiPicker7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> note = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> sent = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="k">let</span> field = <span class="t">NodeRef</span>::<span class="t">&lt;TextareaElement</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> confirmation = <span class="t">NodeRef</span>::<span class="t">&lt;P</span><span class="t">&gt;</span>::new();
+
+    <span class="c">// A blurred textarea keeps its selection, so the pick lands at the caret, spaced off the words beside it: a space goes</span>
+    <span class="c">// after a word or a sentence mark, never after another emoji, and before a word, never before a comma.</span>
+    <span class="k">let</span> insert = <span class="k">move</span> |picked: <span class="t">EmojiPickerSelection</span>| {
+        <span class="k">let</span> <span class="t">Some</span>(field) = field.get_untracked() <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> value: <span class="t">Vec</span><span class="t">&lt;u16</span><span class="t">&gt;</span> = field.value().encode_utf16().collect();
+        <span class="k">let</span> start = field.selection_start().ok().flatten().map_or(value.len(), |at| at <span class="k">as</span> usize);
+        <span class="k">let</span> end = field.selection_end().ok().flatten().map_or(start, |at| at <span class="k">as</span> usize);
+        <span class="k">let</span> before = <span class="t">String</span>::from_utf16_lossy(&amp;value[..start]);
+        <span class="k">let</span> after = <span class="t">String</span>::from_utf16_lossy(&amp;value[end..]);
+        <span class="k">let</span> lead = <span class="k">if</span> before.chars().last().is_some_and(|c| !sits_flush(c)) { <span class="s">" "</span> } <span class="k">else</span> { <span class="s">""</span> };
+        <span class="k">let</span> trail = <span class="k">if</span> after.chars().next().is_some_and(char::is_alphanumeric) { <span class="s">" "</span> } <span class="k">else</span> { <span class="s">""</span> };
+        <span class="k">let</span> written = start + lead.len() + picked.value.encode_utf16().count();
+        <span class="k">let</span> caret = u32::try_from(written).unwrap_or(u32::<span class="t">MAX</span>);
+        <span class="k">let</span> next = <span class="k">format!</span>(<span class="s">"{before}{lead}{}{trail}{after}"</span>, picked.value);
+        field.set_value(&amp;next);
+        <span class="k">let</span> _ = field.set_selection_range(caret, caret);
+        note.set(next);
+    };
+
+    <span class="c">// Send unmounts with the composer, so focus moves to the confirmation instead of falling back to the page.</span>
+    <span class="k">let</span> send = <span class="k">move</span> |_| {
+        sent.set(<span class="k">true</span>);
+        request_animation_frame(<span class="k">move</span> || {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(confirmation) = confirmation.get_untracked() {
+                <span class="k">let</span> _ = confirmation.focus();
+            }
+        });
+    };
+    <span class="c">// Undo brings the draft back untouched, caret at the end.</span>
+    <span class="k">let</span> undo = <span class="k">move</span> |_| {
+        sent.set(<span class="k">false</span>);
+        request_animation_frame(<span class="k">move</span> || {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(field) = field.get_untracked() {
+                <span class="k">let</span> _ = field.focus();
+                <span class="k">let</span> end = field.value().encode_utf16().count().try_into().unwrap_or(u32::<span class="t">MAX</span>);
+                <span class="k">let</span> _ = field.set_selection_range(end, end);
+            }
+        });
+    };
+
+    <span class="k">let</span> entry = <span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Item</span> <span class="a">variant</span>=<span class="t">ItemVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemMedia</span> <span class="a">class</span>=<span class="s">"self-start"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span>
+                            <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>
+                            <span class="a">alt</span>=<span class="s">""</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"MS"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemMedia</span><span class="t">&gt;</span>
+                <span class="t">&lt;ItemContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ItemTitle</span><span class="t">&gt;</span>
+                        <span class="s">"Mira Stone"</span>
+                        <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 size-1 shrink-0 rounded-full"</span><span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground font-normal"</span><span class="t">&gt;</span><span class="s">"Just now"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ItemTitle</span><span class="t">&gt;</span>
+                    <span class="c">// Not ItemDescription, which clamps to two lines: this is where the sender reads back the note.</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"wrap-break-word whitespace-pre-wrap"</span><span class="t">&gt;</span>{<span class="k">move</span> || note.get().trim().to_string()}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ItemContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Item</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> composer = <span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="t">&lt;Textarea</span>
+                {..node_ref::<span class="t">&lt;TextareaElement</span>, _<span class="t">&gt;</span>(field)}
+                prop:defaultValue=<span class="k">move</span> || note.get()
+                prop:value=<span class="k">move</span> || note.get()
+                on:input=<span class="k">move</span> |ev| note.set(event_target_value(&amp;ev))
+                attr:placeholder=<span class="s">"Write a note for Daniel"</span>
+                attr:aria-label=<span class="s">"Kudos for Daniel Kim"</span>
+            <span class="t">/&gt;</span>
+        }
+    };
+    <span class="k">let</span> posted = <span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="c">// Undo sits away from where Send was, so a double click cannot send and take it back.</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center"</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span>
+                    <span class="a">node_ref</span>=confirmation
+                    <span class="a">tabindex</span>=<span class="s">"-1"</span>
+                    <span class="a">class</span>=<span class="s">"text-muted-foreground flex items-center gap-2 outline-none"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CIRCLE_CHECK_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span>
+                    <span class="s">"Posted in #platform"</span>
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Link</span> <span class="a">on:click</span>=undo<span class="t">&gt;</span>
+                    <span class="s">"Undo"</span>
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">let</span> actions = <span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full items-center justify-between gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Posts to #platform"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="c">// Emoji 14 and older, so every laptop in the company draws them, minus the blocklist.</span>
+                    <span class="t">&lt;EmojiPicker</span>
+                        <span class="a">value</span>=<span class="t">NO_VALUE</span>
+                        <span class="a">label</span>=<span class="s">"Add emoji"</span>
+                        <span class="a">categories</span>=<span class="t">CATEGORIES</span>
+                        <span class="a">emoji_version</span>=<span class="n">14.0</span>
+                        <span class="a">filter</span>=allowed
+                        <span class="a">on_emoji_select</span>=insert
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;EmojiPickerTrigger</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Icon</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;EmojiPickerContent</span>
+                            <span class="a">side</span>=<span class="t">Side</span>::<span class="t">Bottom</span>
+                            <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span>
+                            <span class="a">return_focus</span>=<span class="k">move</span> |()| field.get_untracked().map(<span class="t">Into</span>::into)
+                        <span class="t">/&gt;</span>
+                    <span class="t">&lt;/EmojiPicker</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Button</span> <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || note.read().trim().is_empty()) <span class="a">on:click</span>=send<span class="t">&gt;</span>
+                        <span class="s">"Send kudos"</span>
+                    <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="c">// CardHeader is a grid that adds a second row once it holds a description, so the wrapper spans both.</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"row-span-2 flex items-center gap-3"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Avatar</span> <span class="a">size</span>=<span class="t">AvatarSize</span>::<span class="t">Lg</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AvatarImage</span>
+                            <span class="a">src</span>=<span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>
+                            <span class="a">alt</span>=<span class="s">""</span>
+                        <span class="t">/&gt;</span>
+                        <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span><span class="s">"DK"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex min-w-0 flex-col gap-0.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Kudos for Daniel Kim"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Staff engineer, Platform"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || <span class="k">if</span> sent.get() { entry().into_any() } <span class="k">else</span> { composer().into_any() }}
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardFooter</span><span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">if</span> sent.get() { posted().into_any() } <span class="k">else</span> { actions().into_any() }}<span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="c">// Mounted from the start, so a screen reader is already watching it when the text arrives.</span>
+            <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || sent.get().then_some(<span class="s">"Kudos for Daniel Kim posted in #platform"</span>)}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

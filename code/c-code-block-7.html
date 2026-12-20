@@ -1,0 +1,31 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">"const client = createClient({
+  url: process.env.DATABASE_URL,
+  maxConnections: 20,
+  idleTimeoutMillis: 30000,
+})
+
+await client.connect()"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> words: <span class="t">Vec</span><span class="t">&lt;CodeBlockWordSpec</span><span class="t">&gt;</span> = <span class="k">vec!</span>[<span class="s">"createClient"</span>.into(), <span class="s">"maxConnections"</span>.into()];
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span>
+                <span class="a">code</span>=<span class="t">CODE</span>
+                <span class="a">language</span>=<span class="s">"typescript"</span>
+                <span class="a">show_line_numbers</span>=<span class="k">true</span>
+                <span class="a">highlighted_lines</span>=<span class="t">CodeBlockLineSpec</span>::from(<span class="s">"2-4"</span>)
+                <span class="a">highlighted_words</span>=words
+            <span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"db/client.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockCopyButton</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

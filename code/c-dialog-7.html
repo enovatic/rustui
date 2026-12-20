@@ -1,0 +1,37 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDialog7</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-center"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Dialog</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogTrigger</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                    <span class="s">"Delete Item"</span>
+                <span class="t">&lt;/DialogTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;DialogContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-start gap-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-destructive/10 text-destructive rounded-full flex size-10 shrink-0 items-center justify-center"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ALERT_TRIANGLE_ICON</span> <span class="a">class</span>=<span class="s">"size-5"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DialogTitle</span><span class="t">&gt;</span><span class="s">"Are you sure?"</span><span class="t">&lt;/DialogTitle</span><span class="t">&gt;</span>
+                                <span class="t">&lt;DialogDescription</span><span class="t">&gt;</span>
+                                    <span class="s">"This action cannot be undone. This will permanently delete the item and remove all associated data from our servers."</span>
+                                <span class="t">&lt;/DialogDescription</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DialogHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DialogFooter</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DialogClose</span> <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)<span class="t">&gt;</span>
+                            <span class="s">"Cancel"</span>
+                        <span class="t">&lt;/DialogClose</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Destructive</span><span class="t">&gt;</span><span class="s">"Delete"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/DialogFooter</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DialogContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Dialog</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

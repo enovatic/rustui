@@ -1,0 +1,223 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">User</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    avatar: &amp;'<span class="k">static</span> str,
+    status: &amp;'<span class="k">static</span> str,
+    balance: f64,
+    transactions: u32,
+}
+
+<span class="k">const</span> <span class="t">USERS</span>: [<span class="t">User</span>; <span class="n">10</span>] = [
+    <span class="t">User</span> {
+        id: <span class="s">"1"</span>,
+        name: <span class="s">"Alex Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Active"</span>,
+        balance: <span class="n">5143.03</span>,
+        transactions: <span class="n">48</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"2"</span>,
+        name: <span class="s">"Sarah Chen"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Inactive"</span>,
+        balance: <span class="n">4321.87</span>,
+        transactions: <span class="n">31</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"3"</span>,
+        name: <span class="s">"Michael Rodriguez"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Blocked"</span>,
+        balance: <span class="n">7654.98</span>,
+        transactions: <span class="n">67</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"4"</span>,
+        name: <span class="s">"Emma Wilson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Inactive"</span>,
+        balance: <span class="n">3456.45</span>,
+        transactions: <span class="n">22</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"5"</span>,
+        name: <span class="s">"David Kim"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Active"</span>,
+        balance: <span class="n">9876.54</span>,
+        transactions: <span class="n">93</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"6"</span>,
+        name: <span class="s">"Aron Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Pending"</span>,
+        balance: <span class="n">6214.22</span>,
+        transactions: <span class="n">55</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"7"</span>,
+        name: <span class="s">"James Brown"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1543299750-19d1d6297053?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Inactive"</span>,
+        balance: <span class="n">5321.77</span>,
+        transactions: <span class="n">40</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"8"</span>,
+        name: <span class="s">"Maria Garcia"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1620075225255-8c2051b6c015?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Blocked"</span>,
+        balance: <span class="n">8452.39</span>,
+        transactions: <span class="n">74</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"9"</span>,
+        name: <span class="s">"Nick Johnson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Pending"</span>,
+        balance: <span class="n">7345.1</span>,
+        transactions: <span class="n">61</span>,
+    },
+    <span class="t">User</span> {
+        id: <span class="s">"10"</span>,
+        name: <span class="s">"Liam Thompson"</span>,
+        avatar: <span class="s">"https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>,
+        status: <span class="s">"Inactive"</span>,
+        balance: <span class="n">5214.88</span>,
+        transactions: <span class="n">37</span>,
+    },
+];
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="k">fn</span> money(amount: f64) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> format = <span class="t">NumberFormat</span> { minimum_fraction_digits: <span class="t">Some</span>(<span class="n">2</span>), ..<span class="t">Default</span>::default() };
+    <span class="k">format!</span>(<span class="s">"${}"</span>, format.format(amount, <span class="s">"en-US"</span>))
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CDataGrid26</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> columns = <span class="k">vec!</span>[
+        <span class="t">DataColumn</span>::new(<span class="s">"name"</span>, |user: &amp;<span class="t">User</span>| user.name)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"User"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> {
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-8"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=user.avatar <span class="a">alt</span>=user.name <span class="t">/&gt;</span>
+                            <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(user.name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span>{user.name}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                }
+            })
+            .min_size(<span class="n">200.0</span>)
+            .hideable(<span class="k">false</span>)
+            .auto_size(),
+        <span class="t">DataColumn</span>::new(<span class="s">"status"</span>, |user: &amp;<span class="t">User</span>| user.status)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Status"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> (variant, label) = <span class="k">match</span> row.original().status {
+                    <span class="s">"Active"</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">SuccessOutline</span>, <span class="s">"Active"</span>),
+                    <span class="s">"Blocked"</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">DestructiveOutline</span>, <span class="s">"Blocked"</span>),
+                    <span class="s">"Inactive"</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">InfoOutline</span>, <span class="s">"Inactive"</span>),
+                    _ =&gt; (<span class="t">BadgeVariant</span>::<span class="t">WarningOutline</span>, <span class="s">"Pending"</span>),
+                };
+                <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant<span class="t">&gt;</span>{label}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">150.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"balance"</span>, |user: &amp;<span class="t">User</span>| user.balance)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Balance"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium tabular-nums"</span><span class="t">&gt;</span>{money(user.balance)}<span class="t">&lt;/div</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">150.0</span>),
+        <span class="t">DataColumn</span>::new(<span class="s">"transactions"</span>, |user: &amp;<span class="t">User</span>| user.transactions)
+            .header_view(|column| <span class="k">view!</span> { <span class="t">&lt;DataGridColumnHeader</span> <span class="a">title</span>=<span class="s">"Transactions"</span> <span class="a">visibility</span>=<span class="k">true</span> <span class="a">column</span>=column <span class="t">/&gt;</span> })
+            .cell(|row| {
+                <span class="k">let</span> user = *row.original();
+                <span class="k">view!</span> { <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium tabular-nums"</span><span class="t">&gt;</span>{user.transactions}<span class="t">&lt;/div</span><span class="t">&gt;</span> }
+            })
+            .size(<span class="n">150.0</span>),
+    ];
+    <span class="k">let</span> table = <span class="t">DataTable</span>::builder(columns, <span class="t">USERS</span>.to_vec())
+        .row_id(|user| user.id.to_string())
+        .page_size(<span class="n">5</span>)
+        .sorted_by(<span class="t">ColumnSort</span>::asc(<span class="s">"name"</span>))
+        .build();
+    <span class="k">let</span> balances = <span class="t">USERS</span>.map(|user| user.balance);
+    <span class="k">let</span> lowest = balances.into_iter().fold(f64::<span class="t">INFINITY</span>, f64::min);
+    <span class="k">let</span> highest = balances.into_iter().fold(<span class="n">0.0</span>, f64::max);
+    <span class="k">let</span> average = balances.iter().sum::<span class="t">&lt;f64</span><span class="t">&gt;</span>() / balances.len() <span class="k">as</span> f64;
+    <span class="k">let</span> transactions = <span class="t">USERS</span>.map(|user| user.transactions);
+    <span class="k">let</span> fewest = transactions.into_iter().min().unwrap_or_default();
+    <span class="k">let</span> most = transactions.into_iter().max().unwrap_or_default();
+    <span class="k">let</span> average_count = (f64::from(transactions.iter().sum::<span class="t">&lt;u32</span><span class="t">&gt;</span>()) / transactions.len() <span class="k">as</span> f64).round();
+    <span class="k">let</span> footer = <span class="k">move</span> || {
+        <span class="k">view!</span> {
+            <span class="t">&lt;DataGridTableFootRow</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridTableFootRowCell</span> <span class="a">col_span</span>=<span class="n">2</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Summary"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-foreground font-medium"</span><span class="t">&gt;</span><span class="s">"Across all members"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>{<span class="t">USERS</span>.len()} <span class="s">" members"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DataGridTableFootRowCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridTableFootRowCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Avg"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span>{money(average)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>
+                            {money(lowest)} <span class="s">" - "</span> {money(highest)}
+                        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DataGridTableFootRowCell</span><span class="t">&gt;</span>
+                <span class="t">&lt;DataGridTableFootRowCell</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-0.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground"</span><span class="t">&gt;</span><span class="s">"Avg"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span>{average_count}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground tabular-nums"</span><span class="t">&gt;</span>{fewest} <span class="s">" - "</span> {most}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/DataGridTableFootRowCell</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DataGridTableFootRow</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;DataGrid</span>
+            <span class="a">table</span>=table
+            <span class="a">record_count</span>=<span class="t">USERS</span>.len()
+            <span class="a">layout</span>=<span class="t">DataGridLayout</span> { columns_pinnable: <span class="k">true</span>, columns_resizable: <span class="k">true</span>, columns_visibility: <span class="k">true</span>, ..<span class="t">Default</span>::default() }
+        <span class="t">&gt;</span>
+            <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full gap-0 p-0"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardHeader</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between gap-3 px-4 py-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardTitle</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Column Aggregates"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CardAction</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">DOWNLOAD_ICON</span> <span class="t">/&gt;</span>
+                            <span class="s">"Export"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/CardAction</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardContent</span> <span class="a">class</span>=<span class="s">"border-y px-0"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridScrollArea</span><span class="t">&gt;</span>
+                        <span class="t">&lt;DataGridTable</span> <span class="a">footer_content</span>=footer <span class="t">/&gt;</span>
+                    <span class="t">&lt;/DataGridScrollArea</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardFooter</span> <span class="a">class</span>=<span class="s">"border-none bg-transparent! px-3.5 py-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;DataGridPagination</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CardFooter</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DataGrid</span><span class="t">&gt;</span>
+    }
+}

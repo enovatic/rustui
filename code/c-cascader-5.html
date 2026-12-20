@@ -1,0 +1,189 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">enum</span> <span class="t">Role</span> {
+    <span class="t">Director</span>,
+    <span class="t">Lead</span>,
+    <span class="t">Principal</span>,
+    <span class="t">Staff</span>,
+    <span class="t">Senior</span>,
+    <span class="t">Mid</span>,
+}
+
+<span class="k">struct</span> <span class="t">Member</span> {
+    avatar: <span class="t">String</span>,
+    role: <span class="t">Role</span>,
+    status: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+}
+
+<span class="c">// Une seule échelle : la couleur du rôle porte un rang, pas une équipe.</span>
+<span class="k">fn</span> role_badge(role: <span class="t">Role</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (variant, pin, name) = <span class="k">match</span> role {
+        <span class="t">Role</span>::<span class="t">Director</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">PrimaryOutline</span>, <span class="s">"text-primary!"</span>, <span class="s">"Director"</span>),
+        <span class="t">Role</span>::<span class="t">Lead</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">PrimaryOutline</span>, <span class="s">"text-primary!"</span>, <span class="s">"Lead"</span>),
+        <span class="t">Role</span>::<span class="t">Principal</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">InfoOutline</span>, <span class="s">"text-info-foreground!"</span>, <span class="s">"Principal"</span>),
+        <span class="t">Role</span>::<span class="t">Staff</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">InfoOutline</span>, <span class="s">"text-info-foreground!"</span>, <span class="s">"Staff"</span>),
+        <span class="t">Role</span>::<span class="t">Senior</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">SuccessOutline</span>, <span class="s">"text-success-foreground!"</span>, <span class="s">"Senior"</span>),
+        <span class="t">Role</span>::<span class="t">Mid</span> =&gt; (<span class="t">BadgeVariant</span>::<span class="t">WarningOutline</span>, <span class="s">"text-warning-foreground!"</span>, <span class="s">"Mid"</span>),
+    };
+    <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant <span class="a">class</span>=<span class="k">cn!</span>(<span class="s">"shrink-0"</span>, pin)<span class="t">&gt;</span>{name}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> }
+}
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|part| part.chars().next()).collect()
+}
+
+<span class="k">fn</span> member_avatar(member: &amp;<span class="t">CascaderNode</span>, class: &amp;'<span class="k">static</span> str, fallback_class: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> src = member.data_as::<span class="t">&lt;Member</span><span class="t">&gt;</span>().map(|data| data.avatar.clone()).unwrap_or_default();
+    <span class="k">let</span> (label, short) = (member.label.clone(), initials(&amp;member.label));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Avatar</span> <span class="a">class</span>=class<span class="t">&gt;</span>
+            <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=src <span class="a">alt</span>=label <span class="t">/&gt;</span>
+            <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=fallback_class<span class="t">&gt;</span>{short.clone()}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> member(value: &amp;str, label: &amp;str, photo: &amp;str, role: <span class="t">Role</span>, status: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;) -&gt; <span class="t">CascaderNode</span> {
+    <span class="k">let</span> avatar = <span class="k">format!</span>(<span class="s">"https://images.unsplash.com/photo-{photo}?w=96&amp;h=96&amp;dpr=2&amp;q=80"</span>);
+    <span class="t">CascaderNode</span>::new(value, label).data(<span class="t">Member</span> { avatar, role, status })
+}
+
+<span class="k">fn</span> team<span class="t">&lt;const</span> <span class="t">N</span>: usize<span class="t">&gt;</span>(value: &amp;str, label: &amp;str, members: [<span class="t">CascaderNode</span>; <span class="t">N</span>]) -&gt; <span class="t">CascaderNode</span> {
+    <span class="t">CascaderNode</span>::new(value, label).children(members)
+}
+
+<span class="k">fn</span> teams() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        team(
+            <span class="s">"engineering"</span>,
+            <span class="s">"Engineering"</span>,
+            [
+                member(<span class="s">"eng.ada"</span>, <span class="s">"Ada Whitfield"</span>, <span class="s">"1535713875002-d1d0cf377fde"</span>, <span class="t">Role</span>::<span class="t">Staff</span>, <span class="t">Some</span>(<span class="s">"online"</span>)),
+                member(<span class="s">"eng.marcus"</span>, <span class="s">"Marcus Bell"</span>, <span class="s">"1519699047748-de8e457a634e"</span>, <span class="t">Role</span>::<span class="t">Senior</span>, <span class="t">Some</span>(<span class="s">"away"</span>)),
+                member(<span class="s">"eng.priya"</span>, <span class="s">"Priya Raman"</span>, <span class="s">"1584308972272-9e4e7685e80f"</span>, <span class="t">Role</span>::<span class="t">Lead</span>, <span class="t">Some</span>(<span class="s">"online"</span>)),
+            ],
+        ),
+        team(
+            <span class="s">"design"</span>,
+            <span class="s">"Design"</span>,
+            [
+                member(<span class="s">"design.june"</span>, <span class="s">"June Okafor"</span>, <span class="s">"1485893086445-ed75865251e0"</span>, <span class="t">Role</span>::<span class="t">Principal</span>, <span class="t">Some</span>(<span class="s">"online"</span>)),
+                member(<span class="s">"design.theo"</span>, <span class="s">"Theo Lindqvist"</span>, <span class="s">"1607990281513-2c110a25bd8c"</span>, <span class="t">Role</span>::<span class="t">Mid</span>, <span class="t">Some</span>(<span class="s">"away"</span>)),
+            ],
+        ),
+        team(
+            <span class="s">"product"</span>,
+            <span class="s">"Product"</span>,
+            [
+                member(<span class="s">"product.samira"</span>, <span class="s">"Samira Haddad"</span>, <span class="s">"1527980965255-d3b416303d12"</span>, <span class="t">Role</span>::<span class="t">Director</span>, <span class="t">Some</span>(<span class="s">"online"</span>)),
+                member(<span class="s">"product.owen"</span>, <span class="s">"Owen Fitzgerald"</span>, <span class="s">"1543299750-19d1d6297053"</span>, <span class="t">Role</span>::<span class="t">Senior</span>, <span class="t">Some</span>(<span class="s">"away"</span>)),
+            ],
+        ),
+        team(
+            <span class="s">"marketing"</span>,
+            <span class="s">"Marketing"</span>,
+            [
+                member(<span class="s">"marketing.lena"</span>, <span class="s">"Lena Vasquez"</span>, <span class="s">"1620075225255-8c2051b6c015"</span>, <span class="t">Role</span>::<span class="t">Lead</span>, <span class="t">Some</span>(<span class="s">"online"</span>)),
+                member(<span class="s">"marketing.dmitri"</span>, <span class="s">"Dmitri Sokolov"</span>, <span class="s">"1485206412256-701ccc5b93ca"</span>, <span class="t">Role</span>::<span class="t">Mid</span>, <span class="t">Some</span>(<span class="s">"away"</span>)),
+            ],
+        ),
+        team(
+            <span class="s">"sales"</span>,
+            <span class="s">"Sales"</span>,
+            [
+                member(<span class="s">"sales.nadia"</span>, <span class="s">"Nadia Petrova"</span>, <span class="s">"1542595913-85d69b0edbaf"</span>, <span class="t">Role</span>::<span class="t">Lead</span>, <span class="t">Some</span>(<span class="s">"online"</span>)),
+                member(<span class="s">"sales.tom"</span>, <span class="s">"Tom Ashworth"</span>, <span class="s">"1535713875002-d1d0cf377fde"</span>, <span class="t">Role</span>::<span class="t">Mid</span>, <span class="t">Some</span>(<span class="s">"away"</span>)),
+            ],
+        ),
+        team(
+            <span class="s">"support"</span>,
+            <span class="s">"Support"</span>,
+            [
+                member(<span class="s">"support.hana"</span>, <span class="s">"Hana Yoshida"</span>, <span class="s">"1519699047748-de8e457a634e"</span>, <span class="t">Role</span>::<span class="t">Senior</span>, <span class="t">Some</span>(<span class="s">"online"</span>)),
+                member(<span class="s">"support.felix"</span>, <span class="s">"Felix Nkemelu"</span>, <span class="s">"1607990281513-2c110a25bd8c"</span>, <span class="t">Role</span>::<span class="t">Mid</span>, <span class="t">Some</span>(<span class="s">"away"</span>)),
+            ],
+        ),
+        team(
+            <span class="s">"data"</span>,
+            <span class="s">"Data"</span>,
+            [
+                member(<span class="s">"data.ines"</span>, <span class="s">"Ines Moreau"</span>, <span class="s">"1485893086445-ed75865251e0"</span>, <span class="t">Role</span>::<span class="t">Senior</span>, <span class="t">Some</span>(<span class="s">"online"</span>)),
+                member(<span class="s">"data.raj"</span>, <span class="s">"Raj Bhatia"</span>, <span class="s">"1584308972272-9e4e7685e80f"</span>, <span class="t">Role</span>::<span class="t">Staff</span>, <span class="t">Some</span>(<span class="s">"away"</span>)),
+            ],
+        ),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="c">// Seul le libellé change : le compte, le chevron et la coche restent ceux de la ligne.</span>
+    <span class="k">let</span> render_label: <span class="t">CascaderItemView</span> = <span class="t">Arc</span>::new(|node, state| {
+        <span class="k">if</span> state.branch {
+            <span class="k">return</span> <span class="t">Some</span>(
+                <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"w-full truncate text-start font-medium"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+            );
+        }
+        <span class="k">let</span> data = node.data_as::<span class="t">&lt;Member</span><span class="t">&gt;</span>();
+        <span class="k">let</span> dot =
+            <span class="k">if</span> data.and_then(|data| data.status) == <span class="t">Some</span>(<span class="s">"online"</span>) { <span class="s">"bg-success"</span> } <span class="k">else</span> { <span class="s">"bg-muted-foreground/40"</span> };
+        <span class="k">let</span> role = data.map(|data| data.role);
+        <span class="t">Some</span>(
+            <span class="k">view!</span> {
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex w-full min-w-0 items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"relative shrink-0"</span><span class="t">&gt;</span>
+                        {member_avatar(node, <span class="s">"size-6"</span>, <span class="s">"text-[10px]"</span>)}
+                        <span class="t">&lt;span</span>
+                            <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                            <span class="a">class</span>=<span class="k">format!</span>(<span class="s">"ring-popover absolute -end-0.5 -bottom-0.5 size-2 rounded-full ring-2 {dot}"</span>)
+                        <span class="t">&gt;</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="c">// Le nom ne grandit pas : le badge reste collé à lui et la place libre passe après les deux.</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 truncate text-start"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    {role.map(role_badge)}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+            .into_any(),
+        )
+    });
+    <span class="k">let</span> selected_view: <span class="t">CascaderValueView</span> = <span class="t">Arc</span>::new(|selected, _path| {
+        <span class="k">let</span> <span class="t">Some</span>(node) = selected.into_iter().next() <span class="k">else</span> {
+            <span class="k">return</span> <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate"</span><span class="t">&gt;</span><span class="s">"Assign to someone"</span><span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any();
+        };
+        <span class="k">let</span> avatar = node.data_as::<span class="t">&lt;Member</span><span class="t">&gt;</span>().is_some().then(|| member_avatar(&amp;node, <span class="s">"size-5"</span>, <span class="s">"text-[9px]"</span>));
+        <span class="k">view!</span> {
+            {avatar}
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{node.label.clone()}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+        }
+        .into_any()
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full justify-center p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span> <span class="a">items</span>=teams() <span class="a">value</span>=value <span class="a">on_value_change</span>=<span class="k">move</span> |next| value.set(next) <span class="a">render_label</span>=render_label<span class="t">&gt;</span>
+                <span class="t">&lt;CascaderTrigger</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Assignee"</span>
+                    <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                        .with_class(<span class="s">"w-72 justify-between gap-2 font-normal"</span>)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderValue</span> <span class="a">class</span>=<span class="s">"gap-2"</span> <span class="a">view</span>=selected_view <span class="t">/&gt;</span>
+                <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-80"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderItems</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

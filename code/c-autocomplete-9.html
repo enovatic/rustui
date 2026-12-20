@@ -1,0 +1,276 @@
+<span class="k">use</span> futures::channel::oneshot;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> leptos::task::spawn_local;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">struct</span> <span class="t">Developer</span> {
+    id: &amp;'<span class="k">static</span> str,
+    name: &amp;'<span class="k">static</span> str,
+    role: &amp;'<span class="k">static</span> str,
+    location: &amp;'<span class="k">static</span> str,
+    skills: [&amp;'<span class="k">static</span> str; <span class="n">5</span>],
+    avatar: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="k">fn</span> developer(
+    (id, name, avatar): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str),
+    (role, location): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str),
+    skills: [&amp;'<span class="k">static</span> str; <span class="n">5</span>],
+) -&gt; <span class="t">Developer</span> {
+    <span class="t">Developer</span> { id, name, role, location, skills, avatar }
+}
+
+<span class="k">const</span> <span class="t">DEVELOPERS</span>: [<span class="t">Developer</span>; <span class="n">25</span>] = [
+    developer(
+        (<span class="s">"1"</span>, <span class="s">"Alex Chen"</span>, <span class="s">"https://randomuser.me/api/portraits/men/1.jpg"</span>),
+        (<span class="s">"Senior Full-Stack Developer"</span>, <span class="s">"San Francisco, CA"</span>),
+        [<span class="s">"React"</span>, <span class="s">"Node.js"</span>, <span class="s">"TypeScript"</span>, <span class="s">"AWS"</span>, <span class="s">"Docker"</span>],
+    ),
+    developer(
+        (<span class="s">"2"</span>, <span class="s">"Sarah Johnson"</span>, <span class="s">"https://randomuser.me/api/portraits/women/2.jpg"</span>),
+        (<span class="s">"Frontend Architect"</span>, <span class="s">"New York, NY"</span>),
+        [<span class="s">"Vue.js"</span>, <span class="s">"JavaScript"</span>, <span class="s">"CSS"</span>, <span class="s">"Webpack"</span>, <span class="s">"Figma"</span>],
+    ),
+    developer(
+        (<span class="s">"3"</span>, <span class="s">"Michael Rodriguez"</span>, <span class="s">"https://randomuser.me/api/portraits/men/3.jpg"</span>),
+        (<span class="s">"Backend Engineer"</span>, <span class="s">"Austin, TX"</span>),
+        [<span class="s">"Python"</span>, <span class="s">"Django"</span>, <span class="s">"PostgreSQL"</span>, <span class="s">"Redis"</span>, <span class="s">"Kubernetes"</span>],
+    ),
+    developer(
+        (<span class="s">"4"</span>, <span class="s">"Emily Wang"</span>, <span class="s">"https://randomuser.me/api/portraits/women/4.jpg"</span>),
+        (<span class="s">"DevOps Engineer"</span>, <span class="s">"Seattle, WA"</span>),
+        [<span class="s">"AWS"</span>, <span class="s">"Terraform"</span>, <span class="s">"Jenkins"</span>, <span class="s">"Docker"</span>, <span class="s">"Linux"</span>],
+    ),
+    developer(
+        (<span class="s">"5"</span>, <span class="s">"David Kim"</span>, <span class="s">"https://randomuser.me/api/portraits/men/5.jpg"</span>),
+        (<span class="s">"Mobile Developer"</span>, <span class="s">"Los Angeles, CA"</span>),
+        [<span class="s">"React Native"</span>, <span class="s">"Swift"</span>, <span class="s">"Kotlin"</span>, <span class="s">"Firebase"</span>, <span class="s">"GraphQL"</span>],
+    ),
+    developer(
+        (<span class="s">"6"</span>, <span class="s">"Lisa Thompson"</span>, <span class="s">"https://randomuser.me/api/portraits/women/6.jpg"</span>),
+        (<span class="s">"Data Engineer"</span>, <span class="s">"Boston, MA"</span>),
+        [<span class="s">"Python"</span>, <span class="s">"Spark"</span>, <span class="s">"Airflow"</span>, <span class="s">"Snowflake"</span>, <span class="s">"dbt"</span>],
+    ),
+    developer(
+        (<span class="s">"7"</span>, <span class="s">"James Wilson"</span>, <span class="s">"https://randomuser.me/api/portraits/men/7.jpg"</span>),
+        (<span class="s">"Cloud Solutions Architect"</span>, <span class="s">"Chicago, IL"</span>),
+        [<span class="s">"AWS"</span>, <span class="s">"Azure"</span>, <span class="s">"Terraform"</span>, <span class="s">"Kubernetes"</span>, <span class="s">"Microservices"</span>],
+    ),
+    developer(
+        (<span class="s">"8"</span>, <span class="s">"Maria Garcia"</span>, <span class="s">"https://randomuser.me/api/portraits/women/8.jpg"</span>),
+        (<span class="s">"UI/UX Developer"</span>, <span class="s">"Miami, FL"</span>),
+        [<span class="s">"React"</span>, <span class="s">"Figma"</span>, <span class="s">"CSS-in-JS"</span>, <span class="s">"Storybook"</span>, <span class="s">"Accessibility"</span>],
+    ),
+    developer(
+        (<span class="s">"9"</span>, <span class="s">"Robert Taylor"</span>, <span class="s">"https://randomuser.me/api/portraits/men/9.jpg"</span>),
+        (<span class="s">"Machine Learning Engineer"</span>, <span class="s">"Denver, CO"</span>),
+        [<span class="s">"Python"</span>, <span class="s">"TensorFlow"</span>, <span class="s">"PyTorch"</span>, <span class="s">"MLOps"</span>, <span class="s">"Docker"</span>],
+    ),
+    developer(
+        (<span class="s">"10"</span>, <span class="s">"Jennifer Lee"</span>, <span class="s">"https://randomuser.me/api/portraits/women/10.jpg"</span>),
+        (<span class="s">"Blockchain Developer"</span>, <span class="s">"San Diego, CA"</span>),
+        [<span class="s">"Solidity"</span>, <span class="s">"Web3.js"</span>, <span class="s">"Ethereum"</span>, <span class="s">"Smart Contracts"</span>, <span class="s">"Rust"</span>],
+    ),
+    developer(
+        (<span class="s">"11"</span>, <span class="s">"Christopher Brown"</span>, <span class="s">"https://randomuser.me/api/portraits/men/11.jpg"</span>),
+        (<span class="s">"Security Engineer"</span>, <span class="s">"Portland, OR"</span>),
+        [<span class="s">"Cybersecurity"</span>, <span class="s">"Penetration Testing"</span>, <span class="s">"OWASP"</span>, <span class="s">"SIEM"</span>, <span class="s">"Python"</span>],
+    ),
+    developer(
+        (<span class="s">"12"</span>, <span class="s">"Amanda Davis"</span>, <span class="s">"https://randomuser.me/api/portraits/women/12.jpg"</span>),
+        (<span class="s">"Game Developer"</span>, <span class="s">"Orlando, FL"</span>),
+        [<span class="s">"Unity"</span>, <span class="s">"C#"</span>, <span class="s">"Unreal Engine"</span>, <span class="s">"3D Modeling"</span>, <span class="s">"VR/AR"</span>],
+    ),
+    developer(
+        (<span class="s">"13"</span>, <span class="s">"Kevin Zhang"</span>, <span class="s">"https://randomuser.me/api/portraits/men/13.jpg"</span>),
+        (<span class="s">"AI Research Engineer"</span>, <span class="s">"Palo Alto, CA"</span>),
+        [<span class="s">"Python"</span>, <span class="s">"PyTorch"</span>, <span class="s">"Transformers"</span>, <span class="s">"NLP"</span>, <span class="s">"Computer Vision"</span>],
+    ),
+    developer(
+        (<span class="s">"14"</span>, <span class="s">"Rachel Green"</span>, <span class="s">"https://randomuser.me/api/portraits/women/14.jpg"</span>),
+        (<span class="s">"QA Automation Engineer"</span>, <span class="s">"Phoenix, AZ"</span>),
+        [<span class="s">"Selenium"</span>, <span class="s">"Cypress"</span>, <span class="s">"Jest"</span>, <span class="s">"Python"</span>, <span class="s">"Test Automation"</span>],
+    ),
+    developer(
+        (<span class="s">"15"</span>, <span class="s">"Daniel Martinez"</span>, <span class="s">"https://randomuser.me/api/portraits/men/15.jpg"</span>),
+        (<span class="s">"System Administrator"</span>, <span class="s">"Dallas, TX"</span>),
+        [<span class="s">"Linux"</span>, <span class="s">"Windows Server"</span>, <span class="s">"Active Directory"</span>, <span class="s">"PowerShell"</span>, <span class="s">"VMware"</span>],
+    ),
+    developer(
+        (<span class="s">"16"</span>, <span class="s">"Sophie Anderson"</span>, <span class="s">"https://randomuser.me/api/portraits/women/16.jpg"</span>),
+        (<span class="s">"Product Manager"</span>, <span class="s">"San Jose, CA"</span>),
+        [<span class="s">"Product Strategy"</span>, <span class="s">"Agile"</span>, <span class="s">"Analytics"</span>, <span class="s">"User Research"</span>, <span class="s">"Figma"</span>],
+    ),
+    developer(
+        (<span class="s">"17"</span>, <span class="s">"Mark Thompson"</span>, <span class="s">"https://randomuser.me/api/portraits/men/17.jpg"</span>),
+        (<span class="s">"Database Administrator"</span>, <span class="s">"Atlanta, GA"</span>),
+        [<span class="s">"PostgreSQL"</span>, <span class="s">"MySQL"</span>, <span class="s">"MongoDB"</span>, <span class="s">"Redis"</span>, <span class="s">"Performance Tuning"</span>],
+    ),
+    developer(
+        (<span class="s">"18"</span>, <span class="s">"Jessica White"</span>, <span class="s">"https://randomuser.me/api/portraits/women/18.jpg"</span>),
+        (<span class="s">"Technical Writer"</span>, <span class="s">"Raleigh, NC"</span>),
+        [<span class="s">"Technical Writing"</span>, <span class="s">"Markdown"</span>, <span class="s">"API Documentation"</span>, <span class="s">"Git"</span>, <span class="s">"Confluence"</span>],
+    ),
+    developer(
+        (<span class="s">"19"</span>, <span class="s">"Andrew Clark"</span>, <span class="s">"https://randomuser.me/api/portraits/men/19.jpg"</span>),
+        (<span class="s">"Site Reliability Engineer"</span>, <span class="s">"Nashville, TN"</span>),
+        [<span class="s">"Monitoring"</span>, <span class="s">"Incident Response"</span>, <span class="s">"Python"</span>, <span class="s">"Terraform"</span>, <span class="s">"Kubernetes"</span>],
+    ),
+    developer(
+        (<span class="s">"20"</span>, <span class="s">"Nicole Taylor"</span>, <span class="s">"https://randomuser.me/api/portraits/women/20.jpg"</span>),
+        (<span class="s">"Frontend Developer"</span>, <span class="s">"Minneapolis, MN"</span>),
+        [<span class="s">"Angular"</span>, <span class="s">"TypeScript"</span>, <span class="s">"RxJS"</span>, <span class="s">"SCSS"</span>, <span class="s">"Jest"</span>],
+    ),
+    developer(
+        (<span class="s">"21"</span>, <span class="s">"Ryan Murphy"</span>, <span class="s">"https://randomuser.me/api/portraits/men/21.jpg"</span>),
+        (<span class="s">"Backend Developer"</span>, <span class="s">"Kansas City, MO"</span>),
+        [<span class="s">"Java"</span>, <span class="s">"Spring Boot"</span>, <span class="s">"Microservices"</span>, <span class="s">"MongoDB"</span>, <span class="s">"Docker"</span>],
+    ),
+    developer(
+        (<span class="s">"22"</span>, <span class="s">"Stephanie Lewis"</span>, <span class="s">"https://randomuser.me/api/portraits/women/22.jpg"</span>),
+        (<span class="s">"Full-Stack Developer"</span>, <span class="s">"Salt Lake City, UT"</span>),
+        [<span class="s">"React"</span>, <span class="s">"Node.js"</span>, <span class="s">"GraphQL"</span>, <span class="s">"PostgreSQL"</span>, <span class="s">"AWS"</span>],
+    ),
+    developer(
+        (<span class="s">"23"</span>, <span class="s">"Brandon Wright"</span>, <span class="s">"https://randomuser.me/api/portraits/men/23.jpg"</span>),
+        (<span class="s">"Cloud Engineer"</span>, <span class="s">"Las Vegas, NV"</span>),
+        [<span class="s">"AWS"</span>, <span class="s">"Terraform"</span>, <span class="s">"Docker"</span>, <span class="s">"Kubernetes"</span>, <span class="s">"Python"</span>],
+    ),
+    developer(
+        (<span class="s">"24"</span>, <span class="s">"Ashley Hall"</span>, <span class="s">"https://randomuser.me/api/portraits/women/24.jpg"</span>),
+        (<span class="s">"DevOps Engineer"</span>, <span class="s">"Columbus, OH"</span>),
+        [<span class="s">"CI/CD"</span>, <span class="s">"Jenkins"</span>, <span class="s">"GitLab"</span>, <span class="s">"Docker"</span>, <span class="s">"AWS"</span>],
+    ),
+    developer(
+        (<span class="s">"25"</span>, <span class="s">"Tyler Young"</span>, <span class="s">"https://randomuser.me/api/portraits/men/25.jpg"</span>),
+        (<span class="s">"Mobile App Developer"</span>, <span class="s">"Tampa, FL"</span>),
+        [<span class="s">"Flutter"</span>, <span class="s">"Dart"</span>, <span class="s">"Firebase"</span>, <span class="s">"REST APIs"</span>, <span class="s">"Git"</span>],
+    ),
+];
+<span class="k">const</span> <span class="t">DEBOUNCE_MS</span>: u64 = <span class="n">300</span>;
+
+<span class="k">async</span> <span class="k">fn</span> wait(ms: u64) {
+    <span class="k">let</span> (done, finished) = oneshot::channel();
+    set_timeout(
+        <span class="k">move</span> || {
+            <span class="k">let</span> _ = done.send(());
+        },
+        <span class="t">Duration</span>::from_millis(ms),
+    );
+    <span class="k">let</span> _ = finished.<span class="k">await</span>;
+}
+
+<span class="c">/// Faux service : une latence variable, et une panne de temps en temps.</span>
+<span class="k">async</span> <span class="k">fn</span> search_developers(query: &amp;str) -&gt; <span class="t">Result</span><span class="t">&lt;Vec</span><span class="t">&lt;Developer</span><span class="t">&gt;</span>, &amp;'<span class="k">static</span> str&gt; {
+    wait((js_sys::<span class="t">Math</span>::random() * <span class="n">800.0</span> + <span class="n">200.0</span>) <span class="k">as</span> u64).<span class="k">await</span>;
+    <span class="k">if</span> js_sys::<span class="t">Math</span>::random() &lt; <span class="n">0.02</span> || query == <span class="s">"error"</span> {
+        <span class="k">return</span> <span class="t">Err</span>(<span class="s">"Failed to fetch developers. Please try again."</span>);
+    }
+    <span class="k">let</span> found = |text: &amp;str| autocomplete_contains(text, query);
+    <span class="k">let</span> matches = |person: &amp;<span class="t">Developer</span>| {
+        found(person.name)
+            || found(person.role)
+            || found(person.location)
+            || person.skills.iter().any(|skill| found(skill))
+    };
+    <span class="t">Ok</span>(<span class="t">DEVELOPERS</span>.into_iter().filter(matches).collect())
+}
+
+<span class="k">fn</span> initials(name: &amp;str) -&gt; <span class="t">String</span> {
+    name.split(' ').filter_map(|word| word.chars().next()).collect()
+}
+
+<span class="k">fn</span> developer_item(person: <span class="t">Developer</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;AutocompleteItem</span> <span class="a">value</span>=person.id <span class="a">class</span>=<span class="s">"rounded-lg"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2.5 truncate"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"size-9"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;AvatarImage</span> <span class="a">src</span>=person.avatar <span class="a">alt</span>=person.name <span class="t">/&gt;</span>
+                    <span class="t">&lt;AvatarFallback</span><span class="t">&gt;</span>{initials(person.name)}<span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"truncate font-medium"</span><span class="t">&gt;</span>{person.name}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"text-muted-foreground truncate text-sm"</span><span class="t">&gt;</span>{person.role} <span class="s">" • "</span> {person.location}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/AutocompleteItem</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAutocomplete9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (query, loading) = (<span class="t">RwSignal</span>::new(<span class="t">String</span>::new()), <span class="t">RwSignal</span>::new(<span class="k">false</span>));
+    <span class="k">let</span> (found, error) = (<span class="t">RwSignal</span>::new(<span class="t">Vec</span>::<span class="t">&lt;Developer</span><span class="t">&gt;</span>::new()), <span class="t">RwSignal</span>::new(<span class="t">None</span>::&lt;&amp;'<span class="k">static</span> str&gt;));
+    <span class="c">// Une réponse ne compte que si la recherche n'a pas changé entre-temps.</span>
+    <span class="k">let</span> turn = <span class="t">StoredValue</span>::new(<span class="n">0_u32</span>);
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> query = query.get();
+        turn.update_value(|turn| *turn += <span class="n">1</span>);
+        <span class="k">let</span> mine = turn.get_value();
+        <span class="k">let</span> is_stale = <span class="k">move</span> || turn.try_get_value() != <span class="t">Some</span>(mine);
+        <span class="k">if</span> query.is_empty() {
+            found.set(<span class="t">Vec</span>::new());
+            loading.set(<span class="k">false</span>);
+            <span class="k">return</span>;
+        }
+        loading.set(<span class="k">true</span>);
+        error.set(<span class="t">None</span>);
+        spawn_local(<span class="k">async</span> <span class="k">move</span> {
+            wait(<span class="t">DEBOUNCE_MS</span>).<span class="k">await</span>;
+            <span class="k">if</span> is_stale() {
+                <span class="k">return</span>;
+            }
+            <span class="k">let</span> answer = search_developers(&amp;query).<span class="k">await</span>;
+            <span class="k">if</span> is_stale() {
+                <span class="k">return</span>;
+            }
+            error.set(answer.as_ref().err().copied());
+            found.set(answer.unwrap_or_default());
+            loading.set(<span class="k">false</span>);
+        });
+    });
+    <span class="k">let</span> items = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+        found.with(|found| found.iter().map(|person| (person.id, person.name)).collect::<span class="t">&lt;Choices</span><span class="t">&gt;</span>())
+    });
+    <span class="k">let</span> has_query = <span class="t">Memo</span>::new(<span class="k">move</span> |_| query.with(|query| !query.is_empty()));
+    <span class="k">let</span> status = <span class="k">move</span> || {
+        <span class="k">if</span> loading.get() {
+            <span class="k">return</span> <span class="k">view!</span> {
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">LOADER_CIRCLE_ICON</span> <span class="a">class</span>=<span class="s">"size-4 animate-spin"</span> <span class="t">/&gt;</span>
+                    <span class="s">"Searching developers..."</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            }
+            .into_any();
+        }
+        <span class="k">let</span> text = <span class="k">match</span> (error.get(), found.with(<span class="t">Vec</span>::len)) {
+            (<span class="t">Some</span>(reason), _) =&gt; reason.to_string(),
+            (<span class="t">None</span>, <span class="n">0</span>) =&gt; <span class="k">format!</span>(<span class="s">"No developers found for \"{}\""</span>, query.get()),
+            (<span class="t">None</span>, <span class="n">1</span>) =&gt; <span class="s">"1 developer found"</span>.to_string(),
+            (<span class="t">None</span>, count) =&gt; <span class="k">format!</span>(<span class="s">"{count} developers found"</span>),
+        };
+        text.into_any()
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Autocomplete</span> items <span class="a">filter</span>=<span class="k">false</span> <span class="a">value</span>=query <span class="a">on_value_change</span>=<span class="k">move</span> |text| query.set(text)<span class="t">&gt;</span>
+                <span class="t">&lt;AutocompleteInput</span>
+                    <span class="a">show_trigger</span>=<span class="k">true</span>
+                    <span class="a">show_clear</span>=<span class="k">true</span>
+                    <span class="a">attr:placeholder</span>=<span class="s">"e.g. John Smith, React, San Francisco"</span>
+                <span class="t">/&gt;</span>
+                <span class="t">&lt;Show</span> <span class="a">when</span>=<span class="k">move</span> || has_query.get()<span class="t">&gt;</span>
+                    <span class="t">&lt;AutocompleteContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AutocompleteStatus</span><span class="t">&gt;</span>{status}<span class="t">&lt;/AutocompleteStatus</span><span class="t">&gt;</span>
+                        <span class="t">&lt;AutocompleteList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || found.get() <span class="a">key</span>=|person| person.id <span class="a">children</span>=developer_item <span class="t">/&gt;</span>
+                        <span class="t">&lt;/AutocompleteList</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/AutocompleteContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Show</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Autocomplete</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

@@ -1,0 +1,76 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">PROPERTIES</span>: [(&amp;str, &amp;str, &amp;str); <span class="n">3</span>] = [
+    (<span class="s">"inspector-fill"</span>, <span class="s">"Fill"</span>, <span class="s">"#6366f1"</span>),
+    (<span class="s">"inspector-stroke"</span>, <span class="s">"Stroke"</span>, <span class="s">"#0f172a"</span>),
+    (<span class="s">"inspector-shadow"</span>, <span class="s">"Shadow"</span>, <span class="s">"#0f172a40"</span>),
+];
+
+<span class="c">/// Hex and opacity apart, the way design tools print a color.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">InspectorValue</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> picker = use_color_picker();
+    <span class="k">let</span> hex = |color: <span class="t">ColorPickerColor</span>| {
+        format_color(&amp;color.with_alpha(<span class="n">1.0</span>), <span class="t">ColorPickerFormat</span>::<span class="t">Hex</span>).trim_start_matches('#').to_uppercase()
+    };
+    <span class="k">move</span> || {
+        picker.color().map(|color| {
+            <span class="k">view!</span> {
+                <span class="t">&lt;ColorPickerSwatch</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-mono text-xs"</span><span class="t">&gt;</span>{hex(color)}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground ms-auto text-xs tabular-nums"</span><span class="t">&gt;</span>
+                    {(color.alpha * <span class="n">100.0</span>).round().to_string()} <span class="s">"%"</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            }
+        })
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker12</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> row = |(id, label, value): (&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-[3.5rem_1fr] items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">id</span>=id <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                    {label}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;ColorPicker</span> <span class="a">default_value</span>=value <span class="a">alpha</span>=<span class="k">true</span> <span class="a">labelled_by</span>=id<span class="t">&gt;</span>
+                    <span class="t">&lt;ColorPickerTrigger</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InspectorValue</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ColorPickerTrigger</span><span class="t">&gt;</span>
+                    <span class="c">// Vertical hue and opacity tracks beside the area, the compact layout of a design tool's inspector.</span>
+                    <span class="t">&lt;ColorPickerContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ColorPickerPanel</span><span class="t">&gt;</span>
+                            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-3"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ColorPickerArea</span> <span class="a">class</span>=<span class="s">"h-44 w-auto min-w-0 flex-1"</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;ColorPickerSlider</span>
+                                    <span class="a">channel</span>=<span class="t">ColorPickerChannel</span>::<span class="t">Hue</span>
+                                    <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span>
+                                    <span class="a">class</span>=<span class="s">"h-44"</span>
+                                <span class="t">/&gt;</span>
+                                <span class="t">&lt;ColorPickerSlider</span>
+                                    <span class="a">channel</span>=<span class="t">ColorPickerChannel</span>::<span class="t">Alpha</span>
+                                    <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span>
+                                    <span class="a">class</span>=<span class="s">"h-44"</span>
+                                <span class="t">/&gt;</span>
+                            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                            <span class="t">&lt;ColorPickerFields</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/ColorPickerPanel</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ColorPickerContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-xs"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Rectangle"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span><span class="s">"Hero card, 320 by 180"</span><span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-2.5"</span><span class="t">&gt;</span>{<span class="t">PROPERTIES</span>.map(row).collect_view()}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

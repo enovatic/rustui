@@ -1,0 +1,171 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> space_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOOK_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> folder_icon() -&gt; <span class="t">ViewFn</span> {
+    <span class="t">ViewFn</span>::from(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">FOLDER_ICON</span> <span class="a">class</span>=<span class="s">"size-4"</span> <span class="t">/&gt;</span> })
+}
+
+<span class="k">fn</span> spaces() -&gt; <span class="t">Vec</span><span class="t">&lt;CascaderNode</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">CascaderNode</span>::new(<span class="s">"engineering"</span>, <span class="s">"Engineering"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"engineering.rfcs"</span>, <span class="s">"RFCs"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"engineering.runbooks"</span>, <span class="s">"Runbooks"</span>).icon(folder_icon()).keywords([<span class="s">"oncall"</span>]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"engineering.postmortems"</span>, <span class="s">"Postmortems"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"engineering.architecture"</span>, <span class="s">"Architecture"</span>).icon(folder_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"design"</span>, <span class="s">"Design"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"design.system"</span>, <span class="s">"Design system"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"design.research"</span>, <span class="s">"Research"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"design.brand"</span>, <span class="s">"Brand"</span>).icon(folder_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"product"</span>, <span class="s">"Product"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"product.roadmap"</span>, <span class="s">"Roadmap"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"product.specs"</span>, <span class="s">"Specs"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"product.launches"</span>, <span class="s">"Launch plans"</span>).icon(folder_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"marketing"</span>, <span class="s">"Marketing"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"marketing.campaigns"</span>, <span class="s">"Campaigns"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"marketing.calendar"</span>, <span class="s">"Content calendar"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"marketing.seo"</span>, <span class="s">"Search"</span>).icon(folder_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"sales"</span>, <span class="s">"Sales"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"sales.playbooks"</span>, <span class="s">"Playbooks"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"sales.pricing"</span>, <span class="s">"Pricing"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"sales.stories"</span>, <span class="s">"Customer stories"</span>).icon(folder_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"support"</span>, <span class="s">"Support"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"support.macros"</span>, <span class="s">"Macros"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"support.escalations"</span>, <span class="s">"Escalations"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"support.known-issues"</span>, <span class="s">"Known issues"</span>).icon(folder_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"people"</span>, <span class="s">"People"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"people.handbook"</span>, <span class="s">"Handbook"</span>).icon(folder_icon()).keywords([<span class="s">"policy"</span>]),
+            <span class="t">CascaderNode</span>::new(<span class="s">"people.onboarding"</span>, <span class="s">"Onboarding"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"people.reviews"</span>, <span class="s">"Reviews"</span>).icon(folder_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"finance"</span>, <span class="s">"Finance"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"finance.budgets"</span>, <span class="s">"Budgets"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"finance.forecasts"</span>, <span class="s">"Forecasts"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"finance.invoices"</span>, <span class="s">"Invoices"</span>).icon(folder_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"legal"</span>, <span class="s">"Legal"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"legal.contracts"</span>, <span class="s">"Contracts"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"legal.compliance"</span>, <span class="s">"Compliance"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"legal.trademarks"</span>, <span class="s">"Trademarks"</span>).icon(folder_icon()),
+        ]),
+        <span class="t">CascaderNode</span>::new(<span class="s">"personal"</span>, <span class="s">"Personal"</span>).icon(space_icon()).children([
+            <span class="t">CascaderNode</span>::new(<span class="s">"personal.drafts"</span>, <span class="s">"Drafts"</span>).icon(folder_icon()),
+            <span class="t">CascaderNode</span>::new(<span class="s">"personal.scratch"</span>, <span class="s">"Scratchpad"</span>).icon(folder_icon()),
+        ]),
+    ]
+}
+
+<span class="k">const</span> <span class="t">RECENT_LIMIT</span>: usize = <span class="n">3</span>;
+
+<span class="c">/// Espace et nom complet d'un dossier.</span>
+<span class="k">fn</span> destination(value: &amp;str) -&gt; <span class="t">Option</span>&lt;(<span class="t">String</span>, <span class="t">String</span>)&gt; {
+    spaces().into_iter().find_map(|space| {
+        <span class="k">let</span> folder = space.children.iter().find(|folder| folder.value == value)?;
+        <span class="t">Some</span>((space.value.clone(), <span class="k">format!</span>(<span class="s">"{} / {}"</span>, space.label, folder.label)))
+    })
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">DestinationItems</span>(<span class="a">#[prop(into)] recent_count: Signal&lt;usize&gt;) -&gt; impl IntoView {
+    let state = use_cascader_state();
+    move || {
+        let rendered = state.rendered_items();
+        let size = rendered.len();
+        let show_path = state.deep_results();
+        let row = move |(index, node): (usize, CascaderNode)| {
+            view! { &lt;CascaderItem node=node show_path=show_path set_size=size pos_in_set=index + 1 /&gt; }
+        };
+        if state.current_parent().is_some() || !state.query().is_empty() {
+            return rendered.into_iter().enumerate().map(row).collect_view().into_any();
+        }
+        let recent = recent_count.get().min(size);
+        let mut rows = rendered.into_iter().enumerate();
+        let first: Vec&lt;_&gt; = rows.by_ref().take(recent).collect();
+        let rest: Vec&lt;_&gt; = rows.collect();
+        // Le groupe porte le nom : la suite est annoncée « Recently used, groupe ».
+        view! {
+            &lt;CascaderGroup&gt;
+                &lt;CascaderLabel&gt;"Recently used"&lt;/CascaderLabel&gt;
+                {first.into_iter().map(row).collect_view()}
+            &lt;/CascaderGroup&gt;
+            &lt;CascaderSeparator /&gt;
+            &lt;CascaderGroup&gt;
+                &lt;CascaderLabel&gt;"All spaces"&lt;/CascaderLabel&gt;
+                {rest.into_iter().map(row).collect_view()}
+            &lt;/CascaderGroup&gt;
+        }
+        .into_any()
+    }
+}
+
+#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCascader14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> value = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> recent = <span class="t">RwSignal</span>::new(<span class="k">vec!</span>[<span class="s">"product"</span>.to_string(), <span class="s">"engineering"</span>.to_string(), <span class="s">"design"</span>.to_string()]);
+    <span class="k">let</span> log = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="c">// Les espaces récents passent en tête, dans l'ordre de leur dernier usage.</span>
+    <span class="k">let</span> items = <span class="t">Signal</span>::derive(<span class="k">move</span> || {
+        <span class="k">let</span> all = spaces();
+        <span class="k">let</span> recent = recent.get();
+        <span class="k">let</span> pinned = recent.iter().filter_map(|entry| all.iter().find(|space| &amp;space.value == entry).cloned());
+        <span class="k">let</span> rest = all.iter().filter(|space| !recent.contains(&amp;space.value)).cloned();
+        pinned.chain(rest).collect::<span class="t">&lt;Vec</span>&lt;_<span class="t">&gt;</span>&gt;()
+    });
+    <span class="k">let</span> on_change = <span class="k">move</span> |next: <span class="t">String</span>| {
+        value.set(next.clone());
+        <span class="k">let</span> <span class="t">Some</span>((space, name)) = destination(&amp;next) <span class="k">else</span> {
+            <span class="k">return</span>;
+        };
+        recent.update(|recent| {
+            recent.retain(|entry| entry != &amp;space);
+            recent.insert(<span class="n">0</span>, space);
+            recent.truncate(<span class="t">RECENT_LIMIT</span>);
+        });
+        log.set(<span class="k">format!</span>(<span class="s">"Moved to {name}"</span>));
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full flex-col items-center gap-3 p-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Cascader</span>
+                <span class="a">items</span>=items
+                <span class="a">value</span>=value
+                <span class="a">on_value_change</span>=on_change
+                <span class="a">reveal_selected</span>=<span class="k">false</span>
+                <span class="a">search_scope</span>=<span class="t">CascaderSearchScope</span>::<span class="t">Deep</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;CascaderTrigger</span>
+                    <span class="a">attr:aria-label</span>=<span class="s">"Destination"</span>
+                    <span class="a">render</span>=button_as(<span class="t">ButtonVariant</span>::<span class="t">Outline</span>, <span class="t">ButtonSize</span>::<span class="t">Default</span>)
+                        .with_class(<span class="s">"w-72 justify-between gap-2 font-normal"</span>)
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderValue</span> <span class="a">placeholder</span>=<span class="s">"Move page to"</span> <span class="a">max_segments</span>=<span class="n">2</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CascaderTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;CascaderContent</span> <span class="a">class</span>=<span class="s">"w-72"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CascaderPanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderNav</span><span class="t">&gt;</span>
+                            <span class="t">&lt;CascaderInput</span> <span class="a">placeholder</span>=<span class="s">"Search spaces and folders..."</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderNav</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderBreadcrumb</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderEmpty</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;CascaderList</span><span class="t">&gt;</span>
+                            <span class="t">&lt;DestinationItems</span> <span class="a">recent_count</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || recent.with(<span class="t">Vec</span>::len)) <span class="t">/&gt;</span>
+                        <span class="t">&lt;/CascaderList</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CascaderStatus</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CascaderPanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CascaderContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Cascader</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground min-h-4 text-xs"</span> <span class="a">role</span>=<span class="s">"status"</span><span class="t">&gt;</span>
+                {<span class="k">move</span> || <span class="t">Some</span>(log.get()).filter(|log| !log.is_empty())}
+            <span class="t">&lt;/p</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

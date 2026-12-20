@@ -1,0 +1,226 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::collections::<span class="t">HashMap</span>;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">struct</span> <span class="t">Step</span> {
+    icon: <span class="t">IconData</span>,
+    <span class="c">/// Intitulé pendant l'étape, une fois finie, et si elle a été arrêtée.</span>
+    running: &amp;'<span class="k">static</span> str,
+    done: &amp;'<span class="k">static</span> str,
+    stopped: &amp;'<span class="k">static</span> str,
+    description: <span class="t">Option</span>&lt;&amp;'<span class="k">static</span> str&gt;,
+    ms: u64,
+    detail: <span class="t">Detail</span>,
+}
+
+<span class="k">enum</span> <span class="t">Detail</span> {
+    <span class="c">/// Arrive par petits morceaux.</span>
+    <span class="t">Text</span>(&amp;'<span class="k">static</span> str),
+    <span class="t">Code</span> {
+        code: &amp;'<span class="k">static</span> str,
+        language: &amp;'<span class="k">static</span> str,
+        added: &amp;'<span class="k">static</span> [usize],
+        removed: &amp;'<span class="k">static</span> [usize],
+        errors: &amp;'<span class="k">static</span> [usize],
+    },
+}
+
+<span class="k">static</span> <span class="t">STEPS</span>: [<span class="t">Step</span>; <span class="n">4</span>] = [
+    <span class="t">Step</span> {
+        icon: lucide::<span class="t">BRAIN_ICON</span>,
+        running: <span class="s">"Thinking"</span>,
+        done: <span class="s">"Thought for 4s"</span>,
+        stopped: <span class="s">"Stopped while thinking"</span>,
+        description: <span class="t">None</span>,
+        ms: <span class="n">600</span>,
+        detail: <span class="t">Detail</span>::<span class="t">Text</span>(<span class="s">"A 502 means the function crashed or timed out. The logs will say which."</span>),
+    },
+    <span class="t">Step</span> {
+        icon: lucide::<span class="t">SCROLL_TEXT_ICON</span>,
+        running: <span class="s">"Searching logs for POST /api/checkout"</span>,
+        done: <span class="s">"Searched logs for POST /api/checkout"</span>,
+        stopped: <span class="s">"Stopped searching logs"</span>,
+        description: <span class="t">Some</span>(<span class="s">"38 errors"</span>),
+        ms: <span class="n">1600</span>,
+        detail: <span class="t">Detail</span>::<span class="t">Code</span> {
+            code: <span class="s">"14:02:11 POST /api/checkout 200 412ms
+14:02:19 POST /api/checkout 502 10.0s
+14:02:19 Task timed out after 10s"</span>,
+            language: <span class="s">"bash"</span>,
+            added: &amp;[],
+            removed: &amp;[],
+            errors: &amp;[<span class="n">2</span>, <span class="n">3</span>],
+        },
+    },
+    <span class="t">Step</span> {
+        icon: lucide::<span class="t">PENCIL_ICON</span>,
+        running: <span class="s">"Editing app/api/checkout/route.ts"</span>,
+        done: <span class="s">"Edited app/api/checkout/route.ts"</span>,
+        stopped: <span class="s">"Stopped editing app/api/checkout/route.ts"</span>,
+        description: <span class="t">Some</span>(<span class="s">"+3 -1"</span>),
+        ms: <span class="n">1800</span>,
+        detail: <span class="t">Detail</span>::<span class="t">Code</span> {
+            code: <span class="s">"const rates = await shipping.quote(cart)
+const rates = await shipping.quote(cart, {
+  signal: AbortSignal.timeout(3000),
+})"</span>,
+            language: <span class="s">"typescript"</span>,
+            added: &amp;[<span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>],
+            removed: &amp;[<span class="n">1</span>],
+            errors: &amp;[],
+        },
+    },
+    <span class="t">Step</span> {
+        icon: lucide::<span class="t">TERMINAL_ICON</span>,
+        running: <span class="s">"Running pnpm test checkout"</span>,
+        done: <span class="s">"Ran pnpm test checkout"</span>,
+        stopped: <span class="s">"Stopped pnpm test checkout"</span>,
+        description: <span class="t">Some</span>(<span class="s">"9 passed"</span>),
+        ms: <span class="n">2200</span>,
+        detail: <span class="t">Detail</span>::<span class="t">Code</span> {
+            code: <span class="s">"✓ checkout/route.test.ts (9 tests)
+Tests  9 passed"</span>,
+            language: <span class="s">"bash"</span>,
+            added: &amp;[],
+            removed: &amp;[],
+            errors: &amp;[],
+        },
+    },
+];
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Run</span> {
+    <span class="t">Running</span>,
+    <span class="t">Stopped</span>,
+    <span class="t">Done</span>,
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CTrace2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> run = <span class="t">RwSignal</span>::new(<span class="t">Run</span>::<span class="t">Running</span>);
+    <span class="c">// Étapes finies ; celle qui porte ce numéro est en cours.</span>
+    <span class="k">let</span> finished = <span class="t">RwSignal</span>::new(<span class="n">0_usize</span>);
+    <span class="k">let</span> chars = <span class="t">RwSignal</span>::new(<span class="n">0_usize</span>);
+    <span class="c">// Seules les lignes que le lecteur a lui-même ouvertes ou fermées y sont.</span>
+    <span class="k">let</span> opened = <span class="t">RwSignal</span>::new(<span class="t">HashMap</span>::<span class="t">&lt;usize</span>, bool<span class="t">&gt;</span>::new());
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">let</span> live = finished.get();
+        <span class="k">let</span> <span class="t">Some</span>(step) = <span class="t">STEPS</span>.get(live).filter(|_| run.get() == <span class="t">Run</span>::<span class="t">Running</span>) <span class="k">else</span> { <span class="k">return</span> };
+        <span class="k">let</span> timer = <span class="k">match</span> step.detail {
+            <span class="t">Detail</span>::<span class="t">Text</span>(text) <span class="k">if</span> chars.get() &lt; text.len() =&gt; {
+                set_timeout_with_handle(<span class="k">move</span> || chars.update(|chars| *chars += <span class="n">3</span>), <span class="t">Duration</span>::from_millis(<span class="n">24</span>))
+            }
+            _ =&gt; set_timeout_with_handle(
+                <span class="k">move</span> || {
+                    finished.set(live + <span class="n">1</span>);
+                    <span class="k">if</span> live + <span class="n">1</span> == <span class="t">STEPS</span>.len() {
+                        run.set(<span class="t">Run</span>::<span class="t">Done</span>);
+                    }
+                },
+                <span class="t">Duration</span>::from_millis(step.ms),
+            ),
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Ok</span>(timer) = timer {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">let</span> on_toggle_run = <span class="k">move</span> |_| {
+        <span class="k">if</span> run.get_untracked() == <span class="t">Run</span>::<span class="t">Running</span> {
+            <span class="k">return</span> run.set(<span class="t">Run</span>::<span class="t">Stopped</span>);
+        }
+        finished.set(<span class="n">0</span>);
+        chars.set(<span class="n">0</span>);
+        opened.set(<span class="t">HashMap</span>::new());
+        run.set(<span class="t">Run</span>::<span class="t">Running</span>);
+    };
+    <span class="k">let</span> row = <span class="k">move</span> |index: usize| {
+        <span class="k">let</span> step = &amp;<span class="t">STEPS</span>[index];
+        <span class="k">let</span> is_live = <span class="t">Memo</span>::new(<span class="k">move</span> |_| run.get() == <span class="t">Run</span>::<span class="t">Running</span> &amp;&amp; index == finished.get());
+        <span class="k">let</span> was_stopped = <span class="t">Memo</span>::new(<span class="k">move</span> |_| run.get() == <span class="t">Run</span>::<span class="t">Stopped</span> &amp;&amp; index == finished.get());
+        <span class="k">let</span> line = <span class="k">move</span> || {
+            <span class="k">let</span> title = <span class="k">move</span> || <span class="k">match</span> (is_live.get(), was_stopped.get()) {
+                (<span class="k">true</span>, _) =&gt; step.running,
+                (_, <span class="k">true</span>) =&gt; step.stopped,
+                _ =&gt; step.done,
+            };
+            <span class="k">let</span> description = <span class="k">move</span> || {
+                step.description
+                    .filter(|_| !is_live.get() &amp;&amp; !was_stopped.get())
+                    .map(|text| <span class="k">view!</span> { <span class="t">&lt;TraceDescription</span><span class="t">&gt;</span>{text}<span class="t">&lt;/TraceDescription</span><span class="t">&gt;</span> })
+            };
+            <span class="k">let</span> icon = <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> was_stopped.get() { lucide::<span class="t">CIRCLE_STOP_ICON</span> } <span class="k">else</span> { step.icon });
+            <span class="k">view!</span> {
+                <span class="t">&lt;TraceLine</span> <span class="a">status</span>=<span class="t">MaybeProp</span>::derive(<span class="k">move</span> || is_live.get().then_some(<span class="t">TraceLineStatus</span>::<span class="t">Running</span>))<span class="t">&gt;</span>
+                    <span class="t">&lt;TraceIcon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                    <span class="t">&lt;/TraceIcon</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceTitle</span><span class="t">&gt;</span>{title}<span class="t">&lt;/TraceTitle</span><span class="t">&gt;</span>
+                    {description}
+                <span class="t">&lt;/TraceLine</span><span class="t">&gt;</span>
+            }
+        };
+        <span class="k">let</span> content = <span class="k">move</span> || <span class="k">match</span> step.detail {
+            <span class="t">Detail</span>::<span class="t">Text</span>(text) =&gt; {
+                <span class="k">let</span> length = <span class="k">move</span> || <span class="k">if</span> is_live.get() { chars.get().min(text.len()) } <span class="k">else</span> { text.len() };
+                <span class="k">let</span> shown = <span class="k">move</span> || <span class="t">Some</span>(&amp;text[..length()]).filter(|shown| !shown.is_empty());
+                <span class="k">view!</span> { <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-pretty"</span><span class="t">&gt;</span>{shown}<span class="t">&lt;/p</span><span class="t">&gt;</span> }.into_any()
+            }
+            <span class="t">Detail</span>::<span class="t">Code</span> { code, language, added, removed, errors } =&gt; <span class="k">view!</span> {
+                <span class="t">&lt;CodeBlock</span>
+                    <span class="a">code</span>=code
+                    <span class="a">language</span>=language
+                    <span class="a">diff</span>=<span class="t">CodeBlockDiffSpec</span> { added: added.into(), removed: removed.into() }
+                    <span class="a">line_levels</span>=<span class="t">CodeBlockLevelSpec</span> { error: errors.into(), ..<span class="t">Default</span>::default() }
+                    <span class="a">label</span>=<span class="k">format!</span>(<span class="s">"Output of {}"</span>, step.done)
+                <span class="t">/&gt;</span>
+            }
+            .into_any(),
+        };
+        <span class="c">// Une étape qui n'a rien produit reste une simple ligne.</span>
+        <span class="k">let</span> has_detail = <span class="t">Memo</span>::new(<span class="k">move</span> |_| {
+            !was_stopped.get() &amp;&amp; (index &lt; finished.get() || (is_live.get() &amp;&amp; <span class="k">matches!</span>(step.detail, <span class="t">Detail</span>::<span class="t">Text</span>(_))))
+        });
+        <span class="k">let</span> open = <span class="t">Signal</span>::derive(<span class="k">move</span> || opened.read().get(&amp;index).copied().unwrap_or_else(|| is_live.get()));
+        <span class="k">move</span> || {
+            <span class="k">if</span> !has_detail.get() {
+                <span class="k">return</span> line().into_any();
+            }
+            <span class="k">view!</span> {
+                <span class="t">&lt;TraceCollapsible</span>
+                    <span class="a">open</span>=open
+                    <span class="a">on_open_change</span>=<span class="k">move</span> |open| {
+                        opened.update(|opened| {
+                            opened.insert(index, open);
+                        });
+                    }
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleTrigger</span><span class="t">&gt;</span>{line()}<span class="t">&lt;/TraceCollapsibleTrigger</span><span class="t">&gt;</span>
+                    <span class="t">&lt;TraceCollapsibleContent</span><span class="t">&gt;</span>{content()}<span class="t">&lt;/TraceCollapsibleContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TraceCollapsible</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    };
+    <span class="k">let</span> status = <span class="k">move</span> || <span class="k">match</span> run.get() {
+        <span class="t">Run</span>::<span class="t">Done</span> =&gt; <span class="k">format!</span>(<span class="s">"Finished in {} steps"</span>, <span class="t">STEPS</span>.len()),
+        <span class="t">Run</span>::<span class="t">Stopped</span> =&gt; <span class="s">"Stopped by you"</span>.to_string(),
+        <span class="t">Run</span>::<span class="t">Running</span> =&gt; <span class="s">"Working"</span>.to_string(),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-md flex-col gap-4 text-sm"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Trace</span><span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || <span class="n">0..STEPS.len</span>().min(finished.get() + <span class="n">1</span>) <span class="a">key</span>=|index| *index <span class="a">children</span>=row <span class="t">/&gt;</span>
+            <span class="t">&lt;/Trace</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Button</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span> <span class="a">on:click</span>=on_toggle_run<span class="t">&gt;</span>
+                    {<span class="k">move</span> || <span class="k">if</span> run.get() == <span class="t">Run</span>::<span class="t">Running</span> { <span class="s">"Stop"</span> } <span class="k">else</span> { <span class="s">"Run again"</span> }}
+                <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">role</span>=<span class="s">"status"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs"</span><span class="t">&gt;</span>
+                    {status}
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

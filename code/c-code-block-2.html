@@ -1,0 +1,39 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">r#"export async function resolveWorkspaceMembershipForActiveSubscription(workspaceId: string, userId: string) {
+  const membership = await db.membership.findFirst({ where: { workspaceId, userId, status: "active" } })
+  if (!membership) throw new WorkspaceAccessError("No active membership for this workspace")
+  return membership
+}
+
+export function formatSeatSummary(seats: number, used: number) {
+  return `${used} of ${seats} seats in use, ${Math.max(0, seats - used)} remaining`
+}
+
+export function countBillableSeats(members: Member[]) {
+  return members.filter((member) =&gt; member.status === "active" &amp;&amp; !member.isGuest).length
+}
+
+export function canInviteMember(seats: number, used: number) {
+  return used &lt; seats
+}"#</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock2</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// Le bouton se pose sur le code, qui défile dessous : il lui faut son propre fond.</span>
+    <span class="k">view!</span> {
+        <span class="t">&lt;CodeBlock</span> <span class="a">code</span>=<span class="t">CODE</span> <span class="a">language</span>=<span class="s">"typescript"</span> <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlockCopyButton</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span>
+                <span class="a">class</span>=<span class="s">"bg-card hover:bg-muted"</span>
+            <span class="t">/&gt;</span>
+            <span class="c">// La limite de hauteur se pose sur la vue, pas sur la zone : une zone bornée couperait le code sans défiler.</span>
+            <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="s">"rounded-[inherit] **:data-[slot=scroll-area-viewport]:max-h-56"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockContent</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;ScrollBar</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+        <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+    }
+}

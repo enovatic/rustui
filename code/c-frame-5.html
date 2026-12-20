@@ -1,0 +1,26 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> rustui::icons::lucide;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFrame5</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Frame</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">stacked</span>=<span class="k">true</span><span class="t">&gt;</span>
+            <span class="t">&lt;Collapsible</span> <span class="a">default_open</span>=<span class="k">true</span> <span class="a">class</span>=<span class="s">"group/collapsible"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CollapsibleTrigger</span> <span class="a">class</span>=<span class="s">"w-full"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FrameHeader</span> <span class="a">class</span>=<span class="s">"flex grow flex-row items-center justify-between gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;FrameTitle</span><span class="t">&gt;</span><span class="s">"Start"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">CHEVRON_RIGHT_ICON</span> <span class="a">class</span>=<span class="s">"text-muted-foreground size-4 transition-transform duration-200 group-data-open/collapsible:rotate-90"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CollapsibleTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;CollapsibleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                            <span class="s">"Initialize run to answer a user question using uploaded files and the knowledge base; cite sources when relevant."</span>
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+    }
+}

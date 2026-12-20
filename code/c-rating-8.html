@@ -1,0 +1,34 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CRating8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> selected = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;i32</span><span class="t">&gt;</span>);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-xs flex-col items-center gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"How was your experience?"</span><span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex gap-2"</span><span class="t">&gt;</span>
+                <span class="t">&lt;button</span> <span class="a">type</span>=<span class="s">"button"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| selected.set(<span class="t">Some</span>(<span class="n">1</span>)) <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"rounded-lg flex size-10 items-center justify-center border-2 text-2xl transition-all"</span>, <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">1</span>) { <span class="s">"border-border bg-muted scale-110"</span> } <span class="k">else</span> { <span class="s">"hover:bg-muted border-transparent"</span> })<span class="t">&gt;</span>
+                    <span class="s">"😞"</span>
+                <span class="t">&lt;/button</span><span class="t">&gt;</span>
+                <span class="t">&lt;button</span> <span class="a">type</span>=<span class="s">"button"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| selected.set(<span class="t">Some</span>(<span class="n">2</span>)) <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"rounded-lg flex size-10 items-center justify-center border-2 text-2xl transition-all"</span>, <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">2</span>) { <span class="s">"border-border bg-muted scale-110"</span> } <span class="k">else</span> { <span class="s">"hover:bg-muted border-transparent"</span> })<span class="t">&gt;</span>
+                    <span class="s">"😕"</span>
+                <span class="t">&lt;/button</span><span class="t">&gt;</span>
+                <span class="t">&lt;button</span> <span class="a">type</span>=<span class="s">"button"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| selected.set(<span class="t">Some</span>(<span class="n">3</span>)) <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"rounded-lg flex size-10 items-center justify-center border-2 text-2xl transition-all"</span>, <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">3</span>) { <span class="s">"border-border bg-muted scale-110"</span> } <span class="k">else</span> { <span class="s">"hover:bg-muted border-transparent"</span> })<span class="t">&gt;</span>
+                    <span class="s">"😐"</span>
+                <span class="t">&lt;/button</span><span class="t">&gt;</span>
+                <span class="t">&lt;button</span> <span class="a">type</span>=<span class="s">"button"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| selected.set(<span class="t">Some</span>(<span class="n">4</span>)) <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"rounded-lg flex size-10 items-center justify-center border-2 text-2xl transition-all"</span>, <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">4</span>) { <span class="s">"border-border bg-muted scale-110"</span> } <span class="k">else</span> { <span class="s">"hover:bg-muted border-transparent"</span> })<span class="t">&gt;</span>
+                    <span class="s">"😊"</span>
+                <span class="t">&lt;/button</span><span class="t">&gt;</span>
+                <span class="t">&lt;button</span> <span class="a">type</span>=<span class="s">"button"</span> <span class="a">on:click</span>=<span class="k">move</span> |_| selected.set(<span class="t">Some</span>(<span class="n">5</span>)) <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="s">"rounded-lg flex size-10 items-center justify-center border-2 text-2xl transition-all"</span>, <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">5</span>) { <span class="s">"border-border bg-muted scale-110"</span> } <span class="k">else</span> { <span class="s">"hover:bg-muted border-transparent"</span> })<span class="t">&gt;</span>
+                    <span class="s">"🤩"</span>
+                <span class="t">&lt;/button</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || (selected.get().is_some()).then(|| <span class="k">view!</span> {
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">1</span>) { <span class="t">Some</span>(<span class="s">"Terrible"</span>) } <span class="k">else</span> <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">2</span>) { <span class="t">Some</span>(<span class="s">"Bad"</span>) } <span class="k">else</span> <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">3</span>) { <span class="t">Some</span>(<span class="s">"Okay"</span>) } <span class="k">else</span> <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">4</span>) { <span class="t">Some</span>(<span class="s">"Good"</span>) } <span class="k">else</span> <span class="k">if</span> selected.get() == <span class="t">Some</span>(<span class="n">5</span>) { <span class="t">Some</span>(<span class="s">"Amazing"</span>) } <span class="k">else</span> { <span class="t">None</span> }}
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            })}
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

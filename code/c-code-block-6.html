@@ -1,0 +1,32 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+
+<span class="k">const</span> <span class="t">CODE</span>: &amp;str = <span class="s">r#"export function slugify(input: string) {
+  return input.toLowerCase().replace(/ /g, "-")
+  return input.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-")
+}"#</span>;
+
+<span class="c">/// Retouche chaque ligne une fois colorée. Le numéro est celui de la ligne dans la source.</span>
+<span class="k">fn</span> mark_diff(line: &amp;<span class="k">mut</span> <span class="t">CodeBlockLine</span>, number: usize) {
+    line.state.diff = <span class="k">match</span> number {
+        <span class="n">2</span> =&gt; <span class="t">Some</span>(<span class="t">CodeBlockDiffKind</span>::<span class="t">Remove</span>),
+        <span class="n">3</span> =&gt; <span class="t">Some</span>(<span class="t">CodeBlockDiffKind</span>::<span class="t">Add</span>),
+        _ =&gt; <span class="t">None</span>,
+    };
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> transformers: <span class="t">Vec</span><span class="t">&lt;CodeBlockTransformer</span><span class="t">&gt;</span> = <span class="k">vec!</span>[<span class="t">Arc</span>::new(mark_diff)];
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span> <span class="a">code</span>=<span class="t">CODE</span> <span class="a">language</span>=<span class="s">"typescript"</span> <span class="a">show_line_numbers</span>=<span class="k">true</span> <span class="a">transformers</span>=transformers<span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"slugify.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockCopyButton</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

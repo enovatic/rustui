@@ -1,0 +1,87 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">CHANNELS</span>: [(<span class="t">ColorPickerChannel</span>, &amp;str); <span class="n">3</span>] =
+    [(<span class="t">ColorPickerChannel</span>::<span class="t">Lightness</span>, <span class="s">"L"</span>), (<span class="t">ColorPickerChannel</span>::<span class="t">Chroma</span>, <span class="s">"C"</span>), (<span class="t">ColorPickerChannel</span>::<span class="t">Hue</span>, <span class="s">"H"</span>)];
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// Tailwind's blue-500, a P3 color: its chroma runs past sRGB.</span>
+    <span class="k">let</span> primary = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"oklch(62.3% 0.214 259.815)"</span>.to_string()));
+    <span class="k">let</span> color = <span class="t">Memo</span>::new(<span class="k">move</span> |_| primary.get().as_deref().and_then(parse_color));
+    <span class="c">// The preview re-points the theme tokens themselves, so the Button and the Badge below render exactly as they would</span>
+    <span class="c">// with this --primary.</span>
+    <span class="k">let</span> foreground = <span class="k">move</span> || color.get().map(|color| get_foreground_color(&amp;color));
+    <span class="k">let</span> outside = <span class="t">Memo</span>::new(<span class="k">move</span> |_| color.get().is_some_and(|color| !is_color_in_srgb(&amp;color)));
+    <span class="k">let</span> css = <span class="k">move</span> || <span class="k">format!</span>(<span class="s">"--primary: {};"</span>, primary.get().unwrap_or_else(|| <span class="s">"none"</span>.into()));
+    <span class="k">let</span> row = |(channel, short): (<span class="t">ColorPickerChannel</span>, &amp;'<span class="k">static</span> str)| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid grid-cols-[1rem_1fr_4.5rem] items-center gap-3"</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>
+                    {short}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;ColorPickerSlider</span> <span class="a">channel</span>=channel <span class="a">color_space</span>=<span class="t">ColorPickerColorSpace</span>::<span class="t">Oklch</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ColorPickerChannelInput</span> <span class="a">channel</span>=channel <span class="a">color_space</span>=<span class="t">ColorPickerColorSpace</span>::<span class="t">Oklch</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;Card</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardTitle</span><span class="t">&gt;</span><span class="s">"Primary color"</span><span class="t">&lt;/CardTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;CardDescription</span><span class="t">&gt;</span>
+                    <span class="s">"Tune the --primary token in OKLCH, the format shadcn and Tailwind v4 themes use."</span>
+                <span class="t">&lt;/CardDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;CardContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ColorPicker</span>
+                        <span class="a">value</span>=primary
+                        <span class="a">on_value_change</span>=<span class="k">move</span> |next| primary.set(next)
+                        <span class="a">format</span>=<span class="t">ColorPickerFormat</span>::<span class="t">Oklch</span>
+                        <span class="a">label</span>=<span class="s">"Primary color"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"grid gap-3"</span><span class="t">&gt;</span>{<span class="t">CHANNELS</span>.map(row).collect_view()}<span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        <span class="t">&lt;InputGroup</span><span class="t">&gt;</span>
+                            <span class="t">&lt;InputGroupInput</span>
+                                <span class="a">attr:readonly</span>=<span class="k">true</span>
+                                <span class="a">attr:value</span>=css
+                                <span class="a">prop:value</span>=css
+                                <span class="a">attr:aria-label</span>=<span class="s">"CSS variable"</span>
+                            <span class="t">/&gt;</span>
+                            <span class="t">&lt;InputGroupAddon</span> <span class="a">align</span>=<span class="t">InputGroupAddonAlign</span>::<span class="t">InlineEnd</span><span class="t">&gt;</span>
+                                <span class="t">&lt;ColorPickerCopy</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconXs</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/InputGroupAddon</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/InputGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span>
+                        <span class="a">class</span>=<span class="s">"flex flex-wrap items-center gap-3"</span>
+                        <span class="a">style:--primary</span>=<span class="k">move</span> || primary.get()
+                        <span class="a">style:--primary-foreground</span>=foreground
+                    <span class="t">&gt;</span>
+                        <span class="c">// Each fills with --primary and draws on --primary-foreground, so all three follow the picked color.</span>
+                        <span class="t">&lt;Button</span><span class="t">&gt;</span><span class="s">"Save changes"</span><span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span><span class="t">&gt;</span><span class="s">"New"</span><span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Checkbox</span> <span class="a">id</span>=<span class="s">"primary-notify"</span> <span class="a">default_checked</span>=<span class="k">true</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;Label</span> <span class="a">html_for</span>=<span class="s">"primary-notify"</span><span class="t">&gt;</span><span class="s">"Notify team"</span><span class="t">&lt;/Label</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                        {<span class="k">move</span> || {
+                            outside
+                                .get()
+                                .then(|| {
+                                    <span class="k">view!</span> {
+                                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">WarningLight</span> <span class="a">class</span>=<span class="s">"ms-auto"</span><span class="t">&gt;</span>
+                                            <span class="s">"Outside sRGB"</span>
+                                        <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                                    }
+                                })
+                        }}
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CardContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Card</span><span class="t">&gt;</span>
+    }
+}

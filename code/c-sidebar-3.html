@@ -1,0 +1,244 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Section</span> {
+    label: &amp;'<span class="k">static</span> str,
+    pages: &amp;'<span class="k">static</span> [<span class="t">Page</span>],
+}
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Page</span> {
+    id: &amp;'<span class="k">static</span> str,
+    label: &amp;'<span class="k">static</span> str,
+    children: &amp;'<span class="k">static</span> [&amp;'<span class="k">static</span> str],
+}
+
+<span class="k">const</span> <span class="t">CURRENT</span>: &amp;str = <span class="s">"Anatomy"</span>;
+
+<span class="k">const</span> <span class="t">SECTIONS</span>: [<span class="t">Section</span>; <span class="n">3</span>] = [
+    <span class="t">Section</span> {
+        label: <span class="s">"Getting started"</span>,
+        pages: &amp;[
+            <span class="t">Page</span> { id: <span class="s">"install"</span>, label: <span class="s">"Installation"</span>, children: &amp;[] },
+            <span class="t">Page</span> { id: <span class="s">"structure"</span>, label: <span class="s">"Project structure"</span>, children: &amp;[] },
+            <span class="t">Page</span> { id: <span class="s">"theming"</span>, label: <span class="s">"Theming"</span>, children: &amp;[] },
+        ],
+    },
+    <span class="t">Section</span> {
+        label: <span class="s">"Components"</span>,
+        pages: &amp;[
+            <span class="t">Page</span> { id: <span class="s">"sidebar"</span>, label: <span class="s">"Sidebar"</span>, children: &amp;[<span class="s">"Anatomy"</span>, <span class="s">"Collapsing"</span>, <span class="s">"Sub-menus"</span>] },
+            <span class="t">Page</span> { id: <span class="s">"data-grid"</span>, label: <span class="s">"Data grid"</span>, children: &amp;[<span class="s">"Columns"</span>, <span class="s">"Row selection"</span>, <span class="s">"Virtualisation"</span>] },
+            <span class="t">Page</span> { id: <span class="s">"filters"</span>, label: <span class="s">"Filters"</span>, children: &amp;[<span class="s">"Operators"</span>, <span class="s">"Async options"</span>] },
+            <span class="t">Page</span> { id: <span class="s">"calendar"</span>, label: <span class="s">"Calendar"</span>, children: &amp;[] },
+        ],
+    },
+    <span class="t">Section</span> {
+        label: <span class="s">"API reference"</span>,
+        pages: &amp;[
+            <span class="t">Page</span> { id: <span class="s">"provider"</span>, label: <span class="s">"Provider props"</span>, children: &amp;[<span class="s">"Open state"</span>, <span class="s">"Widths"</span>] },
+            <span class="t">Page</span> { id: <span class="s">"hooks"</span>, label: <span class="s">"Hooks"</span>, children: &amp;[<span class="s">"useSidebar"</span>] },
+            <span class="t">Page</span> { id: <span class="s">"tokens"</span>, label: <span class="s">"CSS variables"</span>, children: &amp;[] },
+        ],
+    },
+];
+
+<span class="k">fn</span> matches(label: &amp;str, query: &amp;str) -&gt; bool {
+    label.to_lowercase().contains(query)
+}
+
+<span class="c">/// A page that matches keeps all of its children. One that does not survives only through the children that do.</span>
+<span class="k">fn</span> children_found(page: <span class="t">Page</span>, query: &amp;str) -&gt; <span class="t">Vec</span>&lt;&amp;'<span class="k">static</span> str&gt; {
+    <span class="k">let</span> all = matches(page.label, query);
+    page.children.iter().copied().filter(|child| all || matches(child, query)).collect()
+}
+
+<span class="k">fn</span> is_found(page: <span class="t">Page</span>, query: &amp;str) -&gt; bool {
+    matches(page.label, query) || !children_found(page, query).is_empty()
+}
+
+<span class="k">const</span> <span class="t">MARK</span>: &amp;str = <span class="s">r#"&lt;circle cx="70.634" cy="29.8334" r="4.69799" fill="currentColor"&gt;&lt;/circle&gt;&lt;path fill-rule="evenodd" clip-rule="evenodd" d="M25.668 57.0144V29.8332C25.668 27.2386 27.7713 25.1352 30.366 25.1352C32.9606 25.1352 35.0639 27.2386 35.0639 29.8332V57.0144C35.0639 61.833 38.9702 65.7392 43.7888 65.7392H57.2116C62.0302 65.7392 65.9364 61.833 65.9364 57.0144V43.7258C65.9364 41.1312 68.0398 39.0278 70.6344 39.0278C73.229 39.0278 75.3324 41.1312 75.3324 43.7258V57.0144C75.3324 67.0222 67.2194 75.1352 57.2116 75.1352H43.7888C33.7809 75.1352 25.668 67.0222 25.668 57.0144Z" fill="currentColor"&gt;&lt;/path&gt;"#</span>;
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">BrandMark</span>(<span class="a">#[prop(optional)] class: &amp;'static str) -&gt; impl IntoView {
+    let tile = "bg-sidebar-primary text-sidebar-primary-foreground flex size-6 shrink-0 items-center justify-center rounded-md";
+    view! {
+        &lt;span aria-hidden="true" class=cn!(tile, class).to_string()&gt;
+            &lt;svg
+                viewBox="25.5002 25.1352 50 50"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                class="size-3"
+                inner_html=MARK
+            &gt;&lt;/svg&gt;
+        &lt;/span&gt;
+    }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">Chevron</span>(<span class="a">#[prop(into)] open: Signal&lt;bool&gt;) -&gt; impl IntoView {
+    let class = move || {
+        let turn = if open.get() { "rotate-90" } else { "" };
+        cn!("ml-auto size-4 shrink-0 opacity-60 transition-transform duration-200", turn).to_string()
+    };
+    view! { &lt;Icon icon=lucide::CHEVRON_RIGHT_ICON class=Signal::derive(class) /&gt; }
+}
+
+#[component]</span>
+<span class="k">fn</span> <span class="t">SubPages</span>(id: <span class="t">String</span>, children: <span class="t">Signal</span><span class="t">&lt;Vec</span>&lt;&amp;'<span class="k">static</span> str<span class="t">&gt;</span>&gt;) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarMenuSub</span> <span class="a">attr:id</span>=id<span class="t">&gt;</span>
+            <span class="t">&lt;For</span>
+                <span class="a">each</span>=<span class="k">move</span> || children.get()
+                <span class="a">key</span>=|label| *label
+                <span class="a">children</span>=|label| {
+                    <span class="k">view!</span> {
+                        <span class="t">&lt;SidebarMenuSubItem</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SidebarMenuSubButton</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>) <span class="a">is_active</span>=label == <span class="t">CURRENT</span><span class="t">&gt;</span>
+                                <span class="t">&lt;span</span><span class="t">&gt;</span>{label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                            <span class="t">&lt;/SidebarMenuSubButton</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/SidebarMenuSubItem</span><span class="t">&gt;</span>
+                    }
+                }
+            <span class="t">/&gt;</span>
+        <span class="t">&lt;/SidebarMenuSub</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// A page, with its sub-pages under it when it has some. The branch of the current page starts open.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">DocsPage</span>(page: <span class="t">Page</span>, query: <span class="t">Signal</span><span class="t">&lt;String</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">if</span> page.children.is_empty() {
+        <span class="k">return</span> <span class="k">view!</span> {
+            <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarMenuButton</span> <span class="a">render</span>=<span class="t">As</span>::a().attr(<span class="s">"href"</span>, <span class="s">"#"</span>)<span class="t">&gt;</span>
+                    <span class="t">&lt;span</span><span class="t">&gt;</span>{page.label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+        }
+        .into_any();
+    }
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(page.children.contains(&amp;<span class="t">CURRENT</span>));
+    <span class="k">let</span> expanded = <span class="t">Memo</span>::new(<span class="k">move</span> |_| !query.read().is_empty() || open.get());
+    <span class="k">let</span> found = <span class="t">Signal</span>::derive(<span class="k">move</span> || children_found(page, &amp;query.read()));
+    <span class="k">let</span> id = <span class="k">format!</span>(<span class="s">"docs-sub-{}"</span>, page.id);
+    <span class="k">let</span> controls = id.clone();
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarMenuItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarMenuButton</span>
+                <span class="a">attr:r#type</span>=<span class="s">"button"</span>
+                <span class="a">attr:aria-expanded</span>=<span class="k">move</span> || expanded.get().to_string()
+                <span class="a">attr:aria-controls</span>=controls
+                <span class="a">on:click</span>=<span class="k">move</span> |_| open.update(|open| *open = !*open)
+            <span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate"</span><span class="t">&gt;</span>{page.label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;Chevron</span> <span class="a">open</span>=expanded <span class="t">/&gt;</span>
+            <span class="t">&lt;/SidebarMenuButton</span><span class="t">&gt;</span>
+            {<span class="k">move</span> || expanded.get().then(|| <span class="k">view!</span> { <span class="t">&lt;SubPages</span> <span class="a">id</span>=id.clone() <span class="a">children</span>=found <span class="t">/&gt;</span> })}
+        <span class="t">&lt;/SidebarMenuItem</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="c">/// Opens from its own label. A query opens every section it leaves, so that no match hides under a closed heading.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">DocsSection</span>(section: <span class="t">Section</span>, query: <span class="t">Signal</span><span class="t">&lt;String</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> open = <span class="t">RwSignal</span>::new(section.pages.iter().any(|page| page.children.contains(&amp;<span class="t">CURRENT</span>)));
+    <span class="k">let</span> expanded = <span class="t">Memo</span>::new(<span class="k">move</span> |_| !query.read().is_empty() || open.get());
+    <span class="k">let</span> label = sidebar_group_label_as()
+        .with_class(<span class="s">"hover:bg-sidebar-accent hover:text-sidebar-accent-foreground w-full"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;Collapsible</span> <span class="a">open</span>=expanded <span class="a">on_open_change</span>=<span class="k">move</span> |value: bool| open.set(value)<span class="t">&gt;</span>
+            <span class="t">&lt;SidebarGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;CollapsibleTrigger</span> <span class="a">render</span>=label<span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate text-start"</span><span class="t">&gt;</span>{section.label}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Chevron</span> <span class="a">open</span>=expanded <span class="t">/&gt;</span>
+                <span class="t">&lt;/CollapsibleTrigger</span><span class="t">&gt;</span>
+                <span class="t">&lt;CollapsibleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarGroupContent</span><span class="t">&gt;</span>
+                        <span class="t">&lt;SidebarMenu</span><span class="t">&gt;</span>
+                            <span class="t">&lt;For</span>
+                                <span class="a">each</span>=<span class="k">move</span> || section.pages.iter().copied().filter(<span class="k">move</span> |page| is_found(*page, &amp;query.read()))
+                                <span class="a">key</span>=|page| page.id
+                                <span class="a">children</span>=<span class="k">move</span> |page| <span class="k">view!</span> { <span class="t">&lt;DocsPage</span> <span class="a">page</span>=page <span class="a">query</span>=query <span class="t">/&gt;</span> }
+                            <span class="t">/&gt;</span>
+                        <span class="t">&lt;/SidebarMenu</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SidebarGroupContent</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CollapsibleContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarGroup</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Collapsible</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSidebar3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> typed = <span class="t">RwSignal</span>::new(<span class="t">String</span>::new());
+    <span class="k">let</span> query = <span class="t">Signal</span>::derive(<span class="k">move</span> || typed.read().trim().to_lowercase());
+    <span class="k">let</span> visible = <span class="k">move</span> || {
+        <span class="k">let</span> query = query.get();
+        <span class="t">SECTIONS</span>.into_iter().filter(<span class="k">move</span> |section| section.pages.iter().any(|page| is_found(*page, &amp;query)))
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;SidebarProvider</span> <span class="a">class</span>=<span class="s">"h-dvh min-h-0 w-full overflow-hidden"</span><span class="t">&gt;</span>
+            <span class="c">// Never collapses, at any width: a trigger would have nothing to toggle.</span>
+            <span class="t">&lt;Sidebar</span> <span class="a">collapsible</span>=<span class="t">SidebarCollapsible</span>::<span class="t">None</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BrandMark</span> <span class="t">/&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"ReUI Docs"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sidebar-foreground/70 ml-auto shrink-0 text-xs"</span><span class="t">&gt;</span><span class="s">"v2.8"</span><span class="t">&lt;/span</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;label</span> <span class="a">for</span>=<span class="s">"docs-search"</span> <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                        <span class="s">"Search the documentation"</span>
+                    <span class="t">&lt;/label</span><span class="t">&gt;</span>
+                    <span class="t">&lt;SidebarInput</span>
+                        <span class="a">attr:id</span>=<span class="s">"docs-search"</span>
+                        <span class="a">attr:placeholder</span>=<span class="s">"Search docs"</span>
+                        <span class="a">attr:value</span>=<span class="k">move</span> || typed.get()
+                        <span class="a">prop:value</span>=<span class="k">move</span> || typed.get()
+                        <span class="a">on:input</span>=<span class="k">move</span> |ev| typed.set(event_target_value(&amp;ev))
+                    <span class="t">/&gt;</span>
+                <span class="t">&lt;/SidebarHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;SidebarContent</span> <span class="a">attr:role</span>=<span class="s">"navigation"</span> <span class="a">attr:aria-label</span>=<span class="s">"Documentation"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;For</span>
+                        <span class="a">each</span>=visible
+                        <span class="a">key</span>=|section| section.label
+                        <span class="a">children</span>=<span class="k">move</span> |section| <span class="k">view!</span> { <span class="t">&lt;DocsSection</span> <span class="a">section</span>=section <span class="a">query</span>=query <span class="t">/&gt;</span> }
+                    <span class="t">/&gt;</span>
+                    {<span class="k">move</span> || {
+                        (visible().next().is_none())
+                            .then(|| {
+                                <span class="k">view!</span> {
+                                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sidebar-foreground/70 px-4 py-6 text-center text-xs"</span><span class="t">&gt;</span>
+                                        <span class="s">"No pages match"</span> <span class="s">" "</span> <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-sidebar-foreground"</span><span class="t">&gt;</span>{typed.get()}<span class="t">&lt;/span</span><span class="t">&gt;</span> <span class="s">"."</span>
+                                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                                }
+                            })
+                    }}
+                <span class="t">&lt;/SidebarContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sidebar</span><span class="t">&gt;</span>
+            <span class="t">&lt;SidebarInset</span> <span class="a">class</span>=<span class="s">"min-w-0 overflow-auto"</span><span class="t">&gt;</span>
+                <span class="t">&lt;article</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-2xl px-6 py-6"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;h1</span> <span class="a">class</span>=<span class="s">"text-xl font-semibold tracking-tight"</span><span class="t">&gt;</span><span class="s">"Sidebar anatomy"</span><span class="t">&lt;/h1</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground mt-2 text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"A sidebar is a provider, a panel and the inset beside it. The provider owns the open state and the widths, the panel owns the navigation, and the inset is the page the reader came for."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;h2</span> <span class="a">class</span>=<span class="s">"mt-6 text-base font-medium"</span><span class="t">&gt;</span><span class="s">"Where the parts go"</span><span class="t">&lt;/h2</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground mt-2 text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Header and footer are pinned; only the content between them scrolls. Groups carry the labels, menus carry the rows, and a sub-menu nests one level under the row that owns it."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground mt-2 text-sm"</span><span class="t">&gt;</span>
+                        <span class="s">"Keep the panel to one job. A tree that needs three levels of indentation usually wants a page of its own."</span>
+                    <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ul</span> <span class="a">class</span>=<span class="s">"text-muted-foreground mt-4 flex list-disc flex-col gap-1.5 ps-5 text-sm"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;li</span><span class="t">&gt;</span><span class="s">"One landmark per panel, labelled for screen readers."</span><span class="t">&lt;/li</span><span class="t">&gt;</span>
+                        <span class="t">&lt;li</span><span class="t">&gt;</span><span class="s">"Every disclosure reports aria-expanded and what it controls."</span><span class="t">&lt;/li</span><span class="t">&gt;</span>
+                        <span class="t">&lt;li</span><span class="t">&gt;</span><span class="s">"The current page is marked once, at the deepest level."</span><span class="t">&lt;/li</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/ul</span><span class="t">&gt;</span>
+                <span class="t">&lt;/article</span><span class="t">&gt;</span>
+            <span class="t">&lt;/SidebarInset</span><span class="t">&gt;</span>
+        <span class="t">&lt;/SidebarProvider</span><span class="t">&gt;</span>
+    }
+}

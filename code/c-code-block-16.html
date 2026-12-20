@@ -1,0 +1,29 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">BEFORE</span>: &amp;str = <span class="s">"function total(items) {
+  let sum = 0
+  for (let i = 0; i &lt; items.length; i++) {
+    sum = sum + items[i].price
+  }
+  return sum
+}"</span>;
+<span class="k">const</span> <span class="t">AFTER</span>: &amp;str = <span class="s">"const total = (items) =&gt;
+  items.reduce((sum, item) =&gt; sum + item.price, 0)"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock16</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> panel = |title: &amp;'<span class="k">static</span> str, code: &amp;'<span class="k">static</span> str| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;FramePanel</span> <span class="a">class</span>=<span class="s">"p-0!"</span><span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlock</span> <span class="a">code</span>=code <span class="a">language</span>=<span class="s">"typescript"</span> <span class="a">variant</span>=<span class="t">CodeBlockVariant</span>::<span class="t">Ghost</span> <span class="a">show_line_numbers</span>=<span class="k">true</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span>{title}<span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CodeBlockCopyButton</span> <span class="a">class</span>=<span class="s">"ml-auto"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+        }
+    };
+    <span class="k">view!</span> { <span class="t">&lt;Frame</span> <span class="a">class</span>=<span class="s">"w-full max-w-2xl"</span><span class="t">&gt;</span>{panel(<span class="s">"Before"</span>, <span class="t">BEFORE</span>)} {panel(<span class="s">"After"</span>, <span class="t">AFTER</span>)}<span class="t">&lt;/Frame</span><span class="t">&gt;</span> }
+}

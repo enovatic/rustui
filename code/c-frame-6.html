@@ -1,0 +1,21 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFrame6</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;Frame</span> <span class="a">class</span>=<span class="s">"w-full"</span> <span class="a">variant</span>=<span class="t">FrameVariant</span>::<span class="t">Ghost</span><span class="t">&gt;</span>
+            <span class="t">&lt;FrameHeader</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameTitle</span><span class="t">&gt;</span><span class="s">"No Outer Border"</span><span class="t">&lt;/FrameTitle</span><span class="t">&gt;</span>
+                <span class="t">&lt;FrameDescription</span><span class="t">&gt;</span>
+                    <span class="s">r#"This frame uses variant="ghost" to remove the outer border."#</span>
+                <span class="t">&lt;/FrameDescription</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FrameHeader</span><span class="t">&gt;</span>
+            <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>
+                    <span class="s">"The outer container of this frame has no border, only the background and panels are visible."</span>
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+    }
+}

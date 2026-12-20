@@ -1,0 +1,138 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="k">const</span> <span class="t">TEXT_COLORS</span>: [(&amp;str, &amp;str); <span class="n">10</span>] = [
+    (<span class="s">"#6b7280"</span>, <span class="s">"Gray"</span>),
+    (<span class="s">"#dc2626"</span>, <span class="s">"Red"</span>),
+    (<span class="s">"#ea580c"</span>, <span class="s">"Orange"</span>),
+    (<span class="s">"#ca8a04"</span>, <span class="s">"Yellow"</span>),
+    (<span class="s">"#16a34a"</span>, <span class="s">"Green"</span>),
+    (<span class="s">"#0d9488"</span>, <span class="s">"Teal"</span>),
+    (<span class="s">"#2563eb"</span>, <span class="s">"Blue"</span>),
+    (<span class="s">"#7c3aed"</span>, <span class="s">"Violet"</span>),
+    (<span class="s">"#db2777"</span>, <span class="s">"Pink"</span>),
+    (<span class="s">"#92400e"</span>, <span class="s">"Brown"</span>),
+];
+
+<span class="k">const</span> <span class="t">HIGHLIGHTS</span>: [(&amp;str, &amp;str); <span class="n">10</span>] = [
+    (<span class="s">"#fef08a"</span>, <span class="s">"Yellow"</span>),
+    (<span class="s">"#bbf7d0"</span>, <span class="s">"Green"</span>),
+    (<span class="s">"#bfdbfe"</span>, <span class="s">"Blue"</span>),
+    (<span class="s">"#fbcfe8"</span>, <span class="s">"Pink"</span>),
+    (<span class="s">"#fed7aa"</span>, <span class="s">"Orange"</span>),
+    (<span class="s">"#ddd6fe"</span>, <span class="s">"Violet"</span>),
+    (<span class="s">"#99f6e4"</span>, <span class="s">"Teal"</span>),
+    (<span class="s">"#fecaca"</span>, <span class="s">"Red"</span>),
+    (<span class="s">"#d9f99d"</span>, <span class="s">"Lime"</span>),
+    (<span class="s">"#e5e7eb"</span>, <span class="s">"Gray"</span>),
+];
+
+<span class="a">#[derive(Clone, Copy, PartialEq, Eq)]</span>
+<span class="k">enum</span> <span class="t">Menu</span> {
+    <span class="t">Ink</span>,
+    <span class="t">Highlight</span>,
+}
+
+<span class="c">/// A palette menu: presets, then a way back to no color at all.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">ColorMenu</span>(title: &amp;'<span class="k">static</span> str, colors: [(&amp;'<span class="k">static</span> str, &amp;'<span class="k">static</span> str); <span class="n">10</span>], reset: &amp;'<span class="k">static</span> str) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;ColorPickerContent</span> <span class="a">class</span>=<span class="s">"w-auto"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium"</span><span class="t">&gt;</span>{title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;ColorPickerSwatches</span>
+                <span class="a">colors</span>=colors.map(<span class="t">ColorPickerPreset</span>::from).to_vec()
+                <span class="a">label</span>=title
+                <span class="a">class</span>=<span class="s">"grid-cols-[repeat(5,var(--color-picker-swatch-size))]"</span>
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;Separator</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;ColorPickerClear</span> <span class="a">class</span>=<span class="s">"justify-start"</span><span class="t">&gt;</span>{reset}<span class="t">&lt;/ColorPickerClear</span><span class="t">&gt;</span>
+        <span class="t">&lt;/ColorPickerContent</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CColorPicker10</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> bold = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+    <span class="c">// `None` is the editor's default ink and no highlight at all.</span>
+    <span class="k">let</span> ink = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;String</span><span class="t">&gt;</span>);
+    <span class="k">let</span> highlight = <span class="t">RwSignal</span>::new(<span class="t">Some</span>(<span class="s">"#fef08a"</span>.to_string()));
+    <span class="c">// Each palette closes on a pick, like an editor menu, and hands focus back to its toolbar button.</span>
+    <span class="k">let</span> menu = <span class="t">RwSignal</span>::new(<span class="t">None</span>::<span class="t">&lt;Menu</span><span class="t">&gt;</span>);
+    <span class="k">let</span> toggle = <span class="k">move</span> |which: <span class="t">Menu</span>| <span class="k">move</span> |open: bool| menu.set(open.then_some(which));
+    <span class="k">let</span> or = |color: <span class="t">Option</span><span class="t">&lt;String</span><span class="t">&gt;</span>, fallback: &amp;str| color.unwrap_or_else(|| fallback.to_string());
+    <span class="k">view!</span> {
+        <span class="c">// Two panels: the toolbar, then the text it formats.</span>
+        <span class="t">&lt;Frame</span> <span class="a">spacing</span>=<span class="t">FrameSpacing</span>::<span class="t">Sm</span> <span class="a">class</span>=<span class="s">"w-full max-w-md"</span><span class="t">&gt;</span>
+            <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Toggle</span>
+                        <span class="a">size</span>=<span class="t">ToggleSize</span>::<span class="t">Sm</span>
+                        <span class="a">attr:aria-label</span>=<span class="s">"Bold"</span>
+                        <span class="a">pressed</span>=bold
+                        <span class="a">on_pressed_change</span>=<span class="k">move</span> |next| bold.set(next)
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BOLD_ICON</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/Toggle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Separator</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span> <span class="a">class</span>=<span class="s">"my-auto h-4"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ColorPicker</span>
+                        <span class="a">value</span>=ink
+                        <span class="a">on_value_change</span>=<span class="k">move</span> |next| ink.set(next)
+                        <span class="a">on_value_commit</span>=<span class="k">move</span> |_| menu.set(<span class="t">None</span>)
+                        <span class="a">open</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || menu.get() == <span class="t">Some</span>(<span class="t">Menu</span>::<span class="t">Ink</span>))
+                        <span class="a">on_open_change</span>=toggle(<span class="t">Menu</span>::<span class="t">Ink</span>)
+                        <span class="a">label</span>=<span class="s">"Text color"</span>
+                    <span class="t">&gt;</span>
+                        <span class="c">// The bar under the glyph shows the current ink.</span>
+                        <span class="t">&lt;ColorPickerTrigger</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"relative flex"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TYPE_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span>
+                                    <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                                    <span class="a">class</span>=<span class="s">"absolute inset-x-0 -bottom-1 h-0.5 rounded-full"</span>
+                                    <span class="a">style:background</span>=<span class="k">move</span> || or(ink.get(), <span class="s">"currentColor"</span>)
+                                <span class="t">/&gt;</span>
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ColorPickerTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ColorMenu</span> <span class="a">title</span>=<span class="s">"Text color"</span> <span class="a">colors</span>=<span class="t">TEXT_COLORS</span> <span class="a">reset</span>=<span class="s">"Default color"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+                    <span class="t">&lt;ColorPicker</span>
+                        <span class="a">value</span>=highlight
+                        <span class="a">on_value_change</span>=<span class="k">move</span> |next| highlight.set(next)
+                        <span class="a">on_value_commit</span>=<span class="k">move</span> |_| menu.set(<span class="t">None</span>)
+                        <span class="a">open</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || menu.get() == <span class="t">Some</span>(<span class="t">Menu</span>::<span class="t">Highlight</span>))
+                        <span class="a">on_open_change</span>=toggle(<span class="t">Menu</span>::<span class="t">Highlight</span>)
+                        <span class="a">label</span>=<span class="s">"Highlight color"</span>
+                    <span class="t">&gt;</span>
+                        <span class="t">&lt;ColorPickerTrigger</span> <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Ghost</span> <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">IconSm</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"relative flex"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">HIGHLIGHTER_ICON</span> <span class="t">/&gt;</span>
+                                <span class="t">&lt;span</span>
+                                    <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                                    <span class="a">class</span>=<span class="s">"absolute inset-x-0 -bottom-1 h-0.5 rounded-full"</span>
+                                    <span class="a">style:background</span>=<span class="k">move</span> || or(highlight.get(), <span class="s">"transparent"</span>)
+                                <span class="t">/&gt;</span>
+                            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/ColorPickerTrigger</span><span class="t">&gt;</span>
+                        <span class="t">&lt;ColorMenu</span> <span class="a">title</span>=<span class="s">"Highlight"</span> <span class="a">colors</span>=<span class="t">HIGHLIGHTS</span> <span class="a">reset</span>=<span class="s">"No highlight"</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/ColorPicker</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+            <span class="t">&lt;FramePanel</span><span class="t">&gt;</span>
+                <span class="t">&lt;p</span>
+                    <span class="a">class</span>=<span class="s">"text-sm leading-relaxed data-bold:font-semibold"</span>
+                    <span class="a">data-bold</span>=<span class="k">move</span> || bold.get().then_some(<span class="s">"true"</span>)
+                    <span class="a">style:color</span>=<span class="k">move</span> || ink.get()
+                <span class="t">&gt;</span>
+                    <span class="s">"The launch review moves to Thursday."</span> <span class="s">" "</span>
+                    <span class="t">&lt;mark</span>
+                        <span class="a">class</span>=<span class="s">"rounded-sm px-0.5 text-inherit"</span>
+                        <span class="a">style:background-color</span>=<span class="k">move</span> || or(highlight.get(), <span class="s">"transparent"</span>)
+                    <span class="t">&gt;</span>
+                        <span class="s">"Bring the final pricing and the onboarding copy"</span>
+                    <span class="t">&lt;/mark</span><span class="t">&gt;</span> <span class="s">" "</span> <span class="s">"so we can sign off before the press embargo lifts."</span>
+                <span class="t">&lt;/p</span><span class="t">&gt;</span>
+            <span class="t">&lt;/FramePanel</span><span class="t">&gt;</span>
+        <span class="t">&lt;/Frame</span><span class="t">&gt;</span>
+    }
+}

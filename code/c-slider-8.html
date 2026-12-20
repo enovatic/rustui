@@ -1,0 +1,38 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="k">fn</span> label(temperature: f64) -&gt; &amp;'<span class="k">static</span> str {
+    <span class="k">match</span> temperature {
+        t <span class="k">if</span> t &lt;= <span class="n">3000.0</span> =&gt; <span class="s">"Warm"</span>,
+        t <span class="k">if</span> t &lt;= <span class="n">4500.0</span> =&gt; <span class="s">"Neutral"</span>,
+        t <span class="k">if</span> t &lt;= <span class="n">5500.0</span> =&gt; <span class="s">"Daylight"</span>,
+        _ =&gt; <span class="s">"Cool"</span>,
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSlider8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> temperature = <span class="t">RwSignal</span>::new(<span class="n">4500.0</span>);
+    <span class="k">let</span> change = <span class="k">move</span> |next: <span class="t">Vec</span><span class="t">&lt;f64</span><span class="t">&gt;</span>| temperature.set(next[<span class="n">0</span>]);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto grid w-full max-w-sm gap-4"</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center justify-between"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Label</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span><span class="s">"Color Temperature"</span><span class="t">&lt;/Label</span><span class="t">&gt;</span>
+                <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs font-medium tabular-nums"</span><span class="t">&gt;</span>
+                    {<span class="k">move</span> || temperature.get()} <span class="s">"K · "</span> {<span class="k">move</span> || label(temperature.get())}
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span>
+                <span class="a">class</span>=<span class="s">"h-2 rounded-full"</span>
+                <span class="a">style</span>=<span class="s">"background:linear-gradient(to right, #ff8a2b, #ffd4a3, #fff5e6, #e8f0ff, #a3c9ff)"</span>
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;Slider</span>
+                <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">vec!</span>[temperature.get()])
+                <span class="a">on_value_change</span>=change
+                <span class="a">min</span>=<span class="n">2700.0</span>
+                <span class="a">max</span>=<span class="n">6500.0</span>
+                <span class="a">step</span>=<span class="n">100.0</span>
+            <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

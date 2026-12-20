@@ -1,0 +1,75 @@
+<span class="k">use</span> futures::channel::oneshot;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">struct</span> <span class="t">Task</span> {
+    id: &amp;'<span class="k">static</span> str,
+    title: &amp;'<span class="k">static</span> str,
+}
+
+<span class="k">const</span> <span class="t">TASKS</span>: [<span class="t">Task</span>; <span class="n">5</span>] = [
+    <span class="t">Task</span> { id: <span class="s">"1"</span>, title: <span class="s">"Draft the release notes"</span> },
+    <span class="t">Task</span> { id: <span class="s">"2"</span>, title: <span class="s">"Review open pull requests"</span> },
+    <span class="t">Task</span> { id: <span class="s">"3"</span>, title: <span class="s">"Update the changelog"</span> },
+    <span class="t">Task</span> { id: <span class="s">"4"</span>, title: <span class="s">"Cut the release tag"</span> },
+    <span class="t">Task</span> { id: <span class="s">"5"</span>, title: <span class="s">"Announce on the blog"</span> },
+];
+
+<span class="c">/// Simulated backend. Replace it with a call to your server.</span>
+<span class="c">/// It refuses about one save in four, so that the rollback is easy to see.</span>
+<span class="k">async</span> <span class="k">fn</span> persist_order() -&gt; <span class="t">Result</span>&lt;(), &amp;'<span class="k">static</span> str&gt; {
+    <span class="k">let</span> (answer, answered) = oneshot::channel();
+    <span class="k">let</span> reply = <span class="k">move</span> || {
+        <span class="k">let</span> _ = answer.send(<span class="k">if</span> js_sys::<span class="t">Math</span>::random() &lt; <span class="n">0.25</span> { <span class="t">Err</span>(<span class="s">"Network error"</span>) } <span class="k">else</span> { <span class="t">Ok</span>(()) });
+    };
+    set_timeout(reply, <span class="t">Duration</span>::from_millis(<span class="n">700</span>));
+    answered.<span class="k">await</span>.unwrap_or(<span class="t">Err</span>(<span class="s">"Network error"</span>))
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CSortable8</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> items = <span class="t">RwSignal</span>::new(<span class="t">TASKS</span>.to_vec());
+    <span class="k">let</span> place = <span class="k">move</span> |id: &amp;'<span class="k">static</span> str| {
+        <span class="t">Memo</span>::new(<span class="k">move</span> |_| items.with(|items| items.iter().position(|item| item.id == id)).map_or(<span class="n">0</span>, |at| at + <span class="n">1</span>))
+    };
+    <span class="c">// `on_value_change` has already shown the new order. `previous_value` is the order before the drag.</span>
+    <span class="k">let</span> save = <span class="k">move</span> |commit: <span class="t">SortableCommit</span><span class="t">&lt;Task</span><span class="t">&gt;</span>| {
+        <span class="k">let</span> <span class="t">SortableCommit</span> { value, previous_value, over_index, .. } = commit;
+        <span class="k">let</span> title = value[over_index].title;
+        toast::promise(persist_order(), toast::loading(<span class="s">"Saving order..."</span>), <span class="k">move</span> |answer| <span class="k">match</span> answer {
+            <span class="t">Ok</span>(()) =&gt; toast::success(<span class="k">format!</span>(<span class="s">"Saved \"{title}\" at position {}"</span>, over_index + <span class="n">1</span>)),
+            <span class="t">Err</span>(_) =&gt; {
+                items.set(previous_value);
+                toast::error(<span class="s">"Could not save the new order. Restored."</span>)
+            }
+        });
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto w-full max-w-xl p-6"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Sortable</span>
+                <span class="a">value</span>=items
+                <span class="a">on_value_change</span>=<span class="k">move</span> |next| items.set(next)
+                <span class="a">on_value_commit</span>=save
+                <span class="a">get_item_value</span>=|item: &amp;<span class="t">Task</span>| item.id.to_string()
+                <span class="a">class</span>=<span class="s">"space-y-2"</span>
+            <span class="t">&gt;</span>
+                <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || items.get() <span class="a">key</span>=|item| item.id <span class="k">let</span>:item<span class="t">&gt;</span>
+                    <span class="t">&lt;SortableItem</span> <span class="a">value</span>=item.id<span class="t">&gt;</span>
+                        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"bg-background border-border flex items-center gap-3 rounded-md border p-3"</span><span class="t">&gt;</span>
+                            <span class="t">&lt;SortableItemHandle</span> <span class="a">class</span>=<span class="s">"text-muted-foreground hover:text-foreground"</span><span class="t">&gt;</span>
+                                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GRIP_VERTICAL_ICON</span> <span class="a">class</span>=<span class="s">"h-4 w-4"</span> <span class="t">/&gt;</span>
+                            <span class="t">&lt;/SortableItemHandle</span><span class="t">&gt;</span>
+                            <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">Outline</span> <span class="a">class</span>=<span class="s">"tabular-nums"</span><span class="t">&gt;</span>
+                                {place(item.id)}
+                            <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 truncate text-sm font-medium"</span><span class="t">&gt;</span>{item.title}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/SortableItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;/For</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Sortable</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

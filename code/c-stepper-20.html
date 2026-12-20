@@ -1,0 +1,390 @@
+<span class="k">use</span> leptos::ev::{<span class="t">KeyboardEvent</span>, <span class="t">MouseEvent</span>};
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::{<span class="t">IconData</span>, lucide};
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[derive(Clone, Copy, PartialEq)]</span>
+<span class="k">enum</span> <span class="t">Check</span> {
+    <span class="t">Passed</span>,
+    <span class="c">/// Number of issues to resolve.</span>
+    <span class="t">Failed</span>(u32),
+    <span class="t">Pending</span>,
+}
+
+<span class="k">use</span> <span class="t">Check</span>::{<span class="t">Failed</span>, <span class="t">Passed</span>, <span class="t">Pending</span>};
+
+<span class="k">impl</span> <span class="t">Check</span> {
+    <span class="c">/// Text color: the ring, the dot and the start of the connector below all paint with it.</span>
+    <span class="k">fn</span> color(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Passed</span> =&gt; <span class="s">"text-success"</span>,
+            <span class="t">Failed</span>(_) =&gt; <span class="s">"text-destructive"</span>,
+            <span class="t">Pending</span> =&gt; <span class="s">"text-ring/80"</span>,
+        }
+    }
+
+    <span class="k">fn</span> end_color(<span class="k">self</span>) -&gt; &amp;'<span class="k">static</span> str {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Passed</span> =&gt; <span class="s">"to-success"</span>,
+            <span class="t">Failed</span>(_) =&gt; <span class="s">"to-destructive"</span>,
+            <span class="t">Pending</span> =&gt; <span class="s">"to-ring/80"</span>,
+        }
+    }
+
+    <span class="k">fn</span> note(<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">Passed</span> =&gt; <span class="s">"Passed with no issues."</span>.to_string(),
+            <span class="t">Failed</span>(count) =&gt; <span class="k">format!</span>(<span class="s">"{} to resolve before payment."</span>, issues(count)),
+            <span class="t">Pending</span> =&gt; <span class="s">"Waiting to run."</span>.to_string(),
+        }
+    }
+}
+
+<span class="k">fn</span> issues(count: u32) -&gt; <span class="t">String</span> {
+    <span class="k">format!</span>(<span class="s">"{count} {}"</span>, <span class="k">if</span> count == <span class="n">1</span> { <span class="s">"issue"</span> } <span class="k">else</span> { <span class="s">"issues"</span> })
+}
+
+<span class="k">const</span> <span class="t">ORDERS</span>: [(&amp;str, [<span class="t">Check</span>; <span class="n">3</span>]); <span class="n">6</span>] = [
+    (<span class="s">"PO-2026-10021"</span>, [<span class="t">Failed</span>(<span class="n">1</span>), <span class="t">Failed</span>(<span class="n">2</span>), <span class="t">Pending</span>]),
+    (<span class="s">"PO-2026-10001"</span>, [<span class="t">Passed</span>, <span class="t">Passed</span>, <span class="t">Passed</span>]),
+    (<span class="s">"PO-2026-10024"</span>, [<span class="t">Passed</span>, <span class="t">Pending</span>, <span class="t">Pending</span>]),
+    (<span class="s">"PO-2026-10032"</span>, [<span class="t">Passed</span>, <span class="t">Passed</span>, <span class="t">Pending</span>]),
+    (<span class="s">"PO-2026-10011"</span>, [<span class="t">Pending</span>, <span class="t">Pending</span>, <span class="t">Pending</span>]),
+    (<span class="s">"PO-2026-10033"</span>, [<span class="t">Passed</span>, <span class="t">Failed</span>(<span class="n">3</span>), <span class="t">Pending</span>]),
+];
+
+<span class="c">/// The three-way invoice match: the checks an order passes or fails.</span>
+<span class="k">const</span> <span class="t">MATCH</span>: [&amp;str; <span class="n">3</span>] = [<span class="s">"Document validation"</span>, <span class="s">"3-way line match"</span>, <span class="s">"Approve payment"</span>];
+
+<span class="c">/// What follows the approval. These are links, not steps: Previous and Next skip them.</span>
+<span class="k">const</span> <span class="t">LINKS</span>: [(&amp;str, <span class="t">IconData</span>); <span class="n">2</span>] =
+    [(<span class="s">"Schedule payment"</span>, lucide::<span class="t">CALENDAR_CLOCK_ICON</span>), (<span class="s">"Post to ledger"</span>, lucide::<span class="t">BOOK_OPEN_ICON</span>)];
+
+<span class="a">#[derive(Clone, Copy)]</span>
+<span class="k">enum</span> <span class="t">Kind</span> {
+    <span class="t">Folder</span>(<span class="t">Option</span>&lt;(&amp;'<span class="k">static</span> str, <span class="t">BadgeVariant</span>)&gt;),
+    <span class="c">/// A check, and the one that follows it.</span>
+    <span class="t">Step</span>(<span class="t">Check</span>, <span class="t">Option</span><span class="t">&lt;Check</span><span class="t">&gt;</span>),
+    <span class="t">Link</span>(<span class="t">IconData</span>),
+}
+
+<span class="a">#[derive(Clone)]</span>
+<span class="k">struct</span> <span class="t">Item</span> {
+    name: &amp;'<span class="k">static</span> str,
+    kind: <span class="t">Kind</span>,
+    children: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+}
+
+<span class="c">/// Ids are paths: `PO-2026-10021/3WIM/Approve payment`.</span>
+<span class="k">fn</span> item(id: &amp;str) -&gt; <span class="t">Item</span> {
+    <span class="k">let</span> path: <span class="t">Vec</span>&lt;&amp;str&gt; = id.split('/').collect();
+    <span class="k">let</span> folder = |name, badge, children: &amp;[&amp;str]| <span class="t">Item</span> {
+        name,
+        kind: <span class="t">Kind</span>::<span class="t">Folder</span>(badge),
+        children: children.iter().map(|child| <span class="k">format!</span>(<span class="s">"{id}/{child}"</span>)).collect(),
+    };
+    <span class="k">let</span> <span class="t">Some</span>((order, checks)) = <span class="t">ORDERS</span>.iter().find(|(order, _)| *order == path[<span class="n">0</span>]) <span class="k">else</span> {
+        <span class="k">let</span> children = <span class="t">ORDERS</span>.iter().map(|(order, _)| order.to_string()).collect();
+        <span class="k">return</span> <span class="t">Item</span> { name: <span class="s">"Purchase orders"</span>, kind: <span class="t">Kind</span>::<span class="t">Folder</span>(<span class="t">None</span>), children };
+    };
+    <span class="k">match</span> path[<span class="n">1..</span>] {
+        [] =&gt; {
+            <span class="c">// A failed check sends the order to review, a fully passed match makes it ready to pay.</span>
+            <span class="k">let</span> badge = <span class="k">if</span> checks.iter().any(|check| <span class="k">matches!</span>(check, <span class="t">Failed</span>(_))) {
+                <span class="t">Some</span>((<span class="s">"Review"</span>, <span class="t">BadgeVariant</span>::<span class="t">WarningLight</span>))
+            } <span class="k">else</span> <span class="k">if</span> *checks == [<span class="t">Passed</span>; <span class="n">3</span>] {
+                <span class="t">Some</span>((<span class="s">"Ready"</span>, <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span>))
+            } <span class="k">else</span> {
+                <span class="t">None</span>
+            };
+            folder(order, badge, &amp;[<span class="s">"3WIM"</span>, <span class="s">"More"</span>])
+        }
+        [<span class="s">"3WIM"</span>] =&gt; folder(<span class="s">"3WIM"</span>, <span class="t">None</span>, &amp;<span class="t">MATCH</span>),
+        [<span class="s">"More"</span>] =&gt; folder(<span class="s">"More"</span>, <span class="t">None</span>, &amp;<span class="t">LINKS</span>.map(|(name, _)| name)),
+        [<span class="s">"3WIM"</span>, step] =&gt; {
+            <span class="k">let</span> index = <span class="t">MATCH</span>.iter().position(|name| *name == step).unwrap_or(<span class="n">0</span>);
+            <span class="k">let</span> kind = <span class="t">Kind</span>::<span class="t">Step</span>(checks[index], checks.get(index + <span class="n">1</span>).copied());
+            <span class="t">Item</span> { name: <span class="t">MATCH</span>[index], kind, children: <span class="t">Vec</span>::new() }
+        }
+        _ =&gt; {
+            <span class="k">let</span> (name, icon) = <span class="t">LINKS</span>.into_iter().find(|(name, _)| path.contains(name)).unwrap_or(<span class="t">LINKS</span>[<span class="n">0</span>]);
+            <span class="t">Item</span> { name, kind: <span class="t">Kind</span>::<span class="t">Link</span>(icon), children: <span class="t">Vec</span>::new() }
+        }
+    }
+}
+
+<span class="c">/// Rows are named by `aria-label`, so it carries the badge and the status too.</span>
+<span class="k">fn</span> spoken_name(item: &amp;<span class="t">Item</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> more = <span class="k">match</span> item.kind {
+        <span class="t">Kind</span>::<span class="t">Folder</span>(badge) =&gt; badge.map(|(badge, _)| badge.to_string()),
+        <span class="t">Kind</span>::<span class="t">Step</span>(<span class="t">Passed</span>, _) =&gt; <span class="t">Some</span>(<span class="s">"passed"</span>.to_string()),
+        <span class="t">Kind</span>::<span class="t">Step</span>(<span class="t">Failed</span>(count), _) =&gt; <span class="t">Some</span>(<span class="k">format!</span>(<span class="s">"failed, {}"</span>, issues(count))),
+        <span class="t">Kind</span>::<span class="t">Step</span>(<span class="t">Pending</span>, _) =&gt; <span class="t">Some</span>(<span class="s">"pending"</span>.to_string()),
+        <span class="t">Kind</span>::<span class="t">Link</span>(_) =&gt; <span class="t">None</span>,
+    };
+    more.map_or(item.name.to_string(), |more| <span class="k">format!</span>(<span class="s">"{}, {more}"</span>, item.name))
+}
+
+<span class="c">/// Pulled back under the chevron of the group, so the rail continues that column. The connector overhangs</span>
+<span class="c">/// the next row and ignores the pointer: a click there reaches that row.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Indicator</span>(check: <span class="t">Check</span>, next: <span class="t">Option</span><span class="t">&lt;Check</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (icon, class) = <span class="k">match</span> check {
+        <span class="t">Passed</span> =&gt; (lucide::<span class="t">CHECK_ICON</span>, <span class="s">"size-3 text-white *:stroke-3"</span>),
+        <span class="t">Failed</span>(_) =&gt; (lucide::<span class="t">XICON</span>, <span class="s">"size-3 text-white *:stroke-3"</span>),
+        <span class="t">Pending</span> =&gt; (lucide::<span class="t">CIRCLE_DASHED_ICON</span>, <span class="s">"size-3 text-white"</span>),
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span>
+            <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+            <span class="a">class</span>=<span class="k">cn!</span>(
+                <span class="s">"relative -ms-4.25 flex size-5 shrink-0 items-center justify-center rounded-full border border-current"</span>,
+                check.color()
+            )
+        <span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex size-4 items-center justify-center rounded-full bg-current"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="a">class</span>=class <span class="t">/&gt;</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            {next.map(|next| {
+                <span class="k">view!</span> {
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(
+                        <span class="s">"pointer-events-none absolute inset-x-0 top-5.25 mx-auto h-2.5 w-0.5 bg-linear-to-b from-current mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.125rem_0.25rem] mask-center"</span>,
+                        next.end_color()
+                    ) <span class="t">/&gt;</span>
+                }
+            })}
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">const</span> <span class="t">LABEL</span>: &amp;str = <span class="s">"text-muted-foreground gap-1.5 bg-transparent px-1.5 font-medium whitespace-nowrap"</span>;
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Row</span>(item: <span class="t">TreeItemInstance</span><span class="t">&lt;Item</span><span class="t">&gt;</span>, menu_open: <span class="t">RwSignal</span><span class="t">&lt;bool</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> <span class="t">Item</span> { name, kind, .. } = item.data();
+    <span class="c">// Rows sit flush, so the guide under a chevron and the connectors run unbroken.</span>
+    <span class="k">let</span> guide = <span class="k">if</span> item.level() &gt; <span class="n">0</span> {
+        <span class="s">"relative before:absolute before:inset-y-0 before:start-3.25 before:w-px before:-translate-x-1/2 before:bg-border rtl:before:translate-x-1/2"</span>
+    } <span class="k">else</span> {
+        <span class="s">""</span>
+    };
+    <span class="k">let</span> row = <span class="k">cn!</span>(<span class="s">"not-last:pb-0"</span>, guide);
+    <span class="k">let</span> label = <span class="k">cn!</span>(<span class="t">LABEL</span>, <span class="s">"me-1.5 h-8 min-w-0 flex-1 not-in-data-[folder=true]:ps-1.5"</span>);
+    <span class="k">match</span> kind {
+        <span class="t">Kind</span>::<span class="t">Folder</span>(badge) =&gt; {
+            <span class="k">let</span> badge = badge.map(|(badge, variant)| {
+                <span class="k">view!</span> {
+                    <span class="t">&lt;Badge</span> <span class="a">variant</span>=variant <span class="a">class</span>=<span class="s">"ms-auto"</span><span class="t">&gt;</span>
+                        {badge}
+                    <span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                }
+            });
+            <span class="k">view!</span> {
+                <span class="t">&lt;TreeItem</span> <span class="a">item</span>=item <span class="a">class</span>=row<span class="t">&gt;</span>
+                    <span class="t">&lt;TreeItemLabel</span> <span class="a">class</span>=<span class="k">cn!</span>(
+                        <span class="t">LABEL</span>,
+                        <span class="s">"in-aria-expanded:text-foreground [&amp;&gt;svg]:text-ring h-8 [&amp;&gt;svg]:size-3.5 in-aria-expanded:[&amp;&gt;svg]:text-current"</span>
+                    )<span class="t">&gt;</span>
+                        {name}
+                        {badge}
+                    <span class="t">&lt;/TreeItemLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TreeItem</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+        <span class="c">// The icon sits in the status column, so the label lines up with the checks above.</span>
+        <span class="t">Kind</span>::<span class="t">Link</span>(icon) =&gt; <span class="k">view!</span> {
+            <span class="t">&lt;TreeItem</span> <span class="a">item</span>=item <span class="a">class</span>=<span class="k">cn!</span>(row, <span class="s">"flex items-center gap-1"</span>)<span class="t">&gt;</span>
+                <span class="t">&lt;span</span>
+                    <span class="a">aria-hidden</span>=<span class="s">"true"</span>
+                    <span class="a">class</span>=<span class="s">"text-ring -ms-4.25 flex size-5 shrink-0 items-center justify-center [&amp;_svg]:size-3.5"</span>
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;Icon</span> <span class="a">icon</span>=icon <span class="t">/&gt;</span>
+                <span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;TreeItemLabel</span> <span class="a">class</span>=label<span class="t">&gt;</span>
+                    <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TreeItemLabel</span><span class="t">&gt;</span>
+            <span class="t">&lt;/TreeItem</span><span class="t">&gt;</span>
+        }
+        .into_any(),
+        <span class="t">Kind</span>::<span class="t">Step</span>(check, next) =&gt; {
+            <span class="k">let</span> held = <span class="t">StoredValue</span>::new(item.clone());
+            <span class="k">let</span> selected = <span class="t">Memo</span>::new(<span class="k">move</span> |_| held.with_value(|item| item.is_selected()));
+            <span class="k">let</span> actions = <span class="k">move</span> || <span class="k">view!</span> { <span class="t">&lt;Actions</span> <span class="a">item</span>=held.get_value() <span class="a">name</span>=name <span class="a">open</span>=menu_open <span class="t">/&gt;</span> };
+            <span class="k">let</span> when_selected = <span class="k">move</span> |value: &amp;'<span class="k">static</span> str| <span class="k">move</span> || selected.get().then_some(value);
+            <span class="k">let</span> open_menu = <span class="k">move</span> |ev: <span class="t">MouseEvent</span>| {
+                <span class="k">if</span> selected.get_untracked() {
+                    ev.prevent_default();
+                    menu_open.set(<span class="k">true</span>);
+                }
+            };
+            <span class="k">let</span> press = <span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| {
+                <span class="k">if</span> ev.target() != ev.current_target() {
+                    <span class="k">return</span>;
+                }
+                <span class="k">if</span> selected.get_untracked() &amp;&amp; ev.shift_key() &amp;&amp; ev.key() == <span class="s">"F10"</span> {
+                    ev.prevent_default();
+                    menu_open.set(<span class="k">true</span>);
+                } <span class="k">else</span> <span class="k">if</span> <span class="k">matches!</span>(ev.key().as_str(), <span class="s">"Enter"</span> | <span class="s">" "</span>) {
+                    ev.prevent_default();
+                    held.with_value(|item| item.primary_action());
+                }
+            };
+            <span class="k">let</span> count = <span class="k">match</span> check {
+                <span class="t">Failed</span>(count) =&gt; <span class="t">Some</span>(count),
+                _ =&gt; <span class="t">None</span>,
+            };
+            <span class="c">// A div row, so it can hold the actions button. The tree keeps one Tab stop: that button is for</span>
+            <span class="c">// the pointer, and the row itself opens the menu on Shift+F10 or the context menu key.</span>
+            <span class="k">view!</span> {
+                <span class="t">&lt;TreeItem</span>
+                    <span class="a">item</span>=item
+                    <span class="a">render</span>=<span class="t">As</span>::div()
+                    <span class="a">class</span>=<span class="k">cn!</span>(row, <span class="s">"flex items-center gap-1"</span>)
+                    <span class="a">attr:aria-current</span>=when_selected(<span class="s">"step"</span>)
+                    <span class="a">attr:aria-haspopup</span>=when_selected(<span class="s">"menu"</span>)
+                    <span class="a">attr:aria-keyshortcuts</span>=when_selected(<span class="s">"Shift+F10"</span>)
+                    <span class="a">on:contextmenu</span>=open_menu
+                    <span class="a">on:keydown</span>=press
+                <span class="t">&gt;</span>
+                    <span class="t">&lt;Indicator</span> <span class="a">check</span>=check <span class="a">next</span>=next <span class="t">/&gt;</span>
+                    <span class="t">&lt;TreeItemLabel</span> <span class="a">class</span>=label<span class="t">&gt;</span>
+                        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"truncate"</span><span class="t">&gt;</span>{name}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+                        {count.map(|count| <span class="k">view!</span> { <span class="t">&lt;Badge</span> <span class="a">variant</span>=<span class="t">BadgeVariant</span>::<span class="t">DestructiveLight</span><span class="t">&gt;</span>{count}<span class="t">&lt;/Badge</span><span class="t">&gt;</span> })}
+                        {<span class="k">move</span> || selected.get().then(actions)}
+                    <span class="t">&lt;/TreeItemLabel</span><span class="t">&gt;</span>
+                <span class="t">&lt;/TreeItem</span><span class="t">&gt;</span>
+            }
+            .into_any()
+        }
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Actions</span>(item: <span class="t">TreeItemInstance</span><span class="t">&lt;Item</span><span class="t">&gt;</span>, name: &amp;'<span class="k">static</span> str, open: <span class="t">RwSignal</span><span class="t">&lt;bool</span><span class="t">&gt;</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> button = button_as(<span class="t">ButtonVariant</span>::<span class="t">Ghost</span>, <span class="t">ButtonSize</span>::<span class="t">IconXs</span>)
+        .attr(<span class="s">"aria-label"</span>, <span class="k">format!</span>(<span class="s">"{name} actions"</span>))
+        .attr(<span class="s">"tabindex"</span>, <span class="s">"-1"</span>)
+        .attr(<span class="s">"aria-hidden"</span>, <span class="s">"true"</span>)
+        .with_class(<span class="s">"text-ring ms-auto -me-1.25"</span>.to_string());
+    <span class="k">view!</span> {
+        <span class="t">&lt;DropdownMenu</span> <span class="a">open</span>=open <span class="a">on_open_change</span>=<span class="k">move</span> |next| open.set(next)<span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenuTrigger</span> <span class="a">render</span>=button<span class="t">&gt;</span>
+                <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">ELLIPSIS_VERTICAL_ICON</span> <span class="a">class</span>=<span class="s">"size-3.5"</span> <span class="t">/&gt;</span>
+            <span class="t">&lt;/DropdownMenuTrigger</span><span class="t">&gt;</span>
+            <span class="t">&lt;DropdownMenuContent</span> <span class="a">align</span>=<span class="t">Align</span>::<span class="t">End</span> <span class="a">final_focus</span>=<span class="k">move</span> |()| item.element() <span class="a">class</span>=<span class="s">"w-40"</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Re-run step"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Assign reviewer"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+                <span class="t">&lt;DropdownMenuItem</span><span class="t">&gt;</span><span class="s">"Add comment"</span><span class="t">&lt;/DropdownMenuItem</span><span class="t">&gt;</span>
+            <span class="t">&lt;/DropdownMenuContent</span><span class="t">&gt;</span>
+        <span class="t">&lt;/DropdownMenu</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CStepper20</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="c">// Every check in tree order, across orders: the list Previous and Next walk.</span>
+    <span class="k">let</span> steps: <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span> =
+        <span class="t">ORDERS</span>.iter().flat_map(|(order, _)| <span class="t">MATCH</span>.iter().map(<span class="k">move</span> |step| <span class="k">format!</span>(<span class="s">"{order}/3WIM/{step}"</span>))).collect();
+    <span class="k">let</span> last = steps.len() - <span class="n">1</span>;
+    <span class="k">let</span> steps = <span class="t">StoredValue</span>::new(steps);
+    <span class="k">let</span> position = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> active = <span class="t">Signal</span>::derive(<span class="k">move</span> || steps.with_value(|steps| steps[position.get()].clone()));
+    <span class="k">let</span> menu_open = <span class="t">RwSignal</span>::new(<span class="k">false</span>);
+
+    <span class="k">let</span> tree = use_tree(<span class="t">TreeOptions</span> {
+        expanded_items: [<span class="s">"PO-2026-10021"</span>, <span class="s">"PO-2026-10021/3WIM"</span>].map(<span class="t">String</span>::from).to_vec(),
+        focused_item: <span class="t">Some</span>(active.get_untracked()),
+        <span class="c">// Pinned to the active step: only an action on a step, Previous or Next moves it.</span>
+        selectable: <span class="k">true</span>,
+        selection: <span class="t">Some</span>(<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">vec!</span>[active.get()])),
+        on_primary_action: <span class="t">Some</span>(<span class="t">Callback</span>::new(<span class="k">move</span> |id: <span class="t">String</span>| {
+            <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(index) = steps.with_value(|steps| steps.iter().position(|step| *step == id)) {
+                position.set(index);
+            }
+        })),
+        ..<span class="t">TreeOptions</span>::new(<span class="s">"root"</span>, item, spoken_name, |item| item.children.clone())
+    });
+
+    <span class="k">let</span> prev = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> next = <span class="t">NodeRef</span>::<span class="t">&lt;leptos</span>::html::<span class="t">Button</span><span class="t">&gt;</span>::new();
+    <span class="k">let</span> go_to = <span class="k">move</span> |index: usize| {
+        position.set(index);
+        <span class="c">// Open the folders above the step and give it the tab stop of the tree.</span>
+        <span class="k">let</span> id = active.get_untracked();
+        <span class="k">for</span> (at, _) <span class="k">in</span> id.match_indices('/') {
+            tree.item(&amp;id[..at]).expand();
+        }
+        tree.item(id).set_focused();
+        <span class="c">// The pressed button disables itself at either end, so focus moves to its partner.</span>
+        <span class="k">let</span> partner = <span class="k">match</span> index {
+            <span class="n">0</span> =&gt; next.get_untracked(),
+            index <span class="k">if</span> index == last =&gt; prev.get_untracked(),
+            _ =&gt; <span class="t">None</span>,
+        };
+        <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(partner) = partner {
+            <span class="k">let</span> _ = partner.focus();
+        }
+    };
+
+    <span class="k">let</span> order = <span class="k">move</span> || <span class="t">ORDERS</span>[position.get() / <span class="t">MATCH</span>.len()].<span class="n">0</span>;
+    <span class="k">let</span> step = <span class="k">move</span> || item(&amp;active.get());
+    <span class="k">let</span> note = <span class="k">move</span> || <span class="k">match</span> step().kind {
+        <span class="t">Kind</span>::<span class="t">Step</span>(check, _) =&gt; check.note(),
+        _ =&gt; <span class="t">String</span>::new(),
+    };
+    <span class="k">let</span> label_id = <span class="s">"c-stepper-20-label"</span>;
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"@container mx-auto w-full max-w-xl"</span><span class="t">&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">id</span>=label_id <span class="a">class</span>=<span class="s">"sr-only"</span><span class="t">&gt;</span>
+                <span class="s">"Purchase order checks"</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex max-w-72 flex-col gap-6 @lg:max-w-none @lg:flex-row @lg:items-start"</span><span class="t">&gt;</span>
+                <span class="t">&lt;Tree</span> <span class="a">tree</span>=tree <span class="a">class</span>=<span class="s">"@lg:w-72 @lg:shrink-0"</span> <span class="a">attr:aria-labelledby</span>=label_id<span class="t">&gt;</span>
+                    <span class="t">&lt;For</span> <span class="a">each</span>=<span class="k">move</span> || tree.items() <span class="a">key</span>=|item| item.id() <span class="k">let</span>:item<span class="t">&gt;</span>
+                        <span class="t">&lt;Row</span> <span class="a">item</span>=item <span class="a">menu_open</span>=menu_open <span class="t">/&gt;</span>
+                    <span class="t">&lt;/For</span><span class="t">&gt;</span>
+                <span class="t">&lt;/Tree</span><span class="t">&gt;</span>
+                <span class="c">// A line across while the columns stack, a line between them once side by side.</span>
+                <span class="t">&lt;Separator</span> <span class="a">class</span>=<span class="s">"@lg:hidden"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;Separator</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Vertical</span> <span class="a">class</span>=<span class="s">"hidden @lg:block"</span> <span class="a">attr:aria-hidden</span>=<span class="s">"true"</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"min-w-0 flex-1 px-1.5"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">aria-live</span>=<span class="s">"polite"</span> <span class="a">class</span>=<span class="s">"flex flex-col gap-1"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground flex items-center gap-1.5 text-xs"</span><span class="t">&gt;</span>
+                            {order}
+                            <span class="t">&lt;span</span> <span class="a">aria-hidden</span>=<span class="s">"true"</span> <span class="a">class</span>=<span class="s">"bg-muted-foreground/40 size-1 shrink-0 rounded-full"</span> <span class="t">/&gt;</span>
+                            <span class="s">"Step "</span>
+                            {<span class="k">move</span> || position.get() % <span class="t">MATCH</span>.len() + <span class="n">1</span>}
+                            <span class="s">" of "</span>
+                            {<span class="t">MATCH</span>.len()}
+                        <span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-sm font-medium"</span><span class="t">&gt;</span>{<span class="k">move</span> || step().name}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                        <span class="t">&lt;p</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-sm"</span><span class="t">&gt;</span>{note}<span class="t">&lt;/p</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mt-3 flex flex-wrap justify-start gap-2"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || position.get() == <span class="n">0</span>)
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(position.get_untracked() - <span class="n">1</span>)
+                            {..}
+                            <span class="a">node_ref</span>=prev
+                        <span class="t">&gt;</span>
+                            <span class="s">"Previous"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Button</span>
+                            <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                            <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                            <span class="a">disabled</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || position.get() == last)
+                            <span class="a">on:click</span>=<span class="k">move</span> |_| go_to(position.get_untracked() + <span class="n">1</span>)
+                            {..}
+                            <span class="a">node_ref</span>=next
+                        <span class="t">&gt;</span>
+                            <span class="s">"Next"</span>
+                        <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/div</span><span class="t">&gt;</span>
+            <span class="t">&lt;/div</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

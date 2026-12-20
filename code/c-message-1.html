@@ -1,0 +1,40 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CMessage1</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"mx-auto flex w-full max-w-sm flex-col gap-6"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Staging is green on 4.2. Want me to promote it?"</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span> <span class="a">align</span>=<span class="t">MessageAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span>
+                            <span class="s">"Hold it. The billing migration has to go out in the same release."</span>
+                        <span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span> <span class="a">variant</span>=<span class="t">BubbleVariant</span>::<span class="t">Muted</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Understood. The migration lands after the 2pm review."</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+            <span class="t">&lt;Message</span> <span class="a">align</span>=<span class="t">MessageAlign</span>::<span class="t">End</span><span class="t">&gt;</span>
+                <span class="t">&lt;MessageContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;Bubble</span><span class="t">&gt;</span>
+                        <span class="t">&lt;BubbleContent</span><span class="t">&gt;</span><span class="s">"Then I will cut the tag straight after."</span><span class="t">&lt;/BubbleContent</span><span class="t">&gt;</span>
+                    <span class="t">&lt;/Bubble</span><span class="t">&gt;</span>
+                <span class="t">&lt;/MessageContent</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Message</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

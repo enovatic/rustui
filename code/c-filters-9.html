@@ -1,0 +1,340 @@
+<span class="k">use</span> leptos::ev::<span class="t">KeyboardEvent</span>;
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::icons::lucide;
+<span class="k">use</span> rustui::*;
+
+<span class="c">/// Largeur de l'éditeur de texte fourni : la surface ne change pas de taille d'une puce à l'autre.</span>
+<span class="k">const</span> <span class="t">PANEL</span>: &amp;str = <span class="s">"flex w-64 flex-col gap-2 p-2"</span>;
+<span class="k">const</span> <span class="t">HELPER</span>: &amp;str = <span class="s">"text-muted-foreground text-xs"</span>;
+
+<span class="k">fn</span> dollars(value: f64) -&gt; <span class="t">String</span> {
+    <span class="k">format!</span>(<span class="s">"${}"</span>, <span class="t">NumberFormat</span>::default().format(value, <span class="s">"en-US"</span>))
+}
+
+<span class="k">fn</span> to_number(raw: &amp;str) -&gt; <span class="t">Option</span><span class="t">&lt;f64</span><span class="t">&gt;</span> {
+    raw.replace(',', <span class="s">""</span>).trim().parse().ok()
+}
+
+<span class="c">/// Annuler et appliquer, comme dans les éditeurs fournis.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">Footer</span>(
+    labels: <span class="t">FilterLabels</span>,
+    <span class="a">#[prop(into)] on_cancel: Callback&lt;()&gt;,
+    #[prop(into)] on_apply: Callback&lt;()&gt;,
+    #[prop(into, optional)] disabled: Signal&lt;bool&gt;,
+) -&gt; impl IntoView {
+    view! {
+        &lt;div class="flex items-center justify-end gap-1.5 pt-1"&gt;
+            &lt;Button variant=ButtonVariant::Ghost size=ButtonSize::Sm on:click=move |_| on_cancel.run(())&gt;
+                {labels.discard}
+            &lt;/Button&gt;
+            &lt;Button size=ButtonSize::Sm disabled=disabled on:click=move |_| on_apply.run(())&gt;
+                {labels.apply}
+            &lt;/Button&gt;
+        &lt;/div&gt;
+    }
+}
+
+/// Le champ ne contient que le nombre ; la devise et la période l'entourent.
+#[component]</span>
+<span class="k">fn</span> <span class="t">MoneyInput</span>(
+    text: <span class="t">RwSignal</span><span class="t">&lt;String</span><span class="t">&gt;</span>,
+    <span class="a">#[prop(into)] label: String,
+    #[prop(into, optional)] placeholder: MaybeProp&lt;String&gt;,
+    #[prop(into)] on_change: Callback&lt;()&gt;,
+    #[prop(into)] on_key: Callback&lt;KeyboardEvent&gt;,
+) -&gt; impl IntoView {
+    view! {
+        &lt;InputGroup&gt;
+            &lt;InputGroupAddon&gt;
+                &lt;InputGroupText&gt;"$"&lt;/InputGroupText&gt;
+            &lt;/InputGroupAddon&gt;
+            &lt;InputGroupInput
+                attr:inputmode="decimal"
+                attr:value=text.get_untracked()
+                prop:value=text
+                attr:aria-label=label
+                attr:placeholder=move || placeholder.get()
+                on:input=move |ev| {
+                    text.set(event_target_value(&amp;ev));
+                    on_change.run(());
+                }
+                on:keydown=move |ev| on_key.run(ev)
+            /&gt;
+            &lt;InputGroupAddon align=InputGroupAddonAlign::InlineEnd&gt;
+                &lt;InputGroupText&gt;"/mo"&lt;/InputGroupText&gt;
+            &lt;/InputGroupAddon&gt;
+        &lt;/InputGroup&gt;
+    }
+}
+
+/// Un montant, ou deux pour « entre ».
+#[component]</span>
+<span class="k">fn</span> <span class="t">AmountEditor</span>(props: <span class="t">FilterEditorProps</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> dual = props.operator.arity == <span class="t">FilterArity</span>::<span class="t">Range</span>;
+    <span class="k">let</span> (labels, field) = (props.labels, props.field.clone());
+    <span class="k">let</span> stored = props.value.get_untracked().to_values();
+    <span class="k">let</span> bound = |at: usize| <span class="t">RwSignal</span>::new(stored.get(at).map(<span class="t">ToString</span>::to_string).unwrap_or_default());
+    <span class="k">let</span> (from, to) = (bound(<span class="n">0</span>), bound(<span class="n">1</span>));
+    <span class="k">let</span> props = <span class="t">StoredValue</span>::new(props);
+    <span class="k">let</span> draft = <span class="k">move</span> || {
+        <span class="k">let</span> from = to_number(&amp;from.get_untracked());
+        <span class="k">let</span> to = to_number(&amp;to.get_untracked());
+        <span class="k">match</span> (dual, from, to) {
+            (<span class="k">false</span>, <span class="t">Some</span>(only), _) =&gt; only.into(),
+            (<span class="k">true</span>, <span class="t">Some</span>(from), <span class="t">Some</span>(to)) =&gt; <span class="k">vec!</span>[from, to].into(),
+            _ =&gt; <span class="t">FilterValue</span>::<span class="t">Empty</span>,
+        }
+    };
+    <span class="k">let</span> change = <span class="k">move</span> |()| props.with_value(|props| props.set(draft()));
+    <span class="k">let</span> apply = <span class="k">move</span> |()| {
+        change(());
+        props.with_value(|props| props.commit());
+    };
+    <span class="k">let</span> cancel = <span class="k">move</span> |()| props.with_value(|props| props.cancel());
+    <span class="k">let</span> on_key = <span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| <span class="k">match</span> ev.key().as_str() {
+        <span class="s">"Enter"</span> =&gt; {
+            ev.prevent_default();
+            apply(());
+        }
+        <span class="s">"Escape"</span> =&gt; {
+            ev.prevent_default();
+            ev.stop_propagation();
+            cancel(());
+        }
+        _ =&gt; {}
+    };
+    <span class="k">let</span> first = <span class="k">if</span> dual { (labels.range_from)(&amp;field.label) } <span class="k">else</span> { field.label.clone() };
+    <span class="k">let</span> last = (labels.range_to)(&amp;field.label);
+    <span class="k">let</span> second = dual.then(|| {
+        <span class="k">view!</span> {
+            <span class="t">&lt;span</span> <span class="a">class</span>=<span class="k">cn!</span>(<span class="t">HELPER</span>, <span class="s">"ps-1"</span>)<span class="t">&gt;</span>{labels.range_separator}<span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;MoneyInput</span> <span class="a">text</span>=to <span class="a">label</span>=last <span class="a">on_change</span>=change <span class="a">on_key</span>=on_key <span class="t">/&gt;</span>
+        }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="t">PANEL</span><span class="t">&gt;</span>
+            <span class="t">&lt;MoneyInput</span> <span class="a">text</span>=from <span class="a">label</span>=first <span class="a">placeholder</span>=field.placeholder.clone() <span class="a">on_change</span>=change <span class="a">on_key</span>=on_key <span class="t">/&gt;</span>
+            {second}
+            <span class="t">&lt;Footer</span> <span class="a">labels</span>=labels <span class="a">on_cancel</span>=cancel <span class="a">on_apply</span>=apply <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="k">fn</span> lines(raw: &amp;str) -&gt; <span class="t">Vec</span><span class="t">&lt;String</span><span class="t">&gt;</span> {
+    raw.lines().map(str::trim).filter(|line| !line.is_empty()).map(str::to_string).collect()
+}
+
+<span class="c">/// Une liste collée, un terme par ligne. Entrée passe à la ligne ; Ctrl+Entrée valide.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">KeywordList</span>(props: <span class="t">FilterEditorProps</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (labels, field) = (props.labels, props.field.clone());
+    <span class="k">let</span> text = <span class="t">RwSignal</span>::new(props.value.get_untracked().to_strings().join(<span class="s">"\n"</span>));
+    <span class="k">let</span> props = <span class="t">StoredValue</span>::new(props);
+    <span class="k">let</span> apply = <span class="k">move</span> |()| props.with_value(|props| props.commit_value(lines(&amp;text.get_untracked())));
+    <span class="k">let</span> cancel = <span class="k">move</span> |()| props.with_value(|props| props.cancel());
+    <span class="k">let</span> on_key = <span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| <span class="k">match</span> ev.key().as_str() {
+        <span class="s">"Enter"</span> <span class="k">if</span> ev.meta_key() || ev.ctrl_key() =&gt; {
+            ev.prevent_default();
+            apply(());
+        }
+        <span class="s">"Escape"</span> =&gt; {
+            ev.prevent_default();
+            ev.stop_propagation();
+            cancel(());
+        }
+        _ =&gt; {}
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="t">PANEL</span><span class="t">&gt;</span>
+            <span class="t">&lt;Textarea</span>
+                <span class="a">attr:rows</span>=<span class="s">"4"</span>
+                <span class="a">prop:value</span>=text
+                <span class="a">attr:aria-label</span>=field.label.clone()
+                <span class="a">attr:aria-describedby</span>=<span class="s">"c-filters-9-keywords-hint"</span>
+                <span class="a">attr:placeholder</span>=field.placeholder.clone()
+                <span class="a">on:input</span>=<span class="k">move</span> |ev| {
+                    <span class="k">let</span> typed = event_target_value(&amp;ev);
+                    props.with_value(|props| props.set(lines(&amp;typed)));
+                    text.set(typed);
+                }
+                <span class="a">on:keydown</span>=on_key
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span> <span class="a">id</span>=<span class="s">"c-filters-9-keywords-hint"</span> <span class="a">class</span>=<span class="t">HELPER</span><span class="t">&gt;</span>
+                <span class="s">"One per line"</span>
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;Footer</span> <span class="a">labels</span>=labels <span class="a">on_cancel</span>=cancel <span class="a">on_apply</span>=apply <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Un code de six caractères : le dernier valide, et un code incomplet n'entre jamais dans la requête.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">AccessCodeEditor</span>(props: <span class="t">FilterEditorProps</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (value, label) = (props.value, props.field.label.clone());
+    <span class="k">let</span> props = <span class="t">StoredValue</span>::new(props);
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"p-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;InputOTP</span>
+                <span class="a">max_length</span>=<span class="n">6</span>
+                <span class="a">value</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || value.with(|value| value.as_str().unwrap_or_default().to_string()))
+                <span class="a">attr:aria-label</span>=label
+                <span class="a">input_mode</span>=<span class="s">"text"</span>
+                <span class="a">pattern</span>=<span class="s">"^[a-zA-Z0-9]*$"</span>
+                <span class="a">on_change</span>=<span class="k">move</span> |next: <span class="t">String</span>| props.with_value(|props| props.set(next.to_uppercase()))
+                <span class="a">on_complete</span>=<span class="k">move</span> |next: <span class="t">String</span>| props.with_value(|props| props.commit_value(next.to_uppercase()))
+            <span class="t">&gt;</span>
+                <span class="t">&lt;InputOTPGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">0</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">1</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">2</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/InputOTPGroup</span><span class="t">&gt;</span>
+                <span class="t">&lt;InputOTPSeparator</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;InputOTPGroup</span><span class="t">&gt;</span>
+                    <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">3</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">4</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;InputOTPSlot</span> <span class="a">index</span>=<span class="n">5</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/InputOTPGroup</span><span class="t">&gt;</span>
+            <span class="t">&lt;/InputOTP</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Des mots de lettres, de chiffres et de tirets, séparés par au moins un point.</span>
+<span class="k">fn</span> is_domain(text: &amp;str) -&gt; bool {
+    <span class="k">let</span> word = |word: &amp;str| !word.is_empty() &amp;&amp; word.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    text.contains('.') &amp;&amp; text.split('.').all(word)
+}
+
+<span class="c">/// Un texte refusé tant qu'il n'est pas un domaine : la requête ne reçoit jamais une valeur fausse.</span>
+<span class="a">#[component]</span>
+<span class="k">fn</span> <span class="t">DomainEditor</span>(props: <span class="t">FilterEditorProps</span>) -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> (labels, field) = (props.labels, props.field.clone());
+    <span class="k">let</span> text = <span class="t">RwSignal</span>::new(props.value.get_untracked().as_str().unwrap_or_default().to_string());
+    <span class="k">let</span> props = <span class="t">StoredValue</span>::new(props);
+    <span class="k">let</span> invalid = <span class="t">Memo</span>::new(<span class="k">move</span> |_| text.with(|text| !text.trim().is_empty() &amp;&amp; !is_domain(text.trim())));
+    <span class="k">let</span> apply = <span class="k">move</span> |()| {
+        <span class="k">let</span> typed = text.get_untracked().trim().to_lowercase();
+        <span class="k">if</span> is_domain(&amp;typed) {
+            props.with_value(|props| props.commit_value(typed));
+        }
+    };
+    <span class="k">let</span> cancel = <span class="k">move</span> |()| props.with_value(|props| props.cancel());
+    <span class="k">let</span> on_key = <span class="k">move</span> |ev: <span class="t">KeyboardEvent</span>| <span class="k">match</span> ev.key().as_str() {
+        <span class="s">"Enter"</span> =&gt; {
+            ev.prevent_default();
+            apply(());
+        }
+        <span class="s">"Escape"</span> =&gt; {
+            ev.prevent_default();
+            ev.stop_propagation();
+            cancel(());
+        }
+        _ =&gt; {}
+    };
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="t">PANEL</span><span class="t">&gt;</span>
+            <span class="t">&lt;Input</span>
+                <span class="a">attr:value</span>=text.get_untracked()
+                <span class="a">prop:value</span>=text
+                <span class="a">attr:aria-label</span>=field.label.clone()
+                <span class="a">attr:aria-invalid</span>=<span class="k">move</span> || invalid.get().to_string()
+                <span class="a">attr:aria-describedby</span>=<span class="s">"c-filters-9-domain-hint"</span>
+                <span class="a">attr:placeholder</span>=field.placeholder.clone()
+                <span class="a">on:input</span>=<span class="k">move</span> |ev| {
+                    <span class="k">let</span> typed = event_target_value(&amp;ev);
+                    props.with_value(|props| props.set(typed.clone()));
+                    text.set(typed);
+                }
+                <span class="a">on:keydown</span>=on_key
+            <span class="t">/&gt;</span>
+            <span class="t">&lt;span</span>
+                <span class="a">id</span>=<span class="s">"c-filters-9-domain-hint"</span>
+                <span class="a">aria-live</span>=<span class="s">"polite"</span>
+                <span class="a">class</span>=<span class="k">move</span> || <span class="k">cn!</span>(<span class="t">HELPER</span>, <span class="k">if</span> invalid.get() { <span class="s">"text-destructive"</span> } <span class="k">else</span> { <span class="s">""</span> })
+            <span class="t">&gt;</span>
+                {<span class="k">move</span> || <span class="k">if</span> invalid.get() { <span class="s">"Needs a dot, as in acme.com"</span> } <span class="k">else</span> { <span class="s">"example.com"</span> }}
+            <span class="t">&lt;/span</span><span class="t">&gt;</span>
+            <span class="t">&lt;Footer</span> <span class="a">labels</span>=labels <span class="a">on_cancel</span>=cancel <span class="a">on_apply</span>=apply <span class="a">disabled</span>=invalid <span class="t">/&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
+
+<span class="c">/// Le premier terme, puis le nombre des autres.</span>
+<span class="k">fn</span> keyword_value(display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">AnyView</span> {
+    <span class="k">let</span> [first, others <span class="k">@</span> ..] = &amp;display.values[..] <span class="k">else</span> { <span class="k">return</span> <span class="s">"none"</span>.into_any() };
+    <span class="k">let</span> more = (!others.is_empty()).then(|| {
+        <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"text-muted-foreground text-xs tabular-nums"</span><span class="t">&gt;</span><span class="s">"+"</span> {others.len()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }
+    });
+    <span class="k">view!</span> {
+        <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"flex items-center gap-1.5"</span><span class="t">&gt;</span>
+            {first.to_string()}
+            {more}
+        <span class="t">&lt;/span</span><span class="t">&gt;</span>
+    }
+    .into_any()
+}
+
+<span class="k">fn</span> amount_text(display: &amp;<span class="t">FilterValueDisplay</span>) -&gt; <span class="t">String</span> {
+    <span class="k">match</span> &amp;display.value {
+        <span class="t">FilterValue</span>::<span class="t">List</span>(bounds) =&gt; {
+            <span class="k">let</span> bound = |at: usize| dollars(bounds.get(at).and_then(<span class="t">FilterValue</span>::as_number).unwrap_or_default());
+            (display.labels.value_range)(&amp;bound(<span class="n">0</span>), &amp;bound(<span class="n">1</span>))
+        }
+        <span class="t">FilterValue</span>::<span class="t">Number</span>(value) =&gt; dollars(*value),
+        _ =&gt; <span class="s">"any amount"</span>.to_string(),
+    }
+}
+
+<span class="k">fn</span> schema() -&gt; <span class="t">Vec</span><span class="t">&lt;FilterField</span><span class="t">&gt;</span> {
+    <span class="k">vec!</span>[
+        <span class="t">FilterField</span>::new(<span class="s">"spend"</span>, <span class="s">"Monthly spend"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Number</span>)
+            .default_operator(<span class="s">"between"</span>)
+            .placeholder(<span class="s">"0"</span>)
+            .editor(|props| <span class="k">view!</span> { <span class="t">&lt;AmountEditor</span> <span class="a">props</span>=props <span class="t">/&gt;</span> }.into_any())
+            .render_value(|display| amount_text(display).into_any())
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">BANKNOTE_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"keywords"</span>, <span class="s">"Keywords"</span>)
+            .value_type(<span class="t">FilterValueType</span>::<span class="t">Multiselect</span>)
+            .default_operator(<span class="s">"has_any_of"</span>)
+            .placeholder(<span class="s">"onboarding\nchurn\nrenewal"</span>)
+            .editor(|props| <span class="k">view!</span> { <span class="t">&lt;KeywordList</span> <span class="a">props</span>=props <span class="t">/&gt;</span> }.into_any())
+            .render_value(keyword_value)
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">TAGS_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"accessCode"</span>, <span class="s">"Access code"</span>)
+            .operators([
+                <span class="t">FilterOperator</span>::new(<span class="s">"is"</span>, <span class="s">"is"</span>).inverse(<span class="s">"is_not"</span>),
+                <span class="t">FilterOperator</span>::new(<span class="s">"is_not"</span>, <span class="s">"is not"</span>).inverse(<span class="s">"is"</span>),
+            ])
+            .default_operator(<span class="s">"is"</span>)
+            .editor(|props| <span class="k">view!</span> { <span class="t">&lt;AccessCodeEditor</span> <span class="a">props</span>=props <span class="t">/&gt;</span> }.into_any())
+            .render_value(|display| <span class="k">match</span> display.value.as_str().filter(|code| !code.is_empty()) {
+                <span class="t">Some</span>(code) =&gt; <span class="k">view!</span> { <span class="t">&lt;span</span> <span class="a">class</span>=<span class="s">"font-mono tracking-wider"</span><span class="t">&gt;</span>{code.to_string()}<span class="t">&lt;/span</span><span class="t">&gt;</span> }.into_any(),
+                <span class="t">None</span> =&gt; <span class="s">"any code"</span>.into_any(),
+            })
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">KEY_ROUND_ICON</span> <span class="t">/&gt;</span> }),
+        <span class="t">FilterField</span>::new(<span class="s">"domain"</span>, <span class="s">"Domain"</span>)
+            .default_operator(<span class="s">"is"</span>)
+            .placeholder(<span class="s">"acme.com"</span>)
+            .editor(|props| <span class="k">view!</span> { <span class="t">&lt;DomainEditor</span> <span class="a">props</span>=props <span class="t">/&gt;</span> }.into_any())
+            .icon(|| <span class="k">view!</span> { <span class="t">&lt;Icon</span> <span class="a">icon</span>=lucide::<span class="t">GLOBE_ICON</span> <span class="t">/&gt;</span> }),
+    ]
+}
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CFilters9</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> query = <span class="t">RwSignal</span>::new(<span class="t">FilterQuery</span>::new([
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-1"</span>, [<span class="s">"spend"</span>], <span class="s">"between"</span>).value(<span class="k">vec!</span>[<span class="n">500.0</span>, <span class="n">2500.0</span>]),
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-2"</span>, [<span class="s">"accessCode"</span>], <span class="s">"is"</span>).value(<span class="s">"R7K2QX"</span>),
+        <span class="t">FilterRule</span>::new(<span class="s">"seed-3"</span>, [<span class="s">"domain"</span>], <span class="s">"is"</span>).value(<span class="s">"acme.com"</span>),
+    ]));
+    <span class="k">view!</span> {
+        <span class="t">&lt;Filters</span>
+            <span class="a">fields</span>=schema()
+            <span class="a">query</span>=query
+            <span class="a">on_query_change</span>=<span class="k">move</span> |change: <span class="t">FilterChange</span>| query.set(change.query)
+            <span class="a">show_clear</span>=<span class="k">true</span>
+        <span class="t">/&gt;</span>
+    }
+}

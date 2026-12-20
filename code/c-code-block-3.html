@@ -1,0 +1,68 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+<span class="k">use</span> std::time::<span class="t">Duration</span>;
+
+<span class="k">const</span> <span class="t">TARGET</span>: &amp;str = <span class="s">r#"export async function POST(request: Request) {
+  const { messages } = await request.json()
+
+  const result = streamText({
+    model: openai("gpt-5"),
+    system: "You are a concise assistant.",
+    messages,
+    temperature: 0.2,
+    maxOutputTokens: 1024,
+  })
+
+  result.usage.then((usage) =&gt; {
+    metrics.record("chat.tokens", usage.totalTokens)
+  })
+
+  return result.toUIMessageStreamResponse()
+}"#</span>;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CCodeBlock3</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">let</span> length = <span class="t">RwSignal</span>::new(<span class="n">0</span>);
+    <span class="k">let</span> is_done = <span class="t">Memo</span>::new(<span class="k">move</span> |_| length.get() &gt;= <span class="t">TARGET</span>.len());
+    <span class="t">Effect</span>::new(<span class="k">move</span> |_| {
+        <span class="k">if</span> length.get() &lt; <span class="t">TARGET</span>.len()
+            &amp;&amp; <span class="k">let</span> <span class="t">Ok</span>(timer) = set_timeout_with_handle(<span class="k">move</span> || length.update(|n| *n += <span class="n">3</span>), <span class="t">Duration</span>::from_millis(<span class="n">24</span>))
+        {
+            on_cleanup(<span class="k">move</span> || timer.clear());
+        }
+    });
+    <span class="k">let</span> badge =
+        <span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="k">if</span> is_done.get() { <span class="t">BadgeVariant</span>::<span class="t">SuccessLight</span> } <span class="k">else</span> { <span class="t">BadgeVariant</span>::<span class="t">InfoLight</span> });
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex w-full max-w-2xl flex-col gap-3"</span><span class="t">&gt;</span>
+            <span class="t">&lt;CodeBlock</span>
+                <span class="a">code</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || <span class="t">TARGET</span>[..length.get().min(<span class="t">TARGET</span>.len())].to_string())
+                <span class="a">language</span>=<span class="s">"typescript"</span>
+                <span class="a">show_line_numbers</span>=<span class="k">true</span>
+                <span class="a">streaming</span>=<span class="t">Signal</span>::derive(<span class="k">move</span> || !is_done.get())
+            <span class="t">&gt;</span>
+                <span class="t">&lt;CodeBlockHeader</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockTitle</span><span class="t">&gt;</span><span class="s">"app/api/chat/route.ts"</span><span class="t">&lt;/CodeBlockTitle</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockLanguage</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"ml-auto flex items-center gap-1.5"</span><span class="t">&gt;</span>
+                        <span class="t">&lt;Badge</span> <span class="a">variant</span>=badge<span class="t">&gt;</span>{<span class="k">move</span> || <span class="k">if</span> is_done.get() { <span class="s">"Complete"</span> } <span class="k">else</span> { <span class="s">"Generating"</span> }}<span class="t">&lt;/Badge</span><span class="t">&gt;</span>
+                        <span class="t">&lt;CodeBlockCopyButton</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;/div</span><span class="t">&gt;</span>
+                <span class="t">&lt;/CodeBlockHeader</span><span class="t">&gt;</span>
+                <span class="c">// La zone qui défile est la nôtre ; le bloc la retrouve et garde la fin en vue.</span>
+                <span class="t">&lt;ScrollArea</span> <span class="a">class</span>=<span class="s">"rounded-[inherit] **:data-[slot=scroll-area-viewport]:max-h-60"</span><span class="t">&gt;</span>
+                    <span class="t">&lt;CodeBlockContent</span> <span class="t">/&gt;</span>
+                    <span class="t">&lt;ScrollBar</span> <span class="a">orientation</span>=<span class="t">Orientation</span>::<span class="t">Horizontal</span> <span class="t">/&gt;</span>
+                <span class="t">&lt;/ScrollArea</span><span class="t">&gt;</span>
+            <span class="t">&lt;/CodeBlock</span><span class="t">&gt;</span>
+            <span class="t">&lt;Button</span>
+                <span class="a">variant</span>=<span class="t">ButtonVariant</span>::<span class="t">Outline</span>
+                <span class="a">size</span>=<span class="t">ButtonSize</span>::<span class="t">Sm</span>
+                <span class="a">class</span>=<span class="s">"self-start"</span>
+                <span class="a">on:click</span>=<span class="k">move</span> |_| length.set(<span class="n">0</span>)
+            <span class="t">&gt;</span>
+                <span class="s">"Replay stream"</span>
+            <span class="t">&lt;/Button</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}

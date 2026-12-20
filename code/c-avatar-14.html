@@ -1,0 +1,24 @@
+<span class="k">use</span> leptos::prelude::*;
+<span class="k">use</span> rustui::*;
+
+<span class="a">#[component]</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="t">CAvatar14</span>() -&gt; <span class="k">impl</span> <span class="t">IntoView</span> {
+    <span class="k">view!</span> {
+        <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"flex items-center gap-2"</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"after:border-primary/10"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-primary/10 text-primary"</span><span class="t">&gt;</span><span class="s">"AB"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"after:border-destructive/10"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-destructive/10 text-destructive"</span><span class="t">&gt;</span><span class="s">"DV"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"after:border-green-200 dark:after:border-green-600"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-green-50 text-green-600 dark:bg-green-900"</span><span class="t">&gt;</span><span class="s">"SB"</span><span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+            <span class="t">&lt;Avatar</span> <span class="a">class</span>=<span class="s">"after:border-fuchsia-200 dark:after:border-fuchsia-600"</span><span class="t">&gt;</span>
+                <span class="t">&lt;AvatarFallback</span> <span class="a">class</span>=<span class="s">"bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-900"</span><span class="t">&gt;</span>
+                    <span class="s">"DB"</span>
+                <span class="t">&lt;/AvatarFallback</span><span class="t">&gt;</span>
+            <span class="t">&lt;/Avatar</span><span class="t">&gt;</span>
+        <span class="t">&lt;/div</span><span class="t">&gt;</span>
+    }
+}
