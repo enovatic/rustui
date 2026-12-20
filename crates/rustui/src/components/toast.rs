@@ -609,7 +609,8 @@ pub fn ToastViewport(#[prop(into, optional)] class: MaybeProp<String>, children:
     };
     let blurred = move |ev: FocusEvent| {
         let next = ev.related_target().and_then(|next| next.dyn_into::<web_sys::Node>().ok());
-        if toasts.focused.get_untracked() && !slot.holds(next.as_ref()) {
+        // Absent quand la pile quitte la page avec le focus.
+        if toasts.focused.try_get_untracked() == Some(true) && !slot.holds(next.as_ref()) {
             toasts.focused.set(false);
             toasts.resume();
         }

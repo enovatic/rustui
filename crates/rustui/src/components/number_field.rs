@@ -389,7 +389,8 @@ pub fn NumberFieldInput(
         }
     };
     let on_blur = move |_: FocusEvent| {
-        if field.is_off() {
+        // Le navigateur annonce aussi la perte du focus d'un champ qu'on vient de supprimer avec son panneau.
+        if field.text.is_disposed() || field.is_off() {
             return;
         }
         let (typed, pending) = (!field.sync.get_value(), field.pending.get_value());

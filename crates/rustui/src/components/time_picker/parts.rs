@@ -145,7 +145,8 @@ pub fn TimePickerInput(
         if here.is_some() && there.is_some() && !in_window(here) && in_window(there) { there } else { here }
     };
     let read = move || {
-        let Some(typed) = text.get_untracked() else { return };
+        // Le navigateur annonce aussi la perte du focus d'un champ qu'on vient de supprimer avec son panneau.
+        let Some(typed) = text.try_get_untracked().flatten() else { return };
         text.set(None);
         if typed.trim().is_empty() {
             return ctx.commit(None);

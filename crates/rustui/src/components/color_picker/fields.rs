@@ -179,7 +179,8 @@ pub fn ColorPickerChannelInput(
     let shown = move || text.get().unwrap_or_else(|| current.get());
     revert_on_escape(field, Signal::derive(move || text.read().is_some()), move || text.set(None));
     let read = move || {
-        let Some(typed) = text.get_untracked() else { return };
+        // Le navigateur annonce aussi la perte du focus d'un champ qu'on vient de supprimer avec son panneau.
+        let Some(typed) = text.try_get_untracked().flatten() else { return };
         text.set(None);
         if typed != current.get_untracked()
             && let Some(next) = read_field(&typed, &ctx.display.get_untracked(), space, channel)

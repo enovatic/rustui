@@ -359,7 +359,8 @@ fn InlineValue(view: RuleView, cells: Cells) -> impl IntoView {
         cells.enter(FilterSegment::Value);
     });
     let commit = move || {
-        let text = draft.get_untracked();
+        // Le navigateur annonce aussi la perte du focus d'un champ qu'on vient de supprimer avec son panneau.
+        let Some(text) = draft.try_get_untracked() else { return };
         if text == committed.get_untracked() {
             return;
         }

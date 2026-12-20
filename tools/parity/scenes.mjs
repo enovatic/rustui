@@ -1292,12 +1292,12 @@ const boardKeys = boards("clavier", "\\d", async (g) => {
   };
   if (await g.count(LANE_GRIP)) { await held(LANE_GRIP, 0, ["ArrowRight", "ArrowRight", "ArrowLeft"], "colonne 0"); await held(LANE_GRIP, 2, ["ArrowLeft", "ArrowDown"], "colonne 2"); }
   await held(slot("kanban-item-handle"), 0, ["ArrowDown", "ArrowRight", "ArrowLeft"], "carte 0"); await held(slot("kanban-item-handle"), 3, ["ArrowLeft", "ArrowUp", "ArrowDown"], "carte 3");
-  await g.open(); await g.poke(`document.querySelector("${slot("kanban-item-handle")}").tabIndex = 0`); await g.focus(slot("kanban-item-handle"), 0); await g.key("Enter"); await g.key("ArrowRight"); await g.wait(600); await g.key("Escape"); await g.wait(700); await g.record("abandon");
+  await g.open(); await g.random(0.9); await g.poke(`document.querySelector("${slot("kanban-item-handle")}").tabIndex = 0`); await g.focus(slot("kanban-item-handle"), 0); await g.key("Enter"); await g.wait(200); await g.key("ArrowRight"); await g.wait(600); await g.key("Escape"); await g.wait(700); await g.record("abandon");
   await g.open(); for (let i = 0; i < 6; i++) { await g.key("Tab"); await g.wait(250); await g.record(`Tab ${i}`); }
 });
 const boardTouch = boards("doigt", "\\d", async (g) => {
-  const by = await toward(g, 0, LIST, 1, 0.5, 0.4); await g.touch(await g.at(CARD, 0)); await g.wait(400); await g.slide(by, 10, 20); await g.wait(600); await g.record("doigt"); await g.lift(); await g.wait(900); await g.record("doigt leve");
-  await g.open(); await g.touch(await g.at(CARD, 0)); await g.slide(by, 8, 10); await g.wait(400); await g.record("doigt vif"); await g.lift(); await g.wait(500); await g.record("doigt vif leve");
+  const by = await toward(g, 0, LIST, 1, 0.5, 0.4); await g.random(0.9); await g.touch(await g.at(CARD, 0)); await g.wait(400); await g.slide(by, 10, 20); await g.wait(600); await g.record("doigt"); await g.lift(); await g.wait(900); await g.record("doigt leve");
+  await g.open(); await g.random(0.9); await g.touch(await g.at(CARD, 0)); await g.slide(by, 8, 10); await g.wait(400); await g.record("doigt vif"); await g.lift(); await g.wait(500); await g.record("doigt vif leve");
 });
 const boardSave = boards("enregistrement", "6", async (g) => {
   for (const chance of [0.9, 0.1]) {

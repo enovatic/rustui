@@ -495,7 +495,8 @@ impl Chart {
     }
 
     fn blur(self) {
-        if self.keyboard.with_untracked(|keyboard| keyboard.on) {
+        // Absent quand le graphique quitte la page avec le focus.
+        if self.keyboard.try_with_untracked(|keyboard| keyboard.on) == Some(true) {
             self.keyboard.update(|keyboard| keyboard.on = false);
         }
     }

@@ -348,7 +348,7 @@ pub fn Toaster(
             if next.is_none() && is_leaving() {
                 return;
             }
-            if inside.get_value() && !next.is_some_and(|next| own.contains(Some(&next))) {
+            if inside.try_get_value() == Some(true) && !next.is_some_and(|next| own.contains(Some(&next))) {
                 restore();
             }
         };

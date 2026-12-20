@@ -615,7 +615,10 @@ impl Typeahead {
         }
         self.reset.clear();
         self.typed.set_value(String::new());
-        self.before.set_value(self.matched.get_value());
+        // Absent quand la liste quitte la page avec le focus.
+        if let Some(matched) = self.matched.try_get_value() {
+            self.before.set_value(matched);
+        }
         self.typing.set_value(false);
     }
 }

@@ -1162,9 +1162,15 @@ impl DragArea {
     fn focus_dropped(self, id: &str) {
         const FOCUSABLE: &str = "a,frame,iframe,input:not([type=hidden]):not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled),*[tabindex]";
         let active = active_element();
-        let gripped = self.gripped.try_update_value(Option::take).flatten();
-        if gripped.is_some_and(|grip| active.as_ref().is_some_and(|active| **active == *grip)) {
-            return;
+        if let Some(grip) = self.gripped.try_update_value(Option::take).flatten().filter(|grip| grip.is_connected()) {
+            // La prise, si la page l'a gardée : le nouvel ordre ne lui a fait perdre le focus que le temps du déplacement.
+            let lost = active.as_ref().is_none_or(|el| *el == body());
+            if lost {
+                focus((*grip).unchecked_ref(), true);
+            }
+            if lost || active.as_ref().is_some_and(|active| **active == *grip) {
+                return;
+            }
         }
         let Some((_, el)) = self.node(id) else { return };
         let is_grip = el.matches(GRIP).unwrap_or(false);
